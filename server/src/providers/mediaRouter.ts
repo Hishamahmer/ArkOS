@@ -146,7 +146,7 @@ async function renderLocalVideoClip(outPath: string, prompt: string, durationSec
   const seed = hashSeed(prompt);
   const colors = ["0x2b1b59", "0x153459", "0x421a45", "0x143b38", "0x3c2317"];
   const bg = colors[seed % colors.length];
-  const label = prompt.replace(/[^a-zA-Z0-9 .,!?-]/g, "").slice(0, 42) || "ArkOS Studio Shot";
+  const label = prompt.replace(/[^a-zA-Z0-9 .,!?-]/g, "").slice(0, 42) || "ArkOS Shot";
 
   await execFileAsync("ffmpeg", [
     "-y",
@@ -271,8 +271,18 @@ export async function generateMedia(input: MediaGenInput): Promise<MediaGenResul
   // 3. Live ElevenLabs TTS if configured
   if (input.modality === "voice" && process.env.ELEVENLABS_API_KEY) {
     try {
-      const voiceId = "21m00Tcm4TlvDq8ikWAM"; // Rachel default fallback
-      const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+      let voiceId = String(input.options?.voice || process.env.ELEVENLABS_VOICE_ID || "").trim();
+      if (!voiceId) {
+        const listResp = await fetch("https://api.elevenlabs.io/v1/voices", {
+          headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY },
+        });
+        if (listResp.ok) {
+          const listData = (await listResp.json()) as { voices?: Array<{ voice_id?: string }> };
+          voiceId = String(listData.voices?.[0]?.voice_id || "");
+        }
+      }
+      if (!voiceId) throw new Error("No ElevenLabs voice_id available");
+      const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

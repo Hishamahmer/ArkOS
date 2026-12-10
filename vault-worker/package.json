@@ -1,0 +1,15 @@
+{
+  "name": "arkos-drops-vault",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free Cloudflare Worker Vault for ArkOS Pro ($29/mo) 30-day early-access drops",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250501.0",
+    "typescript": "^5.8.3",
+    "wrangler": "^4.14.0"
+  }
+}

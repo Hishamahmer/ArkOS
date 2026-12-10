@@ -65,7 +65,7 @@ function buildSystemPrompt(ctx: TurnContext): string {
   const files = listWorkspaceSummary(ctx.workspaceRoot);
 
   return [
-    `You are running inside ArkOS Desktop Studio for project "${project?.title || "Workspace"}" (working directory: ${ctx.workspaceRoot}).`,
+    `You are running inside ArkOS for project "${project?.title || "Workspace"}" (working directory: ${ctx.workspaceRoot}).`,
     project?.brief ? `Project Brief: ${project.brief}` : "",
     brand ? `Active Brand Kit: ${brand.name} — ${brand.tagline}. Voice tone: ${brand.voice_tone}. Colors: ${brand.colors_json}` : "",
     cast.length ? `Project Cast: ${cast.map((c) => `@${c.handle} (${c.name}, ${c.role}): ${c.prompt_traits}`).join(" | ")}` : "",

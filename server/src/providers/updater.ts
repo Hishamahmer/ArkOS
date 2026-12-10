@@ -63,14 +63,23 @@ export function setConfiguredUpdateRepo(repo: string): string {
 }
 
 export function compareSemver(a: string, b: string): number {
-  const pa = a.replace(/^v/i, "").split("-")[0].split(".").map((n) => Number(n) || 0);
-  const pb = b.replace(/^v/i, "").split("-")[0].split(".").map((n) => Number(n) || 0);
+  const cleanA = a.replace(/^v/i, "");
+  const cleanB = b.replace(/^v/i, "");
+  const [coreA, preA = ""] = cleanA.split("-");
+  const [coreB, preB = ""] = cleanB.split("-");
+  const pa = coreA.split(".").map((n) => Number(n) || 0);
+  const pb = coreB.split(".").map((n) => Number(n) || 0);
   const len = Math.max(pa.length, pb.length, 3);
   for (let i = 0; i < len; i++) {
     const da = pa[i] || 0;
     const db = pb[i] || 0;
     if (da > db) return 1;
     if (da < db) return -1;
+  }
+  if (!preA && preB) return 1;
+  if (preA && !preB) return -1;
+  if (preA && preB && preA !== preB) {
+    return preA.localeCompare(preB, undefined, { numeric: true });
   }
   return 0;
 }

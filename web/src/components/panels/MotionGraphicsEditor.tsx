@@ -45,7 +45,7 @@ const PRESETS: MotionPreset[] = [
     name: "Editorial Chapter Card",
     eyebrow: "CHAPTER ONE",
     headline: "Built for Craft",
-    subtitle: "ARKOS STUDIO · 24FPS",
+    subtitle: "ARKOS · 24FPS",
     bgFrom: "#f8f7f4",
     bgTo: "#ece9e2",
     accent: "#111113",

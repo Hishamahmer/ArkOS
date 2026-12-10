@@ -229,7 +229,7 @@ def main() -> None:
     webview.settings["ALLOW_DOWNLOADS"] = True
 
     win = webview.create_window(
-        title="ArkOS",
+        title="ArkOS (Beta)",
         url=f"http://127.0.0.1:{port}",
         js_api=bridge,
         width=1440,

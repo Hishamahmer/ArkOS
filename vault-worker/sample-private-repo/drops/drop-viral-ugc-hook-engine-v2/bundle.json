@@ -1,0 +1,13 @@
+{
+  "skillSlug": "viral-ugc-hook-v2",
+  "skillCategory": "Video & Motion",
+  "composerPrompt": "$viral-ugc-hook-v2 Create 3 scroll-stopping 9:16 UGC ad hooks (24fps kinetic captions, -16 LUFS audio target, safe-zone framing) for my product:",
+  "skillMarkdown": "# Viral UGC Ad Hook Engine v2\n\n## Hook Formula\n1. Open with visual movement in the first 0.4 seconds.\n2. Pair a crisp 3-5 word bold headline inside safe zones (top >= 220px, bottom <= 1480px).\n3. Pace cuts every 1.4-2.2 seconds with matching sound risers.\n4. Master spoken dialogue to -16 LUFS (true peak <= -1.2 dBTP).\n",
+  "flowTitle": "Viral UGC Ad Hook Engine v2",
+  "flowSteps": [
+    { "title": "Write 3 Contrast Hooks", "kind": "script", "prompt": "Draft 3 distinct 5-second vertical ad hooks (Curiosity, Proof, Contrarian) with spoken timing beats." },
+    { "title": "Build Visual Shot List", "kind": "storyboard", "prompt": "Map each 1.5s beat to a concrete framing, camera move, and prop cue." },
+    { "title": "Generate 24fps Kinetic Captions", "kind": "motion", "prompt": "Create spring-pop word emphasis captions staying cleanly inside Instagram/TikTok safe zones." },
+    { "title": "Broadcast Loudness & QA Pass", "kind": "review", "prompt": "Verify -16 LUFS audio, zero dead silence gaps, and create a Clip Review card." }
+  ]
+}

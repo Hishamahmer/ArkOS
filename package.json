@@ -1,9 +1,9 @@
 {
   "name": "arkos",
-  "version": "1.0.0",
+  "version": "1.1.0-beta.1",
   "private": true,
   "type": "module",
-  "description": "ArkOS — Native Desktop AI Creative Studio",
+  "description": "ArkOS (Public Beta) — Native Desktop AI Operating System",
   "author": "Hisham Ahmer / ArkOS",
   "license": "MIT",
   "homepage": "https://github.com/Hishamahmer/ArkOS",

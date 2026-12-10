@@ -44,8 +44,10 @@ jobs:
         run: |
           $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
           $ver = $tag.TrimStart("v")
+          $title = if ($tag -match 'beta|alpha|rc') { "ArkOS $tag (Public Beta)" } else { "ArkOS $tag" }
           Write-Output "tag=$tag" >> $env:GITHUB_OUTPUT
           Write-Output "version=$ver" >> $env:GITHUB_OUTPUT
+          Write-Output "title=$title" >> $env:GITHUB_OUTPUT
 
       - name: Sync package.json version with tag
         shell: pwsh
@@ -91,7 +93,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: ArkOS ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.title }}
           generate_release_notes: true
           draft: false
           prerelease: false

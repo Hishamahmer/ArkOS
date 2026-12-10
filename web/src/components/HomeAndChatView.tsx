@@ -114,24 +114,24 @@ interface HomeAndChatViewProps {
 const LEARN_GUIDES = [
   {
     id: "guide-resolve",
-    title: "Connect DaVinci Resolve",
+    title: "One-shot editorial reels",
     duration: "2 min",
-    poster: "/inspirations/color-grade-log-footage/poster.webp",
-    prompt: "Help me connect DaVinci Resolve and set up my project color-grade workflow.",
+    poster: "/showcase/learn-editors.jpg",
+    prompt: "Walk me through producing a one-shot editorial motion-graphics reel in ArkOS without back-and-forth prompting.",
   },
   {
     id: "guide-blender",
     title: "Connect After Effects & Blender",
     duration: "2 min",
-    poster: "/inspirations/mountain-chase/poster.webp",
-    prompt: "Set up my After Effects and Blender pipeline inside this ArkOS project.",
+    poster: "/showcase/learn-signal.jpg",
+    prompt: "Set up my After Effects, DaVinci Resolve, and Blender pipeline inside this ArkOS project.",
   },
   {
     id: "guide-start",
     title: "Get started with ArkOS",
     duration: "Watched",
     watchedDefault: true,
-    poster: "/inspirations/real-ui-product-video/poster.webp",
+    poster: "/showcase/learn-designers.jpg",
     prompt: "Walk me through building my first studio video project in ArkOS.",
   },
 ];
@@ -156,7 +156,7 @@ function InspirationVideoCard({ item, onPick }: { item: InspirationItem; onPick:
         const v = videoRef.current;
         if (v) v.pause();
       }}
-      className="group relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-zinc-900 text-left shadow-xs transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      className="group relative aspect-[9/15] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-zinc-900 text-left shadow-xs transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
     >
       {item.poster && (
         <img
@@ -1014,18 +1014,18 @@ export function HomeAndChatView({
                 ) : (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {[
-                      { label: "Motion Graphics", sub: "Titles & promos", onClick: () => onOpenBuiltInEngine("motion"), poster: "/inspirations/cinematic-title-sequence/poster.webp" },
-                      { label: "Video Timeline", sub: "Open .vvideo", onClick: () => onOpenBuiltInEngine("files", "vvideo"), poster: "/inspirations/coast-road-montage/poster.webp" },
-                      { label: "Design Artboard", sub: "Open .vdesign", onClick: () => onOpenBuiltInEngine("files", "vdesign"), poster: "/inspirations/animate-a-poster/poster.webp" },
-                      { label: "Music Studio", sub: "Open .vdaw", onClick: () => onOpenBuiltInEngine("files", "vdaw"), poster: "/inspirations/miniature-world-reveal/poster.webp" },
+                      { label: "Motion Graphics", sub: "Titles & promos", onClick: () => onOpenBuiltInEngine("motion"), poster: "/showcase/monetize-chaos/poster.jpg" },
+                      { label: "Video Timeline", sub: "Open .vvideo", onClick: () => onOpenBuiltInEngine("files", "vvideo"), poster: "/showcase/marvel-vs-dc/poster.jpg" },
+                      { label: "Design Artboard", sub: "Open .vdesign", onClick: () => onOpenBuiltInEngine("files", "vdesign"), poster: "/showcase/sunday/poster.jpg" },
+                      { label: "Music Studio", sub: "Open .vdaw", onClick: () => onOpenBuiltInEngine("files", "vdaw"), poster: "/showcase/crazy-for-you/poster.jpg" },
                     ].map((card) => (
                       <button
                         key={card.label}
                         onClick={card.onClick}
                         className="group overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] text-left transition hover:shadow-sm"
                       >
-                        <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-900">
-                          <img src={card.poster} alt={card.label} className="h-full w-full object-cover opacity-90 transition group-hover:scale-105" />
+                        <div className="aspect-[9/14] w-full overflow-hidden bg-zinc-900">
+                          <img src={card.poster} alt={card.label} className="h-full w-full object-cover object-top opacity-95 transition group-hover:scale-105" />
                         </div>
                         <div className="px-2.5 py-2">
                           <div className="text-[12px] font-medium text-[var(--text)]">{card.label}</div>

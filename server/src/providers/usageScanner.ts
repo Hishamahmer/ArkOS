@@ -223,7 +223,7 @@ const PROVIDER_META: Record<string, { label: string; color: string }> = {
   codex: { label: "OpenAI Codex", color: "#111113" },
   gemini: { label: "Google / Antigravity", color: "#2563eb" },
   ollama: { label: "Ollama Local", color: "#16a34a" },
-  arkos: { label: "ArkOS Studio", color: "#7c3aed" },
+  arkos: { label: "ArkOS", color: "#7c3aed" },
 };
 
 export function getUsageAnalytics(rangeDays = 30): UsageAnalyticsReport {

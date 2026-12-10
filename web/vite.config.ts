@@ -8,6 +8,7 @@ const webPort = Number(process.env.ARKOS_WEB_PORT || "4781");
 
 export default defineConfig({
   root: path.resolve(__dirname),
+  publicDir: path.resolve(__dirname, "public-arkos"),
   plugins: [react(), tailwindcss()],
   server: {
     host: "127.0.0.1",

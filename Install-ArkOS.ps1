@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    1-Click Native Windows Installer for ArkOS Desktop Studio.
+    1-Click Native Windows Installer for ArkOS.
 .DESCRIPTION
     Sets up ArkOS as a real native Windows desktop app (Edge WebView2 + silent
     Node.js backend), installs dependencies cleanly inside this folder, and adds
@@ -19,7 +19,7 @@ Set-Location $AppDir
 
 Write-Host ""
 Write-Host "=========================================" -ForegroundColor Cyan
-Write-Host "  ArkOS Desktop Studio — Windows Setup   " -ForegroundColor Cyan
+Write-Host "  ArkOS — Windows Setup                  " -ForegroundColor Cyan
 Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -131,7 +131,7 @@ foreach ($lnkPath in $shortcutTargets) {
     $sc.TargetPath = $targetExe
     $sc.Arguments = "`"$desktopScript`""
     $sc.WorkingDirectory = $AppDir
-    $sc.Description = "ArkOS — Native Desktop AI Creative Studio"
+    $sc.Description = "ArkOS — Native Desktop AI Operating System"
     if (Test-Path $iconPath) {
         $sc.IconLocation = "$iconPath,0"
     }

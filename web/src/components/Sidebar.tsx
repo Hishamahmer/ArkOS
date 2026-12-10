@@ -6,11 +6,13 @@ import {
   CalendarClock,
   Command,
   Compass,
+  Crown,
   DownloadCloud,
   Folder,
   FolderPlus,
   GitBranch,
   HelpCircle,
+  Layers,
   MessageSquarePlus,
   MoreHorizontal,
   PenLine,
@@ -22,7 +24,7 @@ import {
   TrendingUp,
   Zap,
 } from "lucide-react";
-import type { ActivityJob, PageRoute, PetRecord, Project, Thread } from "../types";
+import type { ActivationSummary, ActivityJob, PageRoute, PetRecord, Project, ProStatusSummary, Thread } from "../types";
 
 interface SidebarProps {
   collapsed: boolean;
@@ -47,6 +49,8 @@ interface SidebarProps {
   pet: PetRecord | null;
   boringSidebar?: boolean;
   updateAvailableVersion?: string | null;
+  proStatus?: ProStatusSummary | null;
+  activation?: ActivationSummary | null;
   onOpenSettingsTab: (tab: string) => void;
 }
 
@@ -69,6 +73,8 @@ export function Sidebar({
   jobs,
   boringSidebar = false,
   updateAvailableVersion = null,
+  proStatus = null,
+  activation = null,
   onOpenSettingsTab,
 }: SidebarProps) {
   const [menuThreadId, setMenuThreadId] = useState<string | null>(null);
@@ -200,6 +206,16 @@ export function Sidebar({
         <button onClick={() => onNavigate("connectors")} className={navItemClass(route === "connectors")}>
           <Blocks className="size-4 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
           <span>Apps &amp; Models</span>
+        </button>
+
+        <button onClick={() => onNavigate("drops")} className={navItemClass(route === "drops")}>
+          <Layers className="size-4 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
+          <span className="flex-1 text-left">Drops &amp; Templates</span>
+          {proStatus && proStatus.counts.earlyAccess > 0 && (
+            <span className="rounded-md bg-[var(--secondary)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text)]">
+              {proStatus.isPro ? "PRO" : `${proStatus.counts.earlyAccess} NEW`}
+            </span>
+          )}
         </button>
 
         <button onClick={() => onNavigate("techniques")} className={navItemClass(route === "techniques")}>
@@ -346,7 +362,7 @@ export function Sidebar({
 
         <div className="flex items-center justify-between gap-2 rounded-lg px-1.5 py-1.5">
           <button
-            onClick={() => onOpenSettingsTab("general")}
+            onClick={() => onOpenSettingsTab("plan")}
             className="flex min-w-0 flex-1 items-center gap-2 text-left hover:opacity-85"
           >
             <img
@@ -355,8 +371,16 @@ export function Sidebar({
               className="size-7 shrink-0 rounded-lg border border-[var(--border)] bg-white object-cover"
             />
             <div className="min-w-0 leading-tight">
-              <div className="truncate text-[12px] font-semibold text-[var(--text)]">ArkOS</div>
-              <div className="truncate text-[10.5px] text-[var(--sidebar-muted)]">Desktop Studio · Local</div>
+              <div className="flex items-center gap-1.5 truncate text-[12px] font-semibold text-[var(--text)]">
+                <span>ArkOS</span>
+                <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-1 py-px text-[9px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  Beta
+                </span>
+                {proStatus?.isPro && <Crown className="size-3 text-amber-500 shrink-0" />}
+              </div>
+              <div className="truncate text-[10.5px] text-[var(--sidebar-muted)]">
+                {proStatus?.isPro ? "ArkOS Pro · Active" : activation?.email || "Community · Free"}
+              </div>
             </div>
           </button>
 

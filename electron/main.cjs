@@ -91,7 +91,7 @@ function createWindow() {
     height: 920,
     minWidth: 1020,
     minHeight: 660,
-    title: "ArkOS",
+    title: "ArkOS (Beta)",
     icon: fs.existsSync(ICON_PATH) ? ICON_PATH : undefined,
     backgroundColor: "#ffffff",
     frame: false,

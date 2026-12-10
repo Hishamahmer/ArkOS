@@ -406,6 +406,22 @@ export function initDatabase(): void {
       enabled INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL
     )`,
+    `CREATE TABLE IF NOT EXISTS installed_drops (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      category TEXT NOT NULL,
+      version TEXT NOT NULL DEFAULT '1.0.0',
+      source TEXT NOT NULL DEFAULT 'open-source',
+      skill_id TEXT,
+      flow_id TEXT,
+      composer_prompt TEXT NOT NULL DEFAULT '',
+      bundle_path TEXT NOT NULL DEFAULT '',
+      installed_at TEXT NOT NULL
+    )`,
+    `UPDATE projects SET title = 'ArkOS Demo' WHERE title = 'ArkOS Studio Demo'`,
+    `UPDATE threads SET title = 'Welcome to ArkOS' WHERE title = 'Welcome to ArkOS Studio'`,
+    `UPDATE brand_kits SET name = 'ArkOS' WHERE name = 'ArkOS Studio'`,
   ];
   for (const sql of safeMigrations) {
     try { db.exec(sql); } catch {}
@@ -513,8 +529,8 @@ function seedInitialData(): void {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
     ).run(
       defaultBrandId,
-      "ArkOS Studio",
-      "Creative AI production without boundaries",
+      "ArkOS",
+      "AI operating system without boundaries",
       "https://arkos.local",
       JSON.stringify([
         { name: "Cosmos Indigo", hex: "#2d1f6b", role: "primary" },
@@ -523,7 +539,7 @@ function seedInitialData(): void {
         { name: "Obsidian Ink", hex: "#141118", role: "background" },
         { name: "Cloud Paper", hex: "#f7f5fb", role: "surface" },
       ]),
-      JSON.stringify({ display: "Season Serif", body: "Optimo Plain / Inter", mono: "IBM Plex Mono" }),
+      JSON.stringify({ display: "Instrument Serif", body: "Inter", mono: "IBM Plex Mono" }),
       JSON.stringify([]),
       "Spring-pop headlines at 24fps, crisp 6-frame wipes, zero muddy crossfades.",
       "Nova Fox companion emblem in clay 3D aesthetic.",
@@ -544,7 +560,7 @@ function seedInitialData(): void {
 
     // Create sample files inside the isolated demo project
     const sampleFiles: Record<string, string> = {
-      "README.md": `# ArkOS Studio Demo\n\nWelcome to your isolated **ArkOS** workspace.\n\n- Edit scripts, code, and creative documents right in the Files panel\n- Open \`.vcanvas\`, \`.vvideo\`, \`.vdesign\`, and \`.vdaw\` studio files natively\n- Chain multi-step generations in **Flows**\n- Review cuts frame-by-frame in **Video Review**\n- Configure your AI provider keys in **Settings -> Connections** (stored strictly in \`.env\`)\n`,
+      "README.md": `# ArkOS Demo\n\nWelcome to your isolated **ArkOS** workspace.\n\n- Edit scripts, code, and creative documents right in the Files panel\n- Open \`.vcanvas\`, \`.vvideo\`, \`.vdesign\`, and \`.vdaw\` files natively\n- Chain multi-step generations in **Flows**\n- Review cuts frame-by-frame in **Video Review**\n- Configure your AI provider keys in **Settings -> Connections** (stored strictly in \`.env\`)\n`,
       "scripts/launch-hook.md": `# Launch Reel Script (9:16 · 24fps)\n\n## Beat 1 (0:00 - 0:03) — Scroll-Stop Hook\n"What if your entire video studio, timeline, canvas, and AI pipeline lived in one local workspace?"\n\n## Beat 2 (0:03 - 0:10) — Live Proof\nShow infinite canvas moodboard snapping into a 4-track timeline with live voiceover takes.\n\n## Beat 3 (0:10 - 0:15) — CTA\n"Built for speed. Ready for your custom workflows. Welcome to ArkOS."\n`,
       "scenes/demo.vvideo": JSON.stringify({
         version: 1,
@@ -625,13 +641,13 @@ function seedInitialData(): void {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
     ).run(
       projectId,
-      "ArkOS Studio Demo",
-      "arkos-studio-demo",
+      "ArkOS Demo",
+      "arkos-demo",
       workspaceRoot,
       "sparkles",
       "#c026d3",
       "claude-sonnet-4-6",
-      "Starter project showcasing ArkOS Studio: threaded AI chat, Files/Code/Diff, Live Preview, Infinite Canvas (.vcanvas), Timeline Video (.vvideo), Design Artboard (.vdesign), Music DAW (.vdaw), Voice Studio, Cast, Mini-Flows, and 66 Skills.",
+      "Starter project showcasing ArkOS: threaded AI chat, Files/Code/Diff, Live Preview, Infinite Canvas (.vcanvas), Timeline Video (.vvideo), Design Artboard (.vdesign), Music DAW (.vdaw), Voice, Cast, Mini-Flows, and 66 Skills.",
       defaultBrandId,
       JSON.stringify([
         { name: "List workspace files", command: "dir" },
@@ -649,13 +665,13 @@ function seedInitialData(): void {
     ).run(
       threadId,
       projectId,
-      "Welcome to ArkOS Studio",
+      "Welcome to ArkOS",
       "claude-sonnet-4-6",
       "auto",
       "full-access",
       "medium",
       now,
-      "Your ArkOS desktop studio workspace is ready.",
+      "Your ArkOS workspace is ready.",
       now,
       now
     );
@@ -667,7 +683,7 @@ function seedInitialData(): void {
       uuid(),
       threadId,
       "turn-init",
-      `Welcome to **ArkOS** — your local-first AI creative desktop studio.\n\nEverything is live and ready to explore:\n- **Right Dock (16 surfaces):** Open **Files**, **Canvas (.vcanvas)**, **Voice Studio**, **Cast**, **Flows**, **Diff**, **Live Preview**, **Assets**, **Plan**, **Lineage**, or **Side Chat** from the top bar.\n- **Native Studio Editors:** Click \`scenes/demo.vvideo\`, \`scenes/poster.vdesign\`, or \`scenes/theme-beat.vdaw\` in **Files** to edit timelines, designs, and beats directly.\n- **Connect Any AI Subscription or API:** Open **Apps & Models → MCP & CLI** to use your local Claude Code, Codex, Gemini, and Ollama CLIs, or drop API keys into **Settings → Connections**.\n\nTry typing a prompt below, using \`@\` to mention files or cast members, \`$\` to invoke any of the **66 bundled skills**, or clicking the **Clip Review** card below:`,
+      `Welcome to **ArkOS** — your local-first desktop AI operating system.\n\nEverything is live and ready to explore:\n- **Right Dock (16 surfaces):** Open **Files**, **Canvas (.vcanvas)**, **Voice**, **Cast**, **Flows**, **Diff**, **Live Preview**, **Assets**, **Plan**, **Lineage**, or **Side Chat** from the top bar.\n- **Native Editors:** Click \`scenes/demo.vvideo\`, \`scenes/poster.vdesign\`, or \`scenes/theme-beat.vdaw\` in **Files** to edit timelines, designs, and beats directly.\n- **Connect Any AI Subscription or API:** Open **Apps & Models → MCP & CLI** to use your local Claude Code, Codex, Gemini, and Ollama CLIs, or drop API keys into **Settings → Connections**.\n\nTry typing a prompt below, using \`@\` to mention files or cast members, \`$\` to invoke any of the **66 bundled skills**, or clicking the **Clip Review** card below:`,
       "Verified isolated SQLite store, seeded 66 creative skills, 9 OKLCH themes, sample .vvideo/.vdesign/.vdaw/.vcanvas documents, and default Brand Kit.",
       JSON.stringify([
         { id: "tc-1", name: "workspace.init", status: "completed", summary: "Mounted isolated workspace arkos-studio-demo (6 files)" },
@@ -697,7 +713,7 @@ function seedInitialData(): void {
       "plan-starter-1",
       threadId,
       "Phase 1 → Phase 2 Production Pipeline",
-      "1. Explore ArkOS studio surfaces (Chat, Files, Canvas, Video, Design, DAW, Voice, Cast, Flows)\n2. Connect your CLI subscriptions or API keys in **Apps & Models**\n3. Plug your custom workflows & templates into **Flows** and **Skills**",
+      "1. Explore ArkOS surfaces (Chat, Files, Canvas, Video, Design, DAW, Voice, Cast, Flows)\n2. Connect your CLI subscriptions or API keys in **Apps & Models**\n3. Plug your custom workflows & templates into **Flows** and **Skills**",
       JSON.stringify([
         { id: "s1", label: "Explore 9 themes & studio panels", done: true },
         { id: "s2", label: "Connect preferred LLM / Media providers in .env", done: false },

@@ -224,7 +224,7 @@ studioRouter.post("/voice/productions/:id/generate-take", async (req, res) => {
   const row = db.prepare(`SELECT * FROM voice_productions WHERE id = ?`).get(req.params.id) as SqlRow | undefined;
   if (!row) return res.status(404).json({ error: "Voice production not found" });
   const script = JSON.parse(String(row.script_json || "[]")) as Array<{ text: string }>;
-  const fullText = String(req.body?.text || script.map((s) => s.text).join(" ") || "ArkOS studio narration take.");
+  const fullText = String(req.body?.text || script.map((s) => s.text).join(" ") || "ArkOS narration take.");
   const stylePreset = String(req.body?.style_preset || row.style_preset || "clean");
   const voiceId = String(req.body?.voice_id || row.voice_id || "aria-studio");
 

@@ -1,0 +1,40 @@
+name = "arkos-drops-vault"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Create your free Cloudflare KV namespace once:
+#   npx wrangler kv namespace create USERS_KV
+# Then paste the returned id below:
+# [[kv_namespaces]]
+# binding = "USERS_KV"
+# id = "PASTE_YOUR_KV_ID_HERE"
+
+[vars]
+# 1. Your PRIVATE GitHub repository holding new templates, skills & styles
+DROPS_REPO = "Hishamahmer/ArkOS-Pro-Drops"
+DROPS_BRANCH = "main"
+
+# 2. Choose "polar" (Polar.sh) or "lemonsqueezy" (Lemon Squeezy)
+BILLING_PROVIDER = "polar"
+POLAR_ORG_ID = ""
+
+# 3. Days before every new Pro drop unlocks free for open-source users
+FREE_DELAY_DAYS = "30"
+
+# 4. Public ArkOS Pro ($29/month) checkout link
+CHECKOUT_URL = "https://polar.sh"
+
+# 5. Verified sender email in Resend (for automatic free Community license emails)
+EMAIL_FROM = "ArkOS <hello@yourdomain.com>"
+RESEND_AUDIENCE_ID = ""
+
+# IMPORTANT: Store ALL secrets encrypted in Cloudflare (NEVER commit secrets here!):
+#   npx wrangler secret put LICENSE_SIGNING_SECRET
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put GITHUB_TOKEN
+#   npx wrangler secret put ADMIN_API_KEY
+# Optional (for 1-click "Continue with Google / Gmail" login):
+#   npx wrangler secret put GOOGLE_CLIENT_ID
+#   npx wrangler secret put GOOGLE_CLIENT_SECRET
+# Optional (to auto-forward new signups into n8n / Beehiiv / Loops / ConvertKit):
+#   npx wrangler secret put MARKETING_WEBHOOK_URL

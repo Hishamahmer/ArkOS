@@ -1,0 +1,19 @@
+{
+  "drops": [
+    {
+      "id": "drop-viral-ugc-hook-engine-v2",
+      "title": "Viral UGC Ad Hook Engine v2",
+      "kind": "workflow",
+      "category": "Short-Form Video",
+      "tagline": "Multi-shot 9:16 UGC ad pipeline with auto-cut pacing, 24fps kinetic captions & -16 LUFS mastering.",
+      "description": "Turn a single product URL or brief into 3 scroll-stopping vertical ad hooks with proven rhythm templates, safe-zone overlays, and automated audio leveling.",
+      "publishedAt": "2026-12-08T00:00:00Z",
+      "version": "2.1.0",
+      "trending": true,
+      "previewImage": "/showcase/claude-56-editors/poster.jpg",
+      "previewVideo": "/showcase/claude-56-editors/preview.mp4",
+      "tags": ["UGC Ads", "9:16 Reels", "24fps Captions", "Trending"],
+      "includedItems": ["3-hook script framework", "24fps pop-caption style spec", "4-step Mini-Flow pipeline", "Audio loudness checklist"]
+    }
+  ]
+}

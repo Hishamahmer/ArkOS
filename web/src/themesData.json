@@ -1,7 +1,7 @@
-{
+﻿{
   "voyager-chat": {
     "id": "voyager-chat",
-    "label": "Voyager Chat",
+    "label": "ArkOS Rose",
     "appearance": "light",
     "colors": {
       "canvas": "oklch(0.982446 0.010114 325.653)",
@@ -271,7 +271,7 @@
   },
   "ocean": {
     "id": "ocean",
-    "label": "Voyager Bold",
+    "label": "ArkOS Cobalt",
     "appearance": "light",
     "colors": {
       "canvas": "oklch(0.970757 0.013726 272.694)",

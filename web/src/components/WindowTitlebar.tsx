@@ -98,6 +98,9 @@ export function WindowTitlebar({
           <div className="ml-1.5 flex items-center gap-1.5">
             <img src="/arkos-logo.png" alt="ArkOS" className="size-5 rounded" />
             <span className="text-xs font-semibold tracking-tight">ArkOS</span>
+            <span className="rounded-md border border-[var(--border)] bg-[var(--secondary)] px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              Beta
+            </span>
           </div>
         )}
       </div>

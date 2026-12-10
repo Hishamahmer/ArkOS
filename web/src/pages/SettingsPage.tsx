@@ -3,11 +3,13 @@ import {
   Archive,
   CheckCircle2,
   Cpu,
+  Crown,
   DownloadCloud,
   ExternalLink,
   FlaskConical,
   FolderKanban,
   GitBranch,
+  KeyRound,
   Keyboard,
   Lock,
   MessageSquare,
@@ -24,7 +26,7 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import type { PetRecord, Thread } from "../types";
+import type { ActivationSummary, PetRecord, ProStatusSummary, Thread } from "../types";
 import { BUILTIN_THEME_LIST, resolveThemeColors } from "../themes";
 import { api } from "../api";
 
@@ -42,7 +44,7 @@ const SETTINGS_SECTIONS = [
   { id: "source-control", label: "Source Control", Icon: GitBranch },
   { id: "phone", label: "Phone Remote", Icon: Smartphone },
   { id: "pets", label: "Studio Spark", Icon: Sparkles },
-  { id: "plan", label: "Budgets & Limits", Icon: CheckCircle2 },
+  { id: "plan", label: "Plan & Pro Drops", Icon: Crown },
   { id: "privacy", label: "Privacy", Icon: Lock },
   { id: "archived", label: "Archived Chats", Icon: Archive },
   { id: "labs", label: "Labs", Icon: FlaskConical },
@@ -60,6 +62,9 @@ export function SettingsPage({
   onOpenSkills,
   onReloadThreads,
   onReloadPet,
+  onReloadProStatus,
+  activation,
+  onLockArkOS,
   onNotify,
 }: {
   initialSection?: string;
@@ -70,6 +75,9 @@ export function SettingsPage({
   onOpenSkills: () => void;
   onReloadThreads: () => void;
   onReloadPet: () => void;
+  onReloadProStatus?: () => Promise<void>;
+  activation?: ActivationSummary | null;
+  onLockArkOS?: () => Promise<void>;
   onNotify: (msg: string) => void;
 }) {
   const [section, setSection] = useState(initialSection);
@@ -97,6 +105,25 @@ export function SettingsPage({
   const [applyingUpdate, setApplyingUpdate] = useState(false);
   const [restartReady, setRestartReady] = useState<string | null>(null);
   const [updateRepoInput, setUpdateRepoInput] = useState("Hishamahmer/ArkOS");
+  const [proStatus, setProStatus] = useState<ProStatusSummary | null>(null);
+  const [proKeyDraft, setProKeyDraft] = useState("");
+  const [proBusy, setProBusy] = useState(false);
+  const [proErr, setProErr] = useState<string | null>(null);
+  const [vaultUrlDraft, setVaultUrlDraft] = useState("");
+  const [checkoutUrlDraft, setCheckoutUrlDraft] = useState("https://polar.sh");
+  const [billingProviderDraft, setBillingProviderDraft] = useState<"polar" | "lemonsqueezy">("polar");
+  const [polarOrgDraft, setPolarOrgDraft] = useState("");
+
+  const loadProSection = async () => {
+    try {
+      const res = await api.get<ProStatusSummary>("/api/pro/status");
+      setProStatus(res);
+      setVaultUrlDraft(res.config.vaultUrl || "");
+      setCheckoutUrlDraft(res.config.checkoutUrl || "https://polar.sh");
+      setBillingProviderDraft(res.config.billingProvider || "polar");
+      setPolarOrgDraft(res.config.polarOrganizationId || "");
+    } catch {}
+  };
 
   const runUpdateCheck = async () => {
     setCheckingUpdate(true);
@@ -118,6 +145,7 @@ export function SettingsPage({
     if (section === "diagnostics" || section === "troubleshooting") void api.get<Record<string, unknown>>("/api/diagnostics").then(setDiag);
     if (section === "pets") void api.get<typeof petsData>("/api/pets").then(setPetsData);
     if (section === "updates") void runUpdateCheck();
+    if (section === "plan") void loadProSection();
     if (section === "archived") {
       void api.get<{ threads: Thread[] }>("/api/threads?archived=1").then((r) => setArchived(r.threads.filter((t) => Boolean(t.archived_at))));
     }
@@ -297,9 +325,12 @@ export function SettingsPage({
                     <img src="/arkos-logo.png" alt="ArkOS" className="size-11 rounded-xl border bg-white object-contain p-1" />
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold">ArkOS Desktop</span>
+                        <span className="text-sm font-semibold">ArkOS</span>
+                        <span className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                          Public Beta
+                        </span>
                         <span className="rounded-md bg-[var(--secondary)] px-2 py-0.5 font-mono-code text-[11px]">
-                          v{updateInfo?.currentVersion || "1.0.0"}
+                          v{updateInfo?.currentVersion || "1.1.0-beta.1"}
                         </span>
                         {updateInfo?.hasUpdate ? (
                           <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
@@ -725,15 +756,184 @@ export function SettingsPage({
                 </>
               )}
               {section === "plan" && (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="space-y-1">
-                    <span>Render Time Limit (minutes)</span>
-                    <input type="number" value={Number(settings.creativeRenderMinutesLimit || 30)} onChange={(e) => void onPatchSettings({ creativeRenderMinutesLimit: Number(e.target.value) })} className="studio-input w-full" />
-                  </label>
-                  <label className="space-y-1">
-                    <span>Soft Media Spend Alert ($)</span>
-                    <input type="number" value={Number(settings.creativeGenerationCreditLimit || 50)} onChange={(e) => void onPatchSettings({ creativeGenerationCreditLimit: Number(e.target.value) })} className="studio-input w-full" />
-                  </label>
+                <div className="space-y-5">
+                  <p className="text-[var(--text-muted)]">
+                    ArkOS is free and open source. <strong>ArkOS Pro ({proStatus?.priceLabel || "$29/month"})</strong> gives instant Day-1 access to every new template, skill, and trending style drop instead of waiting 30 days.
+                  </p>
+
+                  {/* Current Tier & License Activation */}
+                  <div className="rounded-xl border bg-[var(--surface-raised)] p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <Crown className="size-4 text-[var(--text)]" />
+                        <div>
+                          <div className="font-semibold text-[13.5px]">
+                            {proStatus?.isPro ? "ArkOS Pro — Active" : "ArkOS Community (Free License)"}
+                          </div>
+                          <div className="text-[11px] text-[var(--text-muted)]">
+                            {proStatus?.isPro
+                              ? `${proStatus.license.customerName || activation?.email || "Member"} · Key ${proStatus.license.maskedKey}${proStatus.license.expiresAt ? ` · Renews ${new Date(proStatus.license.expiresAt).toLocaleDateString()}` : ""}`
+                              : `${activation?.email ? `Activated for ${activation.email} · ` : ""}${activation?.maskedKey ? `Key ${activation.maskedKey} · ` : ""}Every drop unlocks free 30 days after release.`}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {onLockArkOS && (
+                          <button
+                            onClick={() => void onLockArkOS()}
+                            className="studio-btn studio-btn-outline !py-1"
+                          >
+                            <Lock className="size-3" /> Sign Out &amp; Lock
+                          </button>
+                        )}
+                        {proStatus?.isPro ? (
+                          <button
+                            onClick={async () => {
+                              await api.post("/api/pro/deactivate", {});
+                              await loadProSection();
+                              if (onReloadProStatus) await onReloadProStatus();
+                              onNotify("Deactivated ArkOS Pro license on this PC");
+                            }}
+                            className="studio-btn studio-btn-outline !py-1"
+                          >
+                            Deactivate Key
+                          </button>
+                        ) : (
+                          <a
+                            href={checkoutUrlDraft || "https://polar.sh"}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="studio-btn studio-btn-primary !py-1.5"
+                          >
+                            Subscribe · {proStatus?.priceLabel || "$29/month"} <ExternalLink className="size-3" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    {!proStatus?.isPro && (
+                      <div className="space-y-2 border-t pt-3">
+                        <div className="font-medium">Activate ArkOS Pro License Key</div>
+                        <div className="flex gap-2">
+                          <input
+                            value={proKeyDraft}
+                            onChange={(e) => setProKeyDraft(e.target.value)}
+                            placeholder="Paste your Polar.sh or Lemon Squeezy license key..."
+                            className="studio-input flex-1 font-mono-code"
+                          />
+                          <button
+                            disabled={proBusy || !proKeyDraft.trim()}
+                            onClick={async () => {
+                              setProBusy(true);
+                              setProErr(null);
+                              try {
+                                const res = await api.post<{ message: string }>("/api/pro/activate", { licenseKey: proKeyDraft.trim() });
+                                setProKeyDraft("");
+                                await loadProSection();
+                                if (onReloadProStatus) await onReloadProStatus();
+                                onNotify(res.message);
+                              } catch (err) {
+                                setProErr(err instanceof Error ? err.message : "Activation failed");
+                              } finally {
+                                setProBusy(false);
+                              }
+                            }}
+                            className="studio-btn studio-btn-primary"
+                          >
+                            <KeyRound className="size-3.5" /> {proBusy ? "Verifying…" : "Activate"}
+                          </button>
+                        </div>
+                        {proErr && <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-amber-900">{proErr}</div>}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Creator Vault & Billing Configuration */}
+                  <div className="rounded-xl border bg-[var(--surface)] p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="font-semibold">Drops Vault &amp; Billing Endpoint</div>
+                        <div className="text-[11px] text-[var(--text-muted)]">
+                          Connect your Cloudflare Worker Vault (serving your private <code>ArkOS-Pro-Drops</code> repo) and Polar.sh or Lemon Squeezy checkout URL.
+                        </div>
+                      </div>
+                      <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-medium ${proStatus?.vaultConnected ? "bg-emerald-50 text-emerald-700" : "bg-zinc-100 text-zinc-600"}`}>
+                        {proStatus?.vaultConnected ? "Vault Live" : "Starter Catalog"}
+                      </span>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="space-y-1">
+                        <span className="text-[var(--text-muted)]">Cloudflare Vault Worker URL</span>
+                        <input
+                          value={vaultUrlDraft}
+                          onChange={(e) => setVaultUrlDraft(e.target.value)}
+                          placeholder="https://arkos-vault.your-subdomain.workers.dev"
+                          className="studio-input w-full font-mono-code"
+                        />
+                      </label>
+                      <label className="space-y-1">
+                        <span className="text-[var(--text-muted)]">ArkOS Pro ($29/mo) Checkout URL</span>
+                        <input
+                          value={checkoutUrlDraft}
+                          onChange={(e) => setCheckoutUrlDraft(e.target.value)}
+                          placeholder="https://buy.polar.sh/..."
+                          className="studio-input w-full font-mono-code"
+                        />
+                      </label>
+                      <label className="space-y-1">
+                        <span className="text-[var(--text-muted)]">Billing Provider</span>
+                        <select
+                          value={billingProviderDraft}
+                          onChange={(e) => setBillingProviderDraft(e.target.value as "polar" | "lemonsqueezy")}
+                          className="studio-input w-full"
+                        >
+                          <option value="polar">Polar.sh (Open-Source MoR)</option>
+                          <option value="lemonsqueezy">Lemon Squeezy (MoR)</option>
+                        </select>
+                      </label>
+                      <label className="space-y-1">
+                        <span className="text-[var(--text-muted)]">Polar Organization ID (optional for direct verify)</span>
+                        <input
+                          value={polarOrgDraft}
+                          onChange={(e) => setPolarOrgDraft(e.target.value)}
+                          placeholder="org_..."
+                          className="studio-input w-full font-mono-code"
+                        />
+                      </label>
+                    </div>
+
+                    <div className="flex justify-end">
+                      <button
+                        onClick={async () => {
+                          await api.patch("/api/pro/config", {
+                            vaultUrl: vaultUrlDraft,
+                            checkoutUrl: checkoutUrlDraft,
+                            billingProvider: billingProviderDraft,
+                            polarOrganizationId: polarOrgDraft,
+                          });
+                          await loadProSection();
+                          if (onReloadProStatus) await onReloadProStatus();
+                          onNotify("Saved Drops Vault & Billing configuration");
+                        }}
+                        className="studio-btn studio-btn-outline"
+                      >
+                        Save Vault Config
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Soft Render & Media Spend Budgets */}
+                  <div className="grid gap-3 sm:grid-cols-2 border-t pt-4">
+                    <label className="space-y-1">
+                      <span>Render Time Limit (minutes)</span>
+                      <input type="number" value={Number(settings.creativeRenderMinutesLimit || 30)} onChange={(e) => void onPatchSettings({ creativeRenderMinutesLimit: Number(e.target.value) })} className="studio-input w-full" />
+                    </label>
+                    <label className="space-y-1">
+                      <span>Soft Media Spend Alert ($)</span>
+                      <input type="number" value={Number(settings.creativeGenerationCreditLimit || 50)} onChange={(e) => void onPatchSettings({ creativeGenerationCreditLimit: Number(e.target.value) })} className="studio-input w-full" />
+                    </label>
+                  </div>
                 </div>
               )}
               {section === "projects" && <p className="text-[var(--text-muted)]">Default workspace root: <code className="font-mono-code">.arkos-data/workspaces</code>. Manage individual project briefs and Brand Kits on the Projects page.</p>}

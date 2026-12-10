@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Sparkles, X } from "lucide-react";
 import type {
+  ActivationSummary,
   ActivityJob,
   AppConnectorItem,
   BrandKit,
@@ -19,6 +20,7 @@ import type {
   Project,
   PromptStash,
   ProposedPlan,
+  ProStatusSummary,
   ProviderItem,
   RightPanelTab,
   RightSurfaceKind,
@@ -31,6 +33,7 @@ import type {
 import { api, createArkWebSocket } from "./api";
 import { applyThemeToDocument } from "./themes";
 import { WindowTitlebar } from "./components/WindowTitlebar";
+import { ActivationGate } from "./components/ActivationGate";
 import { Sidebar } from "./components/Sidebar";
 import { HomeAndChatView } from "./components/HomeAndChatView";
 import { RightPanelDock } from "./components/RightPanelDock";
@@ -38,6 +41,7 @@ import { TerminalDrawer } from "./components/TerminalDrawer";
 import { CommandPalette, ShortcutsModal } from "./components/CommandPalette";
 import { ThemeEditorModal } from "./components/ThemeEditorModal";
 import { AppsAndModelsPage } from "./pages/AppsAndModelsPage";
+import { DropsPage } from "./pages/DropsPage";
 import { UsageAnalyticsPage } from "./pages/UsageAnalyticsPage";
 import { MobileRemoteView } from "./components/MobileRemoteView";
 import {
@@ -82,6 +86,9 @@ export function App() {
   const [stashes, setStashes] = useState<PromptStash[]>([]);
   const [queuedPrompt, setQueuedPrompt] = useState<string | null>(null);
   const [updateAvailableVersion, setUpdateAvailableVersion] = useState<string | null>(null);
+  const [proStatus, setProStatus] = useState<ProStatusSummary | null>(null);
+  const [activation, setActivation] = useState<ActivationSummary | null>(null);
+  const [activationLoaded, setActivationLoaded] = useState(false);
   const [mobileMode, setMobileMode] = useState(() => new URLSearchParams(window.location.search).get("mobile") === "1");
   const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
   const [streamingText, setStreamingText] = useState("");
@@ -239,6 +246,24 @@ export function App() {
     } catch {}
   }, []);
 
+  const loadProStatus = useCallback(async () => {
+    try {
+      const res = await api.get<ProStatusSummary>("/api/pro/status");
+      setProStatus(res);
+    } catch {}
+  }, []);
+
+  const loadActivation = useCallback(async () => {
+    try {
+      const res = await api.get<ActivationSummary>("/api/activation/status");
+      setActivation(res);
+    } catch {
+      setActivation(null);
+    } finally {
+      setActivationLoaded(true);
+    }
+  }, []);
+
   const loadProjectContext = useCallback(async (pid: string | null) => {
     if (!pid) return;
     const [fRes, cRes, dRes] = await Promise.all([
@@ -261,6 +286,11 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    void loadActivation();
+  }, [loadActivation]);
+
+  useEffect(() => {
+    if (!activation?.activated) return;
     void Promise.all([
       loadSettings(),
       loadProjects(),
@@ -271,6 +301,7 @@ export function App() {
       loadActivity(),
       loadPet(),
       loadStashes(),
+      loadProStatus(),
     ]);
     const t = setTimeout(() => {
       void api
@@ -281,7 +312,7 @@ export function App() {
         .catch(() => {});
     }, 3000);
     return () => clearTimeout(t);
-  }, [loadSettings, loadProjects, loadThreads, loadCatalog, loadSkills, loadBrandKits, loadActivity, loadPet, loadStashes]);
+  }, [activation?.activated, loadSettings, loadProjects, loadThreads, loadCatalog, loadSkills, loadBrandKits, loadActivity, loadPet, loadStashes, loadProStatus]);
 
   useEffect(() => {
     void loadProjectContext(activeProjectId);
@@ -586,6 +617,59 @@ export function App() {
   const flatFiles = useMemo(() => flattenFilePaths(fileTree), [fileTree]);
   const runningJobs = jobs.filter((j) => j.status === "running");
 
+  if (!activationLoaded) {
+    return (
+      <div className="flex h-screen w-screen flex-col items-center justify-center bg-[var(--canvas)] text-xs text-[var(--text-muted)]">
+        <img src="/arkos-logo.png" alt="ArkOS" className="mb-3 size-10 rounded-xl border bg-white p-1" />
+        <span>Loading ArkOS…</span>
+      </div>
+    );
+  }
+
+  if (!activation?.activated) {
+    return (
+      <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[var(--canvas)] text-[var(--text)]">
+        <WindowTitlebar
+          sidebarCollapsed={true}
+          onToggleSidebar={() => {}}
+          canGoBack={false}
+          canGoForward={false}
+          onBack={() => {}}
+          onForward={() => {}}
+          onOpenPhone={() => {}}
+          onOpenActivity={() => {}}
+          onOpenSettings={() => {}}
+          onToggleRightPanel={() => {}}
+          runningJobsCount={0}
+        />
+        <ActivationGate
+          activation={
+            activation || {
+              activated: false,
+              tier: "none",
+              email: "",
+              name: "",
+              maskedKey: "",
+              marketingOptIn: true,
+              provider: "vault",
+              activatedAt: null,
+              expiresAt: null,
+              vaultConfigured: false,
+              vaultUrl: "",
+              checkoutUrl: "https://polar.sh",
+              googleAuthUrl: null,
+            }
+          }
+          onActivated={async (next) => {
+            setActivation(next);
+            notify(`Welcome to ArkOS${next.email ? ` (${next.email})` : ""}!`, "success");
+          }}
+          onRefreshActivation={loadActivation}
+        />
+      </div>
+    );
+  }
+
   if (mobileMode) {
     return (
       <MobileRemoteView
@@ -669,6 +753,8 @@ export function App() {
           pet={pet}
           boringSidebar={Boolean(settings.boringSidebar)}
           updateAvailableVersion={updateAvailableVersion}
+          proStatus={proStatus}
+          activation={activation}
           onOpenSettingsTab={(tab) => {
             setSettingsSection(tab);
             setRoute("settings");
@@ -790,6 +876,24 @@ export function App() {
                   />
                 )}
 
+                {route === "drops" && (
+                  <DropsPage
+                    activeProjectId={activeProjectId}
+                    proStatus={proStatus}
+                    onRefreshProStatus={loadProStatus}
+                    onReloadSkills={loadSkills}
+                    onUsePromptInChat={(prompt) => {
+                      setComposerValue(prompt);
+                      setRoute("home");
+                    }}
+                    onOpenPlanSettings={() => {
+                      setSettingsSection("plan");
+                      setRoute("settings");
+                    }}
+                    onNotify={notify}
+                  />
+                )}
+
                 {route === "projects" && (
                   <ProjectsPage
                     projects={projects}
@@ -875,6 +979,14 @@ export function App() {
                     onOpenSkills={() => setRoute("skills")}
                     onReloadThreads={() => void loadThreads()}
                     onReloadPet={() => void loadPet()}
+                    onReloadProStatus={async () => {
+                      await Promise.all([loadProStatus(), loadActivation()]);
+                    }}
+                    activation={activation}
+                    onLockArkOS={async () => {
+                      await api.post("/api/activation/deactivate", {});
+                      await loadActivation();
+                    }}
                     onNotify={(m) => notify(m, "success")}
                   />
                 )}
@@ -960,7 +1072,7 @@ export function App() {
         ))}
       </div>
 
-      {/* What's New Modal (with real extracted /whats-new/*.webp covers) */}
+      {/* What's New Modal (with ArkOS showcase covers) */}
       {whatsNewOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-[1px]" onClick={() => setWhatsNewOpen(false)}>
           <div className="max-h-[84vh] w-full max-w-3xl overflow-hidden rounded-2xl border bg-[var(--surface)] shadow-2xl flex flex-col" onClick={(e) => e.stopPropagation()}>
@@ -968,19 +1080,19 @@ export function App() {
               <div className="flex items-center gap-2.5">
                 <img src="/arkos-logo.png" alt="ArkOS" className="size-7 rounded-lg border bg-white object-contain" />
                 <div>
-                  <h3 className="text-base font-semibold">What&apos;s new in ArkOS Desktop</h3>
-                  <p className="text-xs text-[var(--text-muted)]">v1.0.0 · Isolated Native Windows Studio</p>
+                  <h3 className="text-base font-semibold">What&apos;s new in ArkOS (Beta)</h3>
+                  <p className="text-xs text-[var(--text-muted)]">v1.1.0-beta.1 · Public Beta Build</p>
                 </div>
               </div>
               <button onClick={() => setWhatsNewOpen(false)} className="studio-btn studio-btn-ghost !p-1.5"><X className="size-4" /></button>
             </div>
             <div className="grid gap-4 overflow-y-auto p-6 sm:grid-cols-2">
               {whatsNew.map((w) => (
-                <div key={w.id} className="overflow-hidden rounded-xl border bg-[var(--surface)]">
-                  <img src={w.cover} alt={w.title} className="h-36 w-full object-cover bg-[var(--surface-raised)]" />
-                  <div className="p-3.5 space-y-1">
+                <div key={w.id} className="flex gap-3.5 overflow-hidden rounded-xl border bg-[var(--surface)] p-3">
+                  <img src={w.cover} alt={w.title} className="w-20 aspect-[9/15] shrink-0 rounded-lg object-cover object-top bg-[#111113]" />
+                  <div className="min-w-0 flex-1 py-0.5 space-y-1">
                     <div className="text-[10.5px] font-medium text-[var(--text-muted)]">{w.date}</div>
-                    <div className="text-[13.5px] font-semibold">{w.title}</div>
+                    <div className="text-[13.5px] font-semibold leading-snug">{w.title}</div>
                     <p className="text-xs leading-relaxed text-[var(--text-muted)]">{w.summary}</p>
                   </div>
                 </div>
@@ -998,8 +1110,8 @@ export function App() {
               <div className="flex items-center gap-2.5">
                 <img src="/arkos-logo.png" alt="ArkOS" className="size-8 rounded-lg border bg-white object-contain" />
                 <div>
-                  <h3 className="text-base font-semibold">Welcome to ArkOS Desktop</h3>
-                  <p className="text-xs text-[var(--text-muted)]">Your isolated AI creative studio — ready for Phase 2 custom workflows.</p>
+                  <h3 className="text-base font-semibold">Welcome to ArkOS</h3>
+                  <p className="text-xs text-[var(--text-muted)]">Your local-first desktop AI operating system — ready for your custom workflows.</p>
                 </div>
               </div>
               <button onClick={() => setTourOpen(false)} className="studio-btn studio-btn-ghost !p-1.5"><X className="size-4" /></button>

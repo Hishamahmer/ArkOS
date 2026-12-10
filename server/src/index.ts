@@ -11,6 +11,8 @@ import { threadsRouter } from "./routes/threads.js";
 import { studioRouter } from "./routes/studio.js";
 import { platformRouter } from "./routes/platform.js";
 import { remoteAndOrchestratorRouter } from "./routes/remote.js";
+import { proRouter } from "./routes/pro.js";
+import { activationRouter, requireActivationMiddleware } from "./routes/activation.js";
 
 initDatabase();
 
@@ -23,12 +25,17 @@ app.get("/api/health", (_req, res) => {
   res.json({ ok: true, app: "ArkOS", port: PORT, isolated: true, ts: Date.now() });
 });
 
-// Mount API routes
+// Activation routes & server-side lock middleware (locks all core APIs until activated!)
+app.use("/api", activationRouter);
+app.use("/api", requireActivationMiddleware);
+
+// Mount core API routes
 app.use("/api", workspaceRouter);
 app.use("/api", threadsRouter);
 app.use("/api", studioRouter);
 app.use("/api", platformRouter);
 app.use("/api", remoteAndOrchestratorRouter);
+app.use("/api", proRouter);
 
 // Serve generated media, renders & uploads with range support
 app.use("/media", express.static(STORAGE_DIR));

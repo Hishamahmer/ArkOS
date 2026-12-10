@@ -25,9 +25,8 @@ release/
 *.log
 *.lnk
 
-# Legacy / OS junk
-web/public/arkvoyage-logo.png
-web/public/icons/tiles/voyager.svg
+# Legacy / third-party assets (never shipped; Vite serves clean web/public-arkos/ exclusively)
+web/public/
 .DS_Store
 Thumbs.db
 desktop.ini

@@ -10,6 +10,7 @@ export type PageRoute =
   | "library-voices"
   | "library-widgets"
   | "connectors"
+  | "drops"
   | "routines"
   | "skills"
   | "techniques"
@@ -477,6 +478,79 @@ export interface ToastItem {
   type: "info" | "success" | "warning" | "error";
   title: string;
   description?: string;
+}
+
+export interface DropCatalogItem {
+  id: string;
+  title: string;
+  kind: "template" | "skill" | "style" | "workflow";
+  category: string;
+  tagline: string;
+  description: string;
+  publishedAt: string;
+  freeUnlockAt: string;
+  daysUntilFree: number;
+  isFreeNow: boolean;
+  canInstallNow: boolean;
+  requiresPro: boolean;
+  installed: boolean;
+  installedAt: string | null;
+  version: string;
+  trending: boolean;
+  previewImage: string;
+  previewVideo?: string;
+  tags: string[];
+  includedItems: string[];
+  source: "vault" | "open-source";
+}
+
+export interface ProStatusSummary {
+  planName: string;
+  tier: "free" | "pro";
+  isPro: boolean;
+  priceMonthlyUsd: number;
+  priceLabel: string;
+  freeUnlockDelayDays: number;
+  license: {
+    active: boolean;
+    status: string;
+    provider: string;
+    maskedKey: string;
+    customerName: string;
+    customerEmail: string;
+    expiresAt: string | null;
+    activatedAt: string | null;
+    lastVerifiedAt: string | null;
+  };
+  config: {
+    vaultUrl: string;
+    checkoutUrl: string;
+    billingProvider: "polar" | "lemonsqueezy";
+    polarOrganizationId: string;
+  };
+  vaultConnected: boolean;
+  counts: {
+    total: number;
+    earlyAccess: number;
+    freeNow: number;
+    installed: number;
+  };
+}
+
+export interface ActivationSummary {
+  activated: boolean;
+  tier: "none" | "community" | "pro";
+  email: string;
+  name: string;
+  maskedKey: string;
+  marketingOptIn: boolean;
+  provider: string;
+  activatedAt: string | null;
+  expiresAt: string | null;
+  vaultConfigured: boolean;
+  vaultUrl: string;
+  checkoutUrl: string;
+  googleAuthUrl: string | null;
 }
 
 declare global {
