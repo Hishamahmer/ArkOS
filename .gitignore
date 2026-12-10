@@ -1,0 +1,33 @@
+# Dependencies & local runtimes
+node_modules/
+.desktop-venv/
+__pycache__/
+*.pyc
+
+# Build & packaging outputs (published via GitHub Releases, never committed)
+server/dist/
+web/dist/
+release/
+*.exe
+*.msi
+*.zip
+
+# Isolated user data, secrets & local state (NEVER commit)
+.env
+.env.local
+.env.*.local
+.arkos-data/
+.arkos-webview-data/
+.arkos-electron-data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.lnk
+
+# Legacy / OS junk
+web/public/arkvoyage-logo.png
+web/public/icons/tiles/voyager.svg
+.DS_Store
+Thumbs.db
+desktop.ini

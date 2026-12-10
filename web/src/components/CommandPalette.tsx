@@ -1,0 +1,163 @@
+import { useMemo, useState } from "react";
+import { Command, Palette, Search, Sparkles, Terminal, X, Keyboard } from "lucide-react";
+import type { PageRoute, RightSurfaceKind, SkillRecord, Thread } from "../types";
+import { BUILTIN_THEME_LIST } from "../themes";
+
+interface CommandPaletteProps {
+  open: boolean;
+  onClose: () => void;
+  threads: Thread[];
+  skills: SkillRecord[];
+  onNavigate: (r: PageRoute) => void;
+  onSelectThread: (id: string) => void;
+  onOpenPanel: (k: RightSurfaceKind) => void;
+  onNewChat: () => void;
+  onApplyTheme: (themeId: string) => void;
+  onOpenThemeEditor: () => void;
+  onToggleTerminal: () => void;
+  onInsertSkill: (skillName: string) => void;
+}
+
+export function CommandPalette({
+  open,
+  onClose,
+  threads,
+  skills,
+  onNavigate,
+  onSelectThread,
+  onOpenPanel,
+  onNewChat,
+  onApplyTheme,
+  onOpenThemeEditor,
+  onToggleTerminal,
+  onInsertSkill,
+}: CommandPaletteProps) {
+  const [query, setQuery] = useState("");
+
+  const items = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list: Array<{ id: string; group: string; label: string; hint?: string; run: () => void }> = [
+      { id: "new-chat", group: "Actions", label: "Start New Chat", hint: "Ctrl+N", run: () => onNewChat() },
+      { id: "theme-editor", group: "Actions", label: "Open Live Theme Editor", hint: "Ctrl+Shift+T", run: () => onOpenThemeEditor() },
+      { id: "toggle-term", group: "Actions", label: "Toggle Workspace Terminal", hint: "Ctrl+`", run: () => onToggleTerminal() },
+      { id: "p-files", group: "Studio Panels", label: "Open Files Explorer", run: () => onOpenPanel("files") },
+      { id: "p-canvas", group: "Studio Panels", label: "Open Infinite Canvas (.vcanvas)", run: () => onOpenPanel("canvas") },
+      { id: "p-flows", group: "Studio Panels", label: "Open Mini-Flows Pipeline Builder", run: () => onOpenPanel("flows") },
+      { id: "p-voice", group: "Studio Panels", label: "Open Voice Studio", run: () => onOpenPanel("voice") },
+      { id: "p-cast", group: "Studio Panels", label: "Open Project Cast", run: () => onOpenPanel("cast") },
+      { id: "p-preview", group: "Studio Panels", label: "Open Live Preview + Element Picker", run: () => onOpenPanel("preview") },
+      { id: "p-diff", group: "Studio Panels", label: "Open Git Changes / Diff", run: () => onOpenPanel("diff") },
+      { id: "p-assets", group: "Studio Panels", label: "Open Deliverables / Assets", run: () => onOpenPanel("assets") },
+      { id: "r-projects", group: "Pages", label: "Go to Projects", run: () => onNavigate("projects") },
+      { id: "r-explore", group: "Pages", label: "Go to Explore Inspirations", run: () => onNavigate("explore") },
+      { id: "r-connectors", group: "Pages", label: "Go to Connectors & Model Playground", run: () => onNavigate("connectors") },
+      { id: "r-brand", group: "Pages", label: "Go to Library -> Brand Kits", run: () => onNavigate("library-brand-kits") },
+      { id: "r-routines", group: "Pages", label: "Go to Routines (Scheduled Tasks)", run: () => onNavigate("routines") },
+      { id: "r-skills", group: "Pages", label: "Go to Skills Catalog (66)", run: () => onNavigate("skills") },
+      { id: "r-settings", group: "Pages", label: "Go to Settings", run: () => onNavigate("settings") },
+      ...BUILTIN_THEME_LIST.map((t) => ({
+        id: `theme-${t.id}`,
+        group: "Themes",
+        label: `Switch Theme -> ${t.label}`,
+        hint: t.id,
+        run: () => onApplyTheme(t.id),
+      })),
+      ...threads.slice(0, 12).map((t) => ({
+        id: `thr-${t.id}`,
+        group: "Chats",
+        label: t.title,
+        hint: t.model,
+        run: () => onSelectThread(t.id),
+      })),
+      ...skills.slice(0, 20).map((s) => ({
+        id: `sk-${s.id}`,
+        group: "Skills",
+        label: `$${s.name}`,
+        hint: s.category,
+        run: () => onInsertSkill(s.name),
+      })),
+    ];
+    if (!q) return list.slice(0, 24);
+    return list.filter((it) => it.label.toLowerCase().includes(q) || it.group.toLowerCase().includes(q) || (it.hint || "").toLowerCase().includes(q)).slice(0, 24);
+  }, [query, threads, skills, onNewChat, onOpenThemeEditor, onToggleTerminal, onOpenPanel, onNavigate, onApplyTheme, onSelectThread, onInsertSkill]);
+
+  if (!open) return null;
+
+  return (
+    <div onClick={onClose} className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 pt-20 backdrop-blur-xs">
+      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-xl overflow-hidden rounded-2xl border bg-[var(--surface-overlay)] shadow-2xl">
+        <div className="flex items-center gap-2 border-b px-4 py-3">
+          <Search className="size-4 text-[var(--accent)]" />
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search commands, pages, chats, 9 themes, or 66 skills…"
+            className="flex-1 bg-transparent text-sm text-[var(--text)] outline-none"
+          />
+          <button onClick={onClose} className="studio-btn studio-btn-ghost !p-1">
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <div className="max-h-96 overflow-y-auto p-2">
+          {items.map((it) => (
+            <button
+              key={it.id}
+              onClick={() => {
+                it.run();
+                onClose();
+              }}
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs hover:bg-[var(--sidebar-row-hover)]"
+            >
+              <div className="flex items-center gap-2.5">
+                {it.group === "Themes" ? (
+                  <Palette className="size-3.5 text-[var(--accent)]" />
+                ) : it.group === "Actions" ? (
+                  <Command className="size-3.5 text-[var(--accent)]" />
+                ) : it.group === "Studio Panels" ? (
+                  <Terminal className="size-3.5 text-sky-400" />
+                ) : (
+                  <Sparkles className="size-3.5 text-[var(--text-muted)]" />
+                )}
+                <span className="font-medium">{it.label}</span>
+                <span className="rounded bg-[var(--secondary)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">{it.group}</span>
+              </div>
+              {it.hint && <span className="font-mono-code text-[11px] text-[var(--text-muted)]">{it.hint}</span>}
+            </button>
+          ))}
+          {items.length === 0 && <div className="py-10 text-center text-xs text-[var(--text-muted)]">No matching commands.</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ShortcutsModal({ open, onClose, keybindings }: { open: boolean; onClose: () => void; keybindings: Array<{ command: string; keys: string; category: string; label: string }> }) {
+  if (!open) return null;
+  return (
+    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
+      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-lg overflow-hidden rounded-2xl border bg-[var(--surface-overlay)] shadow-2xl">
+        <div className="flex items-center justify-between border-b px-4 py-3">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <Keyboard className="size-4 text-[var(--accent)]" /> Keyboard Shortcuts
+          </div>
+          <button onClick={onClose} className="studio-btn studio-btn-ghost !p-1">
+            <X className="size-4" />
+          </button>
+        </div>
+        <div className="max-h-[65vh] overflow-y-auto p-3 space-y-1.5">
+          {keybindings.map((kb) => (
+            <div key={kb.command} className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs hover:bg-[var(--sidebar-row-hover)]">
+              <div>
+                <div className="font-medium">{kb.label}</div>
+                <div className="text-[10.5px] text-[var(--text-muted)]">{kb.category}</div>
+              </div>
+              <kbd className="rounded-md border bg-[var(--surface-raised)] px-2 py-0.5 font-mono-code text-[11px]">{kb.keys}</kbd>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,652 @@
+[
+  {
+    "id": "arkos-design",
+    "name": "ArkOS Design",
+    "description": "Create editable designs, presentations, and graphics.",
+    "categories": [
+      "Design",
+      "Motion"
+    ],
+    "example": "Create a launch presentation with bold typography.",
+    "skill": "make-static-graphic"
+  },
+  {
+    "id": "arkos-video",
+    "name": "ArkOS Video",
+    "description": "Edit footage, assemble videos, and add captions and sound.",
+    "categories": [
+      "Video"
+    ],
+    "example": "Turn my footage into a polished 30-second video in ArkOS Video."
+  },
+  {
+    "id": "arkos-daw",
+    "name": "ArkOS DAW",
+    "description": "Compose music, arrange tracks, and design sound.",
+    "categories": [
+      "Audio"
+    ],
+    "example": "Make a mellow instrumental loop for my video.",
+    "skill": "make-music"
+  },
+  {
+    "id": "resolve",
+    "desktop": true,
+    "name": "DaVinci Resolve",
+    "description": "Edit, grade, mix, and deliver video in Resolve.",
+    "categories": [
+      "Video",
+      "Audio"
+    ],
+    "example": "Assemble and color grade my footage in DaVinci Resolve.",
+    "skill": "davinci-resolve",
+    "website": "https://www.blackmagicdesign.com/products/davinciresolve",
+    "downloadUrl": "https://www.blackmagicdesign.com/products/davinciresolve"
+  },
+  {
+    "id": "premiere",
+    "desktop": true,
+    "name": "Premiere Pro",
+    "description": "Assemble and edit footage in an editable Premiere project.",
+    "categories": [
+      "Video"
+    ],
+    "example": "Cut a short promo from my footage in Premiere Pro.",
+    "skill": "premiere-pro",
+    "website": "https://www.adobe.com/products/premiere.html"
+  },
+  {
+    "id": "after-effects",
+    "desktop": true,
+    "name": "After Effects",
+    "description": "Create animated typography, motion graphics, and compositions.",
+    "categories": [
+      "Motion",
+      "Video"
+    ],
+    "example": "Create an animated title sequence in After Effects.",
+    "skill": "after-effects",
+    "website": "https://www.adobe.com/products/aftereffects.html"
+  },
+  {
+    "id": "photoshop",
+    "desktop": true,
+    "name": "Photoshop",
+    "description": "Create and revise layered image documents.",
+    "categories": [
+      "Design"
+    ],
+    "example": "Create a layered campaign graphic in Photoshop.",
+    "skill": "photoshop",
+    "website": "https://www.adobe.com/products/photoshop.html"
+  },
+  {
+    "id": "illustrator",
+    "desktop": true,
+    "name": "Illustrator",
+    "description": "Create editable vector artwork, layouts, and illustrations.",
+    "categories": [
+      "Design"
+    ],
+    "example": "Draw a set of vector illustrations in Illustrator.",
+    "skill": "illustrator",
+    "website": "https://www.adobe.com/products/illustrator.html"
+  },
+  {
+    "id": "blender",
+    "desktop": true,
+    "name": "Blender",
+    "description": "Build, light, animate and render 3D scenes, including big sets and atmospheric looks.",
+    "categories": [
+      "3D",
+      "Motion",
+      "Gaming"
+    ],
+    "example": "Build and render a cinematic room scene in Blender.",
+    "skill": "blender",
+    "website": "https://www.blender.org",
+    "downloadUrl": "https://www.blender.org/download/"
+  },
+  {
+    "id": "godot",
+    "desktop": true,
+    "name": "Godot",
+    "description": "Build, playtest, and export editable 2D and 3D games.",
+    "categories": [
+      "Gaming",
+      "3D"
+    ],
+    "example": "Make a playable 2D platformer in Godot.",
+    "skill": "make-game",
+    "website": "https://godotengine.org"
+  },
+  {
+    "id": "unity",
+    "desktop": true,
+    "name": "Unity",
+    "description": "Build games and interactive experiences with Unity.",
+    "categories": [
+      "Gaming",
+      "3D"
+    ],
+    "example": "Create a small playable puzzle game in Unity.",
+    "skill": "unity-engine",
+    "website": "https://unity.com"
+  },
+  {
+    "id": "roblox-studio",
+    "desktop": true,
+    "name": "Roblox Studio",
+    "description": "Build Roblox experiences and make their assets, icons and trailers.",
+    "categories": [
+      "Gaming",
+      "3D"
+    ],
+    "example": "Add a lava obby to my Roblox place with generated textures and sound effects.",
+    "skill": "roblox-studio",
+    "website": "https://create.roblox.com"
+  },
+  {
+    "id": "threejs",
+    "name": "three.js",
+    "description": "Build 3D games and scenes that run in the browser.",
+    "categories": [
+      "Gaming",
+      "3D"
+    ],
+    "example": "Make a small 3D browser game with three.js that I can play in the preview.",
+    "skill": "make-game",
+    "website": "https://threejs.org"
+  },
+  {
+    "id": "phaser",
+    "name": "Phaser",
+    "description": "Build 2D games that run in the browser.",
+    "categories": [
+      "Gaming"
+    ],
+    "example": "Make a 2D platformer with Phaser that I can play in the browser.",
+    "skill": "make-game",
+    "website": "https://phaser.io"
+  },
+  {
+    "id": "pixijs",
+    "name": "PixiJS",
+    "description": "Build 2D rendering and interactive browser games.",
+    "categories": [
+      "Gaming"
+    ],
+    "example": "Make a game with PixiJS in this project folder.",
+    "skill": "make-game",
+    "website": "https://pixijs.com"
+  },
+  {
+    "id": "babylonjs",
+    "name": "Babylon.js",
+    "description": "Build 3D browser games with a full engine.",
+    "categories": [
+      "Gaming"
+    ],
+    "example": "Make a game with Babylon.js in this project folder.",
+    "skill": "make-game",
+    "website": "https://www.babylonjs.com"
+  },
+  {
+    "id": "playcanvas",
+    "name": "PlayCanvas",
+    "description": "Build 3D browser games with the standalone engine.",
+    "categories": [
+      "Gaming"
+    ],
+    "example": "Make a game with PlayCanvas in this project folder.",
+    "skill": "make-game",
+    "website": "https://playcanvas.com/products/engine"
+  },
+  {
+    "id": "kaplay",
+    "name": "KAPLAY",
+    "description": "Build small 2D browser games and game jams.",
+    "categories": [
+      "Gaming"
+    ],
+    "example": "Make a game with KAPLAY in this project folder.",
+    "skill": "make-game",
+    "website": "https://kaplayjs.com"
+  },
+  {
+    "id": "love",
+    "name": "LÖVE",
+    "description": "Build 2D games in Lua.",
+    "categories": [
+      "Gaming"
+    ],
+    "example": "Make a game with LÖVE in this project folder.",
+    "skill": "make-game",
+    "website": "https://love2d.org"
+  },
+  {
+    "id": "pygame",
+    "name": "Pygame",
+    "description": "Build 2D games in Python.",
+    "categories": [
+      "Gaming"
+    ],
+    "example": "Make a game with Pygame in this project folder.",
+    "skill": "make-game",
+    "website": "https://www.pygame.org"
+  },
+  {
+    "id": "bevy",
+    "name": "Bevy",
+    "description": "Build 2D and 3D games in Rust with ECS.",
+    "categories": [
+      "Gaming"
+    ],
+    "example": "Make a game with Bevy in this project folder.",
+    "skill": "make-game",
+    "website": "https://bevy.org"
+  },
+  {
+    "id": "defold",
+    "name": "Defold",
+    "description": "Build lightweight cross-platform games in Lua.",
+    "categories": [
+      "Gaming"
+    ],
+    "example": "Make a game with Defold in this project folder.",
+    "skill": "make-game",
+    "website": "https://defold.com"
+  },
+  {
+    "id": "gamemaker",
+    "name": "GameMaker",
+    "description": "Build 2D games in GML.",
+    "categories": [
+      "Gaming"
+    ],
+    "example": "Make a game with GameMaker in this project folder.",
+    "skill": "make-game",
+    "website": "https://gamemaker.io"
+  },
+  {
+    "id": "remotion",
+    "name": "Remotion",
+    "description": "Create editable videos and motion graphics with React.",
+    "categories": [
+      "Motion",
+      "Video"
+    ],
+    "example": "Make an animated product announcement with Remotion.",
+    "skill": "remotion",
+    "website": "https://www.remotion.dev"
+  },
+  {
+    "id": "hyperframes",
+    "name": "HyperFrames",
+    "description": "Animate typography and graphics with HTML and CSS.",
+    "categories": [
+      "Motion",
+      "Video"
+    ],
+    "example": "Animate a kinetic typography intro in HyperFrames.",
+    "skill": "hyperframes"
+  },
+  {
+    "id": "lightcraft",
+    "desktop": true,
+    "name": "LightCraft",
+    "description": "Batch-develop camera raw photos with exposure, color and lens adjustments.",
+    "categories": [
+      "Design"
+    ],
+    "example": "Adjust exposure across these DNG photos and export JPEGs.",
+    "skill": "lightcraft",
+    "website": "https://getartcraft.com/apps/lightcraft",
+    "downloadUrl": "https://github.com/storytold/lightcraft/releases/latest"
+  },
+  {
+    "id": "vectorcraft",
+    "desktop": true,
+    "name": "VectorCraft",
+    "description": "Open, edit and convert Illustrator, EPS and SVG artwork.",
+    "categories": [
+      "Design"
+    ],
+    "example": "Open this Illustrator logo and export SVG and PNG.",
+    "skill": "vectorcraft",
+    "website": "https://getartcraft.com/apps/vectorcraft",
+    "downloadUrl": "https://github.com/storytold/vectorcraft/releases/latest"
+  },
+  {
+    "id": "fframes",
+    "name": "fframes",
+    "description": "Render code-driven videos fast on the GPU with Rust and SVG.",
+    "categories": [
+      "Motion",
+      "Video"
+    ],
+    "example": "Make a 20-second product promo with fframes in this project folder.",
+    "skill": "fframes",
+    "website": "https://fframes.studio"
+  },
+  {
+    "id": "effectcraft",
+    "desktop": true,
+    "name": "EffectCraft",
+    "description": "Build editable motion compositions and export Lottie or transparent video.",
+    "categories": [
+      "Motion"
+    ],
+    "example": "Animate a logo and export Lottie and transparent WebM.",
+    "skill": "effectcraft",
+    "website": "https://getartcraft.com/apps/effectcraft",
+    "downloadUrl": "https://github.com/storytold/effectcraft/releases/latest"
+  },
+  {
+    "id": "photocraft",
+    "desktop": true,
+    "name": "PhotoCraft",
+    "description": "Edit layered PSD and photo files with adjustment layers, filters and type.",
+    "categories": [
+      "Design"
+    ],
+    "example": "Swap the headline and photo in this PSD template and export a PNG.",
+    "skill": "photocraft",
+    "website": "https://getartcraft.com/apps/photocraft",
+    "downloadUrl": "https://github.com/storytold/photocraft/releases/latest"
+  },
+  {
+    "id": "tesseract",
+    "name": "Tesseract",
+    "description": "Edit layered motion and footage projects that agents can script.",
+    "categories": [
+      "Motion",
+      "Video"
+    ],
+    "example": "Animate an editable lower third with Tesseract in this project folder.",
+    "skill": "mirage-tesseract",
+    "website": "https://mirage.app/tesseract"
+  },
+  {
+    "id": "manim",
+    "name": "Manim",
+    "description": "Animate technical explanations, equations, and diagrams.",
+    "categories": [
+      "Motion"
+    ],
+    "example": "Explain how a sine wave works with a Manim animation.",
+    "skill": "manim",
+    "website": "https://www.manim.community"
+  },
+  {
+    "id": "ffmpeg",
+    "name": "FFmpeg",
+    "description": "Cut, convert, combine, and process video and audio.",
+    "categories": [
+      "Video",
+      "Audio"
+    ],
+    "example": "Use FFmpeg to combine my clips and add a soundtrack.",
+    "skill": "make-ai-video",
+    "website": "https://ffmpeg.org"
+  },
+  {
+    "id": "moda",
+    "name": "Moda",
+    "description": "Create editable designs and presentations on a Moda canvas.",
+    "categories": [
+      "Design"
+    ],
+    "example": "Create an editable pitch deck in Moda.",
+    "website": "https://moda.app"
+  },
+  {
+    "id": "final-cut",
+    "desktop": true,
+    "name": "Final Cut Pro",
+    "description": "Edit footage and continue editable FCPXML timelines.",
+    "categories": [
+      "Video"
+    ],
+    "example": "Open an editable rough cut from my footage in Final Cut Pro.",
+    "website": "https://www.apple.com/final-cut-pro/"
+  },
+  {
+    "id": "capcut",
+    "desktop": true,
+    "name": "CapCut",
+    "description": "Edit social videos and style speech captions.",
+    "categories": [
+      "Video"
+    ],
+    "example": "Create a captioned vertical cut from my footage in CapCut.",
+    "skill": "capcut",
+    "website": "https://www.capcut.com/"
+  },
+  {
+    "id": "instagram-edits",
+    "desktop": true,
+    "name": "Instagram Edits",
+    "description": "Finish short-form videos and post them to Instagram from your Mac.",
+    "categories": [
+      "Video"
+    ],
+    "example": "Finish my vertical cut in Instagram Edits and post it as a reel.",
+    "skill": "instagram-edits",
+    "website": "https://edits.instagram.com/desktop/",
+    "downloadUrl": "https://edits.instagram.com/desktop/"
+  },
+  {
+    "id": "cavalry",
+    "desktop": true,
+    "name": "Cavalry",
+    "description": "Create procedural 2D animation and kinetic typography.",
+    "categories": [
+      "Motion"
+    ],
+    "example": "Animate an editable kinetic typography sequence in Cavalry.",
+    "website": "https://cavalry.scenegroup.co/"
+  },
+  {
+    "id": "motion",
+    "desktop": true,
+    "name": "Apple Motion",
+    "description": "Create motion graphics and reusable Final Cut templates.",
+    "categories": [
+      "Motion",
+      "Video"
+    ],
+    "example": "Create an editable lower-third template in Apple Motion.",
+    "website": "https://www.apple.com/final-cut-pro/motion/"
+  },
+  {
+    "id": "descript",
+    "desktop": true,
+    "name": "Descript",
+    "description": "Edit spoken recordings through transcripts and captions.",
+    "categories": [
+      "Video",
+      "Audio"
+    ],
+    "example": "Turn my interview into captioned social clips in Descript.",
+    "website": "https://www.descript.com/"
+  },
+  {
+    "id": "cinema-4d",
+    "desktop": true,
+    "name": "Cinema 4D",
+    "description": "Build editable 3D scenes and product animations.",
+    "categories": [
+      "3D",
+      "Motion"
+    ],
+    "example": "Create a short editable product animation in Cinema 4D.",
+    "website": "https://www.maxon.net/en/cinema-4d"
+  },
+  {
+    "id": "touchdesigner",
+    "desktop": true,
+    "name": "TouchDesigner",
+    "description": "Build generative and audio-reactive visual networks.",
+    "categories": [
+      "Motion",
+      "3D"
+    ],
+    "example": "Build an editable audio-reactive visual in TouchDesigner.",
+    "website": "https://derivative.ca/"
+  },
+  {
+    "id": "vegas",
+    "desktop": true,
+    "name": "VEGAS Pro",
+    "description": "Edit footage in Windows with scriptable timelines.",
+    "categories": [
+      "Video",
+      "Audio"
+    ],
+    "example": "Assemble an editable promo from my footage in VEGAS Pro.",
+    "website": "https://www.vegascreativesoftware.com/"
+  },
+  {
+    "id": "kdenlive",
+    "desktop": true,
+    "name": "Kdenlive",
+    "description": "Edit footage in an open-source MLT timeline.",
+    "categories": [
+      "Video"
+    ],
+    "example": "Assemble an editable rough cut from my clips in Kdenlive.",
+    "website": "https://kdenlive.org/"
+  },
+  {
+    "id": "shotcut",
+    "desktop": true,
+    "name": "Shotcut",
+    "description": "Edit footage and audio in editable MLT projects.",
+    "categories": [
+      "Video"
+    ],
+    "example": "Make an editable montage from my clips in Shotcut.",
+    "website": "https://shotcut.org/"
+  },
+  {
+    "id": "nuke",
+    "desktop": true,
+    "name": "Nuke",
+    "description": "Create node-based composites and visual effects.",
+    "categories": [
+      "Video",
+      "3D"
+    ],
+    "example": "Build an editable composite from my footage in Nuke.",
+    "website": "https://www.foundry.com/products/nuke"
+  },
+  {
+    "id": "natron",
+    "desktop": true,
+    "name": "Natron",
+    "description": "Create open-source node-based video composites.",
+    "categories": [
+      "Video"
+    ],
+    "example": "Build an editable title composite in Natron.",
+    "website": "https://natrongithub.github.io/"
+  },
+  {
+    "id": "comfyui",
+    "desktop": true,
+    "name": "ComfyUI",
+    "description": "Run and adapt node-based image and video workflows on your own GPU.",
+    "categories": [
+      "Design",
+      "Video"
+    ],
+    "example": "Run my ComfyUI workflow with a new prompt and bring the result into this project.",
+    "skill": "comfyui",
+    "website": "https://www.comfy.org/"
+  },
+  {
+    "id": "houdini",
+    "desktop": true,
+    "name": "Houdini",
+    "description": "Build procedural 3D scenes and visual effects.",
+    "categories": [
+      "3D",
+      "Motion"
+    ],
+    "example": "Build an editable procedural animation in Houdini.",
+    "website": "https://www.sidefx.com/products/houdini/"
+  },
+  {
+    "id": "unreal",
+    "desktop": true,
+    "name": "Unreal Engine",
+    "description": "Build interactive 3D projects and cinematic sequences.",
+    "categories": [
+      "3D",
+      "Gaming",
+      "Video"
+    ],
+    "example": "Create a short cinematic sequence in my Unreal Engine project.",
+    "skill": "unreal-engine",
+    "website": "https://www.unrealengine.com/"
+  },
+  {
+    "id": "obs",
+    "desktop": true,
+    "name": "OBS Studio",
+    "description": "Arrange recording scenes and capture video and audio.",
+    "categories": [
+      "Video",
+      "Audio"
+    ],
+    "example": "Set up a recording scene in OBS Studio.",
+    "website": "https://obsproject.com/"
+  },
+  {
+    "id": "avid",
+    "desktop": true,
+    "name": "Avid Media Composer",
+    "description": "Edit professional sequences and continue AAF handoffs.",
+    "categories": [
+      "Video",
+      "Audio"
+    ],
+    "example": "Open an editable AAF rough cut in Avid Media Composer.",
+    "website": "https://www.avid.com/media-composer"
+  },
+  {
+    "id": "reaper",
+    "desktop": true,
+    "name": "REAPER",
+    "description": "Arrange audio and execute editable ReaScript tasks.",
+    "categories": [
+      "Audio"
+    ],
+    "example": "Arrange my audio clips in an editable REAPER project.",
+    "website": "https://www.reaper.fm/"
+  },
+  {
+    "id": "ableton",
+    "desktop": true,
+    "name": "Ableton Live",
+    "description": "Read, edit, mix and bounce the Live Set you have open.",
+    "categories": [
+      "Audio"
+    ],
+    "example": "Add a bassline to my open Ableton set and bounce it.",
+    "skill": "ableton-live",
+    "website": "https://www.ableton.com/en/live/"
+  },
+  {
+    "id": "logic-pro",
+    "desktop": true,
+    "name": "Logic Pro",
+    "description": "Compose, record, and mix in editable Logic Pro projects.",
+    "categories": [
+      "Audio"
+    ],
+    "example": "Arrange and mix my audio tracks in a Logic Pro project.",
+    "website": "https://www.apple.com/logic-pro/"
+  }
+]

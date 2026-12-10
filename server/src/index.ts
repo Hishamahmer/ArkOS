@@ -1,0 +1,59 @@
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import express from "express";
+import cors from "cors";
+import { HOST, PORT, STORAGE_DIR, WEB_DIST_DIR } from "./config.js";
+import { initDatabase } from "./db.js";
+import { attachWebSocketServer, shutdownTerminals } from "./wsHub.js";
+import { workspaceRouter } from "./routes/workspace.js";
+import { threadsRouter } from "./routes/threads.js";
+import { studioRouter } from "./routes/studio.js";
+import { platformRouter } from "./routes/platform.js";
+import { remoteAndOrchestratorRouter } from "./routes/remote.js";
+
+initDatabase();
+
+const app = express();
+app.use(cors());
+app.use(express.json({ limit: "25mb" }));
+
+// Health check
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true, app: "ArkOS", port: PORT, isolated: true, ts: Date.now() });
+});
+
+// Mount API routes
+app.use("/api", workspaceRouter);
+app.use("/api", threadsRouter);
+app.use("/api", studioRouter);
+app.use("/api", platformRouter);
+app.use("/api", remoteAndOrchestratorRouter);
+
+// Serve generated media, renders & uploads with range support
+app.use("/media", express.static(STORAGE_DIR));
+
+// Serve built React frontend SPA in production
+if (fs.existsSync(WEB_DIST_DIR)) {
+  app.use(express.static(WEB_DIST_DIR));
+  app.get("/{*splat}", (req, res, next) => {
+    if (req.path.startsWith("/api") || req.path.startsWith("/media") || req.path.startsWith("/ws")) return next();
+    const indexHtml = path.join(WEB_DIST_DIR, "index.html");
+    if (fs.existsSync(indexHtml)) return res.sendFile(indexHtml);
+    next();
+  });
+}
+
+const server = http.createServer(app);
+attachWebSocketServer(server);
+
+server.listen(PORT, HOST, () => {
+  console.log(`[ArkOS] Isolated server listening on http://${HOST}:${PORT}`);
+});
+
+const shutdown = () => {
+  shutdownTerminals();
+  server.close(() => process.exit(0));
+};
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

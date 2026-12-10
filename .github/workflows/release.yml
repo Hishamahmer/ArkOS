@@ -1,0 +1,103 @@
+name: Build & Publish ArkOS Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build & publish (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    name: Build Windows Installer (.exe) & OTA Bundle
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout ArkOS
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck server and web
+        run: npm run typecheck
+
+      - name: Build server and desktop UI
+        run: npm run build
+
+      - name: Resolve release version
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $ver = $tag.TrimStart("v")
+          Write-Output "tag=$tag" >> $env:GITHUB_OUTPUT
+          Write-Output "version=$ver" >> $env:GITHUB_OUTPUT
+
+      - name: Sync package.json version with tag
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          $pkg.version = "${{ steps.meta.outputs.version }}"
+          $pkg | ConvertTo-Json -Depth 20 | Set-Content package.json -Encoding UTF8
+
+      - name: Build Windows NSIS Installer (.exe)
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Package Fast OTA Auto-Update Bundle (.zip) & SHA-256 Checksums
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $stage = Join-Path $env:RUNNER_TEMP "arkos-ota-$ver"
+          New-Item -ItemType Directory -Force -Path (Join-Path $stage "server") | Out-Null
+          New-Item -ItemType Directory -Force -Path (Join-Path $stage "web") | Out-Null
+
+          Copy-Item -Recurse -Force "server/dist" (Join-Path $stage "server/dist")
+          Copy-Item -Recurse -Force "web/dist" (Join-Path $stage "web/dist")
+          Copy-Item -Recurse -Force "desktop" (Join-Path $stage "desktop")
+          Copy-Item -Recurse -Force "electron" (Join-Path $stage "electron")
+          Copy-Item -Recurse -Force "build" (Join-Path $stage "build")
+          Copy-Item -Force "package.json" (Join-Path $stage "package.json")
+          Copy-Item -Force "package-lock.json" (Join-Path $stage "package-lock.json")
+          Copy-Item -Force ".env.example" (Join-Path $stage ".env.example")
+          Copy-Item -Force "Install-ArkOS.ps1" (Join-Path $stage "Install-ArkOS.ps1")
+
+          New-Item -ItemType Directory -Force -Path "release" | Out-Null
+          $otaZip = Join-Path "release" "ArkOS-OTA-Bundle-$ver.zip"
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $otaZip -Force
+
+          $hashes = @()
+          foreach ($f in (Get-ChildItem "release" -File | Where-Object { $_.Extension -in ".exe", ".zip" })) {
+            $h = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+            $hashes += "$h  $($f.Name)"
+          }
+          $hashes -join "`n" | Set-Content (Join-Path "release" "sha256.txt") -Encoding UTF8
+          Get-ChildItem "release" -File | Format-Table Name, Length
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ArkOS ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          files: |
+            release/ArkOS-Setup-*.exe
+            release/latest.yml
+            release/ArkOS-OTA-Bundle-*.zip
+            release/sha256.txt
+            Install-ArkOS.ps1

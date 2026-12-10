@@ -1,0 +1,447 @@
+import fs from "node:fs";
+import path from "node:path";
+import { db, getSetting } from "../db.js";
+import { broadcast } from "../wsHub.js";
+import {
+  detectCliRuntimes,
+  runClaudeCliTurn,
+  runCodexCliTurn,
+  runGeminiCliTurn,
+  runOllamaStreamingTurn,
+} from "./cliRuntime.js";
+
+export interface TurnContext {
+  threadId: string;
+  projectId: string;
+  workspaceRoot: string;
+  model: string;
+  provider: string;
+  effort: string;
+  runtimeMode?: string;
+  cliSessionId?: string | null;
+  prevCliProvider?: string | null;
+  userPrompt: string;
+  history: Array<{ role: string; content: string }>;
+  attachments: Array<{ name: string; path?: string; mime?: string }>;
+}
+
+export interface TurnResult {
+  content: string;
+  reasoning: string;
+  toolCalls: Array<{ id: string; name: string; status: string; summary: string }>;
+  widgets: Array<Record<string, unknown>>;
+  providerUsed: string;
+  cliSessionId?: string | null;
+  handoff?: { from: string; to: string; reason: string; at: string } | null;
+  inputTokens: number;
+  outputTokens: number;
+}
+
+function listWorkspaceSummary(workspaceRoot: string): string[] {
+  const out: string[] = [];
+  if (!fs.existsSync(workspaceRoot)) return out;
+  const walk = (dir: string, depth: number) => {
+    if (depth > 2 || out.length >= 40) return;
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (ent.name === "node_modules" || ent.name === ".git") continue;
+      const full = path.join(dir, ent.name);
+      const rel = path.relative(workspaceRoot, full).replace(/\\/g, "/");
+      out.push(ent.isDirectory() ? `${rel}/` : rel);
+      if (ent.isDirectory()) walk(full, depth + 1);
+    }
+  };
+  walk(workspaceRoot, 0);
+  return out;
+}
+
+function buildSystemPrompt(ctx: TurnContext): string {
+  const project = db.prepare(`SELECT title, brief, brand_kit_id FROM projects WHERE id = ?`).get(ctx.projectId) as
+    | { title: string; brief: string; brand_kit_id: string | null }
+    | undefined;
+  const brand = project?.brand_kit_id
+    ? (db.prepare(`SELECT name, tagline, colors_json, voice_tone FROM brand_kits WHERE id = ?`).get(project.brand_kit_id) as Record<string, string> | undefined)
+    : undefined;
+  const cast = db.prepare(`SELECT name, handle, role, prompt_traits FROM cast_members WHERE project_id = ?`).all(ctx.projectId) as Array<Record<string, string>>;
+  const files = listWorkspaceSummary(ctx.workspaceRoot);
+
+  return [
+    `You are running inside ArkOS Desktop Studio for project "${project?.title || "Workspace"}" (working directory: ${ctx.workspaceRoot}).`,
+    project?.brief ? `Project Brief: ${project.brief}` : "",
+    brand ? `Active Brand Kit: ${brand.name} — ${brand.tagline}. Voice tone: ${brand.voice_tone}. Colors: ${brand.colors_json}` : "",
+    cast.length ? `Project Cast: ${cast.map((c) => `@${c.handle} (${c.name}, ${c.role}): ${c.prompt_traits}`).join(" | ")}` : "",
+    files.length ? `Workspace files: ${files.join(", ")}` : "",
+    `Use your real tools, terminal, and connected MCP servers directly when the task requires inspecting files, running commands, or interacting with external services.`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+async function callAnthropicApi(systemPrompt: string, ctx: TurnContext, onDelta: (chunk: string) => void): Promise<TurnResult | null> {
+  const key = process.env.ANTHROPIC_API_KEY?.trim();
+  if (!key) return null;
+  const apiModel = ctx.model.includes("opus") ? "claude-opus-4-20250514" : "claude-sonnet-4-20250514";
+  const messages = [...ctx.history.slice(-16), { role: "user", content: ctx.userPrompt }].map((m) => ({
+    role: m.role === "assistant" ? "assistant" : "user",
+    content: m.content,
+  }));
+
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({ model: apiModel, max_tokens: 4096, system: systemPrompt, messages }),
+  });
+  if (!resp.ok) throw new Error(`Anthropic API HTTP ${resp.status}: ${await resp.text()}`);
+  const data = (await resp.json()) as {
+    content?: Array<{ type: string; text?: string }>;
+    usage?: { input_tokens?: number; output_tokens?: number };
+  };
+  const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text || "").join("");
+  onDelta(text);
+  return {
+    content: text,
+    reasoning: `Executed via Anthropic Messages API (${apiModel}) using isolated .env key.`,
+    toolCalls: [],
+    widgets: [],
+    providerUsed: "anthropic-api",
+    inputTokens: data.usage?.input_tokens ?? 0,
+    outputTokens: data.usage?.output_tokens ?? 0,
+  };
+}
+
+async function callOpenAICompatible(
+  endpoint: string,
+  apiKey: string,
+  modelName: string,
+  providerLabel: string,
+  systemPrompt: string,
+  ctx: TurnContext,
+  onDelta: (chunk: string) => void
+): Promise<TurnResult> {
+  const messages = [
+    { role: "system", content: systemPrompt },
+    ...ctx.history.slice(-16).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content })),
+    { role: "user", content: ctx.userPrompt },
+  ];
+
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+
+  const resp = await fetch(endpoint, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ model: modelName, messages, max_tokens: 4096 }),
+  });
+  if (!resp.ok) throw new Error(`${providerLabel} HTTP ${resp.status}: ${await resp.text()}`);
+  const data = (await resp.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
+  };
+  const text = data.choices?.[0]?.message?.content || "";
+  onDelta(text);
+  return {
+    content: text,
+    reasoning: `Executed live via ${providerLabel} (${modelName}).`,
+    toolCalls: [],
+    widgets: [],
+    providerUsed: providerLabel,
+    inputTokens: data.usage?.prompt_tokens ?? 0,
+    outputTokens: data.usage?.completion_tokens ?? 0,
+  };
+}
+
+async function callGeminiApi(systemPrompt: string, ctx: TurnContext, onDelta: (chunk: string) => void): Promise<TurnResult | null> {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  if (!key) return null;
+  const apiModel = ctx.model.includes("flash") ? "gemini-2.5-flash" : "gemini-2.5-pro";
+  const contents = [
+    ...ctx.history.slice(-12).map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
+    })),
+    { role: "user", parts: [{ text: ctx.userPrompt }] },
+  ];
+
+  const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${apiModel}:generateContent?key=${encodeURIComponent(key)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: systemPrompt }] },
+      contents,
+    }),
+  });
+  if (!resp.ok) throw new Error(`Gemini API HTTP ${resp.status}: ${await resp.text()}`);
+  const data = (await resp.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+  };
+  const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+  onDelta(text);
+  return {
+    content: text,
+    reasoning: `Executed live via Google Gemini API (${apiModel}).`,
+    toolCalls: [],
+    widgets: [],
+    providerUsed: "google-api",
+    inputTokens: data.usageMetadata?.promptTokenCount ?? 0,
+    outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
+  };
+}
+
+function isQuotaOrBillingLimit(text: string): boolean {
+  return /(can't use your claude subscription|payment is past due|rate limit|usage limit|quota exceeded|insufficient_quota|credit balance|429|limit reached|too many requests)/i.test(text);
+}
+
+export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise<TurnResult> {
+  const systemPrompt = buildSystemPrompt(ctx);
+  const onDelta = (chunk: string) => {
+    broadcast("thread.message.delta", { threadId: ctx.threadId, messageId, delta: chunk });
+  };
+  const onToolCall = (tool: { id: string; name: string; status: string; summary: string }) => {
+    broadcast("thread.tool.progress", { threadId: ctx.threadId, messageId, tool });
+  };
+
+  const runtimes = detectCliRuntimes(false);
+  const claudeCli = runtimes.find((r) => r.id === "claude");
+  const codexCli = runtimes.find((r) => r.id === "codex");
+  const geminiCli = runtimes.find((r) => r.id === "gemini");
+  const ollamaCli = runtimes.find((r) => r.id === "ollama");
+
+  const preferApi = getSetting<boolean>("preferApiOverCli", false);
+  const autoHandoffEnabled = getSetting<boolean>("autoHandoffEnabled", true);
+  const autoHandoffOrder = getSetting<string[]>("autoHandoffOrder", ["claude", "codex", "gemini", "ollama"]);
+  const m = (ctx.model || "").toLowerCase();
+
+  // Mid-chat provider switch check: only reuse cliSessionId if staying on the same CLI provider!
+  const targetFamily = m.includes("claude")
+    ? "claude-cli"
+    : m.startsWith("gpt") || m.includes("codex") || m.startsWith("o3") || m.startsWith("o4")
+      ? "codex-cli"
+      : m.includes("gemini")
+        ? "gemini-cli"
+        : m.startsWith("ollama") || m.startsWith("local:")
+          ? "ollama"
+          : "auto";
+  const sameProvider = !ctx.prevCliProvider || ctx.prevCliProvider === targetFamily;
+
+  const makeCliReq = (overridePrompt?: string) => ({
+    threadId: ctx.threadId,
+    projectId: ctx.projectId,
+    workspaceRoot: ctx.workspaceRoot,
+    model: ctx.model,
+    effort: ctx.effort || "medium",
+    runtimeMode: ctx.runtimeMode || "full-access",
+    systemPrompt,
+    userPrompt: overridePrompt || ctx.userPrompt,
+    history: ctx.history,
+    cliSessionId: sameProvider ? ctx.cliSessionId : null,
+    onDelta,
+    onToolCall,
+  });
+
+  const tryAutoHandoff = async (failedFrom: string, reason: string): Promise<TurnResult | null> => {
+    if (!autoHandoffEnabled) return null;
+    const candidates = autoHandoffOrder.filter((p) => !failedFrom.startsWith(p));
+    for (const next of candidates) {
+      try {
+        const handoffNotice = `\n\n> *[Auto-Handoff: ${failedFrom} hit limit (${reason.slice(0, 90)}) → continuing live on **${next.toUpperCase()}**]*\n\n`;
+        if (next === "codex" && codexCli?.installed && codexCli.authenticated) {
+          broadcast("thread.handoff", { threadId: ctx.threadId, from: failedFrom, to: "codex-cli", reason });
+          onDelta(handoffNotice);
+          const res = await runCodexCliTurn({ ...makeCliReq(), model: "", cliSessionId: null });
+          return {
+            ...res,
+            widgets: [],
+            cliSessionId: res.sessionId,
+            handoff: { from: failedFrom, to: "codex-cli", reason, at: new Date().toISOString() },
+            reasoning: `Auto-handed off from ${failedFrom} (${reason}) → Codex CLI (${codexCli.version}).`,
+          };
+        }
+        if (next === "claude" && claudeCli?.installed && claudeCli.authenticated) {
+          broadcast("thread.handoff", { threadId: ctx.threadId, from: failedFrom, to: "claude-cli", reason });
+          onDelta(handoffNotice);
+          const res = await runClaudeCliTurn({ ...makeCliReq(), model: "sonnet", cliSessionId: null });
+          if (isQuotaOrBillingLimit(res.content)) continue;
+          return {
+            ...res,
+            widgets: [],
+            cliSessionId: res.sessionId,
+            handoff: { from: failedFrom, to: "claude-cli", reason, at: new Date().toISOString() },
+            reasoning: `Auto-handed off from ${failedFrom} (${reason}) → Claude Code CLI.`,
+          };
+        }
+        if (next === "gemini" && geminiCli?.installed) {
+          broadcast("thread.handoff", { threadId: ctx.threadId, from: failedFrom, to: "gemini-cli", reason });
+          onDelta(handoffNotice);
+          const res = await runGeminiCliTurn({ ...makeCliReq(), model: "gemini-2.5-pro", cliSessionId: null });
+          return {
+            ...res,
+            widgets: [],
+            handoff: { from: failedFrom, to: "gemini-cli", reason, at: new Date().toISOString() },
+            reasoning: `Auto-handed off from ${failedFrom} (${reason}) → Gemini CLI.`,
+          };
+        }
+        if (next === "ollama" && ollamaCli?.installed && ollamaCli.models.length > 0) {
+          broadcast("thread.handoff", { threadId: ctx.threadId, from: failedFrom, to: "ollama", reason });
+          onDelta(handoffNotice);
+          const res = await runOllamaStreamingTurn({ ...makeCliReq(), cliSessionId: null }, ollamaCli.models[0]);
+          return {
+            ...res,
+            widgets: [],
+            handoff: { from: failedFrom, to: "ollama", reason, at: new Date().toISOString() },
+            reasoning: `Auto-handed off from ${failedFrom} (${reason}) → Local Ollama (${ollamaCli.models[0]}).`,
+          };
+        }
+      } catch {
+        continue;
+      }
+    }
+    return null;
+  };
+
+  try {
+    // 1. CLAUDE MODELS -> Real Claude Code CLI subscription (or Anthropic API) + Auto-Handoff on billing/rate limit!
+    if (m.includes("claude")) {
+      if (!preferApi && claudeCli?.installed && claudeCli.authenticated) {
+        const res = await runClaudeCliTurn(makeCliReq());
+        if (isQuotaOrBillingLimit(res.content)) {
+          const handed = await tryAutoHandoff("claude-cli", res.content.slice(0, 140));
+          if (handed) return handed;
+        }
+        return { ...res, widgets: [], cliSessionId: res.sessionId };
+      }
+      if (process.env.ANTHROPIC_API_KEY?.trim()) {
+        const res = await callAnthropicApi(systemPrompt, ctx, onDelta);
+        if (res) return res;
+      }
+      if (claudeCli?.installed && claudeCli.authenticated) {
+        const res = await runClaudeCliTurn(makeCliReq());
+        if (isQuotaOrBillingLimit(res.content)) {
+          const handed = await tryAutoHandoff("claude-cli", res.content.slice(0, 140));
+          if (handed) return handed;
+        }
+        return { ...res, widgets: [], cliSessionId: res.sessionId };
+      }
+    }
+
+    // 2. OPENAI / CHATGPT / CODEX MODELS -> Real Codex CLI subscription (or OpenAI API) + Auto-Handoff!
+    if (m.startsWith("gpt") || m.includes("codex") || m.startsWith("o3") || m.startsWith("o4")) {
+      if (!preferApi && codexCli?.installed && codexCli.authenticated) {
+        const res = await runCodexCliTurn(makeCliReq());
+        if (isQuotaOrBillingLimit(res.content)) {
+          const handed = await tryAutoHandoff("codex-cli", res.content.slice(0, 140));
+          if (handed) return handed;
+        }
+        return { ...res, widgets: [], cliSessionId: res.sessionId };
+      }
+      if (process.env.OPENAI_API_KEY?.trim()) {
+        const apiModel = /^gpt-[45]|^o[34]/i.test(ctx.model) ? ctx.model : "gpt-4.1";
+        return await callOpenAICompatible("https://api.openai.com/v1/chat/completions", process.env.OPENAI_API_KEY.trim(), apiModel, "openai-api", systemPrompt, ctx, onDelta);
+      }
+      if (codexCli?.installed && codexCli.authenticated) {
+        const res = await runCodexCliTurn(makeCliReq());
+        return { ...res, widgets: [], cliSessionId: res.sessionId };
+      }
+    }
+
+    // 3. GEMINI MODELS -> Real Gemini CLI or Gemini API
+    if (m.includes("gemini")) {
+      if (!preferApi && geminiCli?.installed && geminiCli.authenticated) {
+        const res = await runGeminiCliTurn(makeCliReq());
+        return { ...res, widgets: [] };
+      }
+      if (process.env.GEMINI_API_KEY?.trim()) {
+        const res = await callGeminiApi(systemPrompt, ctx, onDelta);
+        if (res) return res;
+      }
+      if (geminiCli?.installed) {
+        const res = await runGeminiCliTurn(makeCliReq());
+        return { ...res, widgets: [] };
+      }
+    }
+
+    // 4. OLLAMA / LOCAL MODELS -> Real live Ollama streaming
+    if (m.startsWith("ollama") || m.startsWith("local:") || (ollamaCli?.models || []).some((om) => om.toLowerCase() === m)) {
+      const target = m.startsWith("ollama:") ? ctx.model.slice(7) : (ollamaCli?.models || []).find((om) => om.toLowerCase() === m);
+      const res = await runOllamaStreamingTurn(makeCliReq(), target);
+      return { ...res, widgets: [] };
+    }
+
+    // 5. GROK / HUGGING FACE / OPENROUTER APIs
+    if (m.includes("grok") && process.env.XAI_API_KEY?.trim()) {
+      return await callOpenAICompatible("https://api.x.ai/v1/chat/completions", process.env.XAI_API_KEY.trim(), "grok-3", "xai-api", systemPrompt, ctx, onDelta);
+    }
+    if (m.includes("openrouter") && process.env.OPENROUTER_API_KEY?.trim()) {
+      return await callOpenAICompatible("https://openrouter.ai/api/v1/chat/completions", process.env.OPENROUTER_API_KEY.trim(), "anthropic/claude-sonnet-4", "openrouter-api", systemPrompt, ctx, onDelta);
+    }
+    if (process.env.HUGGINGFACE_API_KEY?.trim() && (m.includes("qwen") || m.includes("deepseek") || m.includes("llama") || m.includes("muse") || ctx.provider === "huggingface")) {
+      return await callOpenAICompatible("https://router.huggingface.co/v1/chat/completions", process.env.HUGGINGFACE_API_KEY.trim(), "Qwen/Qwen2.5-72B-Instruct", "huggingface-api", systemPrompt, ctx, onDelta);
+    }
+
+    // 6. Smart fallback to whichever REAL authenticated local CLI is logged in
+    if (codexCli?.installed && codexCli.authenticated) {
+      const res = await runCodexCliTurn(makeCliReq());
+      return { ...res, widgets: [], cliSessionId: res.sessionId };
+    }
+    if (claudeCli?.installed && claudeCli.authenticated) {
+      const res = await runClaudeCliTurn(makeCliReq());
+      return { ...res, widgets: [], cliSessionId: res.sessionId };
+    }
+    if (process.env.ANTHROPIC_API_KEY?.trim()) {
+      const res = await callAnthropicApi(systemPrompt, ctx, onDelta);
+      if (res) return res;
+    }
+    if (process.env.OPENAI_API_KEY?.trim()) {
+      return await callOpenAICompatible("https://api.openai.com/v1/chat/completions", process.env.OPENAI_API_KEY.trim(), "gpt-4.1", "openai-api", systemPrompt, ctx, onDelta);
+    }
+    if (process.env.GEMINI_API_KEY?.trim()) {
+      const res = await callGeminiApi(systemPrompt, ctx, onDelta);
+      if (res) return res;
+    }
+    if (ollamaCli?.installed && ollamaCli.models.length > 0) {
+      const res = await runOllamaStreamingTurn(makeCliReq(), ollamaCli.models[0]);
+      return { ...res, widgets: [] };
+    }
+
+    const msg = [
+      `**No active CLI subscription or API key connected for \`${ctx.model}\`.**`,
+      "",
+      `Open **Apps & Models → MCP & CLI** (or **Providers**) to connect a real backend.`,
+    ].join("\n");
+    onDelta(msg);
+    return {
+      content: msg,
+      reasoning: "No authenticated CLI runtime or API key was available for this model.",
+      toolCalls: [],
+      widgets: [],
+      providerUsed: "unconfigured",
+      inputTokens: 0,
+      outputTokens: 0,
+    };
+  } catch (err) {
+    const errMsg = err instanceof Error ? err.message : String(err);
+    if (isQuotaOrBillingLimit(errMsg)) {
+      const handed = await tryAutoHandoff(targetFamily, errMsg);
+      if (handed) return handed;
+    }
+    const errorReply = [
+      `**Execution error running \`${ctx.model}\`:**`,
+      `\`${errMsg}\``,
+      "",
+      `Open the **Terminal** (\`Ctrl+\`\`) → **Agent CLI Log** tab to inspect the exact CLI stdout/stderr, or check authentication under **Apps & Models → MCP & CLI**.`,
+    ].join("\n");
+    onDelta(errorReply);
+    return {
+      content: errorReply,
+      reasoning: `Live runtime returned an error: ${errMsg}`,
+      toolCalls: [],
+      widgets: [],
+      providerUsed: "error",
+      inputTokens: 0,
+      outputTokens: 0,
+    };
+  }
+}
