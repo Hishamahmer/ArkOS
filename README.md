@@ -1,10 +1,11 @@
 <div align="center">
   <img src="build/icon.png" alt="" width="76" height="76" />
-  <h1>ArkOS</h1>
+  <h1>ArkOS <sup><code>BETA</code></sup></h1>
   <p><strong>A Windows creative studio for making reels, ads and reusable brand assets.</strong></p>
   <p>
-    <a href="https://github.com/Hishamahmer/ArkOS/releases"><strong>Windows releases</strong></a> ·
+    <a href="https://github.com/Hishamahmer/ArkOS/releases"><strong>Windows beta downloads</strong></a> ·
     <a href="#install-on-windows">Install from source</a> ·
+    <a href="#beta-screenshots">Screenshots</a> ·
     <a href="#make-your-first-reel">Make a reel</a> ·
     <a href="#make-a-meta-ad">Make an ad</a> ·
     <a href="https://github.com/Hishamahmer/ArkOS/issues">Report an issue</a>
@@ -13,14 +14,12 @@
 
 Start with a style, a brief and your own footage or product screens. ArkOS keeps the instructions, reference material, editable files and exports together in your project. Reuse the same setup for your next video.
 
-| Cobalt editorial | Studio motion | Archive collage | Photo doodle |
-| :---: | :---: | :---: | :---: |
-| [![Cobalt editorial reel](docs/showcase/claude-56-editors_preview.gif)](web/public-arkos/showcase/claude-56-editors/full.mp4) | [![Studio motion reel](docs/showcase/monetize-chaos_preview.gif)](web/public-arkos/showcase/monetize-chaos/full.mp4) | [![Archive collage reel](docs/showcase/marvel-vs-dc_preview.gif)](web/public-arkos/showcase/marvel-vs-dc/full.mp4) | [![Photo doodle reel](docs/showcase/sunday_preview.gif)](web/public-arkos/showcase/sunday/full.mp4) |
-
-Select a loop to open the full reference video. Open **Drops & Templates** in ArkOS to watch all nine styles with sound.
-
 > [!NOTE]
-> This guide describes the beta on `main`. A published installer may be older. The bundled drops are unlocked during open testing. Connected services can still require a subscription, API credits or compute time.
+> **ArkOS is in beta.** This guide covers the source on `main`. The Windows installer may be older. Bundled drops are unlocked during testing. Connected services may require subscriptions, credits or compute time.
+
+![Cut The Rest attached to a new brief with a full reference and 51 source files](docs/screenshots/12-production.png)
+
+*The card above the brief shows what travels with the prompt. Open **Resources and brand** to see the files and choose your assets.*
 
 ## Where to start
 
@@ -33,12 +32,78 @@ Select a loop to open the full reference video. Open **Drops & Templates** in Ar
 | Generate a single asset | **New chat → Quick create** | Image, video, voice, music and 3D options, depending on the connected provider. |
 | Find a file or review a cut | **Files** or **Tools → Preview** | Project files, video playback and timestamped notes I can send back to chat. |
 
+## Beta screenshots
+
+These are captures of the Windows beta interface. North is a fictional planning app used for the brand and product examples. Select a screenshot to see it at full size.
+
+| Pick a visual style | Play the full reference |
+| :---: | :---: |
+| ![Browse all nine styles in Drops & Templates](docs/screenshots/06-drops.png) | ![Watch the full kinetic type reference](docs/screenshots/17-player.png) |
+
+| Start a Meta ad from a reference | Rewrite each shot for your brand |
+| :---: | :---: |
+| ![Set up a reference ad and choose a brand kit](docs/screenshots/09-meta-ads.png) | ![Edit the copy, framing and footage for one shot](docs/screenshots/10-shot-editor.png) |
+
+| Set the brand message and identity | Reuse approved product screens |
+| :---: | :---: |
+| ![Save your message, claims, logo and colors](docs/screenshots/11-brand-kit.png) | ![Upload a walkthrough and reuse approved UI](docs/screenshots/18-ui-assets.png) |
+
+<details>
+<summary><strong>Template Studio, production files and Quick create</strong></summary>
+
+| Preview a static creative | Plan a batch of ASMR openings |
+| :---: | :---: |
+| ![Preview an App spotlight layout with your UI](docs/screenshots/08-template-studio.png) | ![Plan ASMR openings and review a take](docs/screenshots/19-asmr.png) |
+
+| Inspect a template’s resources | Generate a single asset |
+| :---: | :---: |
+| ![Inspect source files and choose approved assets](docs/screenshots/13-resources.png) | ![Set the format for an image in Quick create](docs/screenshots/16-quick-create.png) |
+
+</details>
+
+<details>
+<summary><strong>Home, agent selection and reasoning</strong></summary>
+
+| Start a chat | Check provider connections |
+| :---: | :---: |
+| ![Start a new project in Agent mode](docs/screenshots/01-home.png) | ![Check which providers are connected](docs/screenshots/04-providers.png) |
+
+| Choose the CLI and model | Adjust reasoning effort |
+| :---: | :---: |
+| ![Choose a model and its command-line tool](docs/screenshots/14-model-picker.png) | ![Set the reasoning effort for this model](docs/screenshots/15-reasoning.png) |
+
+</details>
+
+<details>
+<summary><strong>Apps, models and Windows beta setup</strong></summary>
+
+| Connect creative apps | Browse models |
+| :---: | :---: |
+| ![Choose creative apps and local integrations](docs/screenshots/02-apps.png) | ![Browse models by media type](docs/screenshots/03-models.png) |
+
+| Activate the beta | Check for updates |
+| :---: | :---: |
+| ![Activate a Windows beta installation](docs/screenshots/07-activation.png) | ![Check the installed Windows beta version](docs/screenshots/05-updates.png) |
+
+</details>
+
+<details>
+<summary><strong>Watch four example reels</strong></summary>
+
+| Cobalt editorial | Studio motion | Archive collage | Photo doodle |
+| :---: | :---: | :---: | :---: |
+| [![Cobalt editorial reel](docs/showcase/claude-56-editors_preview.gif)](web/public-arkos/showcase/claude-56-editors/full.mp4) | [![Studio motion reel](docs/showcase/monetize-chaos_preview.gif)](web/public-arkos/showcase/monetize-chaos/full.mp4) | [![Archive collage reel](docs/showcase/marvel-vs-dc_preview.gif)](web/public-arkos/showcase/marvel-vs-dc/full.mp4) | [![Photo doodle reel](docs/showcase/sunday_preview.gif)](web/public-arkos/showcase/sunday/full.mp4) |
+
+Select a loop to open the full reference video. Open **Drops & Templates** in ArkOS to watch all nine styles with sound.
+
+</details>
+
 ## Make your first reel
 
 1. Choose **Add project folder** and select a folder for your work. In **Apps & Models**, check which providers are available.
 2. Open **Drops & Templates**, find **Cut The Rest — Kinetic Type Pack**, then choose **Install** and **Use in chat**.
 3. Look for the **template card** above the message. Open **Resources and brand** to inspect the source files, pick a brand kit and choose an approved UI asset. Click the thumbnail to watch the reference.
-4. Replace the starter text with your brief. For example, *“Make a 20-second vertical reel about the three steps to plan a weekend trip. Use short headlines and end with ‘Plan my trip’.”*
+4. Replace the starter text with your brief. For example, *“Make a 20-second vertical reel about planning a weekend trip. Use three short headlines, then close with ‘Plan my trip’.”*
 5. Select **Antigravity CLI (agy)**, **Claude Code CLI** or **Codex CLI**, choose a model and set its reasoning effort if available. Send the message. Choose the agent directly for template work. Auto cannot start a file-based production.
 6. Follow progress in chat. Open **Files → Productions** to inspect the work, then **Tools → Preview** to review a rendered video. Pause on a frame, add an edit note and send it back to the agent.
 
@@ -65,7 +130,7 @@ The agent builds the requested work using the available inputs and tools. ArkOS 
 1. Choose a **Brand kit** and an approved product screen. Enter a product angle and the claims you can support.
 2. Click **Choose competitor ad**, select an MP4 or WebM up to 60 seconds and 80 MB, then click **Scan cuts**.
 3. Correct the suggested cut times. For each shot, edit its purpose, copy and replacement footage.
-4. Choose how to finish the ad.
+4. Choose how to finish the ad using one of the three options below.
 
 | Action | Result |
 | --- | --- |
@@ -111,9 +176,9 @@ You can leave **Tools** closed while the agent works. **Chats** switches convers
 
 ## Install on Windows
 
-**Published build.** Open [Releases](https://github.com/Hishamahmer/ArkOS/releases), select the Windows setup file for your chosen release and run it. Check the release notes for included features.
+**Windows beta installer.** Open [Releases](https://github.com/Hishamahmer/ArkOS/releases) and check the beta notes for included features. Download and run the Windows setup file from the build you want.
 
-**Current source.** Use Git with Git LFS, Node.js 22 or later, Python 3.10 or later and the Microsoft Edge WebView2 Runtime. In PowerShell, run the following from the folder where you want ArkOS installed.
+**Latest beta source.** Use Git with Git LFS, Node.js 22 or later, Python 3.10 or later and the Microsoft Edge WebView2 Runtime. In PowerShell, run the following from the folder where you want ArkOS installed.
 
 ```powershell
 git lfs install
@@ -148,4 +213,4 @@ The [release workflow](.github/workflows/release.yml) builds the Windows install
 
 </details>
 
-[MIT license](LICENSE) · [Issues](https://github.com/Hishamahmer/ArkOS/issues) · [Releases](https://github.com/Hishamahmer/ArkOS/releases)
+[MIT license](LICENSE) · [Issues](https://github.com/Hishamahmer/ArkOS/issues) · [Beta downloads](https://github.com/Hishamahmer/ArkOS/releases)
