@@ -300,8 +300,8 @@ export function AppsAndModelsPage({
   );
 
   return (
-    <div className="h-full overflow-y-auto bg-[var(--canvas)]">
-      <div className="mx-auto max-w-[1040px] px-8 py-8 space-y-6">
+    <div className="desk-page apps-page">
+      <div className="desk-content space-y-6">
         {/* Exact Voyager Page Heading */}
         <div>
           <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">Apps & Models</h1>
@@ -987,7 +987,7 @@ export function AppsAndModelsPage({
                   <span className="font-semibold flex items-center gap-1.5">
                     <KeyRound className="size-3.5" /> {selectedProvider.envKey}
                   </span>
-                  <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-medium ${envStatus[selectedProvider.envKey]?.configured ? "bg-emerald-100 text-emerald-700" : "bg-zinc-200 text-zinc-600"}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-medium ${envStatus[selectedProvider.envKey]?.configured ? "bg-emerald-100 text-emerald-900" : "bg-[var(--surface)] text-[var(--text)]"}`}>
                     {envStatus[selectedProvider.envKey]?.configured ? "Connected" : "Not configured"}
                   </span>
                 </div>
@@ -1412,7 +1412,7 @@ export function AppsAndModelsPage({
                       </pre>
                     )}
                     {playResult.url && playResult.mime?.startsWith("video/") && (
-                      <video src={playResult.url} controls autoPlay loop className="max-h-[360px] w-full rounded-xl bg-black" />
+                      <video src={playResult.url} controls autoPlay={!settings.reducedMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches} className="max-h-[360px] w-full rounded-xl bg-black" />
                     )}
                     {playResult.url && playResult.mime?.startsWith("audio/") && (
                       <audio src={playResult.url} controls className="w-full" />

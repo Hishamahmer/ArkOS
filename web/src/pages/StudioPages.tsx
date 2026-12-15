@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Activity,
+  ArrowUpRight,
   BarChart3,
   Clock,
   Compass,
@@ -175,7 +176,7 @@ export function ProjectsPage({
   );
 }
 
-export function ExplorePage({ inspirations, onUsePrompt }: { inspirations: InspirationItem[]; onUsePrompt: (prompt: string) => void }) {
+export function ExplorePage({ inspirations, onUsePrompt }: { inspirations: InspirationItem[]; onUsePrompt: (prompt: string, item: InspirationItem) => void }) {
   const [cat, setCat] = useState("All");
   const categories = ["All", ...Array.from(new Set(inspirations.map((i) => i.category)))];
   const filtered = cat === "All" ? inspirations : inspirations.filter((i) => i.category === cat);
@@ -216,7 +217,7 @@ export function ExplorePage({ inspirations, onUsePrompt }: { inspirations: Inspi
                 </div>
               </div>
               <div className="border-t p-2.5">
-                <button onClick={() => onUsePrompt(item.prompt)} className="studio-btn studio-btn-primary w-full !py-1.5 !text-xs">
+                <button onClick={() => onUsePrompt(item.prompt,item)} className="studio-btn studio-btn-primary w-full !py-1.5 !text-xs">
                   <Play className="size-3" /> Start This Production
                 </button>
               </div>
@@ -395,7 +396,7 @@ export function SkillsPage({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="font-serif-display text-3xl flex items-center gap-2"><Zap className="size-7 text-[var(--accent)]" /> Creative & Agent Skills ({skills.length})</h1>
-              <p className="text-xs text-[var(--text-muted)]">All 66 Voyager creative skills + your custom workflow skills. Invoke any skill in chat using <code className="font-mono-code">$skill-name</code>.</p>
+              <p className="text-xs text-[var(--text-muted)]">Browse creative skills + your custom workflow skills. Invoke any skill in chat using <code className="font-mono-code">$skill-name</code>.</p>
             </div>
             <button onClick={() => setCreating((c) => !c)} className="studio-btn studio-btn-primary"><Plus className="size-4" /> Create Custom Skill</button>
           </div>
@@ -502,33 +503,23 @@ export function SkillsPage({
 }
 
 export function TechniquesPage({ techniques, onUsePrompt }: { techniques: TechniqueItem[]; onUsePrompt: (prompt: string) => void }) {
-  return (
-    <div className="h-full overflow-y-auto p-6">
-      <div className="mx-auto max-w-5xl space-y-5">
-        <div>
-          <h1 className="font-serif-display text-3xl flex items-center gap-2"><Wand2 className="size-7 text-[var(--accent)]" /> Creative Techniques</h1>
-          <p className="text-xs text-[var(--text-muted)]">Proven editing, review, and generation patterns built into Voyager & ArkOS.</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {techniques.map((t) => (
-            <div key={t.id} className="studio-card p-4 text-xs flex flex-col justify-between gap-3">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-sm">{t.title}</span>
-                  <span className="rounded-full bg-[var(--accent)]/15 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">{t.badge}</span>
-                </div>
-                <div className="text-[10.5px] text-[var(--text-muted)] mt-0.5">{t.category}</div>
-                <p className="mt-2 leading-relaxed text-[var(--text-muted)]">{t.description}</p>
-              </div>
-              <button onClick={() => onUsePrompt(t.prompt)} className="studio-btn studio-btn-outline w-full !py-1.5">
-                Launch Technique in Composer
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
+  const [term,setTerm]=useState("");
+  const matches=techniques.filter(t=>[t.title,t.category,t.badge,t.description].join(" ").toLowerCase().includes(term.toLowerCase().trim()));
+  return <div className="desk-page"><div className="desk-content">
+    <div className="desk-heading">
+      <div><h1>Creative techniques</h1><p>Choose a starting point and tailor it in your chat.</p></div>
+      <label className="desk-search"><Search size={15}/><input type="search" aria-label="Search techniques"
+        value={term} placeholder="Search techniques" onChange={e=>setTerm(e.target.value)}/></label>
     </div>
-  );
+    <div className="tech-list">
+      {matches.map(t=><button key={t.id} onClick={()=>onUsePrompt(t.prompt)} title="Open in chat">
+        <div><strong>{t.title}</strong><span>{t.category}</span></div>
+        <p>{t.description}</p><span className="tech-type">{t.badge}</span><ArrowUpRight size={16}/>
+      </button>)}
+    </div>
+    {!matches.length&&<div className="desk-empty">{techniques.length?"No matching techniques":"Loading techniques…"}
+      {term&&<button className="studio-btn studio-btn-outline" onClick={()=>setTerm("")}>Clear search</button>}</div>}
+  </div></div>;
 }
 
 export function PullRequestsPage({ activeProjectId, onOpenDiff }: { activeProjectId: string | null; onOpenDiff: () => void }) {

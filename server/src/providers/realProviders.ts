@@ -157,10 +157,10 @@ const BASE_PROVIDERS: Array<{
   { id: "colab", name: "Colab GPU", envKey: "COLAB_GPU_URL", kinds: ["video", "images"], description: "MiniMax H3 Dual-Workflow & heavy diffusion on Colab GPU", connectedSubtitle: "Colab GPU bridge configured", keyPage: "https://colab.research.google.com", icon: "/icons/providers/colab.svg" },
 ];
 
-export function getFullProvidersCatalog(): RichProvider[] {
+export async function getFullProvidersCatalog(force = false): Promise<RichProvider[]> {
   const models = getFullModelCatalog();
   const envStatus = readEnvStatus();
-  const cliList = detectCliRuntimes(false);
+  const cliList = await detectCliRuntimes(force);
   const cliById = Object.fromEntries(cliList.map((c) => [c.id, c]));
   const order = getSetting<string[]>("providerOrder", BASE_PROVIDERS.map((p) => p.id));
 
@@ -245,7 +245,7 @@ export async function testProviderConnection(providerId: string): Promise<{ ok: 
   }
   if (providerId === "claude") {
     const key = process.env.ANTHROPIC_API_KEY?.trim();
-    const claudeCli = detectCliRuntimes(false).find((c) => c.id === "claude");
+    const claudeCli = (await detectCliRuntimes(false)).find((c) => c.id === "claude");
     if (claudeCli?.installed && claudeCli.authenticated) {
       const r = await testLiveCliRuntime("claude");
       return wrap(r.ok, r.status, r.latencyMs);
@@ -255,7 +255,7 @@ export async function testProviderConnection(providerId: string): Promise<{ ok: 
     return wrap(r.ok, r.ok ? "Anthropic Claude API verified!" : `Anthropic returned HTTP ${r.status}`);
   }
   if (providerId === "chatgpt") {
-    const codexCli = detectCliRuntimes(false).find((c) => c.id === "codex");
+    const codexCli = (await detectCliRuntimes(false)).find((c) => c.id === "codex");
     if (codexCli?.installed && codexCli.authenticated) {
       const r = await testLiveCliRuntime("codex");
       return wrap(r.ok, r.status, r.latencyMs);
@@ -278,7 +278,7 @@ export async function testProviderConnection(providerId: string): Promise<{ ok: 
   }
   if (providerId === "google") {
     const key = process.env.GEMINI_API_KEY?.trim();
-    const geminiCli = detectCliRuntimes(false).find((c) => c.id === "gemini");
+    const geminiCli = (await detectCliRuntimes(false)).find((c) => c.id === "gemini");
     if (!key && geminiCli?.installed) {
       const r = await testLiveCliRuntime("gemini");
       return wrap(r.ok, r.status, r.latencyMs);

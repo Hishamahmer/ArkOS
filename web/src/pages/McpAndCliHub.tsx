@@ -178,8 +178,8 @@ export function McpAndCliHub({
   };
 
   const runCliTest = async (id: CliRuntimeInfo["id"]) => {
-    if (id === "opencode" || id === "antigravity" || id === "cursor") {
-      onRunInTerminal(`${id === "antigravity" ? "agy" : id} --version`);
+    if (id === "opencode" || id === "cursor") {
+      onRunInTerminal(`${id} --version`);
       return;
     }
     setTestingCli(id);
@@ -332,7 +332,7 @@ export function McpAndCliHub({
                               : "bg-zinc-100 text-zinc-600"
                         }`}
                       >
-                        {cli.authenticated ? "Authenticated" : cli.installed ? "Needs login" : "Not installed"}
+                        {cli.id === "antigravity" && cli.installed ? cli.authenticated ? "Models listed" : "Check access" : cli.authenticated ? "Authenticated" : cli.installed ? "Needs login" : "Not installed"}
                       </span>
                     </div>
                     <div className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">{cli.authSummary}</div>
@@ -358,7 +358,7 @@ export function McpAndCliHub({
                         className="studio-btn studio-btn-primary !py-1.5 !text-[12px]"
                       >
                         <Play className="size-3 fill-current" />
-                        {testingCli === cli.id ? "Running live…" : "Test Live CLI"}
+                        {testingCli === cli.id ? "Checking…" : cli.id === "antigravity" ? "Check models" : "Test Live CLI"}
                       </button>
                       <button
                         onClick={() => onRunInTerminal(cli.authenticated ? cli.command : cli.loginCommand)}

@@ -1,0 +1,968 @@
+<!-- Film 2, "monetize chaos", VERSION 3 (2 Dec 2026). Kept beside it: src/film_v1.html, src/film_v2.html.
+     Version 3 is version 2 with one fault of its cuts mended (found on the sheets of every cut of the finished
+     file): in scenes 7, 8, 12, 17 and 22 the cut landed on bare paper and the subject came some frames later. Now the
+     subject is in the picture when the cut lands (a pile of cards, the money, a pale line, three profiles, pale bars)
+     and what the words bring is added to it. The references always arrive on their subject.
+     A one-minute reel in the snipzy style over a creator's OWN recorded narration (voice/cut.json says which pieces of
+     her recording, and why). A scene starts when its words are spoken (data-from), a word shows on the frame it is said.
+     Every word on screen is hers: the narration, and in the small print a few of her other sentences from the same video.
+     No real person, no party's own artwork, no map. Saffron marks the one party she names; red strikes out.
+
+     Why a version 2. The user, on version 1: "you are getting there but it feel s a bit off"; "the assect quality of blur
+     the overlay textpures paper textures all those you have missied and in some places cuts are not that grewat"; "the
+     attention to detail must be given, the blurr stuufs across assects also see bro"; "coz im not getting the premium
+     feel like the refrence videos i gave you". What changed, each from the reference frames (study/STYLE_GUIDE.md):
+     - the ground is paper, not a flat colour: a paper picture 1.5 times the frame in every scene, with the references'
+       huge pale loops baked in (tools/paper_loops.py), moving with the camera; over the whole film a fall-off of the
+       light to the corners and a fine dot screen (the film tag's over="light dots");
+     - every thing casts a long soft shadow down and to the right, baked into its picture, and most fall out of focus
+       towards one end (tools/art_finish.py: art/s/<name>_t.png); near the lens, real things out of focus
+       (art/b/<name>.png), never plain blobs;
+     - lettering at the references' size: lead lines 80-92 px, stressed lines 104-116 px with a soft lift, heroes
+       164-236 px; small print 25 px;
+     - the cuts: no punch-ins; every join is a slide whose direction carries on across the cut (out left, in left), and
+       the camera moves are motion-blurred: the renderer blurs only things that move on their own, so the paper drifts
+       on its own and every thing has a move of its own from its scene's first frame.
+     Built by: py -3.13 -I tools/hf_build.py films/monetize-chaos -->
+<film motion-blur="180" blur-phase="-180" lead="3" over="light dots" />
+<style>
+  .t-block { position: absolute; left: 0; width: 1080px; text-align: center; }
+  .t-stack { position: absolute; }
+  .t-stack .sz-head, .t-stack .sz-hero, .t-stack .sz-para { text-align: left; }
+  .t-stack.t-right .sz-head, .t-stack.t-right .sz-hero, .t-stack.t-right .sz-para { text-align: right; }
+  .t-shape { position: absolute; max-width: none; }
+  /* a paper turned over, so that two scenes with the same paper do not look alike (a still box: only its content moves) */
+  .t-flip { position: absolute; inset: 0; transform: scaleX(-1); }
+  .sz-scene.sz-dark { background: #101010; }
+  .sz-dark .sz-para { color: #b9b3a0; }
+  .sz-dark .sz-ring { border-color: rgba(220, 185, 92, 0.30); }
+  .sz-dark .sz-outline { -webkit-text-stroke: 2px rgba(220, 185, 92, 0.22); }
+  /* long soft shadows like the ones baked into the things (tools/art_finish.py): three layers, down and to the right,
+     the farther the softer; one set for each size of thing */
+  .t-long { box-shadow: 7px 12px 9px rgba(24, 24, 26, 0.20), 29px 50px 33px rgba(24, 24, 26, 0.15), 72px 118px 74px rgba(24, 24, 26, 0.10); }
+  .t-long-m { box-shadow: 3px 6px 6px rgba(24, 24, 26, 0.22), 14px 24px 17px rgba(24, 24, 26, 0.16), 34px 56px 36px rgba(24, 24, 26, 0.11); }
+  .t-long-s { box-shadow: 2px 4px 4px rgba(24, 24, 26, 0.22), 9px 16px 11px rgba(24, 24, 26, 0.16), 23px 37px 24px rgba(24, 24, 26, 0.11); }
+  /* the verdict box, and its gold form for a dark scene */
+  .t-pillbox { position: relative; display: inline-block; padding: 5px 26px 14px; font-size: 96px; line-height: 1; font-weight: 700;
+    letter-spacing: -0.068em; color: #efe3bd; white-space: nowrap;
+    filter: drop-shadow(2px 5px 5px rgba(24, 24, 26, 0.26)) drop-shadow(18px 32px 26px rgba(24, 24, 26, 0.20)); }
+  .t-pillbg { position: absolute; inset: 0; background: #2c3a32; border-radius: 16px; }
+  .t-pilltext { position: relative; }
+  .t-pillbox.t-inv { color: #15120a; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55)) drop-shadow(14px 28px 30px rgba(0, 0, 0, 0.40)); }
+  .t-pillbox.t-inv .t-pillbg { background: #dcb95c; }
+  /* the party's name: the label box in the film's one saffron. Built like the verdict box (the box wipes on inside a
+     holder that casts the shadow): a wipe cuts off a shadow of the box's own */
+  .t-pillbox.t-saf { font-family: "SZ Cn", "SZ Sans", sans-serif; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.82;
+    padding: 11px 20px 5px; color: #fffaf2; }
+  .t-pillbox.t-saf .t-pillbg { background: #e8862a; }
+  /* a rubber stamp's print: red ink that sinks into the paper under it */
+  .t-print { display: inline-block; font-family: "SZ Cn", "SZ Sans", sans-serif; font-weight: 700; line-height: 0.82; letter-spacing: -0.02em;
+    text-transform: uppercase; white-space: nowrap; color: #c42f28; border: 12px solid #c42f28; border-radius: 20px; padding: 20px 30px 12px;
+    mix-blend-mode: multiply; opacity: 0.92; }
+  /* the rupee sign, drawn (the kit's faces have none): as tall as the figures beside it */
+  .t-rs { display: inline-block; height: 0.70em; width: 0.50em; margin-right: 0.07em; vertical-align: -0.005em; overflow: visible; }
+  .t-rs path { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linejoin: miter; }
+  .t-q { position: absolute; font-family: "SZ Serif", serif; font-style: italic; font-size: 900px; line-height: 1; color: #e2e2e2; }
+  .t-num { font-family: "SZ Serif", serif; font-style: italic; letter-spacing: -0.02em; color: #8b8b8b; }
+  .t-chip { position: relative; display: inline-block; padding: 11px 26px 18px; border-radius: 40px; background: #f9f9f9;
+    font-family: "SZ Serif", serif; font-style: italic; font-size: 50px; line-height: 1; letter-spacing: -0.03em; color: #c42f28; white-space: nowrap;
+    box-shadow: 2px 4px 4px rgba(24, 24, 26, 0.20), 10px 18px 14px rgba(24, 24, 26, 0.14), 24px 40px 28px rgba(24, 24, 26, 0.09); }
+  .t-strike { filter: drop-shadow(0 0 8px rgba(216, 64, 47, 0.40)); }
+  .t-cursor { position: absolute; width: 46px; height: 46px; }
+  /* a card with a number and lines: a fact */
+  .t-fact { position: relative; width: 270px; height: 360px; border-radius: 24px; background: #fbfbfb; }
+  .t-fact .t-num { position: absolute; left: 28px; top: 20px; font-size: 96px; color: #2c3a32; }
+  .t-fact::after { content: ""; position: absolute; left: 30px; top: 148px; width: 60px; height: 8px; border-radius: 4px; background: #dcb95c; }
+  .t-fact i { position: absolute; left: 30px; height: 13px; border-radius: 7px; background: #e0e0e0; }
+  /* months */
+  .t-month { display: inline-block; font-family: "SZ Cn", "SZ Sans", sans-serif; font-weight: 700; font-size: 92px; line-height: 0.82;
+    letter-spacing: -0.02em; text-transform: uppercase; padding: 11px 18px 6px; margin: 0 6px; background: #2c3a32; color: #efe3bd;
+    box-shadow: 2px 4px 4px rgba(24, 24, 26, 0.24), 10px 17px 13px rgba(24, 24, 26, 0.16); }
+  .t-month.t-pale { background: #e4e4e4; color: #9a9a9a; box-shadow: none; }
+  /* a phone: body, screen and island are three boxes side by side, so that the body is blurred with the camera while the
+     feed in the screen is blurred with its own scroll (the renderer blurs only the outermost thing that moves) */
+  .t-phone { position: absolute; left: 0; top: 0; width: 420px; height: 860px; }
+  .t-phonebody { position: absolute; inset: 0; border-radius: 64px; background: #101010;
+    box-shadow: 0 0 0 3px #3a3a3a inset, 3px 6px 6px rgba(24, 24, 26, 0.26), 16px 28px 20px rgba(24, 24, 26, 0.18), 40px 66px 44px rgba(24, 24, 26, 0.12); }
+  .t-phonescreen { position: absolute; left: 13px; top: 13px; width: 394px; height: 834px; border-radius: 52px; overflow: hidden; }
+  .t-phoneisland { position: absolute; top: 28px; left: 151px; width: 118px; height: 34px; border-radius: 18px; background: #0b0b0b; }
+  .t-feed { position: absolute; left: 0; top: 0; width: 100%; padding-top: 70px; background: #f6f6f6; }
+  .t-post { position: relative; margin: 0 14px 14px; height: 250px; border-radius: 22px; background: #fdfdfd; box-shadow: 0 3px 8px rgba(24, 24, 26, 0.10); }
+  .t-post::before { content: ""; position: absolute; left: 16px; top: 16px; width: 40px; height: 40px; border-radius: 50%; background: #d0d0d0; }
+  .t-post::after { content: ""; position: absolute; left: 16px; right: 16px; top: 72px; bottom: 16px; border-radius: 14px; background: #d9917f; }
+  .t-post:nth-child(4n+2)::after { background: #7f9bd9; }
+  .t-post:nth-child(4n+3)::after { background: #dcb95c; }
+  .t-post:nth-child(4n+4)::after { background: #9a86cf; }
+  .t-post img { position: absolute; left: 16px; top: 72px; width: calc(100% - 32px); height: calc(100% - 88px); object-fit: cover; border-radius: 14px; z-index: 1; }
+  .t-post i { position: absolute; left: 68px; top: 20px; width: 120px; height: 11px; border-radius: 6px; background: #d9d9d9; }
+  .t-post b { position: absolute; left: 68px; top: 38px; font-size: 16px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; color: #ffffff; background: #2f6fed;
+    padding: 3px 8px 5px; border-radius: 8px; }
+  .t-dots { position: absolute; display: flex; gap: 9px; }
+  .t-dots i { display: block; width: 20px; height: 20px; border-radius: 50%; }
+  /* a person nobody in particular */
+  .t-profile { position: relative; width: 250px; height: 330px; border-radius: 24px; background: #fbfbfb; }
+  .t-face { position: absolute; left: 47px; top: 30px; width: 156px; height: 156px; border-radius: 50%; object-fit: cover; }
+  .t-profile i { position: absolute; left: 34px; height: 13px; border-radius: 7px; background: #e0e0e0; }
+  .t-profile em { position: absolute; left: 65px; top: 276px; width: 120px; height: 32px; border-radius: 16px; background: #d8d8d8; }
+  .t-profile.t-on em { background: #2f6fed; }
+  /* a search bar and its results */
+  .t-search { position: absolute; left: 110px; top: 690px; width: 860px; height: 136px; border-radius: 68px; background: #fbfbfb; }
+  .t-search svg { position: absolute; left: 42px; top: 40px; width: 56px; height: 56px; }
+  .t-search p { position: absolute; left: 118px; top: 42px; font-size: 42px; line-height: 1.2; letter-spacing: -0.055em; color: #2a2a2a; white-space: nowrap; }
+  .t-result { position: absolute; left: 110px; width: 860px; height: 108px; border-radius: 24px; background: #fbfbfb; }
+  .t-result i { position: absolute; left: 40px; height: 13px; border-radius: 7px; background: #e0e0e0; }
+  /* the bars of a chart */
+  .t-bar { position: absolute; width: 104px; border-radius: 12px 12px 0 0; background: #dcdcdc; box-shadow: 6px 8px 10px rgba(24, 24, 26, 0.10), 18px 22px 24px rgba(24, 24, 26, 0.08); }
+  .t-bar.t-on { background: #2c3a32; box-shadow: 6px 8px 10px rgba(24, 24, 26, 0.20), 20px 26px 28px rgba(24, 24, 26, 0.14); }
+  /* a file, and the long page of scene 23 (made of paper itself, so that the renderer blurs its scroll as one thing) */
+  .t-file { position: absolute; width: 300px; height: 390px; border-radius: 22px; background: #fbfbfb; }
+  .t-file::before { content: ""; position: absolute; left: 0; top: -24px; width: 140px; height: 40px; border-radius: 14px 14px 0 0; background: #fbfbfb; }
+  .t-file i { position: absolute; left: 32px; height: 13px; border-radius: 7px; background: #e0e0e0; }
+  .t-page { position: absolute; left: -270px; top: -480px; width: 1620px; height: 3800px;
+    background: #f2f2f2 url("assets/kit/textures/paper_l3.jpg") center top / cover no-repeat; }
+  .t-pagein { position: absolute; left: 270px; top: 480px; width: 1080px; height: 3300px; }
+  .t-srccard { position: absolute; background: #fbfbfb; border-radius: 26px; }
+  .t-belt { position: absolute; height: 3px; background: rgba(40, 40, 40, 0.30); }
+</style>
+
+<!-- 1 HOOK "The role of media has changed." A television; the words under it; her own line in small print.
+     Opens still pulling back (no blur on the first frame: it is the thumbnail); leaves sliding left. -->
+<section id="s1" class="sz-scene" data-from="0" data-in="none 0 1.26 30 0" data-push="1.08 20 end-9 0.5 0.5" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l1.jpg" data-move="-24 -40 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 345px; top: 330px; width: 390px;" data-layout-ignore>
+        <img id="s1-tv" class="sz-obj o-tv" src="assets/art/s/tv_t.png" data-turn="-6 0 50" alt="" />
+      </div>
+      <div id="s1-bars" class="sz-abs sz-bars" style="left: 770px; top: 340px; height: 40px;" data-code="media" data-bars="20" data-fade="8 8" data-layout-ignore></div>
+      <div class="t-block" style="top: 900px;">
+        <p id="s1-l1" class="sz-head" style="font-size: 84px;" data-words="@hook1:0-3 pop">The role of</p>
+        <p id="s1-l2" class="sz-hero" style="font-size: 216px; margin-top: 6px;" data-words="@hook1:3-4 rise" data-sfx="pop">media</p>
+        <p id="s1-l3" class="sz-head sz-it sz-lift" style="font-size: 108px; margin-top: 10px;" data-words="@hook1:4-6 flick">has changed.</p>
+      </div>
+      <div class="t-block" style="top: 1366px;">
+        <p id="s1-p" class="sz-para" data-lines="@hook1:3+4 6"><span class="sz-l">Media is democracy’s fourth pillar.</span><span class="sz-l">Its primary role is to speak truth to power.</span></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/megaphone.png" style="left: -250px; top: 1440px; width: 620px;" data-move="-40 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 2 HOOK "They no longer speak": reporters' microphones run off the right edge; the words stack on the left.
+     Arrives still sliding left; leaves sliding up. -->
+<section id="s2" class="sz-scene" data-from="@hook2" data-in="left 0.13 1.18 32 28" data-push="1.06 10 end-9 0.3 0.5" data-out="up 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l2.jpg" data-move="20 -36 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 650px; top: 800px; width: 600px;" data-layout-ignore>
+        <img id="s2-mics" class="sz-obj o-mics" src="assets/art/s/mics_t.png" data-turn="8 0 36" alt="" />
+      </div>
+      <div class="t-stack" style="left: 120px; top: 610px;">
+        <p id="s2-l1" class="sz-head" style="font-size: 86px;" data-words="@hook2:0-3 pop">They no longer</p>
+        <p id="s2-l2" class="sz-hero" style="font-size: 224px; margin-top: 6px;" data-words="@hook2:3-4 rise" data-sfx="pop">speak</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/newspaper.png" style="left: -230px; top: -150px; width: 560px;" data-move="-30 40 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 3 HOOK "truth to power." A crown above the words; "truth" is struck out in red.
+     Arrives still sliding up; leaves sliding right. -->
+<section id="s3" class="sz-scene" data-from="@hook2:4" data-in="up 0.09 1.2 32 28" data-push="1.08 12 end-9 0.5 0.5" data-out="right 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l3.jpg" data-move="24 -30 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 370px; top: 430px; width: 340px;" data-layout-ignore>
+        <img id="s3-crown" class="sz-obj o-crown" src="assets/art/s/crown_t.png" data-turn="-8 0 36" alt="" />
+      </div>
+      <div class="t-block" style="top: 790px;">
+        <p id="s3-l1" class="sz-head sz-it" style="font-size: 216px; line-height: 0.86;" data-words="@hook2:4-5 rise">truth</p>
+        <p id="s3-l2" class="sz-head sz-lift" style="font-size: 112px; margin-top: 12px;" data-words="@hook2:5-7 pop" data-sfx="pop@+7"><b>to power.</b></p>
+      </div>
+      <svg class="t-strike sz-abs" style="left: 330px; top: 860px;" width="420" height="70" viewBox="0 0 420 70" data-layout-ignore>
+        <path d="M10 46 C150 28 290 24 410 32" fill="none" stroke="#d8402f" stroke-width="13" stroke-linecap="round" pathLength="1" data-draw="@hook2:6+2 7" data-sfx="swish" />
+      </svg>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/coins.png" style="left: 790px; top: 1440px; width: 500px;" data-move="40 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 4 HOOK "They now manufacture": a factory, and newspapers that leave it on a belt.
+     Arrives still sliding right; leaves sliding down. -->
+<section id="s4" class="sz-scene" data-from="@hook3" data-in="right 0.13 1.18 32 28" data-push="1.07 14 end-9 0.5 0.5" data-out="down 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l4.jpg" data-move="-20 -36 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 150px; top: 350px; width: 560px;" data-layout-ignore>
+        <img id="s4-factory" class="sz-obj o-factory" src="assets/art/s/factory_t.png" data-turn="-4 0 40" alt="" />
+      </div>
+      <div class="t-belt" style="left: 0; top: 1046px; width: 1080px;" data-fade="0 6" data-layout-ignore></div>
+      <div class="sz-abs" style="left: 640px; top: 908px; width: 220px;" data-layout-ignore><img id="s4-n1" class="sz-obj o-newspaper" src="assets/art/s/newspaper.png" data-move="330 0 0 end none" data-sfx="tick@8" alt="" /></div>
+      <div class="sz-abs" style="left: 330px; top: 908px; width: 220px;" data-layout-ignore><img id="s4-n2" class="sz-obj o-newspaper" src="assets/art/s/newspaper.png" data-move="330 0 0 end none" data-sfx="tick@22" alt="" /></div>
+      <div class="sz-abs" style="left: 20px; top: 908px; width: 220px;" data-layout-ignore><img id="s4-n3" class="sz-obj o-newspaper" src="assets/art/s/newspaper.png" data-move="330 0 0 end none" data-sfx="tick@36" alt="" /></div>
+      <div class="sz-abs" style="left: -290px; top: 908px; width: 220px;" data-layout-ignore><img id="s4-n4" class="sz-obj o-newspaper" src="assets/art/s/newspaper.png" data-move="330 0 0 end none" alt="" /></div>
+      <div class="t-block" style="top: 1130px;">
+        <p id="s4-l1" class="sz-head sz-it" style="font-size: 88px;" data-words="@hook3:0-2 slide">They now</p>
+        <p id="s4-l2" class="sz-head sz-lift" style="font-size: 144px; margin-top: 4px;" data-words="@hook3:2-3 rise" data-sfx="pop"><b>manufacture</b></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <div class="sz-abs" style="left: 760px; top: -230px; transform: rotate(18deg);" data-layout-ignore>
+        <img class="t-shape" src="assets/art/b/newspaper.png" style="position: relative; width: 560px;" data-move="40 30 0 end none" alt="" />
+      </div>
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 5 HOOK "the truth." A stamp comes down and its red print lands on the newspaper, with a jolt. A boom on its cut.
+     Arrives still sliding down; leaves sliding left. -->
+<section id="s5" class="sz-scene" data-from="@hook3:3" data-cut="boom" data-in="down 0.09 1.2 22 28" data-out="left 0.13 1 8 1.4">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l5.jpg" data-move="-16 24 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1" data-shake="6 12 12 5">
+      <div class="sz-abs" style="left: 100px; top: 620px; width: 880px; transform: rotate(-4deg);" data-layout-ignore>
+        <img id="s5-paper" class="sz-obj o-newspaper" src="assets/art/s/newspaper_t.png" data-turn="-2 0 20" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 176px; top: 810px; transform: rotate(-7deg);" data-layout-ignore>
+        <span id="s5-label" class="t-print" style="font-size: 140px;" data-spring="3 0 -150 12" data-sfx="stamp">the truth</span>
+      </div>
+      <div class="sz-abs" style="left: 720px; top: 300px; width: 290px;" data-layout-ignore>
+        <img id="s5-stamp" class="sz-obj o-stamp" src="assets/art/s/stamp_t.png" data-spring="0 60 -330 14" alt="" />
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/megaphone.png" style="left: -240px; top: 1390px; width: 560px;" data-move="-20 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 6 DARE "Now, you think that's an offensive statement?" One small line, the verdict box under it, marks of outrage.
+     Arrives still sliding left; leaves sliding up. -->
+<section id="s6" class="sz-scene" data-from="@dare1" data-in="left 0.13 1.18 32 28" data-push="1.08 20 end-9 0.5 0.5" data-out="up 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l6.jpg" data-move="20 -36 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 400px; top: 400px; width: 280px;" data-layout-ignore>
+        <img id="s6-mega" class="sz-obj o-megaphone" src="assets/art/s/megaphone_t.png" data-turn="-14 0 40" alt="" />
+      </div>
+      <div class="t-block" style="top: 800px;">
+        <p id="s6-l1" class="sz-head" style="font-size: 72px;" data-words="@dare1:0-5 pop">Now, you think that’s an</p>
+      </div>
+      <div class="t-block" style="top: 896px;">
+        <span class="t-pillbox" style="font-size: 88px;">
+          <span id="s6-pillbg" class="t-pillbg" data-wipe="@dare1:5-3 22" data-sfx="wipe"></span>
+          <span id="s6-pill" class="t-pilltext" data-words="@dare1:5-7 pop">offensive statement?</span>
+        </span>
+      </div>
+      <div class="sz-abs" style="left: 130px; top: 1120px; transform: rotate(-8deg);" data-layout-ignore>
+        <span id="s6-c1" class="t-chip" data-pop="@dare1:5+4 12" data-sfx="tick">?!</span>
+      </div>
+      <div class="sz-abs" style="left: 760px; top: 1100px; transform: rotate(7deg);" data-layout-ignore>
+        <span id="s6-c2" class="t-chip" data-pop="@dare1:5+10 12">#@!</span>
+      </div>
+      <div class="sz-abs" style="left: 462px; top: 1236px; transform: rotate(3deg);" data-layout-ignore>
+        <span id="s6-c3" class="t-chip" data-pop="@dare1:6+2 12" data-sfx="tick">!!</span>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/mics.png" style="left: 800px; top: -190px; width: 500px;" data-move="40 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 7 DARE "Let me present a few facts around this." A pile of three cards; on "a few facts" it fans out.
+     Arrives still sliding up; leaves sliding left. -->
+<section id="s7" class="sz-scene" data-from="@dare2" data-in="up 0.09 1.2 32 28" data-push="1.08 20 end-9 0.5 0.55" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l1.jpg" data-move="24 -30 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 440px;">
+        <p id="s7-l1" class="sz-head" style="font-size: 84px;" data-words="@dare2:0-3 pop">Let me present</p>
+        <p id="s7-l2" class="sz-head sz-lift" style="font-size: 116px; margin-top: 4px;" data-words="@dare2:3-6 rise"><b>a few facts</b></p>
+        <p id="s7-l3" class="sz-head sz-it" style="font-size: 64px; margin-top: 10px; color: #6f6f6f;" data-words="@dare2:6-8 slide">around this.</p>
+      </div>
+      <!-- the three cards are there when the cut lands, as one pile; on "a few facts" the outer two slide out of it -->
+      <div class="sz-abs" style="left: 405px; top: 880px; transform: rotate(-7deg);" data-layout-ignore>
+        <div id="s7-f1" class="t-fact t-long-s" data-turn="5 0 30" data-move="-278 -74 @dare2:3 @dare2:3+16 szIn" data-sfx="pop"><span class="t-num">01</span><i style="top: 180px; width: 190px;"></i><i style="top: 218px; width: 210px;"></i><i style="top: 256px; width: 140px;"></i></div>
+      </div>
+      <div class="sz-abs" style="left: 405px; top: 880px; transform: rotate(7deg);" data-layout-ignore>
+        <div id="s7-f3" class="t-fact t-long-s" data-turn="-5 0 30" data-move="278 -74 @dare2:5 @dare2:5+16 szIn" data-sfx="tick"><span class="t-num">03</span><i style="top: 180px; width: 170px;"></i><i style="top: 218px; width: 210px;"></i><i style="top: 256px; width: 120px;"></i></div>
+      </div>
+      <div class="sz-abs" style="left: 405px; top: 880px;" data-layout-ignore>
+        <div id="s7-f2" class="t-fact t-long-s" data-turn="-3 0 30"><span class="t-num">02</span><i style="top: 180px; width: 210px;"></i><i style="top: 218px; width: 160px;"></i><i style="top: 256px; width: 196px;"></i></div>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/calendar.png" style="left: -260px; top: 1430px; width: 580px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 8 FACT "You know, 103 crores was spent": coins and notes lie there; the figure counts up over them as the hero.
+     A boom on its cut. Arrives still sliding left; leaves sliding down. -->
+<section id="s8" class="sz-scene" data-from="@fact1" data-cut="boom" data-in="left 0.13 1.18 32 28" data-push="1.10 26 end-9 0.5 0.45" data-out="down 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l2.jpg" data-move="-20 -36 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 500px;">
+        <p id="s8-l0" class="sz-head sz-it" style="font-size: 80px;" data-words="@fact1:0-2 pop">You know,</p>
+      </div>
+      <div class="t-block" style="top: 596px;">
+        <p id="s8-num" class="sz-hero sz-lift" style="font-size: 228px;" data-fade="@fact1:2-1 3" data-sfx="tick"><svg class="t-rs" viewBox="0 0 20 26"><path d="M2 3.5H18M2 9.5H18M2 3.5H7.5a5 5 0 0 1 0 10H2L13.5 24.5" /></svg><span data-count="0 103 @fact1:2 @fact1:3-2">0</span></p>
+        <p id="s8-l2" class="sz-head sz-lift" style="font-size: 116px; margin-top: 4px;" data-words="@fact1:3-4 rise" data-sfx="pop"><b>crores</b></p>
+        <p id="s8-l3" class="sz-head sz-it" style="font-size: 88px; margin-top: 8px;" data-words="@fact1:4-6 slide">was spent</p>
+      </div>
+      <!-- the money is there when the cut lands (it turns into place with the camera); the figure comes on its word -->
+      <div class="sz-abs" style="left: 80px; top: 1120px; width: 290px;" data-layout-ignore>
+        <img id="s8-coins" class="sz-obj o-coins" src="assets/art/s/coins.png" data-turn="-12 0 44" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 650px; top: 1110px; width: 370px;" data-layout-ignore>
+        <img id="s8-cash" class="sz-obj o-cash" src="assets/art/s/cash.png" data-turn="9 0 44" alt="" />
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/coins.png" style="left: 790px; top: -170px; width: 500px;" data-move="40 40 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 9 FACT "just between December to March": a calendar; four months in a row, the first and the last dark.
+     Arrives still sliding down; leaves sliding right. -->
+<section id="s9" class="sz-scene" data-from="@fact1:6" data-in="down 0.09 1.2 32 28" data-push="1.06 12 end-9 0.5 0.55" data-out="right 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l3.jpg" data-move="20 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 380px; top: 400px; width: 320px;" data-layout-ignore>
+        <img id="s9-cal" class="sz-obj o-calendar" src="assets/art/s/calendar_t.png" data-turn="8 0 36" alt="" />
+      </div>
+      <div class="t-block" style="top: 806px;">
+        <p id="s9-l1" class="sz-head sz-it" style="font-size: 88px;" data-words="@fact1:6-8 slide">just between</p>
+      </div>
+      <div class="t-block" style="top: 936px;">
+        <span id="s9-m1" class="t-month" data-pop="@fact1:8 10" data-sfx="pop">Dec</span><span id="s9-m2" class="t-month t-pale" data-pop="@fact1:8+5 10">Jan</span><span id="s9-m3" class="t-month t-pale" data-pop="@fact1:8+10 10">Feb</span><span id="s9-m4" class="t-month" data-pop="@fact1:10 10" data-sfx="pop">Mar</span>
+      </div>
+      <svg class="sz-abs" style="left: 170px; top: 1066px;" width="740" height="56" viewBox="0 0 740 56" data-layout-ignore>
+        <path d="M10 8 V36 H730 V8" fill="none" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-draw="@fact1:9 12" />
+      </svg>
+      <div id="s9-bars" class="sz-abs sz-bars" style="left: 456px; top: 1160px; height: 40px;" data-code="dec-mar" data-bars="18" data-fade="@fact1:10+4 8" data-layout-ignore></div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/cash.png" style="left: -270px; top: 1400px; width: 580px;" data-move="-30 20 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 10 FACT "on political ads,": a phone runs off the right edge, its feed full of sponsored posts; a stack on the left.
+     Arrives still sliding right; leaves sliding down. -->
+<section id="s10" class="sz-scene" data-from="@fact1:11" data-in="right 0.13 1.18 28 28" data-push="1.05 8 end-9 0.3 0.5" data-out="down 0.08 1 9 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l4.jpg" data-move="-20 -30 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 610px; top: 470px; width: 420px; height: 860px; transform: rotate(6deg);" data-layout-ignore>
+        <div class="t-phone">
+          <div id="s10-body" class="t-phonebody" data-move="0 0 0 end none"></div>
+          <div class="t-phonescreen"><div id="s10-feed" class="t-feed" data-move="0 -60 0 end szSwing">
+            <div class="t-post"><i></i><b>Sponsored</b><img src="assets/art/ad1.png" alt="" /></div><div class="t-post"><i></i><b>Sponsored</b><img src="assets/art/ad2.png" alt="" /></div><div class="t-post"><i></i><b>Sponsored</b><img src="assets/art/ad3.png" alt="" /></div><div class="t-post"><i></i><b>Sponsored</b></div>
+          </div></div>
+          <div class="t-phoneisland" data-move="0 0 0 end none"></div>
+        </div>
+      </div>
+      <div class="t-stack" style="left: 120px; top: 720px;">
+        <p id="s10-l1" class="sz-head sz-it" style="font-size: 92px;" data-words="@fact1:11-12 pop">on</p>
+        <p id="s10-l2" class="sz-head sz-lift" style="font-size: 116px; margin-top: 4px;" data-words="@fact1:12-13 rise"><b>political</b></p>
+        <p id="s10-l3" class="sz-head sz-lift" style="font-size: 116px; margin-top: 0;" data-words="@fact1:13-14 rise" data-sfx="pop"><b>ads,</b></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/megaphone.png" style="left: -230px; top: -170px; width: 520px;" data-move="-30 40 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 11 FACT "according to one Meta and Google estimate." The estimate as a card; a magnifying glass on its corner.
+     Arrives still sliding down; leaves sliding left. -->
+<section id="s11" class="sz-scene" data-from="@fact1:14" data-in="down 0.09 1.2 32 28" data-push="1.07 18 end-9 0.5 0.5" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l5.jpg" data-move="24 -30 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div id="s11-card" class="t-srccard t-long" style="left: 110px; top: 600px; width: 860px; height: 520px;" data-turn="-2 0 30">
+        <div class="sz-bars" style="position: absolute; left: 60px; top: 58px; height: 34px;" data-code="estimate" data-bars="16"></div>
+        <div class="t-dots" style="right: 180px; top: 64px;" data-fade="@fact1:17 5"><i style="background: #0866ff;"></i></div>
+        <div class="t-dots" style="right: 56px; top: 64px;" data-fade="@fact1:19 5"><i style="background: #4285f4;"></i><i style="background: #ea4335;"></i><i style="background: #fbbc05;"></i><i style="background: #34a853;"></i></div>
+        <div class="t-stack" style="left: 60px; top: 134px;">
+          <p id="s11-l1" class="sz-head" style="font-size: 70px;" data-words="@fact1:14-17 pop">according to one</p>
+          <p id="s11-l2" class="sz-head sz-lift" style="font-size: 88px; margin-top: 10px;" data-words="@fact1:17-20 rise"><b>Meta and Google</b></p>
+          <p id="s11-l3" class="sz-head sz-it" style="font-size: 100px; margin-top: 8px;" data-words="@fact1:20-21 slide">estimate.</p>
+        </div>
+      </div>
+      <div class="sz-abs" style="left: 670px; top: 990px; width: 320px;" data-layout-ignore>
+        <img id="s11-mag" class="sz-obj o-magnifier" src="assets/art/s/magnifier_t.png" data-turn="-18 0 40" alt="" />
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/cash.png" style="left: 800px; top: -190px; width: 500px;" data-move="40 40 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 12 FACT "From 2019 to 2023,": the year counts up over a line with five stops.
+     Arrives still sliding left; leaves sliding up. -->
+<section id="s12" class="sz-scene" data-from="@fact2" data-in="left 0.13 1.18 32 28" data-push="1.06 14 end-9 0.5 0.5" data-out="up 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l6.jpg" data-move="20 -36 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 570px;">
+        <p id="s12-l1" class="sz-head sz-it" style="font-size: 88px;" data-words="@fact2:0-1 pop">From</p>
+        <p id="s12-year" class="sz-hero sz-lift" style="font-size: 236px; margin-top: 4px;" data-fade="@fact2:1-1 3"><span data-count="2019 2023 @fact2:2-4 @fact2:3+2">2019</span></p>
+      </div>
+      <!-- the line and its five stops are there, pale, when the cut lands; they are inked as the years are said -->
+      <div class="sz-abs" style="left: 140px; top: 1018px; width: 800px; height: 4px; border-radius: 2px; background: #d4d4d4;" data-move="0 0 0 end none" data-layout-ignore></div>
+      <span class="sz-dot" style="left: 132px; top: 1012px; background: #cfcfcf;" data-move="0 0 0 end none"></span>
+      <span class="sz-dot" style="left: 332px; top: 1012px; background: #cfcfcf;" data-move="0 0 0 end none"></span>
+      <span class="sz-dot" style="left: 532px; top: 1012px; background: #cfcfcf;" data-move="0 0 0 end none"></span>
+      <span class="sz-dot" style="left: 732px; top: 1012px; background: #cfcfcf;" data-move="0 0 0 end none"></span>
+      <span class="sz-dot" style="left: 932px; top: 1012px; background: #cfcfcf;" data-move="0 0 0 end none"></span>
+      <svg class="sz-abs" style="left: 120px; top: 1000px;" width="840" height="40" viewBox="0 0 840 40" data-layout-ignore>
+        <line x1="20" y1="20" x2="820" y2="20" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" pathLength="1" data-draw="@fact2:1 @fact2:3-4 none" />
+      </svg>
+      <span class="sz-dot" style="left: 132px; top: 1012px;" data-fade="@fact2:1 4" data-sfx="tick"></span>
+      <span class="sz-dot" style="left: 332px; top: 1012px; background: #a5a5a5;" data-fade="@fact2:1+6 4"></span>
+      <span class="sz-dot" style="left: 532px; top: 1012px; background: #a5a5a5;" data-fade="@fact2:1+12 4"></span>
+      <span class="sz-dot" style="left: 732px; top: 1012px; background: #a5a5a5;" data-fade="@fact2:1+18 4"></span>
+      <span class="sz-dot" style="left: 932px; top: 1012px;" data-fade="@fact2:3 4" data-sfx="tick"></span>
+      <p class="sz-abs t-num" style="left: 100px; top: 1052px; font-size: 42px; color: #2f2f2f;" data-fade="@fact2:1 5">2019</p>
+      <p class="sz-abs t-num" style="left: 308px; top: 1052px; font-size: 34px;" data-fade="@fact2:1+6 5">2020</p>
+      <p class="sz-abs t-num" style="left: 508px; top: 1052px; font-size: 34px;" data-fade="@fact2:1+12 5">2021</p>
+      <p class="sz-abs t-num" style="left: 708px; top: 1052px; font-size: 34px;" data-fade="@fact2:1+18 5">2022</p>
+      <p class="sz-abs t-num" style="left: 896px; top: 1052px; font-size: 42px; color: #2f2f2f;" data-fade="@fact2:3 5">2023</p>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/calendar.png" style="left: -170px; top: -110px; width: 560px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 13 FACT "BJP alone spent 33 crores,": a lotus in the film's one saffron, the party's name in a label box; a push
+     towards the figure as it counts. A boom on its cut. Arrives still sliding up; leaves sliding left. -->
+<section id="s13" class="sz-scene" data-from="@fact2:4" data-cut="boom" data-in="up 0.09 1.2 36 28" data-push="1.20 20 end-9 0.5 0.64" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l1.jpg" data-move="-24 -36 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 370px; top: 300px; width: 340px;" data-layout-ignore>
+        <img id="s13-lotus" class="sz-obj o-lotus" src="assets/art/s/lotus_t.png" data-turn="-10 0 60" alt="" />
+      </div>
+      <div class="t-block" style="top: 690px;">
+        <span class="t-pillbox t-saf" style="font-size: 124px; vertical-align: middle;">
+          <span id="s13-labelbg" class="t-pillbg" data-wipe="@fact2:4-3 12" data-sfx="wipe"></span>
+          <span id="s13-label" class="t-pilltext" data-words="@fact2:4-5 pop">BJP</span>
+        </span>
+        <span id="s13-alone" class="sz-head sz-it" style="display: inline-block; font-size: 104px; margin-left: 24px; vertical-align: middle;" data-words="@fact2:5-6 slide">alone</span>
+      </div>
+      <div class="t-block" style="top: 866px;">
+        <p id="s13-l2" class="sz-head" style="font-size: 80px;" data-words="@fact2:6-7 pop">spent</p>
+        <p id="s13-num" class="sz-hero sz-lift" style="font-size: 236px; margin-top: 0;" data-fade="@fact2:7-1 3"><svg class="t-rs" viewBox="0 0 20 26"><path d="M2 3.5H18M2 9.5H18M2 3.5H7.5a5 5 0 0 1 0 10H2L13.5 24.5" /></svg><span data-count="0 33 @fact2:7 @fact2:8-3">0</span></p>
+        <p id="s13-l3" class="sz-head sz-lift" style="font-size: 116px; margin-top: 2px;" data-words="@fact2:8-9 rise" data-sfx="pop"><b>crores,</b></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/lotus.png" style="left: 750px; top: 1470px; width: 540px;" data-move="40 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 14 FACT "which is 10% of all the money": a ring turns into place as a tenth of it is drawn in saffron; the figure in
+     its middle. Arrives still sliding left; leaves sliding down. -->
+<section id="s14" class="sz-scene" data-from="@fact2:9" data-in="left 0.13 1.18 32 28" data-push="1.08 16 end-9 0.5 0.5" data-out="down 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l2.jpg" data-move="20 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 396px;">
+        <p id="s14-l1" class="sz-head sz-it" style="font-size: 84px;" data-words="@fact2:9-11 pop">which is</p>
+      </div>
+      <svg id="s14-ring" class="sz-abs" style="left: 230px; top: 520px; filter: drop-shadow(4px 7px 6px rgba(24,24,26,0.14)) drop-shadow(18px 30px 22px rgba(24,24,26,0.10));" width="620" height="620" viewBox="0 0 620 620" data-turn="-24 0 40" data-layout-ignore>
+        <circle cx="310" cy="310" r="262" fill="none" stroke="#e2e2e2" stroke-width="44" />
+        <path d="M310 48 A262 262 0 0 1 464 98" fill="none" stroke="#ee8a2a" stroke-width="44" pathLength="1" data-draw="@fact2:11 14 szPush" data-sfx="swish" />
+      </svg>
+      <div class="t-block" style="top: 744px;">
+        <p id="s14-num" class="sz-hero sz-lift" style="font-size: 200px;" data-words="@fact2:11-12 pop" data-sfx="pop">10%</p>
+      </div>
+      <div class="t-block" style="top: 1196px;">
+        <p id="s14-l3" class="sz-head" style="font-size: 96px;" data-words="@fact2:12-16 pop">of <b class="sz-lift">all the money</b></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/cash.png" style="left: -300px; top: 1430px; width: 620px;" data-move="-30 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 15 FACT "that advertisers spent to run Facebook ads in India." A phone whose feed runs past, post after sponsored post;
+     the camera pushes towards the words. Arrives still sliding down; leaves sliding right. -->
+<section id="s15" class="sz-scene" data-from="@fact2:16" data-in="down 0.09 1.2 32 28" data-push="1.16 14 end-9 0.2 0.5" data-out="right 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l3.jpg" data-move="-20 -36 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 640px; top: 470px; width: 420px; height: 860px; transform: rotate(5deg);" data-layout-ignore>
+        <div class="t-phone">
+          <div id="s15-body" class="t-phonebody" data-move="0 0 0 end none"></div>
+          <div class="t-phonescreen"><div id="s15-feed" class="t-feed" data-move="0 -1100 4 @fact2:21+6 szScroll">
+            <div class="t-post"><i></i><b>Sponsored</b><img src="assets/art/ad3.png" alt="" /></div><div class="t-post"><i></i><b>Sponsored</b><img src="assets/art/ad1.png" alt="" /></div><div class="t-post"><i></i><b>Sponsored</b></div>
+            <div class="t-post"><i></i><b>Sponsored</b><img src="assets/art/ad2.png" alt="" /></div><div class="t-post"><i></i><b>Sponsored</b><img src="assets/art/ad3.png" alt="" /></div><div class="t-post"><i></i><b>Sponsored</b></div>
+            <div class="t-post"><i></i><b>Sponsored</b><img src="assets/art/ad1.png" alt="" /></div><div class="t-post"><i></i><b>Sponsored</b><img src="assets/art/ad2.png" alt="" /></div>
+          </div></div>
+          <div class="t-phoneisland" data-move="0 0 0 end none"></div>
+        </div>
+      </div>
+      <div class="t-stack" style="left: 110px; top: 560px;">
+        <p id="s15-l1" class="sz-head" style="font-size: 80px;" data-words="@fact2:16-18 pop">that advertisers</p>
+        <p id="s15-l2" class="sz-head" style="font-size: 80px; margin-top: 4px;" data-words="@fact2:18-21 pop">spent to run</p>
+        <p id="s15-l3" class="sz-head sz-lift" style="font-size: 112px; margin-top: 16px;" data-words="@fact2:21-22 rise" data-sfx="pop"><b>Facebook</b></p>
+        <p id="s15-l4" class="sz-head sz-lift" style="font-size: 112px; margin-top: 0;" data-words="@fact2:22-23 rise"><b>ads</b></p>
+        <p id="s15-l5" class="sz-head sz-it" style="font-size: 96px; margin-top: 8px;" data-words="@fact2:23-25 slide">in India.</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/tv.png" style="left: -280px; top: 1420px; width: 560px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 16 TURN "But are politicians running these ads?" "But" as the hero, a speaker with no face at a lectern, a pale
+     question mark behind; her line about the elections in small print. A boom on its cut.
+     Arrives still sliding right; leaves sliding down. -->
+<section id="s16" class="sz-scene" data-from="@turn1" data-cut="boom" data-in="right 0.13 1.18 36 28" data-push="1.10 24 end-9 0.5 0.5" data-out="down 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l4.jpg" data-move="-24 -30 0 end none" data-layout-ignore alt="" />
+      <p class="t-q" style="left: 560px; top: 290px;" data-layout-ignore data-fade="@turn1:2 8">?</p>
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 620px; top: 420px; width: 280px;" data-layout-ignore>
+        <img id="s16-podium" class="sz-obj o-podium" src="assets/art/s/podium_t.png" data-turn="4 0 40" alt="" />
+      </div>
+      <div class="t-stack" style="left: 120px; top: 470px;">
+        <p id="s16-l0" class="sz-head sz-it" style="font-size: 236px; line-height: 0.86;" data-words="@turn1:0-1 flick">But</p>
+      </div>
+      <div class="t-block" style="top: 1110px;">
+        <p id="s16-l1" class="sz-head sz-lift" style="font-size: 112px;" data-words="@turn1:1-3 rise"><b>are politicians</b></p>
+        <p id="s16-l2" class="sz-head" style="font-size: 84px; margin-top: 6px;" data-words="@turn1:3-6 pop">running these ads?</p>
+      </div>
+      <div class="t-block" style="top: 1370px;">
+        <p id="s16-p" class="sz-para" data-lines="@turn1:4 6"><span class="sz-l">The ongoing general elections</span><span class="sz-l">are dubbed as the influencer elections.</span></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/mics.png" style="left: -270px; top: 1430px; width: 520px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 17 TURN "Are politicians deciding which influencer to partner with": three people who could be anybody; a cursor
+     picks the middle one. Arrives still sliding down; leaves sliding left. -->
+<section id="s17" class="sz-scene" data-from="@turn2" data-in="down 0.09 1.2 32 28" data-push="1.06 16 end-9 0.5 0.5" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l5.jpg" data-move="20 -36 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 450px;">
+        <p id="s17-l1" class="sz-head" style="font-size: 80px;" data-words="@turn2:0-3 pop">Are politicians deciding</p>
+      </div>
+      <!-- the three are there when the cut lands, 60 px low, and rise into place one after the other -->
+      <div class="sz-abs" style="left: 120px; top: 650px;" data-layout-ignore><div class="t-profile t-long-s" data-move="0 -60 0 22 szIn"><img class="t-face" src="assets/art/face2.png" alt="" /><i style="top: 212px; width: 182px;"></i><i style="top: 238px; left: 64px; width: 122px;"></i><em></em></div></div>
+      <div class="sz-abs" style="left: 415px; top: 650px;" data-layout-ignore><div id="s17-pick" class="t-profile t-on t-long-s" data-move="0 -60 4 26 szIn" data-sfx="tick"><img class="t-face" src="assets/art/face1.png" alt="" /><i style="top: 212px; width: 182px;"></i><i style="top: 238px; left: 64px; width: 122px;"></i><em></em></div></div>
+      <div class="sz-abs" style="left: 710px; top: 650px;" data-layout-ignore><div class="t-profile t-long-s" data-move="0 -60 8 30 szIn"><img class="t-face" src="assets/art/face3.png" alt="" /><i style="top: 212px; width: 182px;"></i><i style="top: 238px; left: 64px; width: 122px;"></i><em></em></div></div>
+      <div id="s17-select" class="sz-abs sz-dash" style="left: 395px; top: 570px; width: 290px; height: 370px;" data-fade="@turn2:4 6" data-sfx="tick" data-layout-ignore>
+        <span class="sz-dot" style="left: -9px; top: -9px;"></span><span class="sz-dot" style="right: -9px; top: -9px;"></span>
+        <span class="sz-dot" style="left: -9px; bottom: -9px;"></span><span class="sz-dot" style="right: -9px; bottom: -9px;"></span>
+      </div>
+      <svg id="s17-cursor" class="t-cursor" style="left: 740px; top: 990px;" viewBox="0 0 24 24" data-fade="@turn2:3-4 5" data-move="-56 -44 @turn2:3-4 @turn2:4+4 szIn" data-layout-ignore>
+        <path d="M3 2 L21 11 L13 13 L11 21 Z" fill="#1c1c1c" stroke="#f4f4f4" stroke-width="1.2" stroke-linejoin="round" />
+      </svg>
+      <div class="t-block" style="top: 1030px;">
+        <p id="s17-l2" class="sz-head sz-lift" style="font-size: 108px;" data-words="@turn2:3-5 rise" data-sfx="pop@+7"><b>which influencer</b></p>
+        <p id="s17-l3" class="sz-head sz-it" style="font-size: 92px; margin-top: 6px;" data-words="@turn2:5-8 slide">to partner with</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/ringlight.png" style="left: 860px; top: 1130px; width: 300px;" data-move="30 -30 0 end none" data-layout-ignore alt="" />
+      <img class="t-shape" src="assets/art/b/headphones.png" style="left: -240px; top: -190px; width: 500px;" data-move="-20 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 18 TURN "or which podcast to appear on?" A studio microphone runs off the left edge, headphones under it; the words
+     stand on the right. Arrives still sliding left; leaves sliding up. -->
+<section id="s18" class="sz-scene" data-from="@turn2:8" data-in="left 0.13 1.18 32 28" data-push="1.08 16 end-9 0.5 0.5" data-out="up 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l6.jpg" data-move="-20 -36 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: -130px; top: 380px; width: 600px;" data-layout-ignore>
+        <img id="s18-mic" class="sz-obj o-podmic" src="assets/art/s/podmic_t.png" data-turn="-10 0 40" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 90px; top: 1130px; width: 270px;" data-layout-ignore>
+        <img id="s18-phones" class="sz-obj o-headphones" src="assets/art/s/headphones_t.png" data-spring="@turn2:10+4 0 180 15" data-sfx="tick" alt="" />
+      </div>
+      <div class="t-stack t-right" style="right: 140px; top: 930px;">
+        <p id="s18-l1" class="sz-head sz-it" style="font-size: 92px;" data-words="@turn2:8-10 slide">or which</p>
+        <p id="s18-l2" class="sz-hero sz-lift" style="font-size: 196px; margin-top: 24px;" data-words="@turn2:10-11 rise" data-sfx="pop">podcast</p>
+        <p id="s18-l3" class="sz-head" style="font-size: 84px; margin-top: 30px;" data-words="@turn2:11-14 pop">to appear on?</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/ringlight.png" style="left: 840px; top: -280px; width: 300px;" data-move="30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 19 SOURCE "With data sourced from Google Ads Transparency Center,": a search bar, the name typed into it as it is
+     said (uncovered left to right: per-letter spans vanish under the renderer's motion blur); results load under it.
+     Arrives still sliding up; leaves sliding down. -->
+<section id="s19" class="sz-scene" data-from="@src" data-in="up 0.09 1.2 32 28" data-push="1.08 24 end-9 0.5 0.45" data-out="down 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l1.jpg" data-move="24 -30 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 520px;">
+        <p id="s19-l1" class="sz-head" style="font-size: 80px;" data-words="@src:0-4 pop">With data sourced from</p>
+      </div>
+      <div id="s19-search" class="t-search t-long-m" data-move="0 0 0 end none">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#2a2a2a" stroke-width="2.4" /><path d="M15.5 15.5 L21 21" stroke="#2a2a2a" stroke-width="2.4" stroke-linecap="round" /></svg>
+        <p id="s19-typed" data-typeclip="@src:4 44 30">Google Ads Transparency Center</p>
+        <div class="t-dots" style="right: 38px; top: 58px;" data-fade="@src:4 6"><i style="background: #4285f4;"></i><i style="background: #ea4335;"></i><i style="background: #fbbc05;"></i><i style="background: #34a853;"></i></div>
+      </div>
+      <span data-sfx="type@+0" data-fade="@src:4 1"></span><span data-sfx="type@+0" data-fade="@src:4+6 1"></span><span data-sfx="type@+0" data-fade="@src:5+2 1"></span><span data-sfx="type@+0" data-fade="@src:6 1"></span>
+      <span data-sfx="type@+0" data-fade="@src:6+7 1"></span><span data-sfx="type@+0" data-fade="@src:6+14 1"></span><span data-sfx="type@+0" data-fade="@src:7 1"></span>
+      <div class="t-result t-long-s" style="top: 872px;" data-fade="@src:7+2 6"><i style="top: 32px; width: 420px;"></i><i style="top: 64px; width: 640px;"></i></div>
+      <div class="t-result t-long-s" style="top: 994px;" data-fade="@src:7+7 6"><i style="top: 32px; width: 520px;"></i><i style="top: 64px; width: 580px;"></i></div>
+      <div class="t-result t-long-s" style="top: 1116px;" data-fade="@src:7+12 6"><i style="top: 32px; width: 360px;"></i><i style="top: 64px; width: 700px;"></i></div>
+      <div class="sz-abs" style="left: 690px; top: 1160px; width: 320px;" data-layout-ignore>
+        <img id="s19-mag" class="sz-obj o-magnifier" src="assets/art/s/magnifier_t.png" data-turn="-20 0 44" alt="" />
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/newspaper.png" style="left: -230px; top: -160px; width: 540px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 20 REVEAL "it turns out that it's": one line dead centre, and a hand with strings comes down from above.
+     Arrives still sliding down; leaves sliding down, into the dark. -->
+<section id="s20" class="sz-scene" data-from="@reveal" data-in="down 0.09 1.2 26 28" data-out="down 0.08 1 9 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l2.jpg" data-move="-20 -24 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 380px; top: -330px; width: 320px;" data-layout-ignore>
+        <img id="s20-puppet" class="sz-obj o-puppet" src="assets/art/s/puppet_t.png" data-move="0 270 0 31 szIn" alt="" />
+      </div>
+      <div class="t-block" style="top: 900px;">
+        <p id="s20-l1" class="sz-head sz-it" style="font-size: 100px;" data-words="@reveal:0-5 pop" data-sfx="riser@+1">it turns out that it’s</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/briefcase.png" style="left: -270px; top: 1440px; width: 560px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 21 REVEAL "political consultancies": the film's first dark scene. The hand and its strings, and the two words in
+     gold boxes hanging from them. A boom on its cut. Arrives still sliding down; leaves sliding left. -->
+<section id="s21" class="sz-scene sz-dark" data-from="@reveal:5" data-cut="boom" data-in="down 0.09 1.2 30 28" data-push="1.10 14 end-9 0.5 0.55" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_dark.jpg" data-move="20 -30 0 end none" data-layout-ignore alt="" />
+      <div class="sz-abs sz-ring" style="left: 150px; top: 520px; width: 780px; height: 780px;" data-fade="2 8" data-layout-ignore></div>
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 330px; top: 230px; width: 420px;" data-layout-ignore>
+        <img id="s21-puppet" class="sz-obj o-puppet" src="assets/art/s/puppet.png" data-turn="-3 0 30" alt="" />
+      </div>
+      <div class="t-block" style="top: 960px;">
+        <span class="t-pillbox t-inv" style="font-size: 116px;">
+          <span id="s21-bg1" class="t-pillbg" data-wipe="0 12" data-sfx="wipe"></span>
+          <span id="s21-t1" class="t-pilltext" data-words="@reveal:5-6 pop">political</span>
+        </span>
+      </div>
+      <div class="t-block" style="top: 1110px;">
+        <span class="t-pillbox t-inv" style="font-size: 116px;">
+          <span id="s21-bg2" class="t-pillbg" data-wipe="@reveal:6-3 14"></span>
+          <span id="s21-t2" class="t-pilltext" data-words="@reveal:6-7 pop" data-sfx="chime">consultancies</span>
+        </span>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/coins.png" style="left: 770px; top: 1480px; width: 540px;" data-move="30 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 22 REVEAL "that are among the top two spenders." Five bars grow; the first two are dark and numbered.
+     Arrives still sliding left; leaves sliding up. -->
+<section id="s22" class="sz-scene" data-from="@reveal:7" data-in="left 0.13 1.18 32 28" data-push="1.07 18 end-9 0.5 0.55" data-out="up 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l3.jpg" data-move="-24 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 430px;">
+        <p id="s22-l1" class="sz-head" style="font-size: 80px;" data-words="@reveal:7-11 pop">that are among the</p>
+      </div>
+      <!-- the five bars are there, pale, when the cut lands; the top two fill dark from the foot on "top two" -->
+      <div class="t-bar" style="left: 190px; top: 640px; height: 540px;" data-move="0 0 0 end none"></div>
+      <div class="t-bar" style="left: 334px; top: 720px; height: 460px;" data-move="0 0 0 end none"></div>
+      <div class="t-bar" style="left: 478px; top: 950px; height: 230px;" data-move="0 0 0 end none"></div>
+      <div class="t-bar" style="left: 622px; top: 1000px; height: 180px;" data-move="0 0 0 end none"></div>
+      <div class="t-bar" style="left: 766px; top: 1040px; height: 140px;" data-move="0 0 0 end none"></div>
+      <div class="t-bar t-on" style="left: 190px; top: 640px; height: 540px;" data-grow="@reveal:11-3 14" data-sfx="tick"></div>
+      <div class="t-bar t-on" style="left: 334px; top: 720px; height: 460px;" data-grow="@reveal:12-3 14" data-sfx="tick"></div>
+      <div class="sz-abs sz-hair" style="left: 130px; top: 1180px; width: 820px; height: 3px; background: rgba(40,40,40,0.45);" data-fade="0 4" data-layout-ignore></div>
+      <p class="sz-abs t-num" style="left: 206px; top: 562px; font-size: 58px; color: #2f2f2f;" data-fade="@reveal:11 5">01</p>
+      <p class="sz-abs t-num" style="left: 350px; top: 642px; font-size: 58px; color: #2f2f2f;" data-fade="@reveal:12 5">02</p>
+      <div class="t-block" style="top: 1230px;">
+        <p id="s22-l2" class="sz-head sz-lift" style="font-size: 112px;" data-words="@reveal:11-14 rise" data-sfx="pop@+8"><b>top two spenders.</b></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/cash.png" style="left: 800px; top: -190px; width: 500px;" data-move="30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 23 DIG "So I started digging into political consultancies in India,": ONE tall page of paper. On "digging" it is
+     scrolled a whole screen down, from a magnifying glass on a pile of files to a briefcase and the words.
+     Arrives still sliding up; leaves sliding up. -->
+<section id="s23" class="sz-scene" data-from="@dig" data-in="up 0.09 1.2 30 28" data-out="up 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="1">
+      <div class="t-page" data-move="0 -1280 @dig:3-2 @dig:4+18 szScroll" data-sfx="swish@+6" data-layout-ignore><div class="t-pagein">
+        <div class="t-file t-long-s" style="left: 170px; top: 560px; transform: rotate(-9deg);"><i style="top: 70px; width: 200px;"></i><i style="top: 108px; width: 236px;"></i><i style="top: 146px; width: 170px;"></i></div>
+        <div class="t-file t-long-s" style="left: 560px; top: 600px; transform: rotate(8deg);"><i style="top: 70px; width: 220px;"></i><i style="top: 108px; width: 180px;"></i><i style="top: 146px; width: 236px;"></i></div>
+        <div class="sz-abs" style="left: 340px; top: 520px; width: 400px;">
+          <img id="s23-mag" class="sz-obj o-magnifier" src="assets/art/s/magnifier_t.png" alt="" />
+        </div>
+        <div class="t-block" style="top: 1090px;">
+          <p id="s23-l1" class="sz-head" style="font-size: 100px;" data-words="@dig:0-3 pop">So I <b>started</b></p>
+        </div>
+        <div class="t-file t-long-s" style="left: -120px; top: 1500px; transform: rotate(12deg);"><i style="top: 70px; width: 200px;"></i><i style="top: 108px; width: 236px;"></i></div>
+        <div class="t-file t-long-s" style="left: 850px; top: 1380px; transform: rotate(-14deg);"><i style="top: 70px; width: 220px;"></i><i style="top: 108px; width: 180px;"></i></div>
+        <div class="sz-abs" style="left: 330px; top: 1690px; width: 420px;">
+          <img id="s23-case" class="sz-obj o-briefcase" src="assets/art/s/briefcase_t.png" alt="" />
+        </div>
+        <div class="t-block" style="top: 2200px;">
+          <p id="s23-l2" class="sz-head sz-it" style="font-size: 96px;" data-words="@dig:3-5 pop">digging into</p>
+          <p id="s23-l3" class="sz-head sz-lift" style="font-size: 116px; margin-top: 4px;" data-words="@dig:5-6 rise"><b>political</b></p>
+          <p id="s23-l4" class="sz-head sz-lift" style="font-size: 116px; margin-top: 0;" data-words="@dig:6-7 rise" data-sfx="pop"><b>consultancies</b></p>
+          <p id="s23-l5" class="sz-head sz-it" style="font-size: 96px; margin-top: 8px;" data-words="@dig:7-9 slide">in India,</p>
+        </div>
+      </div></div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/stamp.png" style="left: 800px; top: 1420px; width: 420px;" data-move="30 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 24 DIG "and did you know it's an industry worth": a vault, and bundles of notes that keep landing round it; her two
+     questions in small print. Arrives still sliding up; a long push; leaves sliding left. -->
+<section id="s24" class="sz-scene" data-from="@dig:9" data-in="up 0.09 1.2 34 28" data-push="1.12 30 end-9 0.5 0.5" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l4.jpg" data-move="20 -36 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 400px;">
+        <p id="s24-l1" class="sz-head" style="font-size: 84px;" data-words="@dig:9-13 pop">and did you know</p>
+      </div>
+      <div class="sz-abs" style="left: 360px; top: 520px; width: 360px;" data-layout-ignore>
+        <img id="s24-vault" class="sz-obj o-vault" src="assets/art/s/vault_t.png" data-turn="6 0 50" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 40px; top: 600px; width: 280px; transform: rotate(-10deg);" data-layout-ignore><img class="sz-obj o-cash" src="assets/art/s/cash.png" data-spring="@dig:13 0 160 14" data-sfx="tick" alt="" /></div>
+      <div class="sz-abs" style="left: 770px; top: 560px; width: 290px; transform: rotate(9deg);" data-layout-ignore><img class="sz-obj o-cash" src="assets/art/s/cash.png" data-spring="@dig:13+6 0 160 14" alt="" /></div>
+      <div class="sz-abs" style="left: 40px; top: 790px; width: 200px; transform: rotate(8deg);" data-layout-ignore><img class="sz-obj o-coins" src="assets/art/s/coins.png" data-spring="@dig:14+2 0 160 14" data-sfx="tick" alt="" /></div>
+      <div class="sz-abs" style="left: 820px; top: 780px; width: 240px; transform: rotate(-7deg);" data-layout-ignore><img class="sz-obj o-cash" src="assets/art/s/cash.png" data-spring="@dig:15 0 160 14" alt="" /></div>
+      <div class="t-block" style="top: 1030px;">
+        <p id="s24-l2" class="sz-head sz-lift" style="font-size: 112px;" data-words="@dig:13-16 rise"><b>it’s an industry</b></p>
+        <p id="s24-l3" class="sz-head sz-it" style="font-size: 116px; margin-top: 6px;" data-words="@dig:16-17 slide" data-sfx="riser@-14">worth</p>
+      </div>
+      <div class="t-block" style="top: 1330px;">
+        <p id="s24-p" class="sz-para" data-lines="@dig:9+8 6"><span class="sz-l">Why is their work not discussed publicly?</span><span class="sz-l">And can political consultants swing elections?</span></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/cash.png" style="left: 790px; top: 1490px; width: 520px;" data-move="30 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 25 DIG "2,500 crores?" The figure counts up as the hero, notes and coins at every edge drifting outwards; on
+     "crores" a jolt. A boom on its cut. Arrives still sliding left; leaves sliding down. -->
+<section id="s25" class="sz-scene" data-from="@dig:17" data-cut="boom" data-in="left 0.13 1.18 36 28" data-push="1.08 30 end-9 0.5 0.5" data-out="down 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l5.jpg" data-move="-24 -30 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1" data-shake="@dig:18 12 10 5">
+      <div class="sz-abs" style="left: -60px; top: 300px; width: 380px; transform: rotate(-12deg);" data-layout-ignore><img class="sz-obj o-cash" src="assets/art/s/cash.png" data-move="-20 -16 0 end none" alt="" /></div>
+      <div class="sz-abs" style="left: 770px; top: 300px; width: 280px; transform: rotate(10deg);" data-layout-ignore><img class="sz-obj o-coins" src="assets/art/s/coins.png" data-move="18 -14 0 end none" alt="" /></div>
+      <div class="sz-abs" style="left: 40px; top: 1290px; width: 300px; transform: rotate(6deg);" data-layout-ignore><img class="sz-obj o-coins" src="assets/art/s/coins.png" data-move="-16 18 0 end none" alt="" /></div>
+      <div class="sz-abs" style="left: 680px; top: 1270px; width: 420px; transform: rotate(-8deg);" data-layout-ignore><img class="sz-obj o-cash" src="assets/art/s/cash.png" data-move="20 16 0 end none" alt="" /></div>
+      <div class="t-block" style="top: 720px;">
+        <p id="s25-num" class="sz-hero sz-lift" style="font-size: 210px;"><svg class="t-rs" viewBox="0 0 20 26"><path d="M2 3.5H18M2 9.5H18M2 3.5H7.5a5 5 0 0 1 0 10H2L13.5 24.5" /></svg><span data-count="0 2500 1 @dig:18-6" data-comma>0</span></p>
+        <p id="s25-l2" class="sz-head sz-lift" style="font-size: 128px; margin-top: 4px;" data-words="@dig:18-19 rise" data-sfx="pop"><b>crores?</b></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/cash.png" style="left: -330px; top: 1560px; width: 640px;" data-move="-20 20 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 26 ASK "What does a political consultancy do?" A briefcase and a pale question mark.
+     Arrives still sliding down; leaves sliding right. -->
+<section id="s26" class="sz-scene" data-from="@ask" data-in="down 0.09 1.2 34 28" data-push="1.08 20 end-9 0.5 0.5" data-out="right 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l6.jpg" data-move="20 -30 0 end none" data-layout-ignore alt="" />
+      <p class="t-q" style="left: 590px; top: 100px;" data-layout-ignore data-fade="2 10">?</p>
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 230px; top: 420px; width: 430px;" data-layout-ignore>
+        <img id="s26-case" class="sz-obj o-briefcase" src="assets/art/s/briefcase_t.png" data-turn="-8 0 44" alt="" />
+      </div>
+      <div class="t-block" style="top: 930px;">
+        <p id="s26-l1" class="sz-head" style="font-size: 84px;" data-words="@ask:0-3 pop">What does a</p>
+        <p id="s26-l2" class="sz-head sz-lift" style="font-size: 116px; margin-top: 4px;" data-words="@ask:3-4 rise"><b>political</b></p>
+        <p id="s26-l3" class="sz-head sz-lift" style="font-size: 116px; margin-top: 0;" data-words="@ask:4-5 rise"><b>consultancy</b></p>
+        <p id="s26-l4" class="sz-head sz-it" style="font-size: 176px; line-height: 0.9; margin-top: 4px;" data-words="@ask:5-6 +10 flick">do?</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/vault.png" style="left: 790px; top: -190px; width: 500px;" data-move="30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 27 PUNCH "They monetize": a shop till; coins jump out of it on the word.
+     Arrives still sliding right; leaves sliding down, into the dark. -->
+<section id="s27" class="sz-scene" data-from="@punch" data-in="right 0.13 1.18 30 28" data-push="1.08 12 end-9 0.5 0.5" data-out="down 0.08 1 9 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l1.jpg" data-move="-20 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 290px; top: 420px; width: 500px;" data-layout-ignore>
+        <img id="s27-till" class="sz-obj o-register" src="assets/art/s/register_t.png" data-turn="3 0 30" data-shake="@punch:1 10 8 4" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 120px; top: 600px; width: 190px; transform: rotate(-12deg);" data-layout-ignore><img class="sz-obj o-coins" src="assets/art/s/coins.png" data-spring="@punch:1 90 160 14" alt="" /></div>
+      <div class="sz-abs" style="left: 790px; top: 560px; width: 170px; transform: rotate(10deg);" data-layout-ignore><img class="sz-obj o-coins" src="assets/art/s/coins.png" data-spring="@punch:1+3 -90 160 14" alt="" /></div>
+      <div class="t-block" style="top: 1030px;">
+        <p id="s27-l1" class="sz-head" style="font-size: 92px;" data-words="@punch:0-1 pop">They</p>
+        <p id="s27-l2" class="sz-hero sz-lift" style="font-size: 196px; margin-top: 2px;" data-words="@punch:1-2 rise" data-sfx="chime">monetize</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/coins.png" style="left: -240px; top: -180px; width: 520px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 28 PUNCH "political chaos." The second dark scene: rows of the word in outline drift past; the two words in gold
+     boxes; the film's things fly outwards round them. A boom on its cut, a jolt on "chaos".
+     Arrives still sliding down; leaves sliding up. -->
+<section id="s28" class="sz-scene sz-dark" data-from="@punch:2" data-cut="boom" data-in="down 0.09 1.2 28 28" data-push="1.10 10 end-9 0.5 0.5" data-out="up 0.08 1 10 1.36">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_dark.jpg" data-move="-20 24 0 end none" data-layout-ignore alt="" />
+      <p class="sz-abs sz-outline" style="left: -160px; top: 110px; font-size: 290px;" data-move="-90 0 0 end none" data-layout-ignore>chaos chaos chaos</p>
+      <p class="sz-abs sz-outline" style="left: -420px; top: 370px; font-size: 290px;" data-move="90 0 0 end none" data-layout-ignore>chaos chaos chaos</p>
+      <p class="sz-abs sz-outline" style="left: -160px; top: 1240px; font-size: 290px;" data-move="-90 0 0 end none" data-layout-ignore>chaos chaos chaos</p>
+      <p class="sz-abs sz-outline" style="left: -420px; top: 1500px; font-size: 290px;" data-move="90 0 0 end none" data-layout-ignore>chaos chaos chaos</p>
+    </div>
+    <div class="sz-layer" data-depth="1" data-shake="@punch:3 12 12 5">
+      <div class="sz-abs" style="left: 40px; top: 340px; width: 280px; transform: rotate(-22deg);" data-layout-ignore><img class="sz-obj o-megaphone" src="assets/art/s/megaphone.png" data-move="-90 -70 0 end none" data-turn="-10 0 39" alt="" /></div>
+      <div class="sz-abs" style="left: 760px; top: 280px; width: 250px; transform: rotate(14deg);" data-layout-ignore><img class="sz-obj o-tv" src="assets/art/s/tv.png" data-move="90 -60 0 end none" data-turn="10 0 39" alt="" /></div>
+      <div class="sz-abs" style="left: 30px; top: 1270px; width: 240px; transform: rotate(24deg);" data-layout-ignore><img class="sz-obj o-mics" src="assets/art/s/mics.png" data-move="-80 80 0 end none" data-turn="-8 0 39" alt="" /></div>
+      <div class="sz-abs" style="left: 780px; top: 1290px; width: 250px; transform: rotate(-13deg);" data-layout-ignore><img class="sz-obj o-ballot" src="assets/art/s/ballot.png" data-move="90 70 0 end none" data-turn="8 0 39" alt="" /></div>
+      <div class="t-block" style="top: 790px;">
+        <span class="t-pillbox t-inv" style="font-size: 120px;">
+          <span id="s28-bg1" class="t-pillbg" data-wipe="0 10" data-sfx="wipe"></span>
+          <span id="s28-t1" class="t-pilltext" data-words="@punch:2-3 pop">political</span>
+        </span>
+      </div>
+      <div class="t-block" style="top: 948px;">
+        <span class="t-pillbox t-inv" style="font-size: 200px; padding: 4px 36px 22px;">
+          <span id="s28-bg2" class="t-pillbg" data-wipe="@punch:3-3 10"></span>
+          <span id="s28-t2" class="t-pilltext" data-words="@punch:3-4 pop" data-sfx="stamp">chaos.</span>
+        </span>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <div class="sz-abs" style="left: -220px; top: 720px; transform: rotate(-30deg);" data-layout-ignore>
+        <img class="t-shape" src="assets/art/b/newspaper.png" style="position: relative; width: 420px;" data-move="60 40 0 end none" alt="" />
+      </div>
+      <img class="t-shape" src="assets/art/b/megaphone.png" style="left: 760px; top: 1500px; width: 520px;" data-move="40 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 29 END CARD: it arrives and then stands perfectly still, as the references' end cards do; her own words. No sound of
+     its own. (The paper's move of 0 px makes the renderer follow it, so that it is blurred with the arrival.) -->
+<section id="s29" class="sz-scene" data-from="end+12" data-len="45" data-in="up 0.09 1 26 20">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l2.jpg" data-move="0 0 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 846px;">
+        <p id="s29-l1" class="sz-head sz-lift" style="font-size: 82px;"><b>political consultancies</b></p>
+      </div>
+      <div class="t-block" style="top: 962px;">
+        <p id="s29-p" class="sz-para"><span class="sz-l">Let’s look at how they do it,</span><span class="sz-l">by understanding it from a business perspective.</span></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/briefcase.png" style="left: -250px; top: 1450px; width: 540px;" data-move="0 0 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>

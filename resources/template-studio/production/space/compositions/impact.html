@@ -1,0 +1,40 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #000; }
+    .tag { position: absolute; left: 0; width: 1080px; text-align: center; }
+    .tag span {
+      display: inline-block; font-family: "JetBrains Mono"; font-weight: 700; font-size: 30px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #ececec; background: #1c1c1c; border: 1px solid #3a3a3a; padding: 10px 18px; border-radius: 8px;
+    }
+    .tag.red span { background: #ff3b30; border-color: #ff3b30; color: #ffffff; }
+    #im-shot { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #im-zoom { position: absolute; left: 0; top: 352px; width: 1080px; height: 608px; transform-origin: 520px 337px; }
+    #im-img { position: absolute; left: 0; top: 0; width: 1080px; height: 608px; }
+    #im-svg { position: absolute; left: 0; top: 0; width: 1080px; height: 608px; }
+  </style>
+  <div data-hf-id="hf-iq61" id="root" data-composition-id="impact" data-width="1080" data-height="1920">
+    <div data-hf-id="hf-dxt2" id="im-shot" class="clip" data-start="0" data-duration="6.64" data-track-index="0" data-layout-allow-overflow>
+      <div data-hf-id="hf-2yt5" id="im-zoom">
+        <img data-hf-id="hf-dtoc" id="im-img" src="assets/images/impact-annotated.jpg" alt="Artemis II crew annotating impact flashes on the eclipsed Moon (NASA)" />
+        <svg data-hf-id="hf-lfsz" id="im-svg" viewBox="0 0 1080 608" xmlns="http://www.w3.org/2000/svg">
+          <path data-hf-id="hf-4lsp" id="im-circle" d="M 498 430 C 497 408, 514 396, 530 397 C 550 398, 562 414, 560 433 C 558 452, 542 465, 524 463 C 506 461, 497 447, 499 428" fill="none" stroke="#ff3b30" stroke-width="3.2" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+    <div data-hf-id="hf-2lt1" id="im-date" class="clip tag" data-start="0.15" data-duration="1.85" data-track-index="1" style="top: 260px"><span data-hf-id="hf-z5or" id="im-date-s">Crew notes · April 7, 2026</span></div>
+    <div data-hf-id="hf-yzf7" id="im-flash" class="clip tag red" data-start="3.92" data-duration="2.72" data-track-index="1" style="top: 1065px"><span data-hf-id="hf-gmv1" id="im-flash-s">Impact flash</span></div>
+    <div data-hf-id="hf-havu" id="im-eyes" class="clip tag" data-start="5.28" data-duration="1.36" data-track-index="2" style="top: 1145px"><span data-hf-id="hf-cvnb" id="im-eyes-s">Spotted by the crew</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const pop = (sel, at) => tl.fromTo(sel, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.17, ease: "back.out(2)" }, at);
+    pop("#im-date-s", 0.15);
+    tl.fromTo("#im-zoom", { scale: 1 }, { scale: 2.6, duration: 0.75, ease: "power2.inOut" }, 1.28);
+    const c = document.querySelector("#im-circle");
+    const CL = c.getTotalLength();
+    tl.fromTo(c, { attr: { "stroke-dasharray": CL, "stroke-dashoffset": CL } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.4, ease: "power2.out" }, 2.08);
+    pop("#im-flash-s", 3.92);
+    pop("#im-eyes-s", 5.28);
+    window.__timelines["impact"] = tl;
+  </script>
+</template>

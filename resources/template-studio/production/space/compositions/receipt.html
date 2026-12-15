@@ -1,0 +1,42 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #000; }
+    .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .wrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    .tag { position: absolute; left: 0; width: 1080px; text-align: center; }
+    .tag span {
+      display: inline-block; font-family: "JetBrains Mono"; font-weight: 700; font-size: 30px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #ececec; background: #1c1c1c; border: 1px solid #3a3a3a; padding: 10px 18px; border-radius: 8px;
+    }
+    #rc-card { position: absolute; left: 40px; top: 260px; width: 1000px; height: 990px; overflow: hidden; border-radius: 24px; background: #ffffff; }
+    #rc-page { position: absolute; left: 0; top: 0; width: 1000px; height: 4815px; }
+    #rc-img { position: absolute; left: 0; top: 0; width: 1000px; height: 4815px; }
+    .hl { position: absolute; height: 46px; background: #ffffff; mix-blend-mode: difference; transform-origin: 0 50%; border-radius: 4px; }
+  </style>
+  <div data-hf-id="hf-2xgd" id="root" data-composition-id="receipt" data-width="1080" data-height="1920">
+    <div data-hf-id="hf-agur" id="rc-src" class="clip tag" data-start="0.05" data-duration="5.95" data-track-index="1" style="top: 180px"><span data-hf-id="hf-mbmd" id="rc-src-s">nasa.gov · Oct 7, 2026</span></div>
+    <div data-hf-id="hf-jbpz" id="rc-card" class="clip" data-start="0" data-duration="6.0" data-track-index="0" data-layout-allow-overflow>
+      <div data-hf-id="hf-xfsw" id="rc-page">
+        <img data-hf-id="hf-f2pp" id="rc-img" src="assets/images/nasa-release.png" alt="NASA Releases Artemis II Lunar Science Data, Images (nasa.gov, Oct 7 2026)" />
+        <div data-hf-id="hf-so74" id="rc-h1" class="hl" style="left: 55px; top: 1821px; width: 313px"></div>
+        <div data-hf-id="hf-t9w6" id="rc-h2" class="hl" style="left: 326px; top: 1953px; width: 478px"></div>
+        <div data-hf-id="hf-chyj" id="rc-h3" class="hl" style="left: 323px; top: 2040px; width: 376px"></div>
+      </div>
+    </div>
+    <div data-hf-id="hf-wlzl" class="wrap" id="rc-crew-push" data-layout-allow-overflow>
+      <video data-hf-id="hf-n7am" id="rc-crew" class="clip full" data-start="6.0" data-duration="1.81" data-media-start="1.45" data-playback-rate="0.6" data-track-index="0" src="assets/video/crew-glasses.mp4" muted playsinline></video>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#rc-src-s", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.17, ease: "back.out(2)" }, 0.05);
+    // Page coordinates are the 1080-wide capture scaled by 1000/1080 = 0.926.
+    tl.fromTo("#rc-page", { y: -519 }, { y: -560, duration: 1.6, ease: "none" }, 0);
+    tl.fromTo("#rc-page", { y: -560 }, { y: -1741, duration: 0.35, ease: "power3.inOut", immediateRender: false }, 1.6);
+    tl.fromTo("#rc-h1", { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: "power2.out" }, 2.0);
+    tl.fromTo("#rc-h2", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.out" }, 2.2);
+    tl.fromTo("#rc-h3", { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: "power2.out" }, 5.04);
+    tl.fromTo("#rc-crew-push", { scale: 1.08 }, { scale: 1, duration: 1.81, ease: "power1.out" }, 6.0);
+    window.__timelines["receipt"] = tl;
+  </script>
+</template>

@@ -1,0 +1,649 @@
+[
+  {
+    "id": "phone",
+    "name": "App spotlight",
+    "family": "Ad assets",
+    "mode": "art",
+    "output": "PNG",
+    "label": "Headlines",
+    "example": "A better way to plan",
+    "detail": "Call to action",
+    "steps": [
+      "Fit a full app screen inside the device.",
+      "Set headline and call to action.",
+      "Export the selected aspect ratio."
+    ],
+    "review": [
+      "Check that labels remain legible and the screen has no private data."
+    ]
+  },
+  {
+    "id": "callout",
+    "name": "Feature callout",
+    "family": "Ad assets",
+    "mode": "art",
+    "output": "PNG",
+    "label": "Headlines",
+    "example": "Your next reward",
+    "detail": "Call to action",
+    "steps": [
+      "Feature a saved card, icon or button.",
+      "Keep the full selection visible.",
+      "Export a high-resolution graphic."
+    ],
+    "review": [
+      "Check edges, contrast and the accuracy of the claim."
+    ]
+  },
+  {
+    "id": "overlay",
+    "name": "UI on video",
+    "family": "Ad assets",
+    "mode": "edit",
+    "output": "Edited MP4",
+    "label": "",
+    "example": "",
+    "detail": "",
+    "steps": [
+      "Select a clip and one saved element.",
+      "Set the size and position.",
+      "Composite the original pixels and retain the soundtrack."
+    ],
+    "review": [
+      "Watch the full edit for covered faces, unreadable labels and misplaced overlays."
+    ]
+  },
+  {
+    "id": "asmr",
+    "name": "ASMR game opening",
+    "family": "Game reels",
+    "mode": "asmr",
+    "output": "Prompt pack",
+    "label": "Game concepts",
+    "example": "Sort ceramic beads by color\nArrange cork tiles into a path",
+    "detail": "Material and setting",
+    "steps": [
+      "For an agent production, follow SKILL.md in this job folder.",
+      "Stage a tactile action on a playable piece.",
+      "Pull back in one continuous take.",
+      "Hold the idle board for two seconds.",
+      "Continue from that exact frame in the game edit."
+    ],
+    "review": [
+      "Check the whole shot for cuts, bands, stutters, drifting objects or a style jump.",
+      "Confirm legal moves, original board design and empty controls.",
+      "Compare the last still and first gameplay frame. Verify sound against physical contact."
+    ]
+  },
+  {
+    "id": "presenter",
+    "name": "Presenter hook variations",
+    "family": "Ad systems",
+    "mode": "presenter",
+    "output": "Shot plans",
+    "label": "Opening lines",
+    "example": "Here’s what I wish I’d known sooner.\nWatch what happens when I tap this.",
+    "detail": "Shared script and call to action",
+    "steps": [
+      "For an agent production, follow SKILL.md in this job folder.",
+      "Lock the presenter, setting, base narration and product demonstration.",
+      "Record timed voice and align the presenter.",
+      "Change only the opening performance and hook.",
+      "Combine the shared body with each hook. Recheck timing in every format."
+    ],
+    "review": [
+      "Confirm lip-sync at word boundaries, identity and lighting continuity, accurate UI and required disclosure.",
+      "Verify product claims and inspect the transition from hook to body."
+    ]
+  },
+  {
+    "id": "reference",
+    "name": "Reference ad remake",
+    "family": "Ad systems",
+    "mode": "reference",
+    "output": "Shot plan + MP4",
+    "label": "Product angles",
+    "example": "Show the new dashboard in two taps",
+    "detail": "Product facts and approved claims",
+    "steps": [
+      "For an agent production, follow SKILL.md in this job folder.",
+      "Measure candidate cuts from the supplied clip.",
+      "Review framing, camera moves, caption timing and the purpose of each beat.",
+      "Use your own people, copy and product assets.",
+      "Rebuild the timing and compare against the reference."
+    ],
+    "review": [
+      "Confirm detected cuts and the start and end of every camera move.",
+      "Review paired frames every half second and after cuts. Inspect motion between stills.",
+      "Check brand accuracy, speech coverage, silence gaps, loudness and peak levels."
+    ]
+  },
+  {
+    "id": "game-continuation",
+    "name": "Game reel continuation",
+    "family": "Game reels",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "For an agent production, follow SKILL.md in this job folder.",
+      "Start on the last stable frame. Reconstruct the board and mark legal moves.",
+      "Show two earned wins, a plausible mistake, a verified outcome and a clean end card."
+    ],
+    "review": [
+      "Compare the join at full size. Check piece positions, hit sounds and reward copy."
+    ]
+  },
+  {
+    "id": "reply",
+    "name": "Comment reply",
+    "family": "Ad systems",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Lead with the viewer’s actual question.",
+      "Show one verifiable answer on screen. Keep the reply personal and close with the next step."
+    ],
+    "review": [
+      "Check permission, anonymize the commenter and verify the answer."
+    ]
+  },
+  {
+    "id": "season",
+    "name": "Seasonal campaigns",
+    "family": "Ad systems",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Show a recognizable seasonal problem in the first shot.",
+      "Change the occasion and hook across variants while keeping the approved product proof and call to action."
+    ],
+    "review": [
+      "Verify deadlines, geography, brand marks and offer terms."
+    ]
+  },
+  {
+    "id": "story",
+    "name": "Personal story ads",
+    "family": "Ad systems",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Introduce a specific character and an everyday constraint.",
+      "Follow their choice through the product moment and a believable emotional payoff."
+    ],
+    "review": [
+      "Check continuity and avoid invented testimonials."
+    ]
+  },
+  {
+    "id": "commercial",
+    "name": "Product commercial",
+    "family": "Ad systems",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Hook with the use case. Reveal the product and show its operation.",
+      "Land one substantiated benefit before the brand end card."
+    ],
+    "review": [
+      "Use approved packaging and separate claims from dramatization."
+    ]
+  },
+  {
+    "id": "graphic",
+    "name": "Static ad concepts",
+    "family": "Ad systems",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Identify the hierarchy of the reference.",
+      "Recompose a headline, supporting proof, visual and action using your own assets."
+    ],
+    "review": [
+      "Inspect the smallest placement, contrast, required copy and margins."
+    ]
+  },
+  {
+    "id": "fintech",
+    "name": "Cashback app story",
+    "family": "Ad systems",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Follow a purchase from a real-world scene into the app.",
+      "Track the balance change and return to the original scene for the payoff."
+    ],
+    "review": [
+      "Reconcile every amount and verify the offer."
+    ]
+  },
+  {
+    "id": "drink",
+    "name": "Beverage campaign",
+    "family": "Ad systems",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Open on cold packaging and a matching tactile sound.",
+      "Connect a pour, fizz and taste reaction to the occasion."
+    ],
+    "review": [
+      "Keep label and liquid consistent across cuts."
+    ]
+  },
+  {
+    "id": "supplement",
+    "name": "Product explainer series",
+    "family": "Ad systems",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Choose an expert explanation, first-person demo or internal illustration.",
+      "Show the actual product, its label and reviewed benefit language."
+    ],
+    "review": [
+      "Verify every claim against approved materials and label illustrative sequences."
+    ]
+  },
+  {
+    "id": "outreach",
+    "name": "Brand outreach sample",
+    "family": "Ad systems",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Choose a brand-specific use case.",
+      "Adapt the pacing to the new offer and assemble separate review and clean versions."
+    ],
+    "review": [
+      "Check brand separation and remove competitor assets."
+    ]
+  },
+  {
+    "id": "white",
+    "name": "Studio object editorial",
+    "family": "Editorial",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Map each line to a distinct physical metaphor on light paper.",
+      "Animate the argument with object motion, kinetic type, graphs or receipts. Vary the staging."
+    ],
+    "review": [
+      "Check motion through every join, avoid repeated prop layouts and keep the background consistent."
+    ]
+  },
+  {
+    "id": "collage",
+    "name": "Archive collage",
+    "family": "Editorial",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Connect each historical claim to a sourced image.",
+      "Build cutouts, marker emphasis, dates and tactile transitions to narration."
+    ],
+    "review": [
+      "Verify dates, image provenance, foreground edges and sound cues."
+    ]
+  },
+  {
+    "id": "swiss",
+    "name": "Cobalt poster reel",
+    "family": "Editorial",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Block out a Swiss grid and grayscale subject.",
+      "Reveal the headline through cobalt shapes and timed shutter transitions."
+    ],
+    "review": [
+      "Check the small-screen hierarchy and shutter timing."
+    ]
+  },
+  {
+    "id": "match",
+    "name": "Match-cut typography",
+    "family": "Editorial",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Choose one connecting shape per transition.",
+      "Move between real objects, words and interface details on the beat."
+    ],
+    "review": [
+      "Check type clipping, continuity and frame cadence."
+    ]
+  },
+  {
+    "id": "paper",
+    "name": "Paper diorama",
+    "family": "Storytelling",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Plan foreground, midground and backdrop as separate paper layers.",
+      "Stage a clear physical action with parallax and changing shadows."
+    ],
+    "review": [
+      "Check silhouettes, scale, layer edges and continuity."
+    ]
+  },
+  {
+    "id": "doodle",
+    "name": "Photo doodle",
+    "family": "Storytelling",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Choose a real street plate and a character contact point.",
+      "Match perspective and light. Add music-timed movement and small secondary doodles."
+    ],
+    "review": [
+      "Check feet, contact shadows, scale and edge stability."
+    ]
+  },
+  {
+    "id": "space",
+    "name": "Mission explainer",
+    "family": "Explainers",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Introduce the mission and crew using sourced material.",
+      "Move through the timeline on a clear flight path with one number per beat."
+    ],
+    "review": [
+      "Verify footage, distances and mission chronology."
+    ]
+  },
+  {
+    "id": "aispatial",
+    "name": "Spatial technology",
+    "family": "Explainers",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Start from a concrete demonstration.",
+      "Link the technology to a product example, then show the business stakes."
+    ],
+    "review": [
+      "Separate demo footage from conceptual illustrations."
+    ]
+  },
+  {
+    "id": "chip",
+    "name": "Technology economics",
+    "family": "Explainers",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Trace a product through supplier, buyer and operating costs.",
+      "Use different physical objects to show where money moves."
+    ],
+    "review": [
+      "Verify units, time periods and cash-flow direction."
+    ]
+  },
+  {
+    "id": "cooling",
+    "name": "Infrastructure explainer",
+    "family": "Explainers",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Start with a heat source and trace the path out of the system.",
+      "Reveal paper layers for demand, the cooling mechanism and cost."
+    ],
+    "review": [
+      "Check heat-flow direction, numbers and source dates."
+    ]
+  },
+  {
+    "id": "retail",
+    "name": "Retail presenter",
+    "family": "Explainers",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Alternate the speaker with store and product details.",
+      "Turn the comparison into a pictogram and return to the presenter."
+    ],
+    "review": [
+      "Check proportional symbols, captions and legibility."
+    ]
+  },
+  {
+    "id": "signal",
+    "name": "Science mystery",
+    "family": "Explainers",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Open with the actual sound or signal.",
+      "Decode one observation at a time before revealing the physical explanation."
+    ],
+    "review": [
+      "Verify the demonstration and preserve the meaningful sound."
+    ]
+  },
+  {
+    "id": "music",
+    "name": "Lyric motion edit",
+    "family": "Editing",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Mark the music beats and approved lyric cues.",
+      "Build cuts and type changes around each narrative turn."
+    ],
+    "review": [
+      "Confirm timing and rights to music and footage."
+    ]
+  },
+  {
+    "id": "doc",
+    "name": "Investigative documentary",
+    "family": "Editing",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Assemble the source record and separate facts from inference.",
+      "Build a sequence of reveals using archival footage, maps and an editorial timeline."
+    ],
+    "review": [
+      "Check sources, dates, geographic accuracy and attribution."
+    ]
+  },
+  {
+    "id": "podcast",
+    "name": "Podcast highlight",
+    "family": "Editing",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Find a self-contained argument in the transcript.",
+      "Anchor cuts to breaths and use one recurring graphic motif."
+    ],
+    "review": [
+      "Check quote fidelity, captions and intelligibility."
+    ]
+  },
+  {
+    "id": "ugc",
+    "name": "Creator footage edit",
+    "family": "Editing",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Pick a credible opening from the raw takes.",
+      "Assemble a product demonstration or get-ready sequence. Choose restrained editorial pacing or quick social cuts."
+    ],
+    "review": [
+      "Check that the edit preserves the speaker’s meaning and continuity."
+    ]
+  },
+  {
+    "id": "fashion",
+    "name": "Fashion and grooming",
+    "family": "Editing",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Hold lighting and body framing consistent between looks.",
+      "Reveal each garment or feature with measured comparisons and restrained type."
+    ],
+    "review": [
+      "Check alignment, movement and facial stability."
+    ]
+  },
+  {
+    "id": "pitch",
+    "name": "Screen-recorded pitch",
+    "family": "Tutorials",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Trim pauses and structure the demonstration around decisions.",
+      "Align replacement narration to visible controls and chapter boundaries."
+    ],
+    "review": [
+      "Check redactions, captions, pronunciation and timing."
+    ]
+  },
+  {
+    "id": "personal",
+    "name": "Personalized pitch series",
+    "family": "Tutorials",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Keep the approved demonstration body fixed.",
+      "Replace the greeting, recipient-specific example and closing for each version."
+    ],
+    "review": [
+      "Check every name and prevent cross-recipient leakage."
+    ]
+  },
+  {
+    "id": "walkthrough",
+    "name": "Workflow tutorial",
+    "family": "Tutorials",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Start on the finished result. Show prerequisites and repeat the workflow from clean inputs.",
+      "Zoom into necessary controls and show where to find the outputs."
+    ],
+    "review": [
+      "Reproduce each step on a fresh project and verify sensitive fields are masked."
+    ]
+  },
+  {
+    "id": "research",
+    "name": "Creative research",
+    "family": "Research",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Collect dated examples and group duplicates.",
+      "Describe the hook, proof, format and observed run dates, then propose original tests."
+    ],
+    "review": [
+      "Distinguish observed longevity from verified performance."
+    ]
+  }
+]

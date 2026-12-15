@@ -231,10 +231,14 @@ workspaceRouter.post("/projects/:id/files/upload", upload.array("files", 20), (r
   const files = (req.files as Express.Multer.File[]) || [];
   for (const f of files) {
     const safeName = path.basename(f.originalname).replace(/[<>:"/\\|?*]/g, "_");
-    const rel = path.posix.join(targetDir, safeName);
-    const dest = safeResolveInside(String(project.workspace_root), rel);
+    let rel = path.posix.join(targetDir, safeName);
+    let dest = safeResolveInside(String(project.workspace_root), rel);
+    if (fs.existsSync(dest)) {
+      rel = path.posix.join(targetDir,uuid().slice(0,8)+"-"+safeName);
+      dest = safeResolveInside(String(project.workspace_root),rel);
+    }
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(f.path, dest);
+    fs.copyFileSync(f.path, dest,fs.constants.COPYFILE_EXCL);
     try { fs.unlinkSync(f.path); } catch {}
     uploaded.push({
       name: safeName,

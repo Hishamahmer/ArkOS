@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Archive,
   CheckCircle2,
@@ -9,6 +9,7 @@ import {
   FlaskConical,
   FolderKanban,
   GitBranch,
+  Hash,
   KeyRound,
   Keyboard,
   Lock,
@@ -26,31 +27,53 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import type { ActivationSummary, PetRecord, ProStatusSummary, Thread } from "../types";
+import type { ActivationSummary, PetRecord, Project, ProStatusSummary, Thread } from "../types";
 import { BUILTIN_THEME_LIST, resolveThemeColors } from "../themes";
 import { api } from "../api";
+import { SlackSettingsPanel } from "../components/SlackSettingsPanel";
 
-const SETTINGS_SECTIONS = [
-  { id: "general", label: "General", Icon: Settings },
-  { id: "updates", label: "Updates", Icon: DownloadCloud },
-  { id: "appearance", label: "Appearance & Themes", Icon: Palette },
-  { id: "chats", label: "Chats & Engine", Icon: MessageSquare },
-  { id: "projects", label: "Projects", Icon: FolderKanban },
-  { id: "connections", label: "Connections (.env)", Icon: Plug },
-  { id: "creative", label: "Creative Defaults", Icon: Sliders },
-  { id: "skills", label: "Skills", Icon: Zap },
-  { id: "keybindings", label: "Keybindings", Icon: Keyboard },
-  { id: "permissions", label: "Permissions", Icon: Shield },
-  { id: "source-control", label: "Source Control", Icon: GitBranch },
-  { id: "phone", label: "Phone Remote", Icon: Smartphone },
-  { id: "pets", label: "Studio Spark", Icon: Sparkles },
-  { id: "plan", label: "Plan & Pro Drops", Icon: Crown },
-  { id: "privacy", label: "Privacy", Icon: Lock },
-  { id: "archived", label: "Archived Chats", Icon: Archive },
-  { id: "labs", label: "Labs", Icon: FlaskConical },
-  { id: "diagnostics", label: "Diagnostics", Icon: Cpu },
-  { id: "troubleshooting", label: "Troubleshooting", Icon: Wrench },
-  { id: "open-source-licenses", label: "Licenses", Icon: Scale },
+const SETTINGS_GROUPS = [
+  {
+    title: "Workspace",
+    items: [
+      { id: "general", label: "General", Icon: Settings },
+      { id: "appearance", label: "Appearance", Icon: Palette },
+      { id: "chats", label: "Chats & Engine", Icon: MessageSquare },
+      { id: "projects", label: "Projects", Icon: FolderKanban },
+      { id: "keybindings", label: "Keybindings", Icon: Keyboard },
+    ],
+  },
+  {
+    title: "AI & Studio",
+    items: [
+      { id: "connections", label: "Connections", Icon: Plug },
+      { id: "creative", label: "Creative Defaults", Icon: Sliders },
+      { id: "skills", label: "Skills", Icon: Zap },
+      { id: "permissions", label: "Permissions", Icon: Shield },
+      { id: "source-control", label: "Source Control", Icon: GitBranch },
+    ],
+  },
+  {
+    title: "Channels & Devices",
+    items: [
+      { id: "slack", label: "Slack Channels", Icon: Hash },
+      { id: "phone", label: "Phone Remote", Icon: Smartphone },
+      { id: "pets", label: "Studio Spark", Icon: Sparkles },
+    ],
+  },
+  {
+    title: "Account & System",
+    items: [
+      { id: "plan", label: "Account & usage", Icon: KeyRound },
+      { id: "updates", label: "Updates", Icon: DownloadCloud },
+      { id: "privacy", label: "Privacy", Icon: Lock },
+      { id: "archived", label: "Archived Chats", Icon: Archive },
+      { id: "labs", label: "Labs", Icon: FlaskConical },
+      { id: "diagnostics", label: "Diagnostics", Icon: Cpu },
+      { id: "troubleshooting", label: "Troubleshooting", Icon: Wrench },
+      { id: "open-source-licenses", label: "Licenses", Icon: Scale },
+    ],
+  },
 ];
 
 export function SettingsPage({
@@ -65,6 +88,8 @@ export function SettingsPage({
   onReloadProStatus,
   activation,
   onLockArkOS,
+  projects = [],
+  onOpenThread,
   onNotify,
 }: {
   initialSection?: string;
@@ -78,9 +103,12 @@ export function SettingsPage({
   onReloadProStatus?: () => Promise<void>;
   activation?: ActivationSummary | null;
   onLockArkOS?: () => Promise<void>;
+  projects?: Project[];
+  onOpenThread?: (threadId: string) => void;
   onNotify: (msg: string) => void;
 }) {
   const [section, setSection] = useState(initialSection);
+  const contentScrollRef = useRef<HTMLDivElement | null>(null);
   const [pairing, setPairing] = useState<{ pairUrl: string; qrDataUrl: string; lanIp: string; port: number; token?: string; externalAgentPrompt?: string } | null>(null);
   const [diag, setDiag] = useState<Record<string, unknown> | null>(null);
   const [petsData, setPetsData] = useState<{ pets: PetRecord[]; species: Array<{ id: string; name: string; style: string; accent: string; personality: string }> } | null>(null);
@@ -105,24 +133,13 @@ export function SettingsPage({
   const [applyingUpdate, setApplyingUpdate] = useState(false);
   const [restartReady, setRestartReady] = useState<string | null>(null);
   const [updateRepoInput, setUpdateRepoInput] = useState("Hishamahmer/ArkOS");
-  const [proStatus, setProStatus] = useState<ProStatusSummary | null>(null);
-  const [proKeyDraft, setProKeyDraft] = useState("");
-  const [proBusy, setProBusy] = useState(false);
-  const [proErr, setProErr] = useState<string | null>(null);
   const [vaultUrlDraft, setVaultUrlDraft] = useState("");
-  const [checkoutUrlDraft, setCheckoutUrlDraft] = useState("https://polar.sh");
-  const [billingProviderDraft, setBillingProviderDraft] = useState<"polar" | "lemonsqueezy">("polar");
-  const [polarOrgDraft, setPolarOrgDraft] = useState("");
-
+  const [savingVault, setSavingVault] = useState(false);
   const loadProSection = async () => {
     try {
       const res = await api.get<ProStatusSummary>("/api/pro/status");
-      setProStatus(res);
       setVaultUrlDraft(res.config.vaultUrl || "");
-      setCheckoutUrlDraft(res.config.checkoutUrl || "https://polar.sh");
-      setBillingProviderDraft(res.config.billingProvider || "polar");
-      setPolarOrgDraft(res.config.polarOrganizationId || "");
-    } catch {}
+    } catch { onNotify("Could not load catalog settings."); }
   };
 
   const runUpdateCheck = async () => {
@@ -141,6 +158,7 @@ export function SettingsPage({
   }, [initialSection]);
 
   useEffect(() => {
+    contentScrollRef.current?.scrollTo({ top: 0 });
     if (section === "phone") void api.get<typeof pairing>("/api/pairing").then(setPairing);
     if (section === "diagnostics" || section === "troubleshooting") void api.get<Record<string, unknown>>("/api/diagnostics").then(setDiag);
     if (section === "pets") void api.get<typeof petsData>("/api/pets").then(setPetsData);
@@ -154,67 +172,92 @@ export function SettingsPage({
   const themeId = String(settings.themeId || "default-white");
   const appearance = (settings.appearance as "light" | "dark" | "system") || "light";
 
-  const toggleRow = (key: string, label: string, desc: string) => (
-    <div key={key} className="flex items-center justify-between gap-4 rounded-xl border bg-[var(--surface)] p-3.5">
-      <div>
-        <div className="text-xs font-semibold">{label}</div>
-        <div className="text-[11px] text-[var(--text-muted)]">{desc}</div>
+  const toggleRow = (key: string, label: string, desc: string) => {
+    const checked = Boolean(settings[key]);
+    return (
+      <div
+        key={key}
+        onClick={() => void onPatchSettings({ [key]: !checked })}
+        className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border bg-[var(--surface)] p-3.5 transition-colors hover:border-black/15"
+      >
+        <div>
+          <div className="text-[12.5px] font-medium text-[var(--text)]">{label}</div>
+          <div className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">{desc}</div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-label={label}
+          aria-checked={checked}
+          data-checked={checked}
+          onClick={(e) => {
+            e.stopPropagation();
+            void onPatchSettings({ [key]: !checked });
+          }}
+          className="arkos-switch"
+        >
+          <span className="arkos-switch-thumb" />
+        </button>
       </div>
-      <input
-        type="checkbox"
-        checked={Boolean(settings[key])}
-        onChange={(e) => void onPatchSettings({ [key]: e.target.checked })}
-        className="size-4 accent-[var(--accent)]"
-      />
-    </div>
-  );
+    );
+  };
 
   const primaryPet = petsData?.pets[0] || null;
 
   return (
     <div className="flex h-full overflow-hidden">
-      {/* Settings 20-Section Rail */}
-      <div className="w-56 shrink-0 overflow-y-auto border-r bg-[var(--surface)]/50 p-3 space-y-0.5">
-        <div className="px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Settings (20)</div>
-        {SETTINGS_SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            onClick={() => setSection(s.id)}
-            className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
-              section === s.id ? "bg-[var(--accent)]/15 text-[var(--accent)] font-semibold" : "text-[var(--text-muted)] hover:bg-[var(--sidebar-row-hover)] hover:text-[var(--text)]"
-            }`}
-          >
-            <s.Icon className="size-3.5 shrink-0" />
-            <span className="truncate">{s.label}</span>
-          </button>
+      {/* Grouped Native Settings Rail */}
+      <div className="w-56 shrink-0 overflow-y-auto border-r bg-[var(--sidebar)]/60 p-3 space-y-4">
+        {SETTINGS_GROUPS.map((group) => (
+          <div key={group.title} className="space-y-0.5">
+            <div className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]/85">
+              {group.title}
+            </div>
+            {group.items.map((s) => {
+              const active = section === s.id;
+              return (
+                <button
+                  key={s.id}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setSection(s.id)}
+                  className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition-[background-color,color,box-shadow] duration-150 ${
+                    active
+                      ? "bg-[var(--surface)] text-[var(--text)] font-medium shadow-[0_1px_2px_rgba(17,17,19,0.06)] ring-1 ring-black/[0.06]"
+                      : "text-[var(--text-muted)] hover:bg-[var(--sidebar-row-hover)] hover:text-[var(--text)]"
+                  }`}
+                >
+                  <s.Icon className="size-3.5 shrink-0" strokeWidth={1.7} />
+                  <span className="truncate">{s.label}</span>
+                </button>
+              );
+            })}
+          </div>
         ))}
       </div>
 
       {/* Section Content */}
-      <div className="flex-1 overflow-y-auto p-6">
-        <div className="mx-auto max-w-3xl space-y-5">
+      <div ref={contentScrollRef} className="flex-1 overflow-y-auto px-7 py-6">
+        <div key={section} className="arkos-view-enter mx-auto max-w-3xl space-y-5">
           {section === "appearance" && (
             <>
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="font-serif-display text-2xl">Appearance &amp; Themes</h2>
-                  <p className="text-xs text-[var(--text-muted)]">Pure white ArkOS desktop default plus 9 curated OKLCH themes &amp; live custom token editor.</p>
-                </div>
+              <div className="desk-settings-header">
+                <h2 className="text-2xl">Appearance</h2>
                 <button onClick={onOpenThemeEditor} className="studio-btn studio-btn-primary">
-                  <Palette className="size-3.5" /> Open Live Theme Editor
+                  <Palette className="size-3.5" /> Edit theme
                 </button>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {(["light", "dark", "system"] as const).map((a) => (
-                  <button key={a} onClick={() => void onPatchSettings({ appearance: a })} className={`studio-btn capitalize ${appearance === a ? "studio-btn-primary" : "studio-btn-outline"}`}>{a}</button>
+                  <button key={a} aria-pressed={appearance === a} onClick={() => void onPatchSettings({ appearance: a })} className={`studio-btn capitalize ${appearance === a ? "studio-btn-primary" : "studio-btn-outline"}`}>{a}</button>
                 ))}
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="desk-colors">
                 {BUILTIN_THEME_LIST.map((t) => {
                   const sw = resolveThemeColors(t.id, appearance).colors;
                   return (
                     <button
                       key={t.id}
+                      aria-pressed={themeId === t.id}
                       onClick={() => void onPatchSettings({ themeId: t.id })}
                       className={`studio-card p-3 text-left transition ${themeId === t.id ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/30" : ""}`}
                     >
@@ -223,20 +266,19 @@ export function SettingsPage({
                         <span className="h-7 flex-1 rounded-md border" style={{ background: sw.sidebar }} />
                         <span className="h-7 w-7 rounded-md" style={{ background: sw.accent }} />
                       </div>
-                      <div className="text-xs font-semibold">{t.label}</div>
-                      <div className="font-mono-code text-[10px] text-[var(--text-muted)]">{t.id}</div>
+                      <div className="text-xs font-semibold">{t.id === "default-white" ? "Studio White" : t.label}</div>
                     </button>
                   );
                 })}
               </div>
-              {toggleRow("reducedMotion", "Reduced Motion", "Disable cosmos starfield animations and floating transitions.")}
+              {toggleRow("reducedMotion", "Reduced Motion", "Turn off transitions and automatic previews. You can still play videos.")}
 
               {/* UI Simplification Controls (Exact T3 Code Simplification Panel!) */}
               <div className="space-y-3 border-t pt-4">
-                <div className="text-sm font-semibold">Interface Simplification &amp; Thread Details</div>
+                <div className="text-sm font-semibold">Workspace layout</div>
                 <div className="grid gap-2.5 sm:grid-cols-2 text-xs">
                   {([
-                    { id: "creative", label: "Creative / Knowledge Work", desc: "Clean studio canvas focused on video, design, research, and writing — hides Git/code clutter." },
+                    { id: "creative", label: "Creative", desc: "Clean studio canvas focused on video, design, research, and writing — hides Git/code clutter." },
                     { id: "engineering", label: "Software Engineering", desc: "Full developer dock with Git Diff, Pull Requests, Worktrees, and code diagnostics." },
                   ] as const).map((mode) => (
                     <button
@@ -252,26 +294,18 @@ export function SettingsPage({
                   ))}
                 </div>
 
-                {toggleRow("boringSidebar", "Compact Sidebar (Group by Project)", "Group threads compactly underneath each project folder in the left sidebar.")}
+                {toggleRow("boringSidebar", "Group chats by project", "Group threads compactly underneath each project folder in the left sidebar.")}
 
                 <div className="rounded-xl border bg-[var(--surface)] p-3.5 space-y-2 text-xs">
-                  <div className="font-semibold">Show in Thread Header / Details</div>
+                  <div className="font-semibold">Show in chat tools</div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {([
-                      { k: "lineage", label: "Agent Lineage" },
-                      { k: "usageLimits", label: "Usage Limits" },
-                      { k: "contextWindow", label: "Context Window" },
-                      { k: "changes", label: "Git Changes / Diff" },
-                      { k: "projectScripts", label: "Project Scripts" },
-                      { k: "sideChats", label: "Side Chats" },
+                      { k: "lineage", label: "Related chats" },
+                      { k: "changes", label: "File changes" },
                     ] as const).map((item) => {
                       const td = (settings.threadDetails as Record<string, boolean> | undefined) || {
                         lineage: true,
-                        usageLimits: true,
-                        contextWindow: true,
                         changes: false,
-                        projectScripts: false,
-                        sideChats: false,
                       };
                       const checked = Boolean(td[item.k]);
                       return (
@@ -516,6 +550,17 @@ export function SettingsPage({
             </div>
           )}
 
+          {section === "slack" && (
+            <SlackSettingsPanel
+              projects={projects}
+              onOpenThread={(tid) => {
+                if (onOpenThread) onOpenThread(tid);
+              }}
+              onReloadThreads={onReloadThreads}
+              onNotify={onNotify}
+            />
+          )}
+
           {section === "phone" && (
             <div className="space-y-4 text-xs">
               <h2 className="font-serif-display text-2xl">Phone Remote &amp; External Agent Control</h2>
@@ -737,7 +782,7 @@ export function SettingsPage({
 
           {(section === "connections" || section === "skills" || section === "projects" || section === "plan" || section === "troubleshooting" || section === "open-source-licenses") && (
             <div className="studio-card p-5 text-xs space-y-3">
-              <h2 className="font-serif-display text-2xl capitalize">{section.replace(/-/g, " ")}</h2>
+              <h2 className="text-2xl">{SETTINGS_GROUPS.flatMap(group => group.items).find(item => item.id === section)?.label}</h2>
               {section === "connections" && (
                 <>
                   <p className="text-[var(--text-muted)]">
@@ -757,171 +802,30 @@ export function SettingsPage({
               )}
               {section === "plan" && (
                 <div className="space-y-5">
-                  <p className="text-[var(--text-muted)]">
-                    ArkOS is free and open source. <strong>ArkOS Pro ({proStatus?.priceLabel || "$29/month"})</strong> gives instant Day-1 access to every new template, skill, and trending style drop instead of waiting 30 days.
-                  </p>
-
-                  {/* Current Tier & License Activation */}
-                  <div className="rounded-xl border bg-[var(--surface-raised)] p-4 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <Crown className="size-4 text-[var(--text)]" />
-                        <div>
-                          <div className="font-semibold text-[13.5px]">
-                            {proStatus?.isPro ? "ArkOS Pro — Active" : "ArkOS Community (Free License)"}
-                          </div>
-                          <div className="text-[11px] text-[var(--text-muted)]">
-                            {proStatus?.isPro
-                              ? `${proStatus.license.customerName || activation?.email || "Member"} · Key ${proStatus.license.maskedKey}${proStatus.license.expiresAt ? ` · Renews ${new Date(proStatus.license.expiresAt).toLocaleDateString()}` : ""}`
-                              : `${activation?.email ? `Activated for ${activation.email} · ` : ""}${activation?.maskedKey ? `Key ${activation.maskedKey} · ` : ""}Every drop unlocks free 30 days after release.`}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {onLockArkOS && (
-                          <button
-                            onClick={() => void onLockArkOS()}
-                            className="studio-btn studio-btn-outline !py-1"
-                          >
-                            <Lock className="size-3" /> Sign Out &amp; Lock
-                          </button>
-                        )}
-                        {proStatus?.isPro ? (
-                          <button
-                            onClick={async () => {
-                              await api.post("/api/pro/deactivate", {});
-                              await loadProSection();
-                              if (onReloadProStatus) await onReloadProStatus();
-                              onNotify("Deactivated ArkOS Pro license on this PC");
-                            }}
-                            className="studio-btn studio-btn-outline !py-1"
-                          >
-                            Deactivate Key
-                          </button>
-                        ) : (
-                          <a
-                            href={checkoutUrlDraft || "https://polar.sh"}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="studio-btn studio-btn-primary !py-1.5"
-                          >
-                            Subscribe · {proStatus?.priceLabel || "$29/month"} <ExternalLink className="size-3" />
-                          </a>
-                        )}
-                      </div>
+                <section className="account-pane">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div><h2>Signed in</h2><p>{activation?.email}</p></div>
+                      {onLockArkOS && <button className="studio-btn studio-btn-outline" onClick={()=>void onLockArkOS()}>Sign out</button>}
                     </div>
-
-                    {!proStatus?.isPro && (
-                      <div className="space-y-2 border-t pt-3">
-                        <div className="font-medium">Activate ArkOS Pro License Key</div>
-                        <div className="flex gap-2">
-                          <input
-                            value={proKeyDraft}
-                            onChange={(e) => setProKeyDraft(e.target.value)}
-                            placeholder="Paste your Polar.sh or Lemon Squeezy license key..."
-                            className="studio-input flex-1 font-mono-code"
-                          />
-                          <button
-                            disabled={proBusy || !proKeyDraft.trim()}
-                            onClick={async () => {
-                              setProBusy(true);
-                              setProErr(null);
-                              try {
-                                const res = await api.post<{ message: string }>("/api/pro/activate", { licenseKey: proKeyDraft.trim() });
-                                setProKeyDraft("");
-                                await loadProSection();
-                                if (onReloadProStatus) await onReloadProStatus();
-                                onNotify(res.message);
-                              } catch (err) {
-                                setProErr(err instanceof Error ? err.message : "Activation failed");
-                              } finally {
-                                setProBusy(false);
-                              }
-                            }}
-                            className="studio-btn studio-btn-primary"
-                          >
-                            <KeyRound className="size-3.5" /> {proBusy ? "Verifying…" : "Activate"}
-                          </button>
-                        </div>
-                        {proErr && <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-amber-900">{proErr}</div>}
+                    <p>All ArkOS features are available during testing. External providers may charge for generation.</p>
+                    <details>
+                      <summary>Custom drops catalog</summary>
+                      <div className="flex items-end gap-2 pt-3">
+                        <label className="flex-1">Vault URL
+                          <input className="studio-input w-full mt-1" type="url" placeholder="https://…" value={vaultUrlDraft} onChange={e=>setVaultUrlDraft(e.target.value)}/>
+                        </label>
+                        <button className="studio-btn studio-btn-outline" disabled={savingVault} onClick={async()=>{
+                          setSavingVault(true);
+                          try {
+                            await api.patch("/api/pro/config",{vaultUrl:vaultUrlDraft.trim()});
+                            await onReloadProStatus?.();
+                            onNotify("Catalog settings saved.");
+                          }catch{onNotify("Could not save the catalog. Check the URL.");}
+                          finally{setSavingVault(false);}
+                        }}>{savingVault?"Saving…":"Save"}</button>
                       </div>
-                    )}
-                  </div>
-
-                  {/* Creator Vault & Billing Configuration */}
-                  <div className="rounded-xl border bg-[var(--surface)] p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="font-semibold">Drops Vault &amp; Billing Endpoint</div>
-                        <div className="text-[11px] text-[var(--text-muted)]">
-                          Connect your Cloudflare Worker Vault (serving your private <code>ArkOS-Pro-Drops</code> repo) and Polar.sh or Lemon Squeezy checkout URL.
-                        </div>
-                      </div>
-                      <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-medium ${proStatus?.vaultConnected ? "bg-emerald-50 text-emerald-700" : "bg-zinc-100 text-zinc-600"}`}>
-                        {proStatus?.vaultConnected ? "Vault Live" : "Starter Catalog"}
-                      </span>
-                    </div>
-
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="space-y-1">
-                        <span className="text-[var(--text-muted)]">Cloudflare Vault Worker URL</span>
-                        <input
-                          value={vaultUrlDraft}
-                          onChange={(e) => setVaultUrlDraft(e.target.value)}
-                          placeholder="https://arkos-vault.your-subdomain.workers.dev"
-                          className="studio-input w-full font-mono-code"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[var(--text-muted)]">ArkOS Pro ($29/mo) Checkout URL</span>
-                        <input
-                          value={checkoutUrlDraft}
-                          onChange={(e) => setCheckoutUrlDraft(e.target.value)}
-                          placeholder="https://buy.polar.sh/..."
-                          className="studio-input w-full font-mono-code"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[var(--text-muted)]">Billing Provider</span>
-                        <select
-                          value={billingProviderDraft}
-                          onChange={(e) => setBillingProviderDraft(e.target.value as "polar" | "lemonsqueezy")}
-                          className="studio-input w-full"
-                        >
-                          <option value="polar">Polar.sh (Open-Source MoR)</option>
-                          <option value="lemonsqueezy">Lemon Squeezy (MoR)</option>
-                        </select>
-                      </label>
-                      <label className="space-y-1">
-                        <span className="text-[var(--text-muted)]">Polar Organization ID (optional for direct verify)</span>
-                        <input
-                          value={polarOrgDraft}
-                          onChange={(e) => setPolarOrgDraft(e.target.value)}
-                          placeholder="org_..."
-                          className="studio-input w-full font-mono-code"
-                        />
-                      </label>
-                    </div>
-
-                    <div className="flex justify-end">
-                      <button
-                        onClick={async () => {
-                          await api.patch("/api/pro/config", {
-                            vaultUrl: vaultUrlDraft,
-                            checkoutUrl: checkoutUrlDraft,
-                            billingProvider: billingProviderDraft,
-                            polarOrganizationId: polarOrgDraft,
-                          });
-                          await loadProSection();
-                          if (onReloadProStatus) await onReloadProStatus();
-                          onNotify("Saved Drops Vault & Billing configuration");
-                        }}
-                        className="studio-btn studio-btn-outline"
-                      >
-                        Save Vault Config
-                      </button>
-                    </div>
-                  </div>
+                    </details>
+                  </section>
 
                   {/* Soft Render & Media Spend Budgets */}
                   <div className="grid gap-3 sm:grid-cols-2 border-t pt-4">

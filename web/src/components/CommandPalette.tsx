@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Command, Palette, Search, Sparkles, Terminal, X, Keyboard } from "lucide-react";
 import type { PageRoute, RightSurfaceKind, SkillRecord, Thread } from "../types";
 import { BUILTIN_THEME_LIST } from "../themes";
@@ -33,6 +33,20 @@ export function CommandPalette({
   onInsertSkill,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
+  const [selectedIdx, setSelectedIdx] = useState(0);
+
+  useEffect(() => {
+    setSelectedIdx(0);
+  }, [query, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -84,14 +98,27 @@ export function CommandPalette({
   if (!open) return null;
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 pt-20 backdrop-blur-xs">
-      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-xl overflow-hidden rounded-2xl border bg-[var(--surface-overlay)] shadow-2xl">
+    <div onClick={onClose} className="arkos-modal-backdrop fixed inset-0 z-50 flex items-start justify-center bg-black/28 pt-20 backdrop-blur-[2px]">
+      <div onClick={(e) => e.stopPropagation()} className="arkos-modal-panel w-full max-w-xl overflow-hidden rounded-2xl border bg-[var(--surface-overlay)] shadow-2xl">
         <div className="flex items-center gap-2 border-b px-4 py-3">
-          <Search className="size-4 text-[var(--accent)]" />
+          <Search className="size-4 text-[var(--text-muted)]" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setSelectedIdx((i) => Math.min(items.length - 1, i + 1));
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setSelectedIdx((i) => Math.max(0, i - 1));
+              } else if (e.key === "Enter" && items[selectedIdx]) {
+                e.preventDefault();
+                items[selectedIdx].run();
+                onClose();
+              }
+            }}
             placeholder="Search commands, pages, chats, 9 themes, or 66 skills…"
             className="flex-1 bg-transparent text-sm text-[var(--text)] outline-none"
           />
@@ -101,14 +128,17 @@ export function CommandPalette({
         </div>
 
         <div className="max-h-96 overflow-y-auto p-2">
-          {items.map((it) => (
+          {items.map((it, idx) => (
             <button
               key={it.id}
+              onMouseEnter={() => setSelectedIdx(idx)}
               onClick={() => {
                 it.run();
                 onClose();
               }}
-              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs hover:bg-[var(--sidebar-row-hover)]"
+              className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-colors ${
+                idx === selectedIdx ? "bg-[var(--surface-raised)] text-[var(--text)]" : "hover:bg-[var(--sidebar-row-hover)]"
+              }`}
             >
               <div className="flex items-center gap-2.5">
                 {it.group === "Themes" ? (
@@ -134,10 +164,18 @@ export function CommandPalette({
 }
 
 export function ShortcutsModal({ open, onClose, keybindings }: { open: boolean; onClose: () => void; keybindings: Array<{ command: string; keys: string; category: string; label: string }> }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
   if (!open) return null;
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-lg overflow-hidden rounded-2xl border bg-[var(--surface-overlay)] shadow-2xl">
+    <div onClick={onClose} className="arkos-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/28 p-4 backdrop-blur-[2px]">
+      <div onClick={(e) => e.stopPropagation()} className="arkos-modal-panel w-full max-w-lg overflow-hidden rounded-2xl border bg-[var(--surface-overlay)] shadow-2xl">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <Keyboard className="size-4 text-[var(--accent)]" /> Keyboard Shortcuts

@@ -1,0 +1,59 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #000; }
+    .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .wrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    .tag { position: absolute; left: 0; width: 1080px; text-align: center; }
+    .tag span {
+      display: inline-block; font-family: "JetBrains Mono"; font-weight: 700; font-size: 30px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #ececec; background: #1c1c1c; border: 1px solid #3a3a3a; padding: 10px 18px; border-radius: 8px;
+    }
+    #cl-apollo { position: absolute; left: 160px; top: 220px; width: 760px; height: 760px; object-fit: cover; border-radius: 28px; }
+    #cl-years { position: absolute; left: 0; top: 1075px; width: 1080px; text-align: center; font-family: "League Gothic"; font-size: 150px; line-height: 0.9; color: #ffffff; }
+    #cl-years-b { color: #ff3b30; }
+    #cl-moonbg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; opacity: 0.22; }
+    #cl-grid { position: absolute; left: 140px; top: 520px; width: 800px; height: 430px; }
+    .yr {
+      position: absolute; width: 385px; height: 200px; border: 2px solid #444; border-radius: 18px; background: rgba(10, 10, 10, 0.75);
+      font-family: "JetBrains Mono"; font-weight: 700; font-size: 92px; line-height: 196px; text-align: center; color: #9a9a9a;
+    }
+    #cl-y28-fill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 16px; background: #ff3b30; }
+    #cl-y28-t { position: relative; color: #ffffff; }
+  </style>
+  <div data-hf-id="hf-1oz1" id="root" data-composition-id="close" data-width="1080" data-height="1920">
+    <img data-hf-id="hf-o7v2" id="cl-apollo" class="clip" data-start="0" data-duration="4.32" data-track-index="0" src="assets/images/apollo17.jpg" alt="Apollo 17: Harrison Schmitt next to the U.S. flag, December 1972 (NASA)" />
+    <div data-hf-id="hf-ls1a" id="cl-apollo-tag" class="clip tag" data-start="0.2" data-duration="4.12" data-track-index="1" style="top: 1000px"><span data-hf-id="hf-hi54" id="cl-apollo-tag-s">Apollo 17 · December 1972</span></div>
+    <div data-hf-id="hf-f7w7" id="cl-years" class="clip" data-start="3.3" data-duration="1.02" data-track-index="2"><span data-hf-id="hf-76mt" id="cl-years-s">1972 <span data-hf-id="hf-5ffj" id="cl-years-b">→ 2026</span></span></div>
+    <div data-hf-id="hf-obij" class="wrap" id="cl-chute-push" data-layout-allow-overflow>
+      <video data-hf-id="hf-cne8" id="cl-chute" class="clip full" data-start="4.32" data-duration="1.52" data-media-start="0.9" data-track-index="0" src="assets/video/parachutes.mp4" muted playsinline></video>
+    </div>
+    <div data-hf-id="hf-n3yh" id="cl-test" class="clip tag" data-start="4.5" data-duration="1.34" data-track-index="1" style="top: 330px"><span data-hf-id="hf-j60v" id="cl-test-s">Test flight: complete</span></div>
+    <img data-hf-id="hf-29g5" id="cl-moonbg" class="clip" data-start="5.84" data-duration="3.2" data-track-index="0" src="assets/images/orientale-v.jpg" alt="" />
+    <div data-hf-id="hf-1xkf" id="cl-goal" class="clip tag" data-start="6.6" data-duration="2.44" data-track-index="1" style="top: 400px"><span data-hf-id="hf-hvyz" id="cl-goal-s">Astronauts back on the Moon</span></div>
+    <div data-hf-id="hf-1s5m" id="cl-grid" class="clip" data-start="5.84" data-duration="3.2" data-track-index="2">
+      <div data-hf-id="hf-tadc" class="yr" style="left: 0; top: 0">2026</div>
+      <div data-hf-id="hf-cij1" class="yr" style="left: 415px; top: 0">2027</div>
+      <div data-hf-id="hf-lof2" class="yr" id="cl-y28" style="left: 0; top: 230px"><div data-hf-id="hf-9fca" id="cl-y28-fill"></div><span data-hf-id="hf-nj1c" id="cl-y28-t">2028</span></div>
+      <div data-hf-id="hf-0vng" class="yr" style="left: 415px; top: 230px">2029</div>
+    </div>
+    <div data-hf-id="hf-784q" class="wrap" id="cl-pres-push" data-layout-allow-overflow>
+      <video data-hf-id="hf-gbk3" id="cl-pres" class="clip full" data-start="9.04" data-duration="2.97" data-media-start="6" data-track-index="0" src="assets/video/presenter-src.mp4" muted playsinline style="object-position: 40% 50%"></video>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const pop = (sel, at) => tl.fromTo(sel, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.17, ease: "back.out(2)" }, at);
+    tl.fromTo("#cl-apollo", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" }, 0);
+    pop("#cl-apollo-tag-s", 0.2);
+    tl.fromTo("#cl-years-s", { scale: 1.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.15, ease: "power3.out" }, 3.3);
+    tl.fromTo("#cl-chute-push", { scale: 1 }, { scale: 1.1, duration: 1.52, ease: "none" }, 4.32);
+    pop("#cl-test-s", 4.5);
+    pop("#cl-goal-s", 6.6);
+    tl.fromTo("#cl-grid", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" }, 5.84);
+    tl.fromTo("#cl-y28-fill", { scaleX: 0 }, { scaleX: 1, duration: 0.2, ease: "power2.out" }, 8.16);
+    tl.fromTo("#cl-y28", { scale: 1 }, { scale: 1.08, duration: 0.12, ease: "power2.out" }, 8.16);
+    tl.to("#cl-y28", { scale: 1, duration: 0.18, ease: "power2.inOut" }, 8.28);
+    tl.fromTo("#cl-pres-push", { scale: 1.04 }, { scale: 1.1, duration: 2.97, ease: "none" }, 9.04);
+    window.__timelines["close"] = tl;
+  </script>
+</template>

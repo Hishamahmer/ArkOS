@@ -1,0 +1,1511 @@
+<!-- Film 3, "ai-money-chain" — COMPLETE REBUILD (v3, 4 Dec 2026):
+     True Snipzy (R1-R9) editorial craft beating monetize-chaos_v3:
+     - 100% cohesive bright editorial paper world (#f2f2f2 + pale loops + light fall-off + halftone dots), ZERO arbitrary dark-mode flips;
+     - Refined Snipzy editorial typography scale (54-92 px headlines with mixed regular/bold/italic serif contrast, micro-annotations, crisp leader lines);
+     - 26 COMPLETELY UNIQUE bespoke visual set-pieces — ZERO repeated layouts or animations:
+       s1  3D perspective-rotating iPhone + scrolling AI hype headlines + popping iOS toast + mouse cursor dragging dotted marquee
+       s2  Flying blurred banknotes sweeping diagonally across a live crashing red Quarterly P&L sparkline ledger
+       s3  Physical 3D matte-charcoal folder opening with itemized cream Data Center CapEx invoice sliding UP out of the pocket
+       s4  Diagonal tilted wall of GPU Order Tickets sweeping in parallax behind architectural crosshair bracket + GPU module
+       s5  Live financial terminal revenue odometer ($194B) + vertical SVG growth curve + springing gold coins
+       s6  10x10 precision dot-matrix infographic lighting up 71 burnt-copper margin dots row-by-row
+       s7  Full-width angled cream Wire Transfer / Purchase Order slammed by wooden rubber stamp ("PAID FIRST") with jolt
+       s8  Tall seamless vertical blueprint cross-section scroll peeling down from server rack floor through joists & conduits to sub-floor
+       s9  Industrial supply conveyor belt with 4 gleaming copper drums rolling continuously past overhead digital scale (50,000 TONS)
+       s10 Interactive 3-segment CapEx budget bar whose 33%+ middle segment pops forward in 3D with SVG leader lines to chiller & switchgear
+       s11 Orthographic raised-floor blueprint grid drawing live + metallic paperclipped spec card ("TRADE 01")
+       s12 Live high-voltage SVG busbar electrical schematic (138 kV -> 34.5 kV -> 480 V) lighting up substation nodes
+       s13 Dual-loop animated cold-blue / hot-orange thermal liquid cooling pipe circuit beside pipe wrench
+       s14 Stacked 3-card crew deck (01/02/03) physically fanning out left & right under hard hat + emerald verdict wipe
+       s15 Oversized tactile UI breaker toggle flipping OFF -> ON beside copper knife switch + concentric SVG power surge + jolt
+       s16 1 GW Campus vs City Skyline architectural scale comparison connected by animated power arc lighting up city homes
+       s17 Elevated IEA forecast chart card with 5 growing bars + smooth exponential SVG trend curve + 2x badge
+       s18 Legal 20-Year Nuclear PPA contract sheet clicked by animated mouse cursor snapping a 4-corner dashed marquee box
+       s19 Vintage brass electric meter with live sweeping red SVG gauge needle + rolling $/HR billing odometer + springing coins
+       s20 3 competing $20/mo subscription pricing cards jostling + iOS "Subscription Canceled" toast + crimson slash
+       s21 Asymmetric 4-year GPU depreciation bar draining from copper to grey beside brass hourglass
+       s22 Master 3-tier horizontal horizon comparison chart (MONTHS vs 3-5 YEARS vs 30-50+ DECADES) wiping full-width
+       s23 R9-style expanding vertical text-bracket bars framing vintage pickaxe & gold pan
+       s24 Isometric blueprint assembly with dashed SVG drafting callout lines snapping outward to trades & copper
+       s25 4-corner live power grid network firing copper transmission lines inward to center forest/gold verdict pill with shake
+       s26 Calm still editorial end card ("follow the invoice.") with 1-line .t-credit switch for "made by studio"
+     Built by: py -3.13 -I tools/hf_build.py films/ai-money-chain -->
+<film motion-blur="180" blur-phase="-180" lead="3" over="light dots" />
+<style>
+  /* ---- Core layout & editorial palette ---- */
+  .t-block { position: absolute; left: 0; width: 1080px; text-align: center; }
+  .t-stack { position: absolute; }
+  .t-stack .sz-head, .t-stack .sz-hero, .t-stack .sz-para { text-align: left; }
+  .t-stack.t-right .sz-head, .t-stack.t-right .sz-hero, .t-stack.t-right .sz-para { text-align: right; }
+  .t-shape { position: absolute; max-width: none; }
+  .t-flip { position: absolute; inset: 0; transform: scaleX(-1); }
+  .sz-para { font-size: 30px; line-height: 1.24; color: #4d4d4d; }
+
+  .t-copper { color: #c46224 !important; }
+  .t-forest { color: #233329 !important; }
+  .t-red { color: #c9342b !important; }
+  .t-blue { color: #2563eb !important; }
+  .t-muted { color: #666666 !important; }
+
+  /* realistic multi-layer directional cast shadows matching baked art shadows */
+  .t-long { box-shadow: 7px 12px 9px rgba(24, 24, 26, 0.19), 28px 48px 34px rgba(24, 24, 26, 0.14), 68px 112px 72px rgba(24, 24, 26, 0.09); }
+  .t-long-m { box-shadow: 3px 6px 6px rgba(24, 24, 26, 0.20), 14px 24px 18px rgba(24, 24, 26, 0.14), 32px 54px 36px rgba(24, 24, 26, 0.09); }
+  .t-long-s { box-shadow: 2px 4px 4px rgba(24, 24, 26, 0.18), 9px 16px 12px rgba(24, 24, 26, 0.13), 22px 34px 24px rgba(24, 24, 26, 0.08); }
+
+  /* subtle architectural editorial drafting grid */
+  .t-draftgrid { position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(38, 42, 46, 0.055) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(38, 42, 46, 0.055) 1px, transparent 1px);
+    background-size: 54px 54px; }
+
+  /* editorial micro-tag / serial eyebrow */
+  .t-eyebrow { display: inline-block; font-family: "SZ Sans", sans-serif; font-weight: 700; font-size: 28px;
+    letter-spacing: 0.06em; text-transform: uppercase; color: #666666; }
+  .t-num { font-family: "SZ Serif", serif; font-style: italic; letter-spacing: -0.02em; color: #5e5e5e; }
+
+  /* verdict pills: deep forest green + pale gold, copper badge */
+  .t-pillbox { position: relative; display: inline-block; padding: 8px 28px 14px; font-size: 84px; line-height: 1; font-weight: 700;
+    letter-spacing: -0.06em; color: #efe5c6; white-space: nowrap;
+    filter: drop-shadow(2px 5px 5px rgba(24, 24, 26, 0.24)) drop-shadow(16px 28px 24px rgba(24, 24, 26, 0.16)); }
+  .t-pillbg { position: absolute; inset: 0; background: #233329; border-radius: 14px; }
+  .t-pilltext { position: relative; }
+  .t-pillbox.t-cop { font-family: "SZ Cn", "SZ Sans", sans-serif; text-transform: uppercase; letter-spacing: -0.01em; line-height: 0.84;
+    padding: 12px 22px 6px; color: #fffaf2; }
+  .t-pillbox.t-cop .t-pillbg { background: #c46224; }
+
+  /* ---- S1: 3D Perspective iPhone + Marquee + iOS Toast ---- */
+  .t-persp { perspective: 1300px; }
+  .t-phone3d { position: absolute; left: 0; top: 0; width: 450px; height: 880px; transform-style: preserve-3d; }
+  .t-phonebody { position: absolute; inset: 0; border-radius: 66px; background: #141517;
+    box-shadow: 0 0 0 3px #3f4247 inset, 6px 12px 10px rgba(24, 24, 26, 0.25), 24px 40px 30px rgba(24, 24, 26, 0.18), 54px 86px 56px rgba(24, 24, 26, 0.12); }
+  .t-phonescreen { position: absolute; left: 14px; top: 14px; width: 422px; height: 852px; border-radius: 54px; overflow: hidden; background: #f6f6f7; }
+  .t-phoneisland { position: absolute; top: 28px; left: 162px; width: 126px; height: 34px; border-radius: 18px; background: #0c0d0f; z-index: 4; }
+  .t-feed { position: absolute; left: 0; top: 0; width: 100%; padding: 78px 16px 24px; }
+  .t-news { position: relative; background: #ffffff; border-radius: 22px; padding: 18px; margin-bottom: 14px;
+    box-shadow: 0 3px 10px rgba(24, 24, 26, 0.08); border: 1px solid rgba(24, 24, 26, 0.06); }
+  .t-news-tag { display: inline-block; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 8px; background: #eef2ff; color: #2563eb; margin-bottom: 8px; }
+  .t-news-tag.t-hot { background: #fef2f2; color: #c9342b; }
+  .t-news-tag.t-grn { background: #ecfdf5; color: #166534; }
+  .t-news-h { font-size: 26px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.12; color: #1f2226; text-align: left; }
+  .t-news-sub { font-size: 17px; color: #6e737b; margin-top: 6px; text-align: left; }
+  .t-news-thumb { width: 100%; height: 112px; border-radius: 14px; background: #f2f3f5; margin-top: 10px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; }
+  .t-news-thumb img { height: 100px; width: auto; object-fit: contain; }
+
+  .t-toast { position: absolute; width: 540px; padding: 18px 24px; border-radius: 26px; background: rgba(255, 255, 255, 0.96);
+    border: 1.5px solid rgba(24, 24, 26, 0.09); display: flex; align-items: center; gap: 18px; }
+  .t-toast-ic { width: 56px; height: 56px; border-radius: 15px; background: #233329; color: #efe5c6; font-weight: 700; font-size: 26px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .t-toast-ic.t-redic { background: #c9342b; color: #ffffff; }
+  .t-toast-t { text-align: left; }
+  .t-toast-t strong { display: block; font-size: 27px; font-weight: 700; letter-spacing: -0.03em; color: #1b1d20; }
+  .t-toast-t span { display: block; font-size: 21px; color: #6b7078; margin-top: 2px; }
+
+  /* R5 cursor marquee box */
+  .t-marquee { position: absolute; border: 2.5px dashed #233329; background: rgba(35, 51, 41, 0.04); }
+  .t-marquee i { position: absolute; width: 14px; height: 14px; background: #ffffff; border: 3px solid #233329; border-radius: 2px; }
+  .t-cursor { position: absolute; width: 48px; height: 48px; filter: drop-shadow(3px 6px 6px rgba(0, 0, 0, 0.25)); }
+
+  /* ---- S2: P&L Ledger Card ---- */
+  .t-ledger { position: absolute; width: 840px; height: 610px; border-radius: 28px; background: #fcfcfc;
+    border: 1.5px solid rgba(24, 24, 26, 0.10); overflow: hidden; }
+  .t-ledger-top { position: absolute; left: 0; top: 0; right: 0; height: 78px; background: #f3f3f4; border-bottom: 1.5px solid #e4e4e7;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 34px; }
+  .t-ledger-top span { font-size: 26px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #52565e; }
+  .t-ledger-badge { font-size: 24px; font-weight: 700; padding: 6px 16px; border-radius: 10px; background: #fee2e2; color: #c9342b; }
+
+  /* ---- S3: R9 Physical Opening 3D Folder ---- */
+  .t-folder-back { position: absolute; left: 0; top: 44px; width: 660px; height: 460px; border-radius: 26px; background: #1e2124; }
+  .t-folder-tab { position: absolute; left: 0; top: 0; width: 250px; height: 64px; border-radius: 20px 20px 0 0; background: #1e2124; }
+  .t-invoice-sheet { position: absolute; left: 42px; top: 68px; width: 576px; height: 560px; border-radius: 18px; background: #fffdf8;
+    border: 1.5px solid rgba(24, 24, 26, 0.12); padding: 34px 38px;
+    box-shadow: 0 -8px 24px rgba(24, 24, 26, 0.14); }
+  .t-inv-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1.5px dashed #dedad0;
+    font-size: 28px; font-weight: 700; letter-spacing: -0.03em; color: #262626; }
+  .t-inv-row span:first-child { color: #666666; font-family: "SZ Serif", serif; font-style: italic; margin-right: 12px; }
+  .t-inv-row em { font-style: normal; color: #c46224; }
+  .t-folder-front { position: absolute; left: 0; top: 206px; width: 660px; height: 300px; border-radius: 22px 22px 26px 26px;
+    background: linear-gradient(175deg, #2d3237 0%, #1c1f22 100%);
+    border-top: 2px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.28), 8px 18px 26px rgba(24, 24, 26, 0.24), 28px 54px 52px rgba(24, 24, 26, 0.16); }
+  .t-folder-lbl { position: absolute; left: 42px; bottom: 42px; font-family: "SZ Cn", "SZ Sans", sans-serif; font-size: 46px;
+    letter-spacing: 0.02em; color: #efe5c6; text-transform: uppercase; }
+  .t-folder-sub { position: absolute; right: 42px; bottom: 46px; font-size: 26px; font-weight: 700; color: #a7b0b8; letter-spacing: 0.04em; }
+
+  /* ---- S4: R4 Tilted Wall of GPU Order Tickets ---- */
+  .t-wall { position: absolute; left: -240px; top: -240px; width: 1560px; height: 2200px; transform: rotate(-16deg); }
+  .t-ticket { position: absolute; width: 350px; height: 196px; border-radius: 20px; background: #fbfbfb;
+    border: 1.5px solid rgba(24, 24, 26, 0.10); padding: 20px 24px; opacity: 0.52; }
+  .t-ticket.t-focus { opacity: 1; background: #ffffff; border: 2px solid #233329; }
+  .t-ticket-id { font-size: 20px; font-weight: 700; letter-spacing: 0.06em; color: #6c7078; text-transform: uppercase; }
+  .t-ticket-title { font-size: 32px; font-weight: 700; letter-spacing: -0.04em; color: #222222; margin-top: 10px; }
+  .t-ticket-pill { display: inline-block; margin-top: 14px; font-size: 20px; font-weight: 700; padding: 5px 14px; border-radius: 8px;
+    background: #233329; color: #efe5c6; }
+
+  /* ---- S5: Financial Terminal Odometer Card ---- */
+  .t-term { position: absolute; left: 96px; top: 380px; width: 888px; height: 670px; border-radius: 30px; background: #fcfcfc;
+    border: 1.5px solid rgba(24, 24, 26, 0.10); overflow: hidden; }
+  .t-term-hdr { position: absolute; left: 42px; right: 42px; top: 34px; display: flex; justify-content: space-between; align-items: center; }
+  .t-term-yoy { font-size: 28px; font-weight: 700; padding: 7px 18px; border-radius: 12px; background: #dcfce7; color: #166534; }
+
+  /* ---- S6: 10x10 Precision Dot Matrix ---- */
+  .t-matrix-card { position: absolute; left: 110px; top: 470px; width: 860px; height: 650px; border-radius: 30px; background: #fcfcfc;
+    border: 1.5px solid rgba(24, 24, 26, 0.09); padding: 48px 54px; }
+  .t-dotgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 18px; width: 470px; }
+  .t-mdot { width: 31px; height: 31px; border-radius: 50%; background: #e3e3e3; }
+  .t-mdot.t-lit { background: #c46224; box-shadow: 0 3px 8px rgba(196, 98, 36, 0.30); }
+
+  /* ---- S7: Full-Width Wire Transfer / Purchase Order Slip ---- */
+  .t-po { position: absolute; left: 82px; top: 530px; width: 916px; height: 590px; border-radius: 18px; background: #fffdf7;
+    border: 2px solid #d8d2c5; padding: 44px 52px; transform: rotate(-3.5deg); }
+  .t-po-hdr { font-family: "SZ Cn", "SZ Sans", sans-serif; font-size: 46px; letter-spacing: 0.03em; color: #272727;
+    border-bottom: 3px solid #272727; padding-bottom: 14px; display: flex; justify-content: space-between; }
+  .t-po-line { display: flex; justify-content: space-between; padding: 22px 0; border-bottom: 1.5px solid #e6e0d4;
+    font-size: 32px; color: #3a3a3a; }
+  .t-po-line strong { color: #1d1d1d; }
+  .t-print { display: inline-block; font-family: "SZ Cn", "SZ Sans", sans-serif; font-weight: 700; line-height: 0.82; letter-spacing: -0.01em;
+    text-transform: uppercase; white-space: nowrap; color: #c42f28; border: 12px solid #c42f28; border-radius: 20px; padding: 20px 32px 12px;
+    mix-blend-mode: multiply; opacity: 0.92; }
+
+  /* ---- S8: Tall Architectural Cross-Section Vertical Peel ---- */
+  .t-page { position: absolute; left: -270px; top: -480px; width: 1620px; height: 3900px;
+    background: #f2f2f2 url("assets/kit/textures/paper_l3.jpg") center top / cover no-repeat; }
+  .t-pagein { position: absolute; left: 270px; top: 480px; width: 1080px; height: 3400px; }
+  .t-slab { position: absolute; left: 72px; width: 936px; height: 34px; border-radius: 6px;
+    background: repeating-linear-gradient(-45deg, #d8d8d8, #d8d8d8 14px, #c6c6c6 14px, #c6c6c6 28px);
+    border-top: 3px solid #3a3a3a; border-bottom: 3px solid #3a3a3a; }
+
+  /* ---- S9: Conveyor Belt + Overhead Scale ---- */
+  .t-belt { position: absolute; left: 0; top: 824px; width: 1080px; height: 18px; background: #2c2f33;
+    border-top: 3px solid #4c5158; box-shadow: 0 12px 24px rgba(24, 24, 26, 0.16); }
+  .t-scale-box { position: absolute; left: 160px; top: 260px; width: 760px; height: 224px; border-radius: 26px; background: #fcfcfc;
+    border: 2px solid rgba(24, 24, 26, 0.10); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  /* ---- S10: 3-Segment CapEx Budget Bar ---- */
+  .t-segbar { position: absolute; left: 96px; top: 1090px; width: 888px; height: 86px; display: flex; gap: 10px; }
+  .t-seg { height: 86px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .t-seg.t-s1 { width: 220px; background: #e3e3e3; color: #666666; }
+  .t-seg.t-s2 { width: 320px; background: #c46224; color: #fffaf2; }
+  .t-seg.t-s3 { width: 328px; background: #e3e3e3; color: #666666; }
+
+  /* ---- S11: Paperclipped Editorial Spec Card ---- */
+  .t-spec-card { position: absolute; left: 96px; top: 300px; width: 470px; height: 410px; border-radius: 20px; background: #fffdf8;
+    border: 1.5px solid #dad5ca; padding: 42px 38px; transform: rotate(-4deg); }
+
+  /* ---- S12 / S13: Schematic Nodes & Thermal Loops ---- */
+  .t-node { position: absolute; padding: 14px 22px; border-radius: 16px; background: #ffffff; border: 2px solid #233329;
+    font-size: 28px; font-weight: 700; color: #233329; white-space: nowrap; }
+  .t-node.t-hotnode { border-color: #c46224; color: #c46224; }
+  .t-node.t-coldnode { border-color: #2563eb; color: #2563eb; }
+
+  /* ---- S14: Fanned 3-Card Crew Deck ---- */
+  .t-crew { position: relative; width: 278px; height: 340px; border-radius: 24px; background: #fcfcfc;
+    border: 1.5px solid rgba(24, 24, 26, 0.09); padding: 28px 26px; text-align: left; }
+  .t-crew .t-num { font-size: 72px; color: #233329; display: block; line-height: 0.9; }
+  .t-crew strong { display: block; font-size: 36px; font-weight: 700; letter-spacing: -0.04em; color: #222222; margin-top: 28px; }
+  .t-crew span { display: block; font-size: 24px; color: #666666; margin-top: 10px; line-height: 1.25; }
+  .t-crew::after { content: ""; position: absolute; left: 26px; top: 112px; width: 54px; height: 7px; border-radius: 4px; background: #c46224; }
+
+  /* ---- S15: Oversized Tactile UI Breaker Toggle ---- */
+  .t-toggle { position: absolute; left: 310px; top: 820px; width: 460px; height: 156px; border-radius: 78px; background: #d4d6da;
+    border: 3px solid rgba(24, 24, 26, 0.12); padding: 14px; }
+  .t-toggle-thumb { position: absolute; left: 16px; top: 14px; width: 122px; height: 122px; border-radius: 50%; background: #ffffff;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24), 0 2px 5px rgba(0, 0, 0, 0.16); }
+  .t-toggle-txt { position: absolute; top: 50%; transform: translateY(-50%); font-family: "SZ Cn", "SZ Sans", sans-serif;
+    font-size: 56px; font-weight: 700; letter-spacing: 0.03em; }
+
+  /* ---- S17: Elevated IEA Chart Card ---- */
+  .t-chartcard { position: absolute; left: 96px; top: 470px; width: 888px; height: 720px; border-radius: 30px; background: #fcfcfc;
+    border: 1.5px solid rgba(24, 24, 26, 0.09); }
+  .t-bar { position: absolute; width: 104px; border-radius: 12px 12px 0 0; background: #e1e1e1; }
+  .t-bar.t-on { background: #233329; box-shadow: 6px 8px 12px rgba(35, 51, 41, 0.22); }
+  .t-bar.t-hi { background: #c46224; box-shadow: 6px 8px 14px rgba(196, 98, 36, 0.28); }
+
+  /* ---- S18: Nuclear PPA Legal Contract Sheet ---- */
+  .t-ppa { position: absolute; left: 96px; top: 710px; width: 888px; height: 590px; border-radius: 26px; background: #fcfcfc;
+    border: 1.5px solid rgba(24, 24, 26, 0.10); padding: 40px 48px; text-align: left; }
+  .t-ppa-pill { display: inline-block; padding: 14px 28px; border-radius: 14px; font-family: "SZ Cn", "SZ Sans", sans-serif;
+    font-size: 48px; letter-spacing: 0.02em; background: #e6e7ea; color: #666666; margin-right: 14px; }
+  .t-ppa-pill.t-locked { background: #233329; color: #efe5c6; }
+
+  /* ---- S19: Live Billing Odometer ---- */
+  .t-billbox { position: absolute; left: 190px; top: 830px; width: 700px; height: 152px; border-radius: 24px; background: #fcfcfc;
+    border: 2px solid #233329; display: flex; align-items: center; justify-content: space-between; padding: 0 42px; }
+
+  /* ---- S20: Competing Subscription Pricing Cards ---- */
+  .t-plan { position: absolute; width: 320px; height: 420px; border-radius: 26px; background: #fcfcfc;
+    border: 1.5px solid rgba(24, 24, 26, 0.10); padding: 30px 28px; text-align: left; }
+  .t-plan.t-main { width: 380px; height: 460px; border: 2.5px solid #272727; background: #ffffff; z-index: 3; }
+
+  /* ---- S21: 4-Year Depreciation Gauge ---- */
+  .t-dep-track { position: absolute; left: 490px; top: 790px; width: 490px; height: 54px; border-radius: 14px; background: #e3e3e3; overflow: hidden; }
+  .t-dep-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #c46224; transform-origin: 0% 50%; }
+
+  /* ---- S22: Master 3-Tier Horizon Comparison Card ---- */
+  .t-hor-card { position: absolute; left: 82px; top: 520px; width: 916px; height: 800px; border-radius: 30px; background: #fcfcfc;
+    border: 1.5px solid rgba(24, 24, 26, 0.10); padding: 44px 48px; }
+  .t-hor-row { position: relative; height: 174px; border-bottom: 1.5px dashed #e2e2e2; padding-top: 18px; text-align: left; }
+  .t-hor-row:last-child { border-bottom: none; }
+  .t-hor-lbl { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: #525252; }
+  .t-hor-track { position: relative; margin-top: 16px; width: 820px; height: 64px; border-radius: 14px; background: #ededed; overflow: hidden; }
+  .t-hor-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 14px; display: flex; align-items: center; padding-left: 22px;
+    font-family: "SZ Cn", "SZ Sans", sans-serif; font-size: 38px; letter-spacing: 0.02em; white-space: nowrap; }
+
+  /* ---- S23: R9 Expanding Vertical Text-Bracket Bars ---- */
+  .t-brk-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 12px 30px; }
+  .t-brk-bar { position: absolute; top: 6px; bottom: 6px; width: 6px; border-radius: 3px; background: #233329; }
+
+  /* ---- End card credit switch (display: none clean | display: block "made by studio") ---- */
+  .t-credit { display: none; font-family: "SZ Serif", serif; font-style: italic; font-size: 38px;
+    letter-spacing: -0.02em; color: #757073; margin-top: 92px; }
+</style>
+
+<!-- 1 HOOK "Everyone thinks AI companies make the money."
+     UNIQUE MECHANIC: 3D perspective rotating iPhone with scrolling AI hype feed + popping iOS notification + mouse cursor dragging R5 dotted marquee! -->
+<section id="s1" class="sz-scene" data-from="0" data-in="none 0 1.16 28 0" data-push="1.06 20 end-9 0.5 0.5" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l1.jpg" data-move="-24 -36 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <!-- R5 cursor marquee drag revealing top editorial headline -->
+      <div id="s1-marq" class="t-marquee" style="left: 112px; top: 248px; width: 856px; height: 196px;" data-layout-ignore>
+        <i style="left:-8px;top:-8px;"></i><i style="right:-8px;top:-8px;"></i>
+        <i style="left:-8px;bottom:-8px;"></i><i style="right:-8px;bottom:-8px;"></i>
+      </div>
+      <div class="t-block" style="top: 274px;">
+        <p id="s1-l1" class="sz-head" style="font-size: 62px;" data-words="@hook1:0-2 pop">Everyone thinks</p>
+        <p id="s1-l2" class="sz-head sz-lift" style="font-size: 92px; margin-top: 6px;" data-words="@hook1:2-4 rise" data-sfx="pop"><b>AI companies</b></p>
+      </div>
+      <svg id="s1-cur" class="t-cursor" style="left: 110px; top: 248px;" viewBox="0 0 24 24" data-layout-ignore>
+        <path d="M3 2 L21 11 L13 13 L11 21 Z" fill="#1c1c1c" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" />
+      </svg>
+
+      <!-- R9 3D Perspective Rotating iPhone with live scrolling AI hype feed -->
+      <div class="sz-abs t-persp" style="left: 315px; top: 510px; width: 450px; height: 880px;" data-layout-ignore>
+        <div id="s1-phone3d" class="t-phone3d">
+          <div class="t-phonebody" data-move="0 0 0 end none"></div>
+          <div class="t-phonescreen">
+            <div id="s1-feed" class="t-feed" data-move="0 -280 6 end-6 szSwing">
+              <div class="t-news">
+                <span class="t-news-tag t-hot">BREAKING</span>
+                <p class="t-news-h">AI Lab Valuation Hits $300B</p>
+                <p class="t-news-sub">Record consumer traffic surges worldwide</p>
+                <div class="t-news-thumb"><img src="assets/art/s/orb.png" alt="" /></div>
+              </div>
+              <div class="t-news">
+                <span class="t-news-tag t-grn">MARKET</span>
+                <p class="t-news-h">1 Billion Weekly Prompts</p>
+                <p class="t-news-sub">Every investor chasing the next chatbot</p>
+                <div class="t-news-thumb"><img src="assets/art/s/coins.png" alt="" /></div>
+              </div>
+              <div class="t-news">
+                <span class="t-news-tag">INFRA</span>
+                <p class="t-news-h">Hyperscale CapEx Tops $600B</p>
+                <div class="t-news-thumb"><img src="assets/art/s/datacenter.png" alt="" /></div>
+              </div>
+            </div>
+          </div>
+          <div class="t-phoneisland" data-move="0 0 0 end none"></div>
+        </div>
+      </div>
+
+      <!-- Popping iOS news toast card sliding off the phone edge -->
+      <div id="s1-toast" class="t-toast t-long-m" style="left: 270px; top: 1180px;" data-spring="@hook1:4 160 40 16" data-sfx="tick" data-layout-ignore>
+        <div class="t-toast-ic">AI</div>
+        <div class="t-toast-t">
+          <strong>"AI Apps = Gold Rush"</strong>
+          <span>Trending #1 · Every tech feed today</span>
+        </div>
+      </div>
+
+      <div class="t-block" style="top: 1455px;">
+        <p id="s1-l3" class="sz-head sz-it sz-lift" style="font-size: 92px;" data-words="@hook1:4-7 slide">make the money.</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/coins.png" style="left: -250px; top: 1470px; width: 520px;" data-move="-35 25 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 2 HOOK FLIP "Most of them burn billions."
+     UNIQUE MECHANIC (100% editorial paper, NO dark screen!): R8 flying blurred banknotes sweeping diagonally across a live crashing red P&L sparkline ledger! -->
+<section id="s2" class="sz-scene" data-from="@hook2" data-cut="boom" data-in="left 0.13 1.18 28 28" data-push="1.07 14 end-9 0.5 0.5" data-out="down 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l2.jpg" data-move="22 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1" data-shake="@hook2:4 12 10 5">
+      <div class="t-block" style="top: 320px;">
+        <p id="s2-l1" class="sz-head" style="font-size: 76px;" data-words="@hook2:0-3 pop">Most of them</p>
+        <p id="s2-l2" class="sz-head sz-lift" style="font-size: 118px; margin-top: 6px;" data-words="@hook2:3-5 rise" data-sfx="stamp"><b class="t-red">burn</b> <span class="sz-it">billions.</span></p>
+      </div>
+
+      <!-- Editorial Quarterly P&L Ledger Card with crashing red SVG sparkline -->
+      <div id="s2-ledger" class="t-ledger t-long" style="left: 120px; top: 630px;" data-turn="-1.5 0 34" data-layout-ignore>
+        <div class="t-ledger-top">
+          <span>FRONTIER AI LAB · NET CASH FLOW</span>
+          <span class="t-ledger-badge" data-fade="@hook2:4 5">-$45B / YR</span>
+        </div>
+        <!-- subtle horizontal guide lines -->
+        <svg style="position:absolute; left:0; top:78px;" width="840" height="532" viewBox="0 0 840 532">
+          <line x1="44" y1="90" x2="796" y2="90" stroke="#e4e4e7" stroke-width="2" stroke-dasharray="8 8" />
+          <line x1="44" y1="210" x2="796" y2="210" stroke="#e4e4e7" stroke-width="2" />
+          <line x1="44" y1="330" x2="796" y2="330" stroke="#e4e4e7" stroke-width="2" stroke-dasharray="8 8" />
+          <line x1="44" y1="450" x2="796" y2="450" stroke="#e4e4e7" stroke-width="2" stroke-dasharray="8 8" />
+          <text x="48" y="80" fill="#888" font-size="22" font-family="SZ Sans" font-weight="700">$0 BREAK-EVEN</text>
+          <text x="48" y="440" fill="#c9342b" font-size="22" font-family="SZ Sans" font-weight="700">COMPUTE &amp; TRAINING BURN</text>
+          <!-- pale baseline already visible at f0; crashing crimson curve draws sharply downward -->
+          <path d="M56 104 L220 132 L390 218 L575 342 L772 468" fill="none" stroke="#f3d4d2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M56 104 L220 132 L390 218 L575 342 L772 468" fill="none" stroke="#c9342b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-draw="@hook2:3-3 18 szPush" data-sfx="swish" />
+          <circle cx="772" cy="468" r="14" fill="#c9342b" data-pop="@hook2:4 8" />
+        </svg>
+      </div>
+
+      <!-- R8 signature flying banknotes sweeping diagonally across the card -->
+      <div class="sz-abs" style="left: 830px; top: 450px; width: 310px; transform: rotate(16deg);" data-layout-ignore>
+        <img class="sz-obj o-burncash" src="assets/art/s/burncash_t.png" data-move="-110 130 0 end none" alt="" />
+      </div>
+      <div class="sz-abs" style="left: -45px; top: 1135px; width: 310px; transform: rotate(-18deg);" data-layout-ignore>
+        <img class="sz-obj o-burncash" src="assets/art/s/burncash.png" data-move="140 -70 0 end none" alt="" />
+      </div>
+
+      <div class="t-block" style="top: 1320px;">
+        <p id="s2-p" class="sz-para" data-lines="@hook2:2 5"><span class="sz-l">Model training &amp; inference costs eclipse subscription revenue.</span></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/burncash.png" style="left: -240px; top: -150px; width: 520px;" data-move="90 70 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 3 TURN "Follow the data center invoice."
+     UNIQUE MECHANIC: R9 physical 3D charcoal folder opening up as an itemized cream CapEx invoice slides UP out of the pocket! -->
+<section id="s3" class="sz-scene" data-from="@turn" data-in="down 0.09 1.2 30 28" data-push="1.07 16 end-9 0.5 0.5" data-out="right 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l3.jpg" data-move="-20 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 290px;">
+        <p id="s3-l1" class="sz-head" style="font-size: 68px;" data-words="@turn:0-2 pop">Follow the</p>
+        <p id="s3-l2" class="sz-head sz-lift" style="font-size: 98px; margin-top: 6px;" data-words="@turn:2-5 rise" data-sfx="pop"><b>data center</b> <span class="sz-it">invoice.</span></p>
+      </div>
+
+      <!-- Tactile physical 3D folder (back flap -> sliding cream invoice -> front pocket flap) -->
+      <div class="sz-abs" style="left: 210px; top: 790px; width: 660px; height: 520px;" data-layout-ignore>
+        <div class="t-folder-tab" data-move="0 0 0 end none"></div>
+        <div class="t-folder-back" data-move="0 0 0 end none"></div>
+        <!-- Invoice slides UP -240px out of the folder pocket! -->
+        <div id="s3-inv" class="t-invoice-sheet" data-move="0 -240 @turn:1 @turn:4+10 szIn" data-sfx="wipe">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:3px solid #233329; margin-bottom:10px;">
+            <span style="font-family:'SZ Cn'; font-size:36px; letter-spacing:0.03em; color:#233329;">HYPERSCALE CAPEX LEDGER</span>
+            <span style="font-size:24px; font-weight:700; color:#c46224;">$600B+ / YR</span>
+          </div>
+          <div class="t-inv-row"><div><span>01</span>GPU &amp; Silicon</div><em>PAID FIRST</em></div>
+          <div class="t-inv-row"><div><span>02</span>Copper &amp; Cooling</div><em>33%+ CAPEX</em></div>
+          <div class="t-inv-row"><div><span>03</span>Skilled Trades</div><em>ON-SITE</em></div>
+          <div class="t-inv-row"><div><span>04</span>Utilities &amp; Grid</div><em>20-YR PPA</em></div>
+        </div>
+        <div class="t-folder-front" data-move="0 0 0 end none">
+          <div class="sz-abs" style="right: 36px; top: 34px; width: 170px;">
+            <img class="sz-obj o-datacenter" src="assets/art/s/datacenter.png" alt="" />
+          </div>
+          <span class="t-folder-lbl">CAPEX FILE · 2026</span>
+          <span class="t-folder-sub">CONFIDENTIAL</span>
+        </div>
+      </div>
+
+      <div class="t-block" style="top: 1380px;">
+        <p id="s3-p" class="sz-para" data-lines="@turn:1 5"><span class="sz-l">Every dollar spent on AI flows through four physical tollbooths.</span></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/clipboard.png" style="left: 780px; top: 1440px; width: 480px;" data-move="35 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 4 GPU 1 "First in line: the chip makers."
+     UNIQUE MECHANIC: R4 tilted diagonal wall of GPU Order Tickets sweeping smoothly in parallax behind an architectural crosshair + GPU hardware! -->
+<section id="s4" class="sz-scene" data-from="@gpu1" data-in="right 0.13 1.18 30 28" data-push="1.07 14 end-9 0.45 0.5" data-out="up 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l4.jpg" data-move="22 -28 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <!-- Tilted diagonal ticket carpet moving steadily in parallax -->
+    <div class="sz-layer" data-depth="0.85" data-layout-ignore>
+      <div class="t-wall" data-move="-130 -90 0 end none">
+        <div class="t-ticket t-long-s" style="left:80px;top:240px;"><p class="t-ticket-id">PO #8841</p><p class="t-ticket-title">100,000× GPUs</p><span class="t-ticket-pill">PRIORITY #1</span></div>
+        <div class="t-ticket t-long-s" style="left:470px;top:240px;"><p class="t-ticket-id">PO #8842</p><p class="t-ticket-title">Rack Cluster</p><span class="t-ticket-pill">PREPAID</span></div>
+        <div class="t-ticket t-long-s" style="left:860px;top:240px;"><p class="t-ticket-id">PO #8843</p><p class="t-ticket-title">AI Silicon</p><span class="t-ticket-pill">ALLOCATED</span></div>
+        <div class="t-ticket t-long-s" style="left:210px;top:470px;"><p class="t-ticket-id">PO #8844</p><p class="t-ticket-title">HBM3E Memory</p><span class="t-ticket-pill">PAID</span></div>
+        <div class="t-ticket t-focus t-long-m" style="left:600px;top:470px;"><p class="t-ticket-id">LINE ITEM 01</p><p class="t-ticket-title">GPU Compute</p><span class="t-ticket-pill">FIRST IN LINE</span></div>
+        <div class="t-ticket t-long-s" style="left:990px;top:470px;"><p class="t-ticket-id">PO #8846</p><p class="t-ticket-title">NVLink Fabric</p><span class="t-ticket-pill">LOCKED</span></div>
+        <div class="t-ticket t-long-s" style="left:100px;top:1480px;"><p class="t-ticket-id">PO #8850</p><p class="t-ticket-title">Wafer Batch</p><span class="t-ticket-pill">PREPAID</span></div>
+        <div class="t-ticket t-long-s" style="left:490px;top:1480px;"><p class="t-ticket-id">PO #8851</p><p class="t-ticket-title">50,000× GPUs</p><span class="t-ticket-pill">PRIORITY #1</span></div>
+        <div class="t-ticket t-long-s" style="left:880px;top:1480px;"><p class="t-ticket-id">PO #8852</p><p class="t-ticket-title">AI Foundry</p><span class="t-ticket-pill">PAID</span></div>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <!-- Crisp elevated editorial center band so text reads razor-clear over the moving ticket carpet -->
+      <div class="sz-abs t-long" style="left: 72px; top: 680px; width: 936px; height: 460px; border-radius: 28px; background: rgba(252,252,252,0.96); border: 1.5px solid rgba(24,24,26,0.10);" data-move="0 0 0 end none" data-layout-ignore></div>
+      <div class="sz-abs" style="left: 555px; top: 590px; width: 495px; transform: rotate(-6deg);" data-layout-ignore>
+        <img id="s4-gpu" class="sz-obj o-gpu" src="assets/art/s/gpu_t.png" data-turn="6 0 40" alt="" />
+      </div>
+      <div class="t-stack" style="left: 118px; top: 735px;">
+        <p class="t-eyebrow t-copper" data-fade="0 5">01 · SILICON TOLLBOOTH</p>
+        <p id="s4-l1" class="sz-head sz-it" style="font-size: 66px; margin-top: 16px;" data-words="@gpu1:0-3 pop">First in line:</p>
+        <p id="s4-l2" class="sz-head sz-lift" style="font-size: 92px; margin-top: 6px;" data-words="@gpu1:3-5 rise"><b>the chip</b></p>
+        <p id="s4-l3" class="sz-hero sz-lift" style="font-size: 138px; margin-top: 2px;" data-words="@gpu1:5-6 rise" data-sfx="pop">makers.</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/wafer.png" style="left: -240px; top: -170px; width: 500px;" data-move="-30 35 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 5 GPU 2 "Nearly two hundred billion a year,"
+     UNIQUE MECHANIC: Live Financial Terminal Odometer Card with vertical SVG area-growth curve shooting up + springing gold coins! -->
+<section id="s5" class="sz-scene" data-from="@gpu2" data-cut="boom" data-in="up 0.09 1.2 30 28" data-push="1.08 18 end-9 0.5 0.45" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l5.jpg" data-move="-22 -34 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-term t-long" data-move="0 0 0 end none" data-layout-ignore>
+        <div class="t-term-hdr">
+          <span class="t-eyebrow">DATA CENTER SILICON REVENUE</span>
+          <span class="t-term-yoy" data-pop="@gpu2:2 10" data-sfx="tick">FY26 RECORD</span>
+        </div>
+        <!-- Vertical SVG exponential growth curve behind odometer -->
+        <svg style="position:absolute; left:0; bottom:0;" width="888" height="300" viewBox="0 0 888 300">
+          <defs>
+            <linearGradient id="g5" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#233329" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#233329" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          <path d="M0 280 L220 264 L440 220 L660 120 L888 26 L888 300 L0 300 Z" fill="url(#g5)" data-wipe="@gpu2:1 22" />
+          <path d="M0 280 L220 264 L440 220 L660 120 L888 26" fill="none" stroke="#233329" stroke-width="8" stroke-linecap="round" pathLength="1" data-draw="@gpu2:1 22 szPush" />
+        </svg>
+        <div style="position:absolute; left:0; right:0; top:146px; text-align:center;">
+          <p id="s5-l1" class="sz-head sz-it" style="font-size: 68px;" data-words="@gpu2:0-1 pop">Nearly</p>
+          <p id="s5-num" class="sz-hero sz-lift t-forest" style="font-size: 204px; margin-top: 8px;" data-fade="@gpu2:1-1 3" data-sfx="tick">$<span data-count="0 194 @gpu2:1 @gpu2:3+2">0</span>B</p>
+          <p id="s5-l2" class="sz-head sz-lift" style="font-size: 86px; margin-top: 10px;" data-words="@gpu2:4-6 rise" data-sfx="pop"><b>a year,</b></p>
+        </div>
+      </div>
+
+      <!-- Gold coins springing up cleanly along the bottom shelf -->
+      <div class="sz-abs" style="left: 110px; top: 1140px; width: 250px;" data-layout-ignore>
+        <img class="sz-obj o-coins" src="assets/art/s/coins_t.png" data-spring="@gpu2:2 0 140 16" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 690px; top: 1135px; width: 290px; transform: rotate(6deg);" data-layout-ignore>
+        <img class="sz-obj o-gpu" src="assets/art/s/gpu.png" data-turn="7 0 40" alt="" />
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/coins.png" style="left: 790px; top: -170px; width: 480px;" data-move="35 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 6 GPU 3 "at margins above seventy percent."
+     UNIQUE MECHANIC: 10x10 Precision Editorial Dot-Matrix Infographic — 71 burnt-copper margin dots light up row-by-row with crisp vertical gauge! -->
+<section id="s6" class="sz-scene" data-from="@gpu3" data-in="left 0.13 1.18 30 28" data-push="1.07 14 end-9 0.5 0.5" data-out="down 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l6.jpg" data-move="20 -30 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 320px;">
+        <p id="s6-l1" class="sz-head sz-it" style="font-size: 74px;" data-words="@gpu3:0-2 pop">at margins</p>
+      </div>
+
+      <!-- 10x10 Dot-Matrix Card (populated by bespoke script; 71 dots ignite smoothly in copper!) -->
+      <div class="t-matrix-card t-long" data-move="0 0 0 end none" data-layout-ignore>
+        <div id="s6-dots" class="t-dotgrid"></div>
+        <div style="position:absolute; right: 48px; top: 82px; width: 256px; text-align:right;">
+          <p class="t-eyebrow t-copper">GROSS MARGIN</p>
+          <p id="s6-num" class="sz-hero sz-lift t-copper" style="font-size: 138px; text-align:right; margin-top: 12px;" data-fade="@gpu3:2 4" data-sfx="swish"><span data-count="0 71 @gpu3:2 @gpu3:4">0</span>%</p>
+          <div style="margin-top: 38px; padding-top: 24px; border-top: 2px solid #e5e5e5;">
+            <p style="font-size: 26px; font-weight:700; color:#233329;">71¢ PROFIT</p>
+            <p style="font-size: 24px; color:#6e6e6e; margin-top: 4px;">per $1.00 billed</p>
+          </div>
+          <div style="margin-top: 28px;">
+            <p style="font-size: 24px; font-weight:700; color:#9a9a9a;">29¢ COST</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="t-block" style="top: 1195px;">
+        <p id="s6-l2" class="sz-head" style="font-size: 78px;" data-words="@gpu3:2-5 pop">above <b class="sz-lift">seventy percent.</b></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/wafer.png" style="left: -250px; top: 1440px; width: 540px;" data-move="-30 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 7 GPU 4 "Before AI profits, silicon gets paid."
+     UNIQUE MECHANIC: Oversized angled Purchase Order / Wire Transfer Slip filling 85% of width, slammed by wooden rubber stamp ("PAID FIRST") with jolt! -->
+<section id="s7" class="sz-scene" data-from="@gpu4" data-cut="boom" data-in="down 0.09 1.2 28 28" data-push="1.06 12 end-9 0.5 0.5" data-out="down 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l1.jpg" data-move="-20 24 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1" data-shake="@gpu4:5 12 12 5">
+      <div class="t-block" style="top: 310px;">
+        <p id="s7-l1" class="sz-head" style="font-size: 76px;" data-words="@gpu4:0-3 pop">Before AI profits,</p>
+      </div>
+
+      <!-- Full-width physical Wire Transfer / PO Document -->
+      <div class="t-po t-long" data-turn="-1.5 0 30" data-layout-ignore>
+        <div class="t-po-hdr">
+          <span>WIRE TRANSFER · PRIORITY #1</span>
+          <span style="color:#c46224;">SETTLED</span>
+        </div>
+        <div class="t-po-line"><span>PAYEE</span><strong>SILICON FOUNDRY &amp; GPU DESIGN</strong></div>
+        <div class="t-po-line"><span>TIMING</span><strong>BEFORE MODEL LAUNCH</strong></div>
+        <div class="t-po-line"><span>TERMS</span><strong>100% UPFRONT ALLOCATION</strong></div>
+      </div>
+
+      <!-- Silicon wafer resting cleanly at top-left above the PO -->
+      <div class="sz-abs" style="left: 88px; top: 382px; width: 250px;" data-layout-ignore>
+        <img id="s7-wafer" class="sz-obj o-wafer" src="assets/art/s/wafer_t.png" data-turn="-10 0 42" alt="" />
+      </div>
+      <!-- Wooden rubber stamp slamming down -->
+      <div class="sz-abs" style="left: 710px; top: 375px; width: 255px;" data-layout-ignore>
+        <img id="s7-stamp" class="sz-obj o-stamp" src="assets/art/s/stamp_t.png" data-spring="@gpu4:4 60 -340 14" alt="" />
+      </div>
+      <!-- Crimson ink print landing on the PO -->
+      <div class="sz-abs" style="left: 250px; top: 755px; transform: rotate(-8deg);" data-layout-ignore>
+        <span id="s7-paid" class="t-print" style="font-size: 132px;" data-spring="@gpu4:5-2 0 -130 10" data-sfx="stamp">PAID FIRST</span>
+      </div>
+
+      <div class="t-block" style="top: 1230px;">
+        <p id="s7-l2" class="sz-head sz-lift" style="font-size: 96px;" data-words="@gpu4:3-6 rise"><b>silicon gets paid.</b></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/gpu.png" style="left: -250px; top: 1430px; width: 520px;" data-move="-24 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 8 BELOW "Now look beneath the chips."
+     UNIQUE MECHANIC: Architectural Blueprint Cross-Section Vertical Peel — scrolls 1280px straight DOWN through the concrete floor slab & conduits! -->
+<section id="s8" class="sz-scene" data-from="@below" data-in="down 0.09 1.2 26 28" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="1">
+      <div class="t-page" data-move="0 -1280 @below:2-2 @below:4+10 szScroll" data-sfx="swish@+4" data-layout-ignore><div class="t-pagein">
+        <div class="t-draftgrid"></div>
+        <!-- Level 01: Server Floor -->
+        <p class="sz-abs t-eyebrow" style="left: 96px; top: 310px;">LEVEL 01 · SERVER RACK FLOOR</p>
+        <div class="sz-abs" style="left: 310px; top: 430px; width: 460px;">
+          <img id="s8-gpu" class="sz-obj o-gpu" src="assets/art/s/gpu_t.png" alt="" />
+        </div>
+        <div class="t-block" style="top: 930px;">
+          <p id="s8-l1" class="sz-head" style="font-size: 92px;" data-words="@below:0-2 pop">Now <b>look</b></p>
+        </div>
+
+        <!-- Cross-section structural floor slab + descending vertical conduit pipes! -->
+        <div class="t-slab" style="top: 1210px;"></div>
+        <svg style="position:absolute; left:0; top:1244px;" width="1080" height="440" viewBox="0 0 1080 440">
+          <line x1="250" y1="0" x2="250" y2="410" stroke="#c46224" stroke-width="14" stroke-dasharray="20 12" />
+          <line x1="540" y1="0" x2="540" y2="410" stroke="#233329" stroke-width="10" />
+          <line x1="830" y1="0" x2="830" y2="410" stroke="#2563eb" stroke-width="14" stroke-dasharray="20 12" />
+        </svg>
+
+        <!-- Level 00: Sub-floor infrastructure -->
+        <p class="sz-abs t-eyebrow t-copper" style="left: 96px; top: 1620px;">SUB-FLOOR · COPPER, COOLING &amp; POWER</p>
+        <div class="sz-abs" style="left: 140px; top: 1730px; width: 390px;">
+          <img id="s8-cop" class="sz-obj o-copper" src="assets/art/s/copper_t.png" alt="" />
+        </div>
+        <div class="sz-abs" style="left: 565px; top: 1755px; width: 350px;">
+          <img id="s8-hat" class="sz-obj o-hardhat" src="assets/art/s/hardhat_t.png" alt="" />
+        </div>
+        <div class="t-block" style="top: 2210px;">
+          <p id="s8-l2" class="sz-head sz-it" style="font-size: 96px;" data-words="@below:2-3 rise">beneath</p>
+          <p id="s8-l3" class="sz-hero sz-lift" style="font-size: 148px; margin-top: 2px;" data-words="@below:3-5 rise" data-sfx="pop">the chips.</p>
+        </div>
+      </div></div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/copper.png" style="left: 790px; top: 1430px; width: 480px;" data-move="30 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 9 COPPER "One mega campus takes fifty thousand tons of copper."
+     UNIQUE MECHANIC: Industrial Supply Conveyor Belt with 4 gleaming copper drums rolling continuously past an overhead digital scale (50,000 TONS)! -->
+<section id="s9" class="sz-scene" data-from="@copper" data-cut="boom" data-in="left 0.13 1.18 32 28" data-push="1.06 20 end-9 0.5 0.5" data-out="up 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l2.jpg" data-move="-20 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <!-- Overhead Digital Weight Scale Card -->
+      <div class="t-scale-box t-long-m" data-move="0 0 0 end none" data-layout-ignore>
+        <p class="t-eyebrow">CAMPUS COPPER WEIGHT SCALE</p>
+        <p id="s9-num" class="sz-hero sz-lift t-copper" style="font-size: 142px; margin-top: 4px;" data-fade="@copper:4-1 3" data-sfx="tick"><span data-count="0 50000 @copper:4 @copper:6" data-comma>0</span> <span style="font-size:52px; letter-spacing:0;">TONS</span></p>
+      </div>
+      <!-- Vertical suspension rods connecting scale down toward belt -->
+      <div class="sz-abs" style="left: 538px; top: 484px; width: 4px; height: 96px; background: #2c2f33;" data-layout-ignore></div>
+
+      <!-- Continuous industrial conveyor belt with 4 copper cable drums rolling left-to-right! -->
+      <div class="t-belt" data-move="0 0 0 end none" data-layout-ignore></div>
+      <div class="sz-abs" style="left: 690px; top: 585px; width: 250px;" data-layout-ignore><img class="sz-obj o-copper" src="assets/art/s/copper.png" data-move="380 0 0 end none" data-sfx="tick@12" alt="" /></div>
+      <div class="sz-abs" style="left: 370px; top: 585px; width: 250px;" data-layout-ignore><img class="sz-obj o-copper" src="assets/art/s/copper.png" data-move="380 0 0 end none" data-sfx="tick@34" alt="" /></div>
+      <div class="sz-abs" style="left: 50px; top: 585px; width: 250px;" data-layout-ignore><img class="sz-obj o-copper" src="assets/art/s/copper.png" data-move="380 0 0 end none" data-sfx="tick@56" alt="" /></div>
+      <div class="sz-abs" style="left: -270px; top: 585px; width: 250px;" data-layout-ignore><img class="sz-obj o-copper" src="assets/art/s/copper.png" data-move="380 0 0 end none" alt="" /></div>
+
+      <div class="t-block" style="top: 905px;">
+        <p id="s9-l1" class="sz-head" style="font-size: 66px;" data-words="@copper:0-4 pop">One mega campus takes</p>
+        <p id="s9-l2" class="sz-head sz-lift" style="font-size: 88px; margin-top: 8px;" data-words="@copper:4-7 rise" data-sfx="pop"><b>fifty thousand tons</b></p>
+        <p id="s9-l3" class="sz-head sz-it sz-lift t-copper" style="font-size: 84px; margin-top: 4px;" data-words="@copper:7-9 slide">of copper.</p>
+      </div>
+      <div class="t-block" style="top: 1275px;">
+        <p id="s9-p" class="sz-para" data-lines="@copper:2 5"><span class="sz-l">Feeders, busways, transformers, and grounding grids</span><span class="sz-l">wired into a single hyperscale site.</span></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/switchgear.png" style="left: -250px; top: 1450px; width: 520px;" data-move="-30 25 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 10 GEAR "A third of the budget buys cooling and switchgear."
+     UNIQUE MECHANIC: Interactive 3-Segment CapEx Bar whose middle 33%+ copper block literally pops forward in 3D with SVG leader lines to chiller & switchgear! -->
+<section id="s10" class="sz-scene" data-from="@gear" data-in="up 0.09 1.2 30 28" data-push="1.06 16 end-9 0.5 0.5" data-out="right 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l3.jpg" data-move="22 -30 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 265px;">
+        <p id="s10-l1" class="sz-head" style="font-size: 66px;" data-words="@gear:0-5 pop">A third of the budget</p>
+        <p id="s10-l2" class="sz-head sz-lift" style="font-size: 76px; margin-top: 10px;" data-words="@gear:5-9 rise" data-sfx="pop"><b>buys cooling</b> <span class="sz-it t-copper">&amp; switchgear.</span></p>
+      </div>
+
+      <!-- Liquid chiller left & HV switchgear right -->
+      <div class="sz-abs" style="left: 110px; top: 515px; width: 340px;" data-layout-ignore>
+        <img id="s10-chil" class="sz-obj o-chiller" src="assets/art/s/chiller_t.png" data-turn="-5 0 40" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 650px; top: 475px; width: 280px;" data-layout-ignore>
+        <img id="s10-sw" class="sz-obj o-switchgear" src="assets/art/s/switchgear_t.png" data-turn="5 0 40" alt="" />
+      </div>
+
+      <!-- SVG elbow leader lines connecting the popped 33% budget bar UP to the two machines -->
+      <svg class="sz-abs" style="left: 0; top: 880px;" width="1080" height="220" viewBox="0 0 1080 220" data-layout-ignore>
+        <path d="M440 205 L440 120 L280 120 L280 16" fill="none" stroke="#c46224" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-draw="@gear:5 14" />
+        <path d="M530 205 L530 120 L790 120 L790 16" fill="none" stroke="#c46224" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-draw="@gear:7 14" />
+        <circle cx="280" cy="16" r="8" fill="#c46224" data-fade="@gear:6 4" />
+        <circle cx="790" cy="16" r="8" fill="#c46224" data-fade="@gear:8 4" />
+      </svg>
+
+      <!-- 3-Segment CapEx Budget Bar (middle 33%+ block lifts upward via custom GSAP!) -->
+      <div class="t-segbar" data-layout-ignore>
+        <div class="t-seg t-s1">SHELL</div>
+        <div id="s10-seg2" class="t-seg t-s2 t-long-m" data-sfx="wipe@+2">33%+ THERMAL &amp; GEAR</div>
+        <div class="t-seg t-s3">IT RACKS</div>
+      </div>
+
+      <div class="t-block" style="top: 1225px;">
+        <p class="sz-para" data-lines="@gear:2 5"><span class="sz-l">Eaton, Vertiv &amp; thermal suppliers carry $20B+ order backlogs.</span></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/chiller.png" style="left: 790px; top: -180px; width: 480px;" data-move="35 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 11 TRADES 1 "Carpenters frame the shells and raised floors."
+     UNIQUE MECHANIC: Orthographic Raised-Floor Blueprint Grid drawing live + R4 Metallic Paperclipped Editorial Spec Card ("TRADE 01")! -->
+<section id="s11" class="sz-scene" data-from="@trades1" data-in="right 0.13 1.18 30 28" data-push="1.06 14 end-9 0.45 0.5" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l4.jpg" data-move="-20 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <!-- Orthographic raised-floor blueprint drafting lines drawing live -->
+      <svg class="sz-abs" style="left: 96px; top: 820px;" width="888" height="440" viewBox="0 0 888 440" data-layout-ignore>
+        <rect x="6" y="6" width="876" height="428" rx="14" fill="rgba(255,255,255,0.65)" stroke="#233329" stroke-width="3" />
+        <line x1="226" y1="6" x2="226" y2="434" stroke="#9ea3a8" stroke-width="2" pathLength="1" data-draw="4 14" />
+        <line x1="444" y1="6" x2="444" y2="434" stroke="#9ea3a8" stroke-width="2" pathLength="1" data-draw="8 14" />
+        <line x1="662" y1="6" x2="662" y2="434" stroke="#9ea3a8" stroke-width="2" pathLength="1" data-draw="12 14" />
+        <line x1="6" y1="148" x2="882" y2="148" stroke="#9ea3a8" stroke-width="2" pathLength="1" data-draw="6 14" />
+        <line x1="6" y1="290" x2="882" y2="290" stroke="#9ea3a8" stroke-width="2" pathLength="1" data-draw="10 14" />
+        <text x="26" y="406" fill="#233329" font-size="22" font-family="SZ Sans" font-weight="700">RAISED FLOOR · 24×24 STRUCTURAL PEDESTALS</text>
+      </svg>
+
+      <!-- R4 Pinned Editorial Spec Card with realistic SVG metallic paperclip -->
+      <div class="t-spec-card t-long-m" data-turn="-6 -3 38" data-layout-ignore>
+        <svg style="position:absolute; right: 26px; top: -32px;" width="58" height="106" viewBox="0 0 58 106">
+          <path d="M18 32 L18 80 C18 92 40 92 40 80 L40 20 C40 6 10 6 10 20 L10 72" fill="none" stroke="#3b4046" stroke-width="5.5" stroke-linecap="round" />
+        </svg>
+        <p class="t-eyebrow t-copper">TRADE 01 / 03</p>
+        <p id="s11-l1" class="sz-hero sz-lift" style="font-size: 74px; text-align:left; margin-top: 20px;" data-words="@trades1:0-1 rise" data-sfx="pop">Carpenters</p>
+        <p id="s11-l2" class="sz-head" style="font-size: 52px; text-align:left; margin-top: 16px;" data-words="@trades1:1-4 pop">frame the shells</p>
+        <p id="s11-l3" class="sz-head sz-it" style="font-size: 56px; text-align:left; margin-top: 8px;" data-words="@trades1:4-7 slide">and raised floors.</p>
+      </div>
+
+      <!-- Carpenter hammer/square/tape resting across blueprint -->
+      <div class="sz-abs" style="left: 515px; top: 470px; width: 470px;" data-layout-ignore>
+        <img id="s11-carp" class="sz-obj o-carpenter" src="assets/art/s/carpenter_t.png" data-turn="8 0 42" alt="" />
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/hardhat.png" style="left: -250px; top: 1460px; width: 520px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 12 TRADES 2A "Electricians wire substations."
+     UNIQUE MECHANIC: Live High-Voltage SVG Busbar Electrical Schematic drawing between 138kV -> 34.5kV -> 480V nodes! -->
+<section id="s12" class="sz-scene" data-from="@trades2" data-in="left 0.13 1.18 28 28" data-push="1.06 12 end-9 0.55 0.5" data-out="up 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l5.jpg" data-move="22 -28 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-draftgrid"></div>
+      <div class="t-stack t-right" style="right: 96px; top: 320px;">
+        <p class="t-eyebrow t-copper">TRADE 02 / 03</p>
+        <p id="s12-l1" class="sz-hero sz-lift" style="font-size: 118px; margin-top: 12px;" data-words="@trades2:0-1 rise" data-sfx="pop">Electricians</p>
+        <p id="s12-l2" class="sz-head" style="font-size: 74px; margin-top: 10px;" data-words="@trades2:1-3 slide">wire <span class="sz-it">substations.</span></p>
+      </div>
+
+      <!-- Live animated 3-phase copper busbar wiring paths -->
+      <svg class="sz-abs" style="left: 0; top: 690px;" width="1080" height="440" viewBox="0 0 1080 440" data-layout-ignore>
+        <path d="M160 110 L460 110 L540 220 L910 220" fill="none" stroke="#e2e2e2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M160 220 L910 220" fill="none" stroke="#e2e2e2" stroke-width="10" stroke-linecap="round" />
+        <path d="M160 330 L460 330 L540 220 L910 220" fill="none" stroke="#e2e2e2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+
+        <path d="M160 110 L460 110 L540 220 L910 220" fill="none" stroke="#c46224" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-draw="4 18 szPush" data-sfx="swish" />
+        <path d="M160 220 L910 220" fill="none" stroke="#233329" stroke-width="10" stroke-linecap="round" pathLength="1" data-draw="9 18 szPush" />
+        <path d="M160 330 L460 330 L540 220 L910 220" fill="none" stroke="#c46224" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-draw="14 18 szPush" />
+      </svg>
+
+      <!-- Voltage nodes snapping active -->
+      <div class="t-node t-long-s" style="left: 92px; top: 766px;" data-fade="0 6">138 kV IN</div>
+      <div class="t-node t-hotnode t-long-s" style="left: 446px; top: 874px;" data-pop="@trades2:1 10" data-sfx="tick">34.5 kV BUS</div>
+      <div class="t-node t-long-s" style="right: 92px; top: 874px;" data-pop="@trades2:2 10">480 V RACKS</div>
+
+      <div class="sz-abs" style="left: -40px; top: 1090px; width: 490px;" data-layout-ignore>
+        <img id="s12-pl" class="sz-obj o-pliers" src="assets/art/s/pliers_t.png" data-turn="-8 0 38" alt="" />
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/copper.png" style="left: 790px; top: 1460px; width: 500px;" data-move="35 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 13 TRADES 2B "Pipefitters plumb liquid cooling."
+     UNIQUE MECHANIC: Dual-Loop Animated Thermal Coolant Circuit (Cobalt Cold Supply + Burnt-Orange Hot Return) around Chip Rack! -->
+<section id="s13" class="sz-scene" data-from="@trades2:3" data-in="up 0.09 1.2 28 28" data-push="1.06 12 end-9 0.5 0.5" data-out="right 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l6.jpg" data-move="-22 -28 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 300px;">
+        <p class="t-eyebrow t-blue">TRADE 03 / 03 · LIQUID THERMAL LOOP</p>
+        <p id="s13-l1" class="sz-hero sz-lift" style="font-size: 122px; margin-top: 10px;" data-words="@trades2:3-4 rise" data-sfx="pop">Pipefitters</p>
+        <p id="s13-l2" class="sz-head" style="font-size: 74px; margin-top: 8px;" data-words="@trades2:4-7 slide">plumb <span class="sz-it t-blue">liquid cooling.</span></p>
+      </div>
+
+      <!-- Dual-loop thermal schematic card -->
+      <div class="sz-abs t-long" style="left: 96px; top: 690px; width: 888px; height: 520px; border-radius: 28px; background: #fcfcfc; border: 1.5px solid rgba(24,24,26,0.10);" data-move="0 0 0 end none" data-layout-ignore>
+        <svg width="888" height="520" viewBox="0 0 888 520">
+          <!-- Pale loop tracks present at f0 -->
+          <path d="M180 140 L708 140 C754 140 754 220 708 220 L520 220" fill="none" stroke="#e4e7ec" stroke-width="18" stroke-linecap="round" />
+          <path d="M708 380 L180 380 C134 380 134 300 180 300 L368 300" fill="none" stroke="#e4e7ec" stroke-width="18" stroke-linecap="round" />
+          <!-- Cold supply (cobalt blue) & hot return (burnt orange) flowing live! -->
+          <path d="M180 140 L708 140 C754 140 754 220 708 220 L520 220" fill="none" stroke="#2563eb" stroke-width="18" stroke-linecap="round" pathLength="1" data-draw="4 22 szPush" />
+          <path d="M708 380 L180 380 C134 380 134 300 180 300 L368 300" fill="none" stroke="#c46224" stroke-width="18" stroke-linecap="round" pathLength="1" data-draw="14 22 szPush" />
+        </svg>
+        <div class="t-node t-coldnode" style="left: 46px; top: 108px;" data-fade="0 5">45°F COLD IN</div>
+        <div class="t-node" style="left: 332px; top: 228px; background:#233329; color:#efe5c6;" data-pop="@trades2:5 10" data-sfx="tick">DIRECT-TO-CHIP</div>
+        <div class="t-node t-hotnode" style="right: 46px; top: 348px;" data-pop="@trades2:6 10">95°F HOT OUT</div>
+      </div>
+
+      <!-- Red pipe wrench angled cleanly in bottom-left -->
+      <div class="sz-abs" style="left: 96px; top: 1080px; width: 320px;" data-layout-ignore>
+        <img id="s13-wr" class="sz-obj o-wrench" src="assets/art/s/wrench_t.png" data-turn="12 0 40" alt="" />
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/pliers.png" style="left: -250px; top: -170px; width: 500px;" data-move="-30 35 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 14 TRADES 3 "AI runs on blue-collar hands."
+     UNIQUE MECHANIC: monetize-chaos s7 Fanned Physical 3-Card Crew Deck fanning out left & right under hard hat + emerald wipe pill! -->
+<section id="s14" class="sz-scene" data-from="@trades3" data-cut="boom" data-in="right 0.13 1.18 30 28" data-push="1.07 16 end-9 0.5 0.5" data-out="down 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l1.jpg" data-move="22 -34 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 385px; top: 255px; width: 310px;" data-layout-ignore>
+        <img id="s14-hat" class="sz-obj o-hardhat" src="assets/art/s/hardhat_t.png" data-turn="-8 0 42" alt="" />
+      </div>
+      <div class="t-block" style="top: 600px;">
+        <p id="s14-l1" class="sz-head" style="font-size: 72px;" data-words="@trades3:0-3 pop">AI runs on</p>
+      </div>
+      <div class="t-block" style="top: 700px;">
+        <span class="t-pillbox" style="font-size: 88px;">
+          <span id="s14-bg" class="t-pillbg" data-wipe="@trades3:3-3 14" data-sfx="wipe"></span>
+          <span id="s14-t" class="t-pilltext" data-words="@trades3:3-5 pop" data-sfx="chime">blue-collar hands.</span>
+        </span>
+      </div>
+
+      <!-- Stacked crew deck present at f0 -> physically fans out left & right on "blue-collar"! -->
+      <div class="sz-abs" style="left: 401px; top: 965px; transform: rotate(-6deg);" data-layout-ignore>
+        <div class="t-crew t-long-s" data-turn="5 0 30" data-move="-304 -26 @trades3:2 @trades3:3+12 szIn" data-sfx="tick">
+          <span class="t-num">01</span><strong>Carpenters</strong><span>Shells &amp; raised floor grids</span>
+        </div>
+      </div>
+      <div class="sz-abs" style="left: 401px; top: 965px; transform: rotate(6deg);" data-layout-ignore>
+        <div class="t-crew t-long-s" data-turn="-5 0 30" data-move="304 -26 @trades3:3 @trades3:4+10 szIn" data-sfx="tick">
+          <span class="t-num">03</span><strong>Pipefitters</strong><span>Liquid cooling &amp; chillers</span>
+        </div>
+      </div>
+      <div class="sz-abs" style="left: 401px; top: 965px;" data-layout-ignore>
+        <div class="t-crew t-long-m" data-turn="-2 0 30">
+          <span class="t-num">02</span><strong>Electricians</strong><span>Substations &amp; HV switchgear</span>
+        </div>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/wrench.png" style="left: 780px; top: 1460px; width: 500px;" data-move="35 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 15 POWER 1 "Then somebody flips the switch."
+     UNIQUE MECHANIC: Oversized Tactile Mechanical Breaker Toggle flipping OFF -> ON beside copper knife switch + concentric SVG power surge + camera shake! -->
+<section id="s15" class="sz-scene" data-from="@power1" data-cut="boom" data-in="down 0.09 1.2 28 28" data-push="1.07 12 end-9 0.5 0.5" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l3.jpg" data-move="-20 24 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1" data-shake="@power1:4 12 12 5">
+      <!-- Concentric SVG power-surge ripple rings expanding outward when toggle snaps ON -->
+      <svg class="sz-abs" style="left: 190px; top: 550px;" width="700" height="700" viewBox="0 0 700 700" data-layout-ignore>
+        <circle id="s15-r1" cx="350" cy="350" r="140" fill="none" stroke="#c46224" stroke-width="5" opacity="0" />
+        <circle id="s15-r2" cx="350" cy="350" r="140" fill="none" stroke="#233329" stroke-width="3" opacity="0" />
+      </svg>
+
+      <div class="sz-abs" style="left: 360px; top: 275px; width: 360px;" data-layout-ignore>
+        <img id="s15-br" class="sz-obj o-breaker" src="assets/art/s/breaker_t.png" data-turn="-9 0 34" alt="" />
+      </div>
+
+      <!-- Giant Tactile UI Breaker Toggle (animates OFF -> ON via custom GSAP right on "switch"!) -->
+      <div id="s15-tog" class="t-toggle t-long-m" data-sfx="stamp@+16" data-layout-ignore>
+        <span id="s15-on" class="t-toggle-txt" style="left: 64px; color: #efe5c6; opacity: 0;">LIVE</span>
+        <span id="s15-off" class="t-toggle-txt" style="right: 60px; color: #666666;">OFF</span>
+        <div id="s15-thumb" class="t-toggle-thumb"></div>
+      </div>
+
+      <div class="t-block" style="top: 1080px;">
+        <p id="s15-l1" class="sz-head" style="font-size: 72px;" data-words="@power1:0-2 pop">Then somebody</p>
+        <p id="s15-l2" class="sz-head sz-lift" style="font-size: 104px; margin-top: 8px;" data-words="@power1:2-5 rise"><b>flips the</b> <span class="sz-it t-copper">switch.</span></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/pylon.png" style="left: -220px; top: 1410px; width: 480px;" data-move="-25 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 16 POWER 2 "One campus drinks a whole city's power."
+     UNIQUE MECHANIC: 1 GW Campus vs City Skyline Architectural Scale Comparison connected by animated live transmission arc lighting up city blocks! -->
+<section id="s16" class="sz-scene" data-from="@power2" data-in="left 0.13 1.18 30 28" data-push="1.06 14 end-9 0.45 0.5" data-out="up 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l4.jpg" data-move="20 -32 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-stack" style="left: 96px; top: 270px;">
+        <p id="s16-l1" class="sz-head" style="font-size: 68px;" data-words="@power2:0-2 pop">One campus</p>
+        <p id="s16-l2" class="sz-head sz-it" style="font-size: 76px; margin-top: 4px;" data-words="@power2:2-4 slide">drinks a</p>
+        <p id="s16-l3" class="sz-head sz-lift" style="font-size: 88px; margin-top: 6px;" data-words="@power2:4-6 rise"><b>whole city’s</b></p>
+        <p id="s16-l4" class="sz-hero sz-lift t-copper" style="font-size: 132px; margin-top: 0;" data-words="@power2:6-7 rise" data-sfx="pop">power.</p>
+      </div>
+
+      <!-- Sharp full-height steel pylon right -->
+      <div class="sz-abs" style="left: 655px; top: 290px; width: 350px;" data-layout-ignore>
+        <img id="s16-py" class="sz-obj o-pylon" src="assets/art/s/pylon.png" data-turn="4 0 42" alt="" />
+      </div>
+
+      <!-- Architectural 1-Campus vs Entire City Equivalence Card -->
+      <div class="sz-abs t-long" style="left: 96px; top: 865px; width: 550px; height: 470px; border-radius: 26px; background: #fcfcfc; border: 1.5px solid rgba(24,24,26,0.10); padding: 34px 36px;" data-move="0 0 0 end none" data-layout-ignore>
+        <p class="t-eyebrow t-copper">POWER EQUIVALENCE</p>
+        <div style="display:flex; align-items:center; gap: 22px; margin-top: 24px;">
+          <img src="assets/art/s/datacenter.png" style="width: 170px; height: auto;" alt="" />
+          <div>
+            <p style="font-size: 46px; font-weight: 700; letter-spacing: -0.04em; color: #233329;">1 AI Site</p>
+            <p style="font-size: 26px; color: #666666;">Up to 1 GW load</p>
+          </div>
+        </div>
+        <!-- Animated divider arc -->
+        <svg style="margin-top: 22px;" width="478" height="36" viewBox="0 0 478 36">
+          <line x1="0" y1="18" x2="478" y2="18" stroke="#c46224" stroke-width="4" stroke-dasharray="10 8" pathLength="1" data-draw="@power2:3 14" />
+        </svg>
+        <!-- City skyline silhouette lighting up block-by-block -->
+        <svg id="s16-city" style="margin-top: 10px;" width="478" height="126" viewBox="0 0 478 126">
+          <rect class="c-b" x="8" y="48" width="44" height="74" rx="4" fill="#e2e2e2" />
+          <rect class="c-b" x="62" y="22" width="54" height="100" rx="4" fill="#e2e2e2" />
+          <rect class="c-b" x="126" y="42" width="46" height="80" rx="4" fill="#e2e2e2" />
+          <rect class="c-b" x="182" y="10" width="58" height="112" rx="4" fill="#e2e2e2" />
+          <rect class="c-b" x="250" y="34" width="48" height="88" rx="4" fill="#e2e2e2" />
+          <rect class="c-b" x="308" y="20" width="52" height="102" rx="4" fill="#e2e2e2" />
+          <rect class="c-b" x="370" y="46" width="44" height="76" rx="4" fill="#e2e2e2" />
+          <rect class="c-b" x="424" y="30" width="46" height="92" rx="4" fill="#e2e2e2" />
+        </svg>
+        <p style="font-size: 26px; font-weight: 700; color: #233329; margin-top: 8px;">= Hundreds of thousands of homes</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/transformer.png" style="left: -240px; top: 1470px; width: 480px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 17 POWER 3 "Data center power doubles by twenty thirty."
+     UNIQUE MECHANIC: Elevated IEA Forecast Chart Card with horizontal gridlines, 5 growing bars + smooth exponential SVG trend curve + 2x copper badge! -->
+<section id="s17" class="sz-scene" data-from="@power3" data-in="up 0.09 1.2 30 28" data-push="1.06 16 end-9 0.5 0.55" data-out="right 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l5.jpg" data-move="-22 -28 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 315px;">
+        <p id="s17-l1" class="sz-head" style="font-size: 76px;" data-words="@power3:0-3 pop">Data center power</p>
+      </div>
+
+      <!-- Elevated IEA Forecast Chart Card -->
+      <div class="t-chartcard t-long" data-move="0 0 0 end none" data-layout-ignore>
+        <p class="sz-abs t-eyebrow" style="left: 46px; top: 38px;">IEA GLOBAL POWER DEMAND (TWh)</p>
+        <svg style="position:absolute; left:0; top:96px;" width="888" height="540" viewBox="0 0 888 540">
+          <line x1="46" y1="84" x2="842" y2="84" stroke="#ececec" stroke-width="2" stroke-dasharray="6 6" />
+          <line x1="46" y1="244" x2="842" y2="244" stroke="#ececec" stroke-width="2" stroke-dasharray="6 6" />
+          <line x1="46" y1="404" x2="842" y2="404" stroke="#ececec" stroke-width="2" stroke-dasharray="6 6" />
+          <text x="48" y="74" fill="#9a9a9a" font-size="22" font-family="SZ Sans" font-weight="700">1,000 TWh</text>
+          <text x="48" y="234" fill="#9a9a9a" font-size="22" font-family="SZ Sans" font-weight="700">~500 TWh</text>
+        </svg>
+
+        <!-- 5 pale bars present at f0 -->
+        <div class="t-bar" style="left: 96px; top: 410px; height: 220px;"></div>
+        <div class="t-bar" style="left: 244px; top: 356px; height: 274px;"></div>
+        <div class="t-bar" style="left: 392px; top: 294px; height: 336px;"></div>
+        <div class="t-bar" style="left: 540px; top: 226px; height: 404px;"></div>
+        <div class="t-bar" style="left: 688px; top: 146px; height: 484px;"></div>
+
+        <!-- 2026 & 2030 active bars growing up -->
+        <div class="t-bar t-on" style="left: 96px; top: 410px; height: 220px;" data-grow="4 14" data-sfx="tick"></div>
+        <div class="t-bar t-hi" style="left: 688px; top: 146px; height: 484px;" data-grow="@power3:3-2 16" data-sfx="pop"></div>
+
+        <!-- Exponential trend curve sweeping right over the bar tops -->
+        <svg style="position:absolute; left:0; top:0;" width="888" height="720" viewBox="0 0 888 720">
+          <path d="M148 394 Q420 330 740 124" fill="none" stroke="#233329" stroke-width="6" stroke-linecap="round" pathLength="1" data-draw="@power3:2 18 szPush" />
+        </svg>
+
+        <div class="sz-abs sz-hair" style="left: 56px; top: 630px; width: 776px; height: 3px; background: rgba(40,40,40,0.45);"></div>
+        <p class="sz-abs t-num" style="left: 108px; top: 646px; font-size: 38px; color: #233329;" data-fade="4 5">2026</p>
+        <p class="sz-abs t-num" style="left: 700px; top: 646px; font-size: 40px; color: #c46224;" data-fade="@power3:4 5">2030</p>
+
+        <div class="sz-abs" style="left: 684px; top: 58px;">
+          <span class="t-pillbox t-cop" style="font-size: 56px;">
+            <span class="t-pillbg" data-wipe="@power3:3 10"></span>
+            <span class="t-pilltext" data-fade="@power3:3 4">2×</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="t-block" style="top: 1250px;">
+        <p id="s17-l2" class="sz-head sz-lift" style="font-size: 108px;" data-words="@power3:3-7 rise" data-sfx="pop"><b>doubles</b> <span class="sz-it">by 2030.</span></p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/pylon.png" style="left: 790px; top: -180px; width: 480px;" data-move="35 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 18 POWER 4 "Utilities lock in nuclear plants and long contracts."
+     UNIQUE MECHANIC: Interactive 20-Year Nuclear PPA Legal Sheet clicked by animated mouse cursor snapping a 4-corner dashed marquee box around 20 YR! -->
+<section id="s18" class="sz-scene" data-from="@power4" data-in="right 0.13 1.18 32 28" data-push="1.06 16 end-9 0.5 0.5" data-out="down 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l6.jpg" data-move="20 -30 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 330px; top: 245px; width: 420px;" data-layout-ignore>
+        <img id="s18-nuc" class="sz-obj o-nuclear" src="assets/art/s/nuclear_t.png" data-turn="-5 0 46" alt="" />
+      </div>
+
+      <!-- Legal Power Purchase Agreement Sheet -->
+      <div class="t-ppa t-long" data-move="0 0 0 end none" data-layout-ignore>
+        <p class="t-eyebrow t-forest">POWER PURCHASE AGREEMENT · BASELOAD</p>
+        <p id="s18-l1" class="sz-head" style="font-size: 64px; text-align:left; margin-top: 22px;" data-words="@power4:0-3 pop">Utilities lock in</p>
+        <p id="s18-l2" class="sz-head sz-lift" style="font-size: 86px; text-align:left; margin-top: 6px;" data-words="@power4:3-5 rise" data-sfx="pop"><b>nuclear plants</b></p>
+        <p id="s18-l3" class="sz-head sz-it" style="font-size: 74px; text-align:left; margin-top: 6px;" data-words="@power4:5-8 slide">and long contracts.</p>
+
+        <div style="margin-top: 44px; position: relative;">
+          <span class="t-ppa-pill">10 YR</span>
+          <span id="s18-20yr" class="t-ppa-pill t-locked">20 YR · LOCKED</span>
+          <span class="t-ppa-pill">24/7</span>
+        </div>
+      </div>
+
+      <!-- Dashed 4-corner selection marquee snapping precisely onto "20 YR · LOCKED" as cursor clicks it! -->
+      <div id="s18-sel" class="t-marquee" style="left: 300px; top: 1094px; width: 320px; height: 92px;" data-fade="@power4:6 5" data-sfx="tick" data-layout-ignore>
+        <i style="left:-8px;top:-8px;"></i><i style="right:-8px;top:-8px;"></i>
+        <i style="left:-8px;bottom:-8px;"></i><i style="right:-8px;bottom:-8px;"></i>
+      </div>
+      <svg id="s18-cur" class="t-cursor" style="left: 720px; top: 1290px;" viewBox="0 0 24 24" data-fade="@power4:5-4 5" data-move="-170 -120 @power4:5-4 @power4:6+4 szIn" data-layout-ignore>
+        <path d="M3 2 L21 11 L13 13 L11 21 Z" fill="#1c1c1c" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/meter.png" style="left: -240px; top: 1460px; width: 500px;" data-move="-30 25 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 19 POWER 5 "Every hour AI thinks, the grid collects."
+     UNIQUE MECHANIC: Live Vintage Utility Meter with sweeping crimson SVG gauge needle + rolling $/HR billing odometer + springing coins! -->
+<section id="s19" class="sz-scene" data-from="@power5" data-in="down 0.09 1.2 30 28" data-push="1.07 16 end-9 0.5 0.5" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l2.jpg" data-move="-20 -32 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 345px; top: 280px; width: 390px;" data-layout-ignore>
+        <img id="s19-mt" class="sz-obj o-meter" src="assets/art/s/meter_t.png" data-turn="7 0 46" alt="" />
+        <!-- Live sweeping crimson SVG needle overlaid cleanly over meter dial -->
+        <svg style="position:absolute; left: 95px; top: 105px;" width="200" height="170" viewBox="0 0 200 170">
+          <g id="s19-needle" style="transform-origin: 100px 136px;">
+            <line x1="100" y1="136" x2="100" y2="34" stroke="#c9342b" stroke-width="5" stroke-linecap="round" />
+            <circle cx="100" cy="136" r="9" fill="#233329" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Springing coin stacks flanking meter -->
+      <div class="sz-abs" style="left: 96px; top: 470px; width: 195px; transform: rotate(-11deg);" data-layout-ignore>
+        <img class="sz-obj o-coins" src="assets/art/s/coins.png" data-spring="@power5:5 80 140 14" data-sfx="tick" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 785px; top: 460px; width: 195px; transform: rotate(10deg);" data-layout-ignore>
+        <img class="sz-obj o-coins" src="assets/art/s/coins.png" data-spring="@power5:6 -80 140 14" alt="" />
+      </div>
+
+      <!-- Live Rolling Utility Billing Odometer -->
+      <div class="t-billbox t-long-m" data-move="0 0 0 end none" data-layout-ignore>
+        <span class="t-eyebrow t-forest">LIVE GRID BILLING</span>
+        <span class="sz-hero t-copper" style="font-size: 64px; letter-spacing: -0.04em;">$<span data-count="12400 84920 2 end-8" data-comma>12,400</span><span style="font-size:32px; color:#666;"> / HR</span></span>
+      </div>
+
+      <div class="t-block" style="top: 1060px;">
+        <p id="s19-l1" class="sz-head" style="font-size: 72px;" data-words="@power5:0-4 pop">Every hour AI thinks,</p>
+        <p id="s19-l2" class="sz-hero sz-lift" style="font-size: 112px; margin-top: 10px;" data-words="@power5:4-7 rise" data-sfx="chime">the grid collects.</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/transformer.png" style="left: 790px; top: 1460px; width: 480px;" data-move="30 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 20 CLIMAX 1 "AI apps fight for subscribers."
+     UNIQUE MECHANIC (bright editorial paper, NO random black!): 3 competing $20/mo subscription cards jostling + iOS "Subscription Canceled" toast + crimson slash! -->
+<section id="s20" class="sz-scene" data-from="@climax1" data-cut="boom" data-in="left 0.13 1.18 28 28" data-push="1.06 14 end-9 0.5 0.5" data-out="right 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l3.jpg" data-move="-20 24 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 295px;">
+        <p id="s20-l1" class="sz-head" style="font-size: 76px;" data-words="@climax1:0-2 pop">AI apps</p>
+        <p id="s20-l2" class="sz-head sz-it sz-lift" style="font-size: 92px; margin-top: 6px;" data-words="@climax1:2-5 rise" data-sfx="pop">fight for subscribers.</p>
+      </div>
+
+      <!-- 3 competing pricing cards sliding/jostling horizontally -->
+      <div class="t-plan t-long-s" style="left: 56px; top: 615px; transform: rotate(-6deg); opacity: 0.72;" data-move="-40 10 0 end none" data-layout-ignore>
+        <p class="t-eyebrow">CHAT APP A</p>
+        <p style="font-size:74px; font-weight:700; letter-spacing:-0.05em; color:#555; margin-top:26px;">$20<span style="font-size:28px;">/mo</span></p>
+        <p style="font-size:24px; color:#888; margin-top:24px;">Cancel anytime</p>
+      </div>
+      <div class="t-plan t-long-s" style="right: 56px; top: 615px; transform: rotate(6deg); opacity: 0.72;" data-move="40 10 0 end none" data-layout-ignore>
+        <p class="t-eyebrow">CHAT APP B</p>
+        <p style="font-size:74px; font-weight:700; letter-spacing:-0.05em; color:#555; margin-top:26px;">FREE</p>
+        <p style="font-size:24px; color:#888; margin-top:24px;">Open-weight clone</p>
+      </div>
+      <div class="t-plan t-main t-long" style="left: 350px; top: 580px;" data-turn="-2 0 30" data-layout-ignore>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <p class="t-eyebrow t-forest">PRO PLAN</p>
+          <img src="assets/art/s/orb.png" style="width:66px; height:auto;" alt="" />
+        </div>
+        <p style="font-size:108px; font-weight:700; letter-spacing:-0.06em; color:#1f2226; margin-top:34px;">$20<span style="font-size:36px; color:#777;">/mo</span></p>
+        <p style="font-size:26px; color:#666; margin-top:30px;">Zero switching cost</p>
+        <!-- Crimson strike slash right across $20/mo -->
+        <svg style="position:absolute; left: 16px; top: 118px;" width="340" height="140" viewBox="0 0 340 140">
+          <path d="M14 114 L322 24" fill="none" stroke="#c9342b" stroke-width="13" stroke-linecap="round" pathLength="1" data-draw="@climax1:3 9" data-sfx="swish" />
+        </svg>
+      </div>
+
+      <!-- Popping iOS "Subscription Canceled" notification pill -->
+      <div class="t-toast t-long-m" style="left: 270px; top: 1120px;" data-spring="@climax1:4 0 90 14" data-sfx="tick" data-layout-ignore>
+        <div class="t-toast-ic t-redic">×</div>
+        <div class="t-toast-t">
+          <strong>Subscription Canceled</strong>
+          <span>User switched to rival app · Churn rate rising</span>
+        </div>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/orb.png" style="left: -240px; top: 1460px; width: 480px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 21 CLIMAX 2 "Chips age out in years."
+     UNIQUE MECHANIC: Asymmetric 4-Year Hardware Depreciation Progress Bar rapidly draining from full copper down to empty beside brass hourglass & GPU! -->
+<section id="s21" class="sz-scene" data-from="@climax2" data-in="right 0.13 1.18 26 28" data-push="1.06 10 end-9 0.5 0.5" data-out="down 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l4.jpg" data-move="22 -24 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <!-- Crisp brass hourglass left -->
+      <div class="sz-abs" style="left: 96px; top: 380px; width: 280px;" data-layout-ignore>
+        <img id="s21-hg" class="sz-obj o-hourglass" src="assets/art/s/hourglass.png" data-turn="-5 0 34" alt="" />
+      </div>
+
+      <!-- GPU + Live 4-Year Depreciation Bar right -->
+      <div class="sz-abs" style="left: 490px; top: 410px; width: 470px; transform: rotate(-4deg);" data-layout-ignore>
+        <img id="s21-gpu" class="sz-obj o-gpu" src="assets/art/s/gpu_t.png" data-turn="5 0 34" alt="" />
+      </div>
+      <p class="sz-abs t-eyebrow t-copper" style="left: 490px; top: 742px;">GPU USEFUL LIFESPAN</p>
+      <div class="t-dep-track" data-layout-ignore>
+        <div id="s21-dep" class="t-dep-fill"></div>
+      </div>
+      <p class="sz-abs t-num" style="left: 490px; top: 860px; font-size: 32px;">YR 1</p>
+      <p class="sz-abs t-num" style="left: 710px; top: 860px; font-size: 32px;">YR 3</p>
+      <p class="sz-abs t-num t-red" style="left: 855px; top: 860px; font-size: 32px; font-weight:700;">REPLACED</p>
+
+      <div class="t-block" style="top: 1090px;">
+        <p id="s21-l1" class="sz-head" style="font-size: 82px;" data-words="@climax2:0-3 pop">Chips age out</p>
+        <p id="s21-l2" class="sz-head sz-it sz-lift t-copper" style="font-size: 122px; margin-top: 6px;" data-words="@climax2:3-5 flick" data-sfx="pop">in years.</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/gpu.png" style="left: 780px; top: -180px; width: 480px;" data-move="35 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 22 CLIMAX 3 "Copper, concrete, and megawatts bill for decades."
+     UNIQUE MECHANIC: Master 3-Tier Horizontal Horizon Comparison Chart (MONTHS vs 3-5 YEARS vs 30-50+ DECADES) wiping full-width on crisp editorial paper! -->
+<section id="s22" class="sz-scene" data-from="@climax3" data-cut="boom" data-in="down 0.09 1.2 28 28" data-push="1.07 14 end-9 0.5 0.5" data-out="up 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l5.jpg" data-move="-20 24 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1" data-shake="@climax3:6 12 10 5">
+      <div class="t-block" style="top: 280px;">
+        <p id="s22-l1" class="sz-head" style="font-size: 62px;" data-words="@climax3:0-4 pop">Copper, concrete, &amp; megawatts</p>
+        <p id="s22-l2" class="sz-head sz-lift" style="font-size: 98px; margin-top: 8px;" data-words="@climax3:4-7 rise" data-sfx="stamp"><span class="sz-it">bill</span> <b class="t-forest">for decades.</b></p>
+      </div>
+
+      <!-- Master 3-Tier Asset Horizon Comparison Card -->
+      <div class="t-hor-card t-long" data-move="0 0 0 end none" data-layout-ignore>
+        <div class="t-hor-row">
+          <p class="t-hor-lbl">AI APPS &amp; SUBSCRIPTIONS</p>
+          <div class="t-hor-track">
+            <div class="t-hor-bar" style="width: 170px; background: #d4d4d4; color: #555555;">MONTHS</div>
+          </div>
+        </div>
+        <div class="t-hor-row">
+          <p class="t-hor-lbl">AI CHIPS &amp; SERVERS</p>
+          <div class="t-hor-track">
+            <div class="t-hor-bar" style="width: 310px; background: #a8a8a8; color: #ffffff;">3–5 YEARS</div>
+          </div>
+        </div>
+        <div class="t-hor-row" style="height: 240px;">
+          <p class="t-hor-lbl t-forest">COPPER · CONCRETE · POWER GRID</p>
+          <div class="t-hor-track">
+            <div id="s22-longbar" class="t-hor-bar" style="width: 820px; font-size: 34px; background: linear-gradient(90deg, #233329 0%, #c46224 100%); color: #fffaf2;" data-wipe="@climax3:4 18" data-sfx="wipe">30–50+ DECADES OF BILLING</div>
+          </div>
+          <!-- Dedicated clean asset footer row BELOW the winning bar (zero overlap!) -->
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top: 26px; padding: 0 8px;">
+            <span style="font-size: 24px; font-weight: 700; color: #666; letter-spacing: 0.04em; text-transform: uppercase;">DURABLE PHYSICAL MOATS</span>
+            <div style="display:flex; align-items:center; gap: 22px;">
+              <img src="assets/art/s/copper.png" style="height: 74px; width: auto;" data-pop="@climax3:0 10" alt="" />
+              <img src="assets/art/s/datacenter.png" style="height: 62px; width: auto;" data-pop="@climax3:1 10" alt="" />
+              <img src="assets/art/s/pylon.png" style="height: 82px; width: auto;" data-pop="@climax3:3 10" alt="" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/coins.png" style="left: 780px; top: 1490px; width: 480px;" data-move="35 -30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 23 CLOSE 1 "Don't just watch the miners."
+     UNIQUE MECHANIC: R9 signature Expanding Vertical Text-Bracket Bars framing pickaxe & gold pan! -->
+<section id="s23" class="sz-scene" data-from="@close" data-in="up 0.09 1.2 28 28" data-push="1.07 12 end-9 0.5 0.5" data-out="left 0.13 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l1.jpg" data-move="-20 -32 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs sz-ring" style="left: 240px; top: 310px; width: 600px; height: 600px;" data-turn="-12 0 44" data-layout-ignore></div>
+      <div class="sz-abs" style="left: 330px; top: 380px; width: 420px;" data-layout-ignore>
+        <img id="s23-pick" class="sz-obj o-pickaxe" src="assets/art/s/pickaxe_t.png" data-turn="-8 0 38" alt="" />
+      </div>
+      <div class="t-block" style="top: 970px;">
+        <p id="s23-l1" class="sz-head" style="font-size: 74px;" data-words="@close:0-3 pop">Don’t just watch</p>
+      </div>
+      <!-- R9 Expanding Vertical Brackets snapping open around "the miners." -->
+      <div class="t-block" style="top: 1072px;">
+        <div class="t-brk-wrap">
+          <span id="s23-bl" class="t-brk-bar" style="left: 0;"></span>
+          <p id="s23-l2" class="sz-hero sz-lift" style="font-size: 130px;" data-words="@close:3-5 rise" data-sfx="pop">the miners.</p>
+          <span id="s23-br" class="t-brk-bar" style="right: 0;"></span>
+        </div>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/coins.png" style="left: -240px; top: 1450px; width: 500px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 24 CLOSE 2 "Watch who builds the mine,"
+     UNIQUE MECHANIC: Isometric Blueprint Assembly with dashed SVG drafting callouts snapping outward from central data center to hard hat & tools! -->
+<section id="s24" class="sz-scene" data-from="@close:5" data-in="left 0.13 1.18 28 28" data-push="1.07 10 end-9 0.5 0.5" data-out="down 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6"><div class="t-flip">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l2.jpg" data-move="20 -28 0 end none" data-layout-ignore alt="" />
+    </div></div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-draftgrid"></div>
+      <!-- Dashed SVG drafting lines radiating from data center to trades -->
+      <svg class="sz-abs" style="left: 0; top: 340px;" width="1080" height="560" viewBox="0 0 1080 560" data-layout-ignore>
+        <line x1="540" y1="220" x2="190" y2="390" stroke="#233329" stroke-width="3.5" stroke-dasharray="10 8" pathLength="1" data-draw="2 12" />
+        <line x1="540" y1="220" x2="890" y2="390" stroke="#c46224" stroke-width="3.5" stroke-dasharray="10 8" pathLength="1" data-draw="5 12" />
+      </svg>
+      <div class="sz-abs" style="left: 300px; top: 370px; width: 480px;" data-layout-ignore>
+        <img id="s24-dc" class="sz-obj o-datacenter" src="assets/art/s/datacenter_t.png" data-turn="5 0 36" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 92px; top: 650px; width: 215px; transform: rotate(-10deg);" data-layout-ignore>
+        <img class="sz-obj o-hardhat" src="assets/art/s/hardhat.png" data-spring="3 70 -70 12" data-sfx="tick" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 775px; top: 645px; width: 220px; transform: rotate(10deg);" data-layout-ignore>
+        <img class="sz-obj o-carpenter" src="assets/art/s/carpenter.png" data-spring="6 -70 -70 12" alt="" />
+      </div>
+      <div class="t-block" style="top: 990px;">
+        <p id="s24-l1" class="sz-head sz-it" style="font-size: 78px;" data-words="@close:5-7 pop">Watch who</p>
+        <p id="s24-l2" class="sz-hero sz-lift" style="font-size: 112px; margin-top: 8px;" data-words="@close:7-10 rise" data-sfx="chime">builds the mine,</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/copper.png" style="left: -240px; top: -170px; width: 480px;" data-move="-30 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 25 CLOSE 3 "and owns the grid."
+     UNIQUE MECHANIC (bright editorial paper finale — NO black screen!): 4-corner infrastructure hubs firing live copper SVG transmission lines straight into a bold deep-forest & pale-gold verdict box with boom & shake! -->
+<section id="s25" class="sz-scene" data-from="@close:10" data-cut="boom" data-in="down 0.09 1.2 26 28" data-push="1.08 10 end-9 0.5 0.5" data-out="up 0.09 1 10 1.38">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l6.jpg" data-move="-20 22 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1" data-shake="@close:13 12 12 5">
+      <!-- Live 4-corner power transmission SVG lines converging inward onto the center verdict! -->
+      <svg class="sz-abs" style="left: 0; top: 0;" width="1080" height="1920" viewBox="0 0 1080 1920" data-layout-ignore>
+        <line x1="170" y1="430" x2="460" y2="830" stroke="#c46224" stroke-width="6" stroke-linecap="round" pathLength="1" data-draw="0 12 szPush" />
+        <line x1="910" y1="410" x2="620" y2="830" stroke="#233329" stroke-width="6" stroke-linecap="round" pathLength="1" data-draw="2 12 szPush" />
+        <line x1="170" y1="1420" x2="460" y2="1080" stroke="#233329" stroke-width="6" stroke-linecap="round" pathLength="1" data-draw="4 12 szPush" />
+        <line x1="910" y1="1420" x2="620" y2="1080" stroke="#c46224" stroke-width="6" stroke-linecap="round" pathLength="1" data-draw="6 12 szPush" />
+      </svg>
+
+      <!-- 4 corner physical infrastructure assets converging inward -->
+      <div class="sz-abs" style="left: 56px; top: 300px; width: 245px; transform: rotate(-12deg);" data-layout-ignore><img class="sz-obj o-transformer" src="assets/art/s/transformer.png" data-move="24 20 0 end none" data-turn="-8 0 36" alt="" /></div>
+      <div class="sz-abs" style="left: 785px; top: 270px; width: 225px; transform: rotate(8deg);" data-layout-ignore><img class="sz-obj o-pylon" src="assets/art/s/pylon.png" data-move="-24 20 0 end none" data-turn="8 0 36" alt="" /></div>
+      <div class="sz-abs" style="left: 56px; top: 1290px; width: 245px; transform: rotate(10deg);" data-layout-ignore><img class="sz-obj o-nuclear" src="assets/art/s/nuclear.png" data-move="24 -20 0 end none" data-turn="-6 0 36" alt="" /></div>
+      <div class="sz-abs" style="left: 785px; top: 1295px; width: 235px; transform: rotate(-10deg);" data-layout-ignore><img class="sz-obj o-copper" src="assets/art/s/copper.png" data-move="-24 -20 0 end none" data-turn="8 0 36" alt="" /></div>
+
+      <div class="t-block" style="top: 790px;">
+        <p id="s25-t1" class="sz-head sz-it" style="font-size: 88px;" data-words="@close:10-12 pop">and owns</p>
+      </div>
+      <div class="t-block" style="top: 904px;">
+        <span class="t-pillbox" style="font-size: 146px; padding: 8px 38px 20px;">
+          <span id="s25-bg2" class="t-pillbg" data-wipe="@close:12-2 10" data-sfx="wipe"></span>
+          <span id="s25-t2" class="t-pilltext" data-words="@close:12-14 pop" data-sfx="stamp">the grid.</span>
+        </span>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/pylon.png" style="left: 760px; top: 1500px; width: 480px;" data-move="40 30 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- 26 END CARD: arrives sliding up, then stands completely still for ~2.07 s. No sound of its own. -->
+<section id="s26" class="sz-scene" data-from="end+10" data-len="62" data-in="up 0.09 1 26 20">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <img class="sz-paperimg" src="assets/kit/textures/paper_l2.jpg" data-move="0 0 0 end none" data-layout-ignore alt="" />
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 830px;">
+        <p id="s26-l1" class="sz-head sz-lift" style="font-size: 90px;"><b>follow the invoice.</b></p>
+      </div>
+      <div class="t-block" style="top: 956px;">
+        <p id="s26-p" class="sz-para"><span class="sz-l">AI apps grab the headlines.</span><span class="sz-l">Infrastructure cashes the checks.</span></p>
+        <p id="s26-credit" class="t-credit">made by studio</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2">
+      <img class="t-shape" src="assets/art/b/transformer.png" style="left: -240px; top: 1450px; width: 520px;" data-move="0 0 0 end none" data-layout-ignore alt="" />
+    </div>
+  </div></div></div>
+</section>
+
+<!-- Bespoke per-scene GSAP choreography layered cleanly onto window.__timelines.main after SZ.build("main") -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var tl = window.__timelines && window.__timelines.main;
+    if (!tl) return;
+    var F = function (n) { return n / 30; };
+    function scStart(id) {
+      var el = document.getElementById(id);
+      return el ? parseFloat(el.getAttribute("data-start") || "0") : 0;
+    }
+
+    // S1: 3D perspective iPhone rotating smoothly upright + R5 cursor dragging dotted selection marquee
+    (function () {
+      var t0 = scStart("s1");
+      var phone = document.getElementById("s1-phone3d");
+      if (phone) {
+        tl.fromTo(phone,
+          { rotateY: -26, rotateX: 11, rotateZ: -5, y: 24 },
+          { rotateY: -4, rotateX: 2, rotateZ: 0, y: 0, duration: F(56), ease: "szIn" },
+          t0);
+      }
+      var marq = document.getElementById("s1-marq");
+      var cur = document.getElementById("s1-cur");
+      if (marq && cur) {
+        tl.fromTo(marq, { width: 0, height: 0, opacity: 0 }, { width: 856, height: 196, opacity: 1, duration: F(34), ease: "szIn" }, t0 + F(4));
+        tl.fromTo(cur, { x: 0, y: 0, opacity: 0 }, { opacity: 1, duration: F(4) }, t0 + F(2));
+        tl.fromTo(cur, { x: 0, y: 0 }, { x: 856, y: 196, duration: F(34), ease: "szIn", immediateRender: false }, t0 + F(4));
+      }
+    })();
+
+    // S6: Build 100 precision dots (10x10) and ignite 71 burnt-copper margin dots row-by-row!
+    (function () {
+      var grid = document.getElementById("s6-dots");
+      if (!grid) return;
+      var t0 = scStart("s6");
+      var dots = [];
+      for (var i = 0; i < 100; i++) {
+        var d = document.createElement("span");
+        d.className = "t-mdot";
+        grid.appendChild(d);
+        dots.push(d);
+      }
+      for (var k = 0; k < 71; k++) {
+        tl.to(dots[k], { backgroundColor: "#c46224", scale: 1.08, duration: F(4), ease: "power2.out" }, t0 + F(14 + k * 0.36));
+      }
+    })();
+
+    // S10: Middle 33% CapEx segment lifts forward cleanly in 3D on "third"
+    (function () {
+      var seg = document.getElementById("s10-seg2");
+      if (!seg) return;
+      var t0 = scStart("s10");
+      tl.fromTo(seg, { y: 0, scale: 1 }, { y: -18, scale: 1.05, duration: F(16), ease: "szIn" }, t0 + F(8));
+    })();
+
+    // S15: Oversized mechanical toggle flips OFF -> LIVE with concentric SVG power-surge ripple!
+    (function () {
+      var t0 = scStart("s15");
+      var tog = document.getElementById("s15-tog");
+      var thumb = document.getElementById("s15-thumb");
+      var onTxt = document.getElementById("s15-on");
+      var offTxt = document.getElementById("s15-off");
+      var r1 = document.getElementById("s15-r1");
+      var r2 = document.getElementById("s15-r2");
+      var flipAt = t0 + F(31); // lands squarely on "switch."
+      if (tog && thumb) {
+        tl.to(tog, { backgroundColor: "#233329", duration: F(7), ease: "power2.out" }, flipAt);
+        tl.fromTo(thumb, { x: 0 }, { x: 304, duration: F(9), ease: "back.out(1.6)", immediateRender: false }, flipAt);
+        if (offTxt) tl.to(offTxt, { opacity: 0, duration: F(4) }, flipAt);
+        if (onTxt) tl.to(onTxt, { opacity: 1, duration: F(6) }, flipAt + F(3));
+      }
+      if (r1) {
+        tl.fromTo(r1, { attr: { r: 120 }, opacity: 0.85 }, { attr: { r: 330 }, opacity: 0, duration: F(20), ease: "power2.out", immediateRender: false }, flipAt);
+      }
+      if (r2) {
+        tl.fromTo(r2, { attr: { r: 100 }, opacity: 0.65 }, { attr: { r: 290 }, opacity: 0, duration: F(24), ease: "power2.out", immediateRender: false }, flipAt + F(3));
+      }
+    })();
+
+    // S16: City skyline buildings light up one-by-one as the 1 GW load connects!
+    (function () {
+      var city = document.getElementById("s16-city");
+      if (!city) return;
+      var t0 = scStart("s16");
+      var bars = city.querySelectorAll(".c-b");
+      Array.prototype.forEach.call(bars, function (b, idx) {
+        tl.to(b, { fill: idx % 2 === 0 ? "#233329" : "#c46224", duration: F(6), ease: "power2.out" }, t0 + F(24 + idx * 3.5));
+      });
+    })();
+
+    // S19: Vintage utility meter needle sweeps continuously across the dial!
+    (function () {
+      var n = document.getElementById("s19-needle");
+      if (!n) return;
+      var t0 = scStart("s19");
+      tl.fromTo(n, { rotation: -56 }, { rotation: 54, duration: F(74), ease: "sine.inOut" }, t0 + F(4));
+    })();
+
+    // S21: 4-Year GPU depreciation bar drains rapidly from 100% down to 14%
+    (function () {
+      var dep = document.getElementById("s21-dep");
+      if (!dep) return;
+      var t0 = scStart("s21");
+      tl.fromTo(dep, { scaleX: 1, backgroundColor: "#233329" }, { scaleX: 0.14, backgroundColor: "#c9342b", duration: F(32), ease: "power2.inOut" }, t0 + F(8));
+    })();
+
+    // S23: R9 Expanding vertical text-bracket bars snapping open around "the miners."
+    (function () {
+      var bl = document.getElementById("s23-bl");
+      var br = document.getElementById("s23-br");
+      if (!bl || !br) return;
+      var t0 = scStart("s23");
+      tl.fromTo(bl, { x: 240, opacity: 0 }, { x: 0, opacity: 1, duration: F(16), ease: "szIn" }, t0 + F(16));
+      tl.fromTo(br, { x: -240, opacity: 0 }, { x: 0, opacity: 1, duration: F(16), ease: "szIn" }, t0 + F(16));
+    })();
+
+    tl.seek(0);
+  });
+</script>

@@ -1,0 +1,942 @@
+{
+ "fps": 30,
+ "voice": "recorded (source/audio.wav)",
+ "seconds": 57.45,
+ "voice_end_frame": 1724,
+ "words": 150,
+ "words_per_minute_overall": 157,
+ "lines": [
+  {
+   "id": "hook1",
+   "text": "The role of media has changed.",
+   "start": 0.0,
+   "end": 2.38,
+   "f0": 0,
+   "f1": 71,
+   "words_per_second": 2.52,
+   "times_from": "heard 6 of 6",
+   "heard": "The role of media has changed.",
+   "words": [
+    {
+     "w": "The",
+     "t": 0.02,
+     "f": 1
+    },
+    {
+     "w": "role",
+     "t": 0.32,
+     "f": 10
+    },
+    {
+     "w": "of",
+     "t": 0.72,
+     "f": 22
+    },
+    {
+     "w": "media",
+     "t": 0.96,
+     "f": 29
+    },
+    {
+     "w": "has",
+     "t": 1.6,
+     "f": 48
+    },
+    {
+     "w": "changed.",
+     "t": 1.84,
+     "f": 55
+    }
+   ]
+  },
+  {
+   "id": "hook2",
+   "text": "They no longer speak truth to power.",
+   "start": 2.62,
+   "end": 5.1,
+   "f0": 79,
+   "f1": 153,
+   "words_per_second": 2.82,
+   "times_from": "heard 7 of 7",
+   "heard": "They no longer speak truth to power,",
+   "words": [
+    {
+     "w": "They",
+     "t": 2.64,
+     "f": 79
+    },
+    {
+     "w": "no",
+     "t": 2.88,
+     "f": 86
+    },
+    {
+     "w": "longer",
+     "t": 3.04,
+     "f": 91
+    },
+    {
+     "w": "speak",
+     "t": 3.44,
+     "f": 103
+    },
+    {
+     "w": "truth",
+     "t": 3.92,
+     "f": 118
+    },
+    {
+     "w": "to",
+     "t": 4.32,
+     "f": 130
+    },
+    {
+     "w": "power.",
+     "t": 4.56,
+     "f": 137
+    }
+   ]
+  },
+  {
+   "id": "hook3",
+   "text": "They now manufacture the truth.",
+   "start": 5.28,
+   "end": 7.57,
+   "f0": 158,
+   "f1": 227,
+   "words_per_second": 2.18,
+   "times_from": "heard 5 of 5",
+   "heard": "they now manufacture the truth.",
+   "words": [
+    {
+     "w": "They",
+     "t": 5.3,
+     "f": 159
+    },
+    {
+     "w": "now",
+     "t": 5.68,
+     "f": 170
+    },
+    {
+     "w": "manufacture",
+     "t": 6.08,
+     "f": 182
+    },
+    {
+     "w": "the",
+     "t": 7.04,
+     "f": 211
+    },
+    {
+     "w": "truth.",
+     "t": 7.2,
+     "f": 216
+    }
+   ]
+  },
+  {
+   "id": "dare1",
+   "text": "Now, you think that's an offensive statement?",
+   "start": 7.87,
+   "end": 9.79,
+   "f0": 236,
+   "f1": 294,
+   "words_per_second": 3.65,
+   "times_from": "heard 7 of 7",
+   "heard": "Now, you think that's an offensive statement?",
+   "words": [
+    {
+     "w": "Now,",
+     "t": 7.89,
+     "f": 237
+    },
+    {
+     "w": "you",
+     "t": 8.08,
+     "f": 242
+    },
+    {
+     "w": "think",
+     "t": 8.32,
+     "f": 250
+    },
+    {
+     "w": "that's",
+     "t": 8.48,
+     "f": 254
+    },
+    {
+     "w": "an",
+     "t": 8.72,
+     "f": 262
+    },
+    {
+     "w": "offensive",
+     "t": 8.88,
+     "f": 266
+    },
+    {
+     "w": "statement?",
+     "t": 9.36,
+     "f": 281
+    }
+   ]
+  },
+  {
+   "id": "dare2",
+   "text": "Let me present a few facts around this.",
+   "start": 9.97,
+   "end": 11.82,
+   "f0": 299,
+   "f1": 355,
+   "words_per_second": 4.32,
+   "times_from": "heard 8 of 8",
+   "heard": "Let me present a few facts around this.",
+   "words": [
+    {
+     "w": "Let",
+     "t": 9.99,
+     "f": 300
+    },
+    {
+     "w": "me",
+     "t": 10.24,
+     "f": 307
+    },
+    {
+     "w": "present",
+     "t": 10.4,
+     "f": 312
+    },
+    {
+     "w": "a",
+     "t": 10.72,
+     "f": 322
+    },
+    {
+     "w": "few",
+     "t": 10.8,
+     "f": 324
+    },
+    {
+     "w": "facts",
+     "t": 11.04,
+     "f": 331
+    },
+    {
+     "w": "around",
+     "t": 11.36,
+     "f": 341
+    },
+    {
+     "w": "this.",
+     "t": 11.6,
+     "f": 348
+    }
+   ]
+  },
+  {
+   "id": "fact1",
+   "text": "You know, 103 crores was spent just between December to March on political ads, according to one Meta and Google estimate.",
+   "start": 12.1,
+   "end": 18.92,
+   "f0": 363,
+   "f1": 568,
+   "words_per_second": 3.08,
+   "times_from": "heard 20 of 21",
+   "heard": "You know, 103 crores were spent just between December to March on political ads, according to one Meta and Google estimate.",
+   "words": [
+    {
+     "w": "You",
+     "t": 12.12,
+     "f": 364
+    },
+    {
+     "w": "know,",
+     "t": 12.16,
+     "f": 365
+    },
+    {
+     "w": "103",
+     "t": 12.4,
+     "f": 372
+    },
+    {
+     "w": "crores",
+     "t": 13.04,
+     "f": 391
+    },
+    {
+     "w": "was",
+     "t": 13.76,
+     "f": 413
+    },
+    {
+     "w": "spent",
+     "t": 13.92,
+     "f": 418
+    },
+    {
+     "w": "just",
+     "t": 14.4,
+     "f": 432
+    },
+    {
+     "w": "between",
+     "t": 14.64,
+     "f": 439
+    },
+    {
+     "w": "December",
+     "t": 15.04,
+     "f": 451
+    },
+    {
+     "w": "to",
+     "t": 15.52,
+     "f": 466
+    },
+    {
+     "w": "March",
+     "t": 15.76,
+     "f": 473
+    },
+    {
+     "w": "on",
+     "t": 16.08,
+     "f": 482
+    },
+    {
+     "w": "political",
+     "t": 16.24,
+     "f": 487
+    },
+    {
+     "w": "ads,",
+     "t": 16.64,
+     "f": 499
+    },
+    {
+     "w": "according",
+     "t": 17.12,
+     "f": 514
+    },
+    {
+     "w": "to",
+     "t": 17.36,
+     "f": 521
+    },
+    {
+     "w": "one",
+     "t": 17.52,
+     "f": 526
+    },
+    {
+     "w": "Meta",
+     "t": 17.76,
+     "f": 533
+    },
+    {
+     "w": "and",
+     "t": 18.08,
+     "f": 542
+    },
+    {
+     "w": "Google",
+     "t": 18.24,
+     "f": 547
+    },
+    {
+     "w": "estimate.",
+     "t": 18.56,
+     "f": 557
+    }
+   ]
+  },
+  {
+   "id": "fact2",
+   "text": "From 2019 to 2023, BJP alone spent 33 crores, which is 10% of all the money that advertisers spent to run Facebook ads in India.",
+   "start": 19.18,
+   "end": 28.25,
+   "f0": 575,
+   "f1": 848,
+   "words_per_second": 2.76,
+   "times_from": "heard 24 of 25",
+   "heard": "From 2019 to 2023, BJP alone spent 33 crores, which is 10% of all the money that advertisers spend to run Facebook ads in India.",
+   "words": [
+    {
+     "w": "From",
+     "t": 19.2,
+     "f": 576
+    },
+    {
+     "w": "2019",
+     "t": 19.36,
+     "f": 581
+    },
+    {
+     "w": "to",
+     "t": 19.92,
+     "f": 598
+    },
+    {
+     "w": "2023,",
+     "t": 20.16,
+     "f": 605
+    },
+    {
+     "w": "BJP",
+     "t": 20.96,
+     "f": 629
+    },
+    {
+     "w": "alone",
+     "t": 21.68,
+     "f": 650
+    },
+    {
+     "w": "spent",
+     "t": 22.08,
+     "f": 662
+    },
+    {
+     "w": "33",
+     "t": 22.4,
+     "f": 672
+    },
+    {
+     "w": "crores,",
+     "t": 22.96,
+     "f": 689
+    },
+    {
+     "w": "which",
+     "t": 23.6,
+     "f": 708
+    },
+    {
+     "w": "is",
+     "t": 23.76,
+     "f": 713
+    },
+    {
+     "w": "10%",
+     "t": 23.92,
+     "f": 718
+    },
+    {
+     "w": "of",
+     "t": 24.72,
+     "f": 742
+    },
+    {
+     "w": "all",
+     "t": 24.88,
+     "f": 746
+    },
+    {
+     "w": "the",
+     "t": 25.12,
+     "f": 754
+    },
+    {
+     "w": "money",
+     "t": 25.28,
+     "f": 758
+    },
+    {
+     "w": "that",
+     "t": 25.52,
+     "f": 766
+    },
+    {
+     "w": "advertisers",
+     "t": 25.76,
+     "f": 773
+    },
+    {
+     "w": "spent",
+     "t": 26.56,
+     "f": 797
+    },
+    {
+     "w": "to",
+     "t": 26.88,
+     "f": 806
+    },
+    {
+     "w": "run",
+     "t": 26.96,
+     "f": 809
+    },
+    {
+     "w": "Facebook",
+     "t": 27.12,
+     "f": 814
+    },
+    {
+     "w": "ads",
+     "t": 27.52,
+     "f": 826
+    },
+    {
+     "w": "in",
+     "t": 27.84,
+     "f": 835
+    },
+    {
+     "w": "India.",
+     "t": 28.0,
+     "f": 840
+    }
+   ]
+  },
+  {
+   "id": "turn1",
+   "text": "But are politicians running these ads?",
+   "start": 28.57,
+   "end": 30.99,
+   "f0": 857,
+   "f1": 930,
+   "words_per_second": 2.48,
+   "times_from": "heard 6 of 6",
+   "heard": "But are politicians running these ads?",
+   "words": [
+    {
+     "w": "But",
+     "t": 28.59,
+     "f": 858
+    },
+    {
+     "w": "are",
+     "t": 28.72,
+     "f": 862
+    },
+    {
+     "w": "politicians",
+     "t": 29.52,
+     "f": 886
+    },
+    {
+     "w": "running",
+     "t": 30.08,
+     "f": 902
+    },
+    {
+     "w": "these",
+     "t": 30.4,
+     "f": 912
+    },
+    {
+     "w": "ads?",
+     "t": 30.64,
+     "f": 919
+    }
+   ]
+  },
+  {
+   "id": "turn2",
+   "text": "Are politicians deciding which influencer to partner with or which podcast to appear on?",
+   "start": 31.08,
+   "end": 36.08,
+   "f0": 932,
+   "f1": 1082,
+   "words_per_second": 2.8,
+   "times_from": "heard 14 of 14",
+   "heard": "Are politicians deciding which influencer to partner with or which podcast to appear on?",
+   "words": [
+    {
+     "w": "Are",
+     "t": 31.1,
+     "f": 933
+    },
+    {
+     "w": "politicians",
+     "t": 31.52,
+     "f": 946
+    },
+    {
+     "w": "deciding",
+     "t": 32.24,
+     "f": 967
+    },
+    {
+     "w": "which",
+     "t": 32.72,
+     "f": 982
+    },
+    {
+     "w": "influencer",
+     "t": 32.96,
+     "f": 989
+    },
+    {
+     "w": "to",
+     "t": 33.68,
+     "f": 1010
+    },
+    {
+     "w": "partner",
+     "t": 33.76,
+     "f": 1013
+    },
+    {
+     "w": "with",
+     "t": 34.16,
+     "f": 1025
+    },
+    {
+     "w": "or",
+     "t": 34.4,
+     "f": 1032
+    },
+    {
+     "w": "which",
+     "t": 34.56,
+     "f": 1037
+    },
+    {
+     "w": "podcast",
+     "t": 34.8,
+     "f": 1044
+    },
+    {
+     "w": "to",
+     "t": 35.36,
+     "f": 1061
+    },
+    {
+     "w": "appear",
+     "t": 35.44,
+     "f": 1063
+    },
+    {
+     "w": "on?",
+     "t": 35.76,
+     "f": 1073
+    }
+   ]
+  },
+  {
+   "id": "src",
+   "text": "With data sourced from Google Ads Transparency Center,",
+   "start": 36.4,
+   "end": 39.23,
+   "f0": 1092,
+   "f1": 1177,
+   "words_per_second": 2.83,
+   "times_from": "heard 8 of 8",
+   "heard": "With data sourced from Google Ads Transparency Center,",
+   "words": [
+    {
+     "w": "With",
+     "t": 36.42,
+     "f": 1093
+    },
+    {
+     "w": "data",
+     "t": 36.56,
+     "f": 1097
+    },
+    {
+     "w": "sourced",
+     "t": 36.8,
+     "f": 1104
+    },
+    {
+     "w": "from",
+     "t": 37.2,
+     "f": 1116
+    },
+    {
+     "w": "Google",
+     "t": 37.36,
+     "f": 1121
+    },
+    {
+     "w": "Ads",
+     "t": 37.6,
+     "f": 1128
+    },
+    {
+     "w": "Transparency",
+     "t": 38.08,
+     "f": 1142
+    },
+    {
+     "w": "Center,",
+     "t": 38.72,
+     "f": 1162
+    }
+   ]
+  },
+  {
+   "id": "reveal",
+   "text": "it turns out that it's political consultancies that are among the top two spenders.",
+   "start": 39.33,
+   "end": 43.5,
+   "f0": 1180,
+   "f1": 1305,
+   "words_per_second": 3.36,
+   "times_from": "heard 14 of 14",
+   "heard": "it turns out that it's political consultancies that are among the top two spenders.",
+   "words": [
+    {
+     "w": "it",
+     "t": 39.35,
+     "f": 1180
+    },
+    {
+     "w": "turns",
+     "t": 39.44,
+     "f": 1183
+    },
+    {
+     "w": "out",
+     "t": 39.76,
+     "f": 1193
+    },
+    {
+     "w": "that",
+     "t": 39.92,
+     "f": 1198
+    },
+    {
+     "w": "it's",
+     "t": 40.08,
+     "f": 1202
+    },
+    {
+     "w": "political",
+     "t": 40.4,
+     "f": 1212
+    },
+    {
+     "w": "consultancies",
+     "t": 40.96,
+     "f": 1229
+    },
+    {
+     "w": "that",
+     "t": 41.84,
+     "f": 1255
+    },
+    {
+     "w": "are",
+     "t": 42.0,
+     "f": 1260
+    },
+    {
+     "w": "among",
+     "t": 42.16,
+     "f": 1265
+    },
+    {
+     "w": "the",
+     "t": 42.4,
+     "f": 1272
+    },
+    {
+     "w": "top",
+     "t": 42.48,
+     "f": 1274
+    },
+    {
+     "w": "two",
+     "t": 42.72,
+     "f": 1282
+    },
+    {
+     "w": "spenders.",
+     "t": 43.04,
+     "f": 1291
+    }
+   ]
+  },
+  {
+   "id": "dig",
+   "text": "So I started digging into political consultancies in India, and did you know it's an industry worth 2,500 crores?",
+   "start": 43.82,
+   "end": 52.21,
+   "f0": 1315,
+   "f1": 1566,
+   "words_per_second": 2.26,
+   "times_from": "heard 19 of 19",
+   "heard": "So I started digging into political consultancies in India, and did you know it's an industry worth 2,500 crores?",
+   "words": [
+    {
+     "w": "So",
+     "t": 43.84,
+     "f": 1315
+    },
+    {
+     "w": "I",
+     "t": 43.92,
+     "f": 1318
+    },
+    {
+     "w": "started",
+     "t": 44.16,
+     "f": 1325
+    },
+    {
+     "w": "digging",
+     "t": 44.56,
+     "f": 1337
+    },
+    {
+     "w": "into",
+     "t": 44.88,
+     "f": 1346
+    },
+    {
+     "w": "political",
+     "t": 45.12,
+     "f": 1354
+    },
+    {
+     "w": "consultancies",
+     "t": 45.52,
+     "f": 1366
+    },
+    {
+     "w": "in",
+     "t": 46.32,
+     "f": 1390
+    },
+    {
+     "w": "India,",
+     "t": 46.48,
+     "f": 1394
+    },
+    {
+     "w": "and",
+     "t": 47.04,
+     "f": 1411
+    },
+    {
+     "w": "did",
+     "t": 47.36,
+     "f": 1421
+    },
+    {
+     "w": "you",
+     "t": 47.76,
+     "f": 1433
+    },
+    {
+     "w": "know",
+     "t": 48.08,
+     "f": 1442
+    },
+    {
+     "w": "it's",
+     "t": 48.4,
+     "f": 1452
+    },
+    {
+     "w": "an",
+     "t": 48.72,
+     "f": 1462
+    },
+    {
+     "w": "industry",
+     "t": 48.88,
+     "f": 1466
+    },
+    {
+     "w": "worth",
+     "t": 49.52,
+     "f": 1486
+    },
+    {
+     "w": "2,500",
+     "t": 50.0,
+     "f": 1500
+    },
+    {
+     "w": "crores?",
+     "t": 51.6,
+     "f": 1548
+    }
+   ]
+  },
+  {
+   "id": "ask",
+   "text": "What does a political consultancy do?",
+   "start": 52.55,
+   "end": 54.73,
+   "f0": 1576,
+   "f1": 1642,
+   "words_per_second": 2.75,
+   "times_from": "heard 5 of 6",
+   "heard": "What does a political consultancy",
+   "words": [
+    {
+     "w": "What",
+     "t": 52.57,
+     "f": 1577
+    },
+    {
+     "w": "does",
+     "t": 52.8,
+     "f": 1584
+    },
+    {
+     "w": "a",
+     "t": 53.04,
+     "f": 1591
+    },
+    {
+     "w": "political",
+     "t": 53.2,
+     "f": 1596
+    },
+    {
+     "w": "consultancy",
+     "t": 53.68,
+     "f": 1610
+    },
+    {
+     "w": "do?",
+     "t": 53.93,
+     "f": 1618
+    }
+   ]
+  },
+  {
+   "id": "punch",
+   "text": "They monetize political chaos.",
+   "start": 55.07,
+   "end": 57.45,
+   "f0": 1652,
+   "f1": 1724,
+   "words_per_second": 1.68,
+   "times_from": "heard 4 of 4",
+   "heard": "They monetize political chaos.",
+   "words": [
+    {
+     "w": "They",
+     "t": 55.09,
+     "f": 1653
+    },
+    {
+     "w": "monetize",
+     "t": 55.68,
+     "f": 1670
+    },
+    {
+     "w": "political",
+     "t": 56.48,
+     "f": 1694
+    },
+    {
+     "w": "chaos.",
+     "t": 56.96,
+     "f": 1709
+    }
+   ]
+  }
+ ]
+}

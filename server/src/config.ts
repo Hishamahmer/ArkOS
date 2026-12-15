@@ -69,6 +69,8 @@ export const ENV_PROVIDER_KEYS = [
   "DROPBOX_TOKEN",
   "BOX_TOKEN",
   "ONEDRIVE_TOKEN",
+  "SLACK_BOT_TOKEN",
+  "SLACK_APP_TOKEN",
 ] as const;
 
 export type ProviderEnvKey = (typeof ENV_PROVIDER_KEYS)[number];

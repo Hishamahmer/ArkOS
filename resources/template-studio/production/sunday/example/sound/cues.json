@@ -1,0 +1,235 @@
+{
+ "fps": 30,
+ "events": [
+  {
+   "t": 0.0,
+   "f": 0,
+   "kind": "a far step: the street jolts"
+  },
+  {
+   "t": 0.6,
+   "f": 18,
+   "kind": "a nearer step"
+  },
+  {
+   "t": 1.2,
+   "f": 36,
+   "kind": "THE LANDING: the shoe on the road"
+  },
+  {
+   "t": 1.3333,
+   "f": 40,
+   "kind": "an exclamation mark pops over the auto-rickshaw"
+  },
+  {
+   "t": 2.2,
+   "f": 66,
+   "kind": "the camera tilts up to the skyline"
+  },
+  {
+   "t": 2.4,
+   "f": 72,
+   "kind": "a footstep: she dips, the roofs shake, dust"
+  },
+  {
+   "t": 2.7,
+   "f": 81,
+   "kind": "the sun pops in"
+  },
+  {
+   "t": 3.0,
+   "f": 90,
+   "kind": "a footstep: she dips, the roofs shake, dust"
+  },
+  {
+   "t": 3.0,
+   "f": 90,
+   "kind": "the letter S lands"
+  },
+  {
+   "t": 3.3,
+   "f": 99,
+   "kind": "the kite goes up"
+  },
+  {
+   "t": 3.6,
+   "f": 108,
+   "kind": "a footstep: she dips, the roofs shake, dust"
+  },
+  {
+   "t": 3.6,
+   "f": 108,
+   "kind": "the letter U lands"
+  },
+  {
+   "t": 3.9,
+   "f": 117,
+   "kind": "a bush pops up on a roof"
+  },
+  {
+   "t": 4.2,
+   "f": 126,
+   "kind": "a footstep: she dips, the roofs shake, dust"
+  },
+  {
+   "t": 4.2,
+   "f": 126,
+   "kind": "the letter N lands"
+  },
+  {
+   "t": 4.5,
+   "f": 135,
+   "kind": "a bush pops up on a roof"
+  },
+  {
+   "t": 4.8,
+   "f": 144,
+   "kind": "a footstep: she dips, the roofs shake, dust"
+  },
+  {
+   "t": 4.8,
+   "f": 144,
+   "kind": "the letter D lands"
+  },
+  {
+   "t": 5.1,
+   "f": 153,
+   "kind": "a bush pops up on a roof"
+  },
+  {
+   "t": 5.4,
+   "f": 162,
+   "kind": "a footstep: she dips, the roofs shake, dust"
+  },
+  {
+   "t": 5.4,
+   "f": 162,
+   "kind": "the letter A lands"
+  },
+  {
+   "t": 6.0,
+   "f": 180,
+   "kind": "a footstep: she dips, the roofs shake, dust"
+  },
+  {
+   "t": 6.0,
+   "f": 180,
+   "kind": "the letter Y lands"
+  },
+  {
+   "t": 6.6,
+   "f": 198,
+   "kind": "a footstep: she dips, the roofs shake, dust"
+  },
+  {
+   "t": 6.7333,
+   "f": 202,
+   "kind": "dust clouds rush in"
+  },
+  {
+   "t": 7.0667,
+   "f": 212,
+   "kind": "they fill the frame"
+  },
+  {
+   "t": 7.8,
+   "f": 234,
+   "kind": "SHE LANDS on the roof edge"
+  },
+  {
+   "t": 8.1,
+   "f": 243,
+   "kind": "the sun pops in"
+  },
+  {
+   "t": 8.7,
+   "f": 261,
+   "kind": "the kite goes up"
+  },
+  {
+   "t": 8.85,
+   "f": 266,
+   "kind": "a leaf opens on the vine"
+  },
+  {
+   "t": 9.0,
+   "f": 270,
+   "kind": "a heart pops up beside her"
+  },
+  {
+   "t": 9.3,
+   "f": 279,
+   "kind": "a leaf opens on the vine"
+  },
+  {
+   "t": 9.6,
+   "f": 288,
+   "kind": "she drinks"
+  },
+  {
+   "t": 9.75,
+   "f": 292,
+   "kind": "a leaf opens on the vine"
+  },
+  {
+   "t": 10.2,
+   "f": 306,
+   "kind": "a leaf opens on the vine"
+  },
+  {
+   "t": 10.65,
+   "f": 320,
+   "kind": "a leaf opens on the vine"
+  },
+  {
+   "t": 10.8,
+   "f": 324,
+   "kind": "a flower opens on the lamp post"
+  },
+  {
+   "t": 11.1,
+   "f": 333,
+   "kind": "a flower opens on the lamp post"
+  },
+  {
+   "t": 11.4,
+   "f": 342,
+   "kind": "a plant pops up on the street"
+  },
+  {
+   "t": 11.55,
+   "f": 346,
+   "kind": "a plant pops up on the street"
+  },
+  {
+   "t": 11.7,
+   "f": 351,
+   "kind": "a plant pops up on the street"
+  },
+  {
+   "t": 12.0,
+   "f": 360,
+   "kind": "the title rises behind her"
+  },
+  {
+   "t": 12.6,
+   "f": 378,
+   "kind": "the badge is stuck on"
+  },
+  {
+   "t": 13.2,
+   "f": 396,
+   "kind": "the number is stamped on"
+  },
+  {
+   "t": 13.8,
+   "f": 414,
+   "kind": "the place line slides in"
+  },
+  {
+   "t": 14.4,
+   "f": 432,
+   "kind": "the last beat: sparkles"
+  }
+ ]
+}

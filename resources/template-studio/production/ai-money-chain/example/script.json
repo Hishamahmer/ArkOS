@@ -1,0 +1,30 @@
+{
+  "about": "Film 3, ai-money-chain (4 Dec 2026): a 1-minute snipzy-style v3+ reel breaking down who makes the real money in the AI boom — AI companies (burning billions), GPU chip makers, data-center builders/carpenters/electricians/pipefitters/cooling & switchgear manufacturers, and electricity utilities/nuclear grid. 145 words, aimed at ~58 s spoken + 2 s end card = ~60 s at ~145 wpm. Every figure verified in FACTCHECK.md.",
+  "voice": "am_michael",
+  "speed": 0.96,
+  "pause": 0.22,
+  "lines": [
+    {"id": "hook1", "text": "Everyone thinks AI companies make the money.", "pause": 0.20},
+    {"id": "hook2", "text": "Most of them burn billions.", "pause": 0.26},
+    {"id": "turn", "text": "Follow the data center invoice.", "pause": 0.28},
+    {"id": "gpu1", "text": "First in line: the chip makers.", "pause": 0.18},
+    {"id": "gpu2", "text": "Nearly two hundred billion a year,", "pause": 0.12},
+    {"id": "gpu3", "text": "at margins above seventy percent.", "pause": 0.24},
+    {"id": "gpu4", "text": "Before AI profits, silicon gets paid.", "pause": 0.28},
+    {"id": "below", "text": "Now look beneath the chips.", "pause": 0.22},
+    {"id": "copper", "text": "One mega campus takes fifty thousand tons of copper.", "pause": 0.20},
+    {"id": "gear", "text": "A third of the budget buys cooling and switchgear.", "pause": 0.26},
+    {"id": "trades1", "text": "Carpenters frame the shells and raised floors.", "pause": 0.18},
+    {"id": "trades2", "text": "Electricians wire substations. Pipefitters plumb liquid cooling.", "pause": 0.22},
+    {"id": "trades3", "text": "AI runs on blue-collar hands.", "pause": 0.30},
+    {"id": "power1", "text": "Then somebody flips the switch.", "pause": 0.20},
+    {"id": "power2", "text": "One campus drinks a whole city's power.", "pause": 0.20},
+    {"id": "power3", "text": "Data center power doubles by twenty thirty.", "pause": 0.20},
+    {"id": "power4", "text": "Utilities lock in nuclear plants and long contracts.", "pause": 0.20},
+    {"id": "power5", "text": "Every hour AI thinks, the grid collects.", "pause": 0.30},
+    {"id": "climax1", "text": "AI apps fight for subscribers.", "pause": 0.18},
+    {"id": "climax2", "text": "Chips age out in years.", "pause": 0.18},
+    {"id": "climax3", "text": "Copper, concrete, and megawatts bill for decades.", "pause": 0.28},
+    {"id": "close", "text": "Don't just watch the miners. Watch who builds the mine, and owns the grid.", "pause": 0.28}
+  ]
+}

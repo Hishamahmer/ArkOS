@@ -7,12 +7,15 @@ import { HOST, PORT, STORAGE_DIR, WEB_DIST_DIR } from "./config.js";
 import { initDatabase } from "./db.js";
 import { attachWebSocketServer, shutdownTerminals } from "./wsHub.js";
 import { workspaceRouter } from "./routes/workspace.js";
-import { threadsRouter } from "./routes/threads.js";
+import { threadsRouter, recoverInterruptedTurns } from "./routes/threads.js";
 import { studioRouter } from "./routes/studio.js";
+import { templateStudioRouter } from "./routes/templateStudio.js";
 import { platformRouter } from "./routes/platform.js";
 import { remoteAndOrchestratorRouter } from "./routes/remote.js";
 import { proRouter } from "./routes/pro.js";
+import { slackRouter } from "./routes/slack.js";
 import { activationRouter, requireActivationMiddleware } from "./routes/activation.js";
+import { slackBridge } from "./providers/slackBridge.js";
 
 initDatabase();
 
@@ -28,6 +31,7 @@ app.get("/api/health", (_req, res) => {
 // Activation routes & server-side lock middleware (locks all core APIs until activated!)
 app.use("/api", activationRouter);
 app.use("/api", requireActivationMiddleware);
+app.use("/api/template-studio", templateStudioRouter);
 
 // Mount core API routes
 app.use("/api", workspaceRouter);
@@ -36,6 +40,7 @@ app.use("/api", studioRouter);
 app.use("/api", platformRouter);
 app.use("/api", remoteAndOrchestratorRouter);
 app.use("/api", proRouter);
+app.use("/api", slackRouter);
 
 // Serve generated media, renders & uploads with range support
 app.use("/media", express.static(STORAGE_DIR));
@@ -55,10 +60,13 @@ const server = http.createServer(app);
 attachWebSocketServer(server);
 
 server.listen(PORT, HOST, () => {
+  recoverInterruptedTurns();
   console.log(`[ArkOS] Isolated server listening on http://${HOST}:${PORT}`);
+  slackBridge.autoConnectIfConfigured();
 });
 
 const shutdown = () => {
+  slackBridge.disconnect();
   shutdownTerminals();
   server.close(() => process.exit(0));
 };

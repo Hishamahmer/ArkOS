@@ -3,6 +3,8 @@ type PyWebviewApi = {
   toggle_maximize: () => Promise<boolean>;
   is_maximized: () => Promise<boolean>;
   close: () => Promise<void>;
+  start_drag?: () => Promise<void>;
+  start_resize?: (edge: string) => Promise<void>;
   pick_folder: (title?: string) => Promise<string | null>;
   pick_executable: (title?: string) => Promise<string | null>;
   open_external: (url: string) => Promise<boolean>;
@@ -53,6 +55,8 @@ export function initDesktopBridge(): void {
         },
         isMaximized: () => api.is_maximized(),
         close: () => api.close(),
+        startDrag: api.start_drag ? () => api.start_drag!() : undefined,
+        startResize: api.start_resize ? (edge) => api.start_resize!(edge) : undefined,
         onMaximizedChange: (cb) => {
           maxListeners.add(cb);
           return () => maxListeners.delete(cb);

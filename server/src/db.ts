@@ -422,6 +422,26 @@ export function initDatabase(): void {
     `UPDATE projects SET title = 'ArkOS Demo' WHERE title = 'ArkOS Studio Demo'`,
     `UPDATE threads SET title = 'Welcome to ArkOS' WHERE title = 'Welcome to ArkOS Studio'`,
     `UPDATE brand_kits SET name = 'ArkOS' WHERE name = 'ArkOS Studio'`,
+    `CREATE TABLE IF NOT EXISTS slack_channels (
+      channel_id TEXT PRIMARY KEY,
+      channel_name TEXT NOT NULL DEFAULT '',
+      project_id TEXT NOT NULL,
+      role_persona TEXT NOT NULL DEFAULT 'creative-team',
+      trigger_mode TEXT NOT NULL DEFAULT 'mention',
+      auto_post_deliverables INTEGER NOT NULL DEFAULT 1,
+      enabled INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS slack_thread_links (
+      slack_key TEXT PRIMARY KEY,
+      channel_id TEXT NOT NULL,
+      thread_ts TEXT NOT NULL,
+      arkos_thread_id TEXT NOT NULL,
+      project_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )`,
   ];
   for (const sql of safeMigrations) {
     try { db.exec(sql); } catch {}
@@ -549,288 +569,28 @@ function seedInitialData(): void {
     );
   }
 
-  // 4. Seed starter Project + Workspace files + Starter Thread + Canvas + Flow + Cast + Voice Production if empty
+  // 4. Create one empty workspace on first launch.
   const projCount = (db.prepare(`SELECT COUNT(*) AS c FROM projects`).get() as { c: number }).c;
   if (projCount === 0) {
     const projectId = "proj-starter-studio";
     const workspaceRoot = path.join(WORKSPACES_DIR, "arkos-studio-demo");
-    fs.mkdirSync(path.join(workspaceRoot, "scripts"), { recursive: true });
-    fs.mkdirSync(path.join(workspaceRoot, "exports"), { recursive: true });
-    fs.mkdirSync(path.join(workspaceRoot, "scenes"), { recursive: true });
-
-    // Create sample files inside the isolated demo project
-    const sampleFiles: Record<string, string> = {
-      "README.md": `# ArkOS Demo\n\nWelcome to your isolated **ArkOS** workspace.\n\n- Edit scripts, code, and creative documents right in the Files panel\n- Open \`.vcanvas\`, \`.vvideo\`, \`.vdesign\`, and \`.vdaw\` files natively\n- Chain multi-step generations in **Flows**\n- Review cuts frame-by-frame in **Video Review**\n- Configure your AI provider keys in **Settings -> Connections** (stored strictly in \`.env\`)\n`,
-      "scripts/launch-hook.md": `# Launch Reel Script (9:16 · 24fps)\n\n## Beat 1 (0:00 - 0:03) — Scroll-Stop Hook\n"What if your entire video studio, timeline, canvas, and AI pipeline lived in one local workspace?"\n\n## Beat 2 (0:03 - 0:10) — Live Proof\nShow infinite canvas moodboard snapping into a 4-track timeline with live voiceover takes.\n\n## Beat 3 (0:10 - 0:15) — CTA\n"Built for speed. Ready for your custom workflows. Welcome to ArkOS."\n`,
-      "scenes/demo.vvideo": JSON.stringify({
-        version: 1,
-        title: "Launch Reel Cut v1",
-        fps: 24,
-        width: 1080,
-        height: 1920,
-        duration: 15,
-        tracks: [
-          { id: "v1", name: "Video 1", type: "video", muted: false, clips: [
-            { id: "c1", label: "Hook Intro Card", start: 0, duration: 3.5, color: "#7c3aed", text: "ONE STUDIO. ZERO LIMITS." },
-            { id: "c2", label: "Canvas Showcase", start: 3.5, duration: 6.0, color: "#2563eb", text: "INFINITE CANVAS + MINI-FLOWS" },
-            { id: "c3", label: "End Card CTA", start: 9.5, duration: 5.5, color: "#db2777", text: "ARKOS" },
-          ]},
-          { id: "t1", name: "Captions", type: "text", muted: false, clips: [
-            { id: "k1", label: "Hook Caption", start: 0.2, duration: 3.0, color: "#e0a458", text: "YOUR ENTIRE AI STUDIO" },
-            { id: "k2", label: "Feature Caption", start: 4.0, duration: 5.0, color: "#e0a458", text: "TIMELINE · CANVAS · VOICE · FLOWS" },
-          ]},
-          { id: "a1", name: "Voiceover", type: "audio", muted: false, clips: [
-            { id: "a1c", label: "Aria VO Take 1", start: 0, duration: 14.5, color: "#10b981", text: "Studio VO (-16 LUFS)" },
-          ]},
-        ],
-      }, null, 2),
-      "scenes/poster.vdesign": JSON.stringify({
-        version: 1,
-        title: "ArkOS Hero Card",
-        width: 1080,
-        height: 1080,
-        background: "#161124",
-        layers: [
-          { id: "l1", type: "rect", name: "Nebula Glow", x: 120, y: 120, w: 840, h: 840, fill: "#2e1b5b", radius: 48, opacity: 0.85 },
-          { id: "l2", type: "circle", name: "Solar Accent", x: 700, y: 180, w: 220, h: 220, fill: "#e0a458", opacity: 0.9 },
-          { id: "l3", type: "text", name: "Headline", x: 180, y: 420, w: 720, h: 120, text: "ARKOS", fontSize: 96, fill: "#ffffff", fontWeight: 700 },
-          { id: "l4", type: "text", name: "Subhead", x: 185, y: 550, w: 700, h: 60, text: "Creative AI Production Workspace", fontSize: 34, fill: "#d8b4fe", fontWeight: 500 },
-        ],
-      }, null, 2),
-      "scenes/theme-beat.vdaw": JSON.stringify({
-        version: 1,
-        title: "Studio Pulse 120 BPM",
-        bpm: 120,
-        steps: 16,
-        tracks: [
-          { id: "kick", name: "Kick", instrument: "kick", volume: 0.85, muted: false, color: "#f43f5e", pattern: [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0] },
-          { id: "snare", name: "Snare", instrument: "snare", volume: 0.7, muted: false, color: "#f59e0b", pattern: [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0] },
-          { id: "hat", name: "Hi-Hat", instrument: "hat", volume: 0.55, muted: false, color: "#38bdf8", pattern: [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1] },
-          { id: "synth", name: "Pluck Synth", instrument: "synth", volume: 0.65, muted: false, color: "#a855f7", pattern: [1,0,0,1,0,0,1,0,0,1,0,0,1,0,1,0], notes: [261.6, 329.6, 392.0, 523.25] },
-        ],
-      }, null, 2),
-      "scenes/preview-demo.html": `<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8" />
-  <title>ArkOS Live Preview Demo</title>
-  <style>
-    body { margin:0; min-height:100vh; display:grid; place-items:center; background:radial-gradient(circle at 30% 20%, #3b1d7a, #0e0a1a 70%); color:#fff; font-family:system-ui,sans-serif; }
-    .card { padding:36px 44px; border-radius:24px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); backdrop-filter:blur(16px); text-align:center; max-width:440px; }
-    h1 { margin:0 0 10px; font-size:32px; letter-spacing:-0.02em; }
-    p { margin:0 0 22px; color:#cfc7e8; line-height:1.5; }
-    button { background:#e0a458; color:#141118; border:0; padding:12px 22px; border-radius:999px; font-weight:700; cursor:pointer; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>ArkOS Preview</h1>
-    <p>Live interactive workspace preview with device emulation, color-scheme toggle, and DOM Element Picker.</p>
-    <button onclick="this.textContent='Picked & Interactive ✓'">Test Interactive Control</button>
-  </div>
-</body>
-</html>`,
-    };
-    for (const [rel, content] of Object.entries(sampleFiles)) {
-      const full = path.join(workspaceRoot, rel);
-      if (!fs.existsSync(full)) fs.writeFileSync(full, content, "utf-8");
-    }
+    // Start empty. Editors create files only when the creator asks.
+    fs.mkdirSync(workspaceRoot, { recursive: true });
 
     db.prepare(
       `INSERT INTO projects (id, title, slug, workspace_root, icon, color, default_model, brief, brand_kit_id, scripts_json, pinned, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
     ).run(
       projectId,
-      "ArkOS Demo",
+      "My workspace",
       "arkos-demo",
       workspaceRoot,
       "sparkles",
       "#c026d3",
       "claude-sonnet-4-6",
-      "Starter project showcasing ArkOS: threaded AI chat, Files/Code/Diff, Live Preview, Infinite Canvas (.vcanvas), Timeline Video (.vvideo), Design Artboard (.vdesign), Music DAW (.vdaw), Voice, Cast, Mini-Flows, and 66 Skills.",
-      defaultBrandId,
-      JSON.stringify([
-        { name: "List workspace files", command: "dir" },
-        { name: "Check FFmpeg", command: "ffmpeg -version" },
-      ]),
-      now,
-      now
-    );
-
-    // Starter thread with real interactive Clip Review & Proposed Plan examples
-    const threadId = "thread-welcome-studio";
-    db.prepare(
-      `INSERT INTO threads (id, project_id, title, model, provider, runtime_mode, effort, status, pinned_at, latest_excerpt, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?, ?, ?)`
-    ).run(
-      threadId,
-      projectId,
-      "Welcome to ArkOS",
-      "claude-sonnet-4-6",
-      "auto",
-      "full-access",
-      "medium",
-      now,
-      "Your ArkOS workspace is ready.",
-      now,
-      now
-    );
-
-    db.prepare(
-      `INSERT INTO messages (id, thread_id, turn_id, role, content, reasoning, attachments_json, tool_calls_json, widgets_json, model, token_usage_json, created_at, updated_at)
-       VALUES (?, ?, ?, 'assistant', ?, ?, '[]', ?, ?, 'arkos-studio', '{}', ?, ?)`
-    ).run(
-      uuid(),
-      threadId,
-      "turn-init",
-      `Welcome to **ArkOS** — your local-first desktop AI operating system.\n\nEverything is live and ready to explore:\n- **Right Dock (16 surfaces):** Open **Files**, **Canvas (.vcanvas)**, **Voice**, **Cast**, **Flows**, **Diff**, **Live Preview**, **Assets**, **Plan**, **Lineage**, or **Side Chat** from the top bar.\n- **Native Editors:** Click \`scenes/demo.vvideo\`, \`scenes/poster.vdesign\`, or \`scenes/theme-beat.vdaw\` in **Files** to edit timelines, designs, and beats directly.\n- **Connect Any AI Subscription or API:** Open **Apps & Models → MCP & CLI** to use your local Claude Code, Codex, Gemini, and Ollama CLIs, or drop API keys into **Settings → Connections**.\n\nTry typing a prompt below, using \`@\` to mention files or cast members, \`$\` to invoke any of the **66 bundled skills**, or clicking the **Clip Review** card below:`,
-      "Verified isolated SQLite store, seeded 66 creative skills, 9 OKLCH themes, sample .vvideo/.vdesign/.vdaw/.vcanvas documents, and default Brand Kit.",
-      JSON.stringify([
-        { id: "tc-1", name: "workspace.init", status: "completed", summary: "Mounted isolated workspace arkos-studio-demo (6 files)" },
-        { id: "tc-2", name: "skills.load", status: "completed", summary: "Loaded 66 bundled studio skills + custom extension hooks" },
-      ]),
-      JSON.stringify([
-        {
-          id: "w-clip-1",
-          type: "clip-review",
-          title: "Launch Hook Takes — Quick Review",
-          items: [
-            { id: "take-a", label: "Take A · Studio Rim Light", duration: "0:05", score: "96% match", verdict: "keep", accent: "#7c3aed", notes: "Sharp eye contact, clean -16 LUFS audio" },
-            { id: "take-b", label: "Take B · Handheld Zoom", duration: "0:05", score: "89% match", verdict: "refine", accent: "#2563eb", notes: "Tighten caption entrance by 4 frames" },
-            { id: "take-c", label: "Take C · Wide Angle", duration: "0:06", score: "74% match", verdict: "drop", accent: "#db2777", notes: "Hook starts 0.8s late" },
-          ],
-        },
-      ]),
-      now,
-      now
-    );
-
-    // Starter Proposed Plan
-    db.prepare(
-      `INSERT INTO proposed_plans (id, thread_id, title, markdown, steps_json, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 'proposed', ?, ?)`
-    ).run(
-      "plan-starter-1",
-      threadId,
-      "Phase 1 → Phase 2 Production Pipeline",
-      "1. Explore ArkOS surfaces (Chat, Files, Canvas, Video, Design, DAW, Voice, Cast, Flows)\n2. Connect your CLI subscriptions or API keys in **Apps & Models**\n3. Plug your custom workflows & templates into **Flows** and **Skills**",
-      JSON.stringify([
-        { id: "s1", label: "Explore 9 themes & studio panels", done: true },
-        { id: "s2", label: "Connect preferred LLM / Media providers in .env", done: false },
-        { id: "s3", label: "Add custom workflows & templates in Flows", done: false },
-      ]),
-      now,
-      now
-    );
-
-    // Starter Canvas Board (.vcanvas)
-    db.prepare(
-      `INSERT INTO canvas_boards (id, project_id, title, document_json, revision, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 1, ?, ?)`
-    ).run(
-      "canvas-starter-1",
-      projectId,
-      "Launch Campaign Moodboard",
-      JSON.stringify({
-        viewport: { x: 0, y: 0, zoom: 1 },
-        nodes: [
-          { id: "n1", type: "note", x: 36, y: 48, w: 260, h: 170, title: "Visual Direction", body: "Deep cosmos indigo + solar gold accents. Crisp 24fps spring-pop typography, bold UGC pacing.", color: "#3b1d7a" },
-          { id: "n2", type: "generator", x: 330, y: 48, w: 300, h: 220, title: "Hero Keyframe Generator", modality: "image", model: "nano-banana-2.1", prompt: "Minimalist cinematic creator desk with floating holographic timeline, warm solar rim light, 35mm film grain", status: "idle", outputUrl: null },
-          { id: "n3", type: "card", x: 36, y: 260, w: 260, h: 150, title: "Hook Beat 01", body: "0:00–0:03 · Scroll-stop question + kinetic badge reveal", color: "#1e3a5f", kept: true },
-          { id: "n4", type: "card", x: 330, y: 440, w: 300, h: 150, title: "Audio Spec", body: "-16.0 LUFS · True peak ≤ -1.5 dBTP · Zero mute holes", color: "#134e4a", kept: true },
-        ],
-        strokes: [],
-        comments: [
-          { id: "cm1", x: 650, y: 56, author: "Director", text: "Keep lighting warm on the hero frame!", resolved: false },
-        ],
-      }),
-      now,
-      now
-    );
-
-    // Starter Cast Member
-    db.prepare(
-      `INSERT INTO cast_members (id, project_id, name, handle, role, description, prompt_traits, voice_id, refs_json, accent, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?)`
-    ).run(
-      "cast-starter-1",
-      projectId,
-      "Maya Chen",
-      "maya",
-      "Lead Presenter",
-      "Energetic studio creator & tech host for product demos and vertical ads.",
-      "mid-20s East Asian woman, warm confident smile, matte charcoal hoodie, studio softbox key light + subtle violet rim light, natural skin texture, 35mm lens",
-      "aria-studio",
-      "#ec4899",
-      now,
-      now
-    );
-
-    // Starter Voice Production
-    db.prepare(
-      `INSERT INTO voice_productions (id, project_id, title, voice_id, style_preset, script_json, lexicon_json, takes_json, created_at, updated_at)
-       VALUES (?, ?, ?, 'aria-studio', 'clean', ?, ?, '[]', ?, ?)`
-    ).run(
-      "voice-prod-1",
-      projectId,
-      "Launch Reel Narration",
-      JSON.stringify([
-        { id: "vl1", speaker: "Maya", text: "What if your entire video studio, canvas, and AI pipeline lived in one workspace?", pauseMs: 250, style: "clean" },
-        { id: "vl2", speaker: "Maya", text: "Meet ArkOS — built for speed, creative control, and custom workflows.", pauseMs: 300, style: "clean" },
-      ]),
-      JSON.stringify([
-        { id: "lx1", term: "ArkOS", pronunciation: "Ark-Voy-ij" },
-        { id: "lx2", term: "LUFS", pronunciation: "luffs" },
-      ]),
-      now,
-      now
-    );
-
-    // Starter Mini-Flow
-    db.prepare(
-      `INSERT INTO miniflows (id, project_id, thread_id, title, description, template_category, steps_json, revision, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 'video-ad', ?, 1, ?, ?)`
-    ).run(
-      "flow-starter-1",
-      projectId,
-      threadId,
-      "AI Ad Production Mini-Flow",
-      "Chain Hook Script → Hero Keyframe → Human Review Gate → Video Generation → Voiceover Mix → Final Deliverable.",
-      JSON.stringify([
-        { id: "st1", name: "Hook & Shot Script", kind: "prompt", model: "claude-sonnet-4-6", prompt: "Write a 3-beat 15s vertical ad script with visual cues.", x: 40, y: 80, dependsOn: [] },
-        { id: "st2", name: "Generate Hero Keyframe", kind: "image", model: "nano-banana-2.1", prompt: "Cinematic 9:16 studio presenter frame with @maya, sharp softbox lighting.", x: 320, y: 80, dependsOn: ["st1"] },
-        { id: "st3", name: "Clip / Frame Review Gate", kind: "review", model: "human", prompt: "Approve framing, lighting, and brand palette before video generation.", x: 600, y: 80, dependsOn: ["st2"] },
-        { id: "st4", name: "Animate Shot (I2V)", kind: "video", model: "minimax-h3-dual", prompt: "Animate approved keyframe with natural presenter motion and lip-sync.", x: 880, y: 40, dependsOn: ["st3"] },
-        { id: "st5", name: "Voiceover & Loudness Mix", kind: "voice", model: "eleven-v3", prompt: "Render Aria studio voiceover leveled to -16 LUFS.", x: 880, y: 200, dependsOn: ["st1"] },
-        { id: "st6", name: "Assemble Final MP4", kind: "ffmpeg", model: "ffmpeg", prompt: "Mux video + leveled voiceover + captions into exports/final.mp4.", x: 1160, y: 120, dependsOn: ["st4", "st5"] },
-      ]),
-      now,
-      now
-    );
-
-    // Starter Routine
-    db.prepare(
-      `INSERT INTO scheduled_tasks (id, project_id, title, prompt, cron_expr, schedule_label, model, enabled, runs_json, created_at, updated_at)
-       VALUES (?, ?, ?, ?, '0 9 * * 1', 'Every Monday at 9:00 AM', 'claude-sonnet-4-6', 0, '[]', ?, ?)`
-    ).run(
-      "routine-starter-1",
-      projectId,
-      "Weekly Creative Asset Audit",
-      "Scan exports/ and scenes/ for finished deliverables, verify naming and audio specs, and post a short summary.",
-      now,
-      now
-    );
-
-    // Starter Widget
-    db.prepare(
-      `INSERT INTO widgets (id, project_id, thread_id, title, kind, code, props_json, pinned, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'before-after', '', ?, 1, ?, ?)`
-    ).run(
-      "widget-starter-1",
-      projectId,
-      threadId,
-      "Color Grade Before / After",
-      JSON.stringify({ beforeLabel: "Raw Log", afterLabel: "Studio Print LUT", split: 52 }),
+      "",
+      null,
+      "[]",
       now,
       now
     );

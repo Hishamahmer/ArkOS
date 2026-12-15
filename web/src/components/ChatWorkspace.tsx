@@ -178,7 +178,6 @@ export function ChatWorkspace({
     { kind: "diff", label: "Diff", Icon: GitBranch },
     { kind: "assets", label: "Assets", Icon: Film },
     { kind: "plan", label: "Plan", Icon: ListChecks },
-    { kind: "side-chat", label: "Side Chat", Icon: MessageSquarePlus },
     { kind: "pull-requests", label: "PRs", Icon: GitPullRequest },
   ];
 

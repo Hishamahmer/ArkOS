@@ -1,0 +1,118 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #000; }
+    .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .wrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    .tag { position: absolute; left: 0; width: 1080px; text-align: center; }
+    .tag span {
+      display: inline-block; font-family: "JetBrains Mono"; font-weight: 700; font-size: 30px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #ececec; background: #1c1c1c; border: 1px solid #3a3a3a; padding: 10px 18px; border-radius: 8px;
+    }
+    .tag.red span { background: #ff3b30; border-color: #ff3b30; color: #ffffff; }
+    #ph-burn { position: absolute; left: 0; top: 560px; width: 1080px; text-align: center; }
+    #ph-burn-in { position: relative; display: inline-block; }
+    #ph-burn-t { font-family: "League Gothic"; font-size: 190px; line-height: 0.9; color: #ffffff; -webkit-text-stroke: 6px #000; paint-order: stroke fill; }
+    #ph-strike { position: absolute; left: -12px; right: -12px; top: 46%; height: 16px; background: #ff3b30; transform-origin: 0 50%; }
+    #ph-diagram { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #ph-svg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    .disc { position: absolute; border-radius: 50%; background-size: cover; background-position: center; }
+    #ph-earth { left: 230px; top: 1010px; width: 150px; height: 150px; background-image: url("assets/images/earth-disk.png"); }
+    #ph-moon { left: 640px; top: 420px; width: 230px; height: 230px; background-image: url("assets/images/moon-disk.jpg"); }
+    #ph-dot { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: #ffffff; border: 4px solid #000; }
+    .lbl { position: absolute; font-family: "JetBrains Mono"; font-weight: 700; font-size: 30px; letter-spacing: 0.06em; text-transform: uppercase; color: #ffffff; }
+    #ph-mc { position: absolute; left: 40px; top: 300px; width: 1000px; height: 563px; object-fit: cover; border-radius: 28px; }
+    #ph-timer { position: absolute; left: 0; top: 930px; width: 1080px; text-align: center; font-family: "League Gothic"; font-size: 300px; line-height: 0.9; color: #ff3b30; }
+  </style>
+  <div data-hf-id="hf-kps4" id="root" data-composition-id="physics" data-width="1080" data-height="1920">
+    <div data-hf-id="hf-z1df" class="wrap" id="ph-pres-push" data-layout-allow-overflow>
+      <video data-hf-id="hf-y2tm" id="ph-pres" class="clip full" data-start="0" data-duration="1.12" data-media-start="3" data-track-index="0" src="assets/video/presenter-src.mp4" muted playsinline style="object-position: 40% 50%"></video>
+    </div>
+    <div data-hf-id="hf-k0po" class="wrap" id="ph-orion-push" data-layout-allow-overflow>
+      <video data-hf-id="hf-84oc" id="ph-orion" class="clip full" data-start="1.12" data-duration="2.24" data-media-start="0.3" data-track-index="0" src="assets/video/orion-space.mp4" muted playsinline style="object-position: 40% 50%"></video>
+    </div>
+    <div data-hf-id="hf-xfh3" id="ph-burn" class="clip" data-start="1.3" data-duration="2.06" data-track-index="1">
+      <span data-hf-id="hf-gdr0" id="ph-burn-in"><span data-hf-id="hf-vu96" id="ph-burn-t">RETURN BURN</span><span data-hf-id="hf-0g91" id="ph-strike"></span></span>
+    </div>
+    <div data-hf-id="hf-2yxm" id="ph-needed" class="clip tag red" data-start="2.8" data-duration="0.56" data-track-index="2" style="top: 780px"><span data-hf-id="hf-oeeu" id="ph-needed-s">Not needed</span></div>
+
+    <div data-hf-id="hf-qf8w" id="ph-diagram" class="clip" data-start="3.36" data-duration="6.72" data-track-index="1">
+      <svg data-hf-id="hf-5i4t" id="ph-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+        <path data-hf-id="hf-w8gp" id="ph-sig" d="M 305 1085 L 800 345" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="18 14" />
+        <path data-hf-id="hf-7af9" id="ph-path" d="M 380 1020 C 560 900, 560 560, 650 420 C 700 300, 900 330, 905 560 C 900 760, 450 760, 280 985" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+        <path data-hf-id="hf-1tqa" id="ph-far" d="M 650 420 C 700 300, 900 330, 905 560" fill="none" stroke="#ff3b30" stroke-width="10" stroke-linecap="round" />
+      </svg>
+      <div data-hf-id="hf-nlxm" id="ph-earth" class="disc"></div>
+      <div data-hf-id="hf-5qfx" id="ph-moon" class="disc"></div>
+      <div data-hf-id="hf-syxz" id="ph-dot"></div>
+      <div data-hf-id="hf-3gui" id="ph-grav" class="lbl" style="left: 560px; top: 250px">Moon's gravity ↓</div>
+    </div>
+    <div data-hf-id="hf-pxzj" id="ph-tag" class="clip tag" data-start="3.56" data-duration="5.64" data-track-index="2" style="top: 1210px"><span data-hf-id="hf-dxvd" id="ph-tag-s">Free-return trajectory</span></div>
+    <div data-hf-id="hf-63yy" id="ph-nosig" class="clip tag red" data-start="9.2" data-duration="0.88" data-track-index="2" style="top: 1210px"><span data-hf-id="hf-20uy" id="ph-nosig-s">No signal</span></div>
+
+    <video data-hf-id="hf-wuvl" id="ph-mc" class="clip" data-start="10.08" data-duration="3.12" data-media-start="0.1" data-track-index="0" src="assets/video/mission-control.mp4" muted playsinline></video>
+    <div data-hf-id="hf-eapa" id="ph-timer" class="clip" data-start="10.08" data-duration="3.12" data-track-index="1"><span data-hf-id="hf-309k" id="ph-timer-s">40:00</span></div>
+    <div data-hf-id="hf-4521" id="ph-los" class="clip tag" data-start="10.2" data-duration="3.0" data-track-index="2" style="top: 1220px"><span data-hf-id="hf-fxg7" id="ph-los-s">Loss of signal</span></div>
+
+    <div data-hf-id="hf-jes0" class="wrap" id="ph-crew-push" data-layout-allow-overflow>
+      <video data-hf-id="hf-eqn8" id="ph-crew" class="clip full" data-start="13.2" data-duration="1.84" data-media-start="0.75" data-track-index="0" src="assets/video/crew-inside.mp4" muted playsinline></video>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const pop = (sel, at) => tl.fromTo(sel, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.17, ease: "back.out(2)" }, at);
+
+    tl.fromTo("#ph-pres-push", { scale: 1 }, { scale: 1.06, duration: 1.12, ease: "none" }, 0);
+    tl.fromTo("#ph-orion-push", { scale: 1.1 }, { scale: 1, duration: 2.24, ease: "power1.out" }, 1.12);
+    tl.fromTo("#ph-burn-in", { scale: 1.12, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.15, ease: "power3.out" }, 1.3);
+    tl.fromTo("#ph-strike", { scaleX: 0 }, { scaleX: 1, duration: 0.18, ease: "power2.out" }, 2.48);
+    pop("#ph-needed-s", 2.8);
+
+    // Free-return path: the dot rides the drawn line; each leg is timed to the words that name it.
+    const path = document.querySelector("#ph-path");
+    const far = document.querySelector("#ph-far");
+    const dot = document.querySelector("#ph-dot");
+    const L = path.getTotalLength();
+    const seg = (d) => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); return p.getTotalLength(); };
+    const L1 = seg("M 380 1020 C 560 900, 560 560, 650 420");
+    const L2 = seg("M 650 420 C 700 300, 900 330, 905 560");
+    const p1 = L1 / L;
+    const p2 = (L1 + L2) / L;
+    gsap.set(path, { attr: { "stroke-dasharray": L, "stroke-dashoffset": L } });
+    const farL = far.getTotalLength();
+    gsap.set(far, { attr: { "stroke-dasharray": farL, "stroke-dashoffset": farL } });
+    const prog = { p: 0 };
+    const place = () => {
+      const pt = path.getPointAtLength(prog.p * L);
+      dot.style.left = pt.x + "px";
+      dot.style.top = pt.y + "px";
+      path.setAttribute("stroke-dashoffset", String(L * (1 - prog.p)));
+    };
+    place();
+    tl.fromTo("#ph-earth", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: "power3.out" }, 3.36);
+    tl.fromTo("#ph-moon", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: "power3.out" }, 3.42);
+    tl.fromTo(prog, { p: 0 }, { p: p1, duration: 1.4, ease: "power1.inOut", onUpdate: place }, 3.56);
+    tl.fromTo(prog, { p: p1 }, { p: p2, duration: 0.98, ease: "none", onUpdate: place, immediateRender: false }, 4.96);
+    tl.fromTo(prog, { p: p2 }, { p: 1, duration: 1.84, ease: "power1.inOut", onUpdate: place, immediateRender: false }, 6.0);
+    pop("#ph-tag-s", 3.56);
+    tl.fromTo("#ph-grav", { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.18, ease: "power2.out" }, 6.32);
+    // Behind the Moon: the far-side leg turns red and the radio line from Earth is cut by the Moon.
+    tl.fromTo(far, { attr: { "stroke-dashoffset": farL } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "power2.out" }, 8.32);
+    tl.fromTo("#ph-sig", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, 8.6);
+    pop("#ph-nosig-s", 9.2);
+
+    tl.fromTo("#ph-mc", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, 10.08);
+    const timerEl = document.querySelector("#ph-timer-s");
+    const clock = { s: 2400 };
+    tl.fromTo(clock, { s: 2400 }, {
+      s: 2397, duration: 3.0, ease: "none",
+      onUpdate: () => {
+        const t = Math.ceil(clock.s);
+        timerEl.textContent = String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+      },
+    }, 10.1);
+    tl.fromTo("#ph-timer-s", { scale: 1.25 }, { scale: 1, duration: 0.14, ease: "power3.out" }, 10.08);
+    pop("#ph-los-s", 10.2);
+    tl.fromTo("#ph-crew-push", { scale: 1.08 }, { scale: 1, duration: 1.84, ease: "power1.out" }, 13.2);
+    window.__timelines["physics"] = tl;
+  </script>
+</template>

@@ -1,0 +1,132 @@
+/* The snipzy-style kit: looks. A film is 1080 x 1920 at 30 frames a second.
+   Every number here comes from the nine reference reels (720 x 1280), times 1.5; `study/STYLE_GUIDE.md` says which
+   frame each was measured on. Paths are root-relative to the HyperFrames project (assets/kit/...). */
+
+@font-face { font-family: "SZ Sans"; src: url("assets/kit/fonts/texgyreheros-regular.otf") format("opentype"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "SZ Sans"; src: url("assets/kit/fonts/texgyreheros-bold.otf") format("opentype"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "SZ Serif"; src: url("assets/kit/fonts/texgyretermes-regular.otf") format("opentype"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "SZ Serif"; src: url("assets/kit/fonts/texgyretermes-italic.otf") format("opentype"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "SZ Serif"; src: url("assets/kit/fonts/texgyretermes-bold.otf") format("opentype"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "SZ Serif"; src: url("assets/kit/fonts/texgyretermes-bolditalic.otf") format("opentype"); font-weight: 700; font-style: italic; }
+@font-face { font-family: "SZ Cond"; src: url("assets/kit/fonts/BebasNeue-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; }
+/* the condensed bold of the same family as the sans: R1's label boxes (best fit 0.73, the next face 0.63) */
+@font-face { font-family: "SZ Cn"; src: url("assets/kit/fonts/texgyreheroscn-bold.otf") format("opentype"); font-weight: 700; font-style: normal; }
+
+:root {
+  --sz-ground: #f2f2f2;      /* the off-white ground of every reel (#f1f1f1 to #f4f4f4) */
+  --sz-ink: #272727;         /* lettering at full strength (about 200 levels under the ground) */
+  --sz-soft: #3c3c3c;        /* small paragraphs */
+  --sz-pale: #e3e3e3;        /* very pale shapes behind everything (R9) */
+  --sz-dark: #262626;        /* dark boxes, dark scenes (#272727, #2c2c2c) */
+  --sz-shadow: 24, 24, 26;   /* shadows are near-neutral */
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--sz-ground); }
+
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--sz-ground);
+  font-family: "SZ Sans", sans-serif; color: var(--sz-ink); -webkit-font-smoothing: antialiased; }
+
+/* ---- a scene: one set-up between two cuts ---- */
+.sz-scene { position: absolute; inset: 0; overflow: hidden; background: var(--sz-ground); isolation: isolate; }
+.sz-scene.sz-dark { background: var(--sz-dark); color: #f3f3f3; }
+/* the camera is three nested boxes, one for each of its moves (in, push, out), so no two tweens share a transform */
+.sz-in, .sz-push, .sz-out { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.sz-layer { position: absolute; inset: 0; }          /* a depth layer: data-depth 1 = the subject's plane */
+.sz-abs { position: absolute; }
+
+/* the ground's faint fibres and grain, over the pale shapes and under everything else */
+.sz-paper { position: absolute; inset: 0; background-image: url("assets/kit/textures/paper.png"); background-size: 540px 540px;
+  mix-blend-mode: multiply; opacity: 0.55; pointer-events: none; }
+
+/* ---- what the references' ground is made of (2 Dec 2026; tools/textures.py makes the pictures) ----
+   The ground is not a flat colour. A scene's paper is a picture 1.5 times the frame, behind everything, in a layer of
+   depth 0.6, so that it moves with the camera a little; over it lie large, very pale loops (R9). Over the WHOLE film,
+   fixed to the frame, lie a fall-off of the light towards the corners and a fine dot screen (R1, R4):
+   <film ... over="light dots" /> makes tools/hf_build.py add those two. */
+.sz-paperimg { position: absolute; left: -270px; top: -480px; width: 1620px; height: 2880px; max-width: none; }
+.sz-loop { position: absolute; max-width: none; }
+.sz-over { position: absolute; inset: 0; z-index: 60; pointer-events: none; background-size: 1080px 1920px; background-repeat: no-repeat; }
+/* version 4 of "marvel-vs-dc" (2 Dec 2026): a LIVING SHOT. Its film clip lies in a host under every scene, with the
+   camera's three boxes (kit/sz.js moves them with the scene's own); the scene over it has no ground of its own. */
+.lv-host { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; z-index: 0; pointer-events: none; }
+.lv-in, .lv-push, .lv-out { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.lv-video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; display: block; }
+.sz-scene { z-index: 1; }
+.sz-scene.c-live { background: transparent; }
+/* a thing with its shadow baked in (tools/art_finish.py): the picture's own rule (.o-<name>) sets its size */
+.sz-obj { display: block; max-width: none; }
+/* the small paragraph under a subject, at the references' size: R6 and R8 set it in the grotesque at about 17 px on
+   720 (25 px here), R9 in the serif at 22 px (33 px here); later lines paler (data-lines does that) */
+.sz-para { font-size: 25px; line-height: 1.17; font-weight: 400; letter-spacing: -0.045em; color: #474747; text-align: center; }
+.sz-para b { font-weight: 700; color: #2a2a2a; }
+.sz-para.sz-serif { font-family: "SZ Serif", serif; font-size: 33px; line-height: 1.14; letter-spacing: -0.03em; }
+.sz-para.sz-left { text-align: left; }
+/* lettering that lies a hair off the page: the references' bold lines have a soft shadow just under them (R9) */
+.sz-lift { text-shadow: 0 6px 10px rgba(var(--sz-shadow), 0.16); }
+/* outline capitals as a pattern behind a scene (R4's rows of one word) */
+.sz-outline { font-family: "SZ Cn", "SZ Sans", sans-serif; font-weight: 700; text-transform: uppercase; white-space: nowrap; line-height: 0.86;
+  letter-spacing: -0.01em; color: transparent; -webkit-text-stroke: 2px rgba(40, 40, 40, 0.30); }
+
+/* ---- lettering ---- */
+.sz-head { font-size: 88px; line-height: 0.95; font-weight: 400; letter-spacing: -0.078em; word-spacing: 0.035em; text-align: center; white-space: nowrap; }
+.sz-head b, .sz-b { font-weight: 700; letter-spacing: -0.068em; }
+.sz-hero { font-size: 236px; line-height: 0.86; font-weight: 700; letter-spacing: -0.078em; text-align: center; white-space: nowrap; }
+.sz-lead { font-size: 43px; line-height: 1; font-weight: 700; letter-spacing: -0.07em; text-align: center; white-space: nowrap; }
+.sz-it { font-family: "SZ Serif", serif; font-style: italic; font-weight: 400; letter-spacing: -0.03em; word-spacing: 0.02em; }
+.sz-rm { font-family: "SZ Serif", serif; font-style: normal; font-weight: 400; letter-spacing: -0.05em; }
+.sz-caps { font-family: "SZ Cond", sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
+.sz-micro { font-size: 19px; line-height: 1.22; font-weight: 400; letter-spacing: -0.05em; color: var(--sz-soft); text-align: center; }
+.sz-micro b { font-weight: 700; }
+.sz-micro.sz-left { text-align: left; }
+.sz-w { display: inline-block; white-space: pre; }   /* one word (made by SZ.words) */
+.sz-l { display: block; }                            /* one line of a paragraph */
+.sz-textshadow { text-shadow: 0 9px 14px rgba(var(--sz-shadow), 0.22); }
+
+/* a verdict in a dark box: white bold sans, soft shadow under the box */
+.sz-pill { display: inline-block; background: #292929; color: #f5f5f5; font-weight: 700; letter-spacing: -0.068em;
+  border-radius: 18px; padding: 8px 24px 13px; white-space: nowrap;
+  box-shadow: 0 16px 26px rgba(var(--sz-shadow), 0.30), 0 4px 8px rgba(var(--sz-shadow), 0.22); }
+/* a small label: condensed capitals, white on near-black */
+.sz-label { display: inline-block; background: #2b2b2b; color: #f4f4f4; font-family: "SZ Cond", sans-serif; font-size: 46px;
+  line-height: 1; letter-spacing: 0.005em; padding: 7px 14px 3px; white-space: nowrap;
+  box-shadow: 0 8px 14px rgba(var(--sz-shadow), 0.35); }
+/* R1's label box (six of its nine scenes): light condensed bold capitals in a dark box that wipes on to the right
+   (data-wipe). At 720: capitals 46 px high in a 61 px box, #f5f5f5 on #404040, a soft shadow all round. */
+.sz-labelbox { display: inline-block; background: #404040; color: #f5f5f5; font-family: "SZ Cn", "SZ Sans", sans-serif; font-weight: 700;
+  font-size: 95px; line-height: 0.82; letter-spacing: -0.02em; text-transform: uppercase; padding: 9px 18px 5px; white-space: nowrap;
+  box-shadow: 0 0 20px rgba(var(--sz-shadow), 0.30); }
+
+/* ---- things that float: soft shadows that fall down and to the right ---- */
+.sz-float { filter: drop-shadow(16px 26px 22px rgba(var(--sz-shadow), 0.30)) drop-shadow(4px 6px 5px rgba(var(--sz-shadow), 0.20)); }
+/* room for a shadow: HyperFrames' motion blur cuts a MOVING element off at its own box (measured 1 Dec 2026: an
+   object's shadow ended in a straight edge while it turned). So a mover that casts a shadow (a thing that turns,
+   pops or falls: data-turn, data-pop, data-move) carries this much empty room round it; its place does not change. */
+.sz-room { padding: 90px; margin: -90px; box-sizing: content-box; }
+.sz-card { background: #fbfbfb; border-radius: 26px;
+  box-shadow: 14px 28px 44px rgba(var(--sz-shadow), 0.20), 3px 6px 10px rgba(var(--sz-shadow), 0.12); }
+
+/* ---- out of focus on purpose: shapes near the lens ---- */
+.sz-near { filter: blur(15px); }
+.sz-near.sz-more { filter: blur(26px); }
+.sz-far { filter: blur(3px); }
+
+/* ---- furniture ---- */
+.sz-hair { height: 2px; background: rgba(40, 40, 40, 0.16); }
+.sz-dash { border: 2px dashed rgba(40, 40, 40, 0.55); }
+.sz-dot { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #1f1f1f; }
+.sz-ring { border: 2px dotted rgba(40, 40, 40, 0.5); border-radius: 50%; }
+.sz-grid { background-image: radial-gradient(rgba(40, 40, 40, 0.28) 1.6px, transparent 1.9px); background-size: 34px 34px; }
+.sz-brackets { position: relative; display: inline-block; padding: 6px 18px; }
+.sz-brackets::before, .sz-brackets::after { content: ""; position: absolute; top: 0; bottom: 0; width: 16px;
+  border: 2px solid rgba(40, 40, 40, 0.7); }
+.sz-brackets::before { left: 0; border-right: none; }
+.sz-brackets::after { right: 0; border-left: none; }
+.sz-bars { display: flex; align-items: stretch; gap: 0; height: 62px; }
+.sz-bars i { display: block; background: #2a2a2a; }
+
+/* a phone drawn in the page: its screen takes any picture or mock-up */
+.sz-phone { position: relative; width: 420px; height: 860px; border-radius: 64px; background: #101010;
+  box-shadow: 0 0 0 3px #3a3a3a inset, 18px 34px 50px rgba(var(--sz-shadow), 0.34), 4px 8px 12px rgba(var(--sz-shadow), 0.22); }
+.sz-phone .sz-screen { position: absolute; inset: 13px; border-radius: 52px; overflow: hidden; background: #f6f6f6; }
+.sz-phone .sz-island { position: absolute; top: 28px; left: 50%; width: 118px; height: 34px; margin-left: -59px; border-radius: 18px; background: #0b0b0b; z-index: 3; }

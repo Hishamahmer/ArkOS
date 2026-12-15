@@ -1,0 +1,29 @@
+{
+  "claude-56-editors": {
+    "sha256": "6f3aa2365f644e7179eada8bffeb3c5b29413d6d2ca4387e1dc26a181ca08dd7"
+  },
+  "monetize-chaos": {
+    "sha256": "6e6d372401ee2f10762fa4a846935cfa554fd426281258a2fc262b933209d5a9"
+  },
+  "marvel-vs-dc": {
+    "sha256": "358f3768ea14814fe2190639f3ec169906ce2f16571be70fc8014cc1dc6ddef4"
+  },
+  "crazy-for-you": {
+    "sha256": "073beea0d33c37a6414cd67283cf3a764022e8626b78f69467f4f089d678e2ee"
+  },
+  "artemis-ii": {
+    "sha256": "dcaf901ff7d239d938070e6073582e3fae2ec041e5bf025efc70699ba7ba0501"
+  },
+  "cut-the-rest": {
+    "sha256": "d31de98bdf7952c33e3d424c8e8c6f66c12635e262f9451f13e391d546db651c"
+  },
+  "ai-money-chain": {
+    "sha256": "7e8dde0a7924ac4c4c52e712a5bf55d660a60f3d98ec9ddc268abb389410764a"
+  },
+  "sunday": {
+    "sha256": "5c0b075ca876fc7cf0f1b986aab67818721750b521951c19fb08c138b46b6255"
+  },
+  "thor-mythology": {
+    "sha256": "b97da7d99aa07152776e6699d043f74b0748e35ec541981344eca7a4afaccac0"
+  }
+}

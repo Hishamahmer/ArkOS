@@ -1,0 +1,22 @@
+{
+ "about": "Marvel vs DC, how it started: one minute, in the shape of the reference's script (one small thing started a great rivalry; a hook, the set-up, the slight, the answer, the same closing line). 146 words. Every fact was looked up on 2 Dec 2026 (FACTCHECK.md). The golf game is a legend, and the script says so: 'As the story goes'.",
+ "voice": "af_sarah",
+ "speed": 0.83,
+ "pause": 0.38,
+ "why_this_voice": "The closest of the free engine's 27 voices to the reference's narrator by measure (study/voices, tools/pitch.py, earshot compare): pitch 177 Hz against 163, range 10.4 semitones against 9.2, brightness 1696 Hz against 1665; third nearest of 27 by ear-model similarity (0.77). It is a library voice, not a copy of the reel's.",
+ "lines": [
+  {"id": "hook", "text": "One round of golf started the biggest rivalry in comics."},
+  {"id": "dc1", "text": "In 1938, a small publisher put a man in a cape on its cover."},
+  {"id": "dc2", "text": "Superman was a hit. Batman followed. That company became DC."},
+  {"id": "rival", "text": "Across town, publisher Martin Goodman answered with heroes of his own."},
+  {"id": "fade", "text": "But by the fifties, superheroes were fading."},
+  {"id": "jla", "text": "In 1960, DC put its biggest stars on one team. The Justice League was a hit."},
+  {"id": "golf", "text": "As the story goes, a DC boss bragged about it over a round of golf. With Goodman.", "pause": 0.34},
+  {"id": "order", "text": "Goodman went straight to his editor: give me a team."},
+  {"id": "stan", "text": "That editor was Stan Lee, and he was about to quit."},
+  {"id": "way", "text": "So he wrote heroes his own way."},
+  {"id": "ff", "text": "With artist Jack Kirby, he created a family that argued: the Fantastic Four."},
+  {"id": "name", "text": "The company took a new name. Marvel.", "pause": 0.42},
+  {"id": "close", "text": "And that's how one round of golf started the biggest rivalry in comics history."}
+ ]
+}

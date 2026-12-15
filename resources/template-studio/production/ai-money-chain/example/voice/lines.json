@@ -1,0 +1,1011 @@
+{
+ "fps": 30,
+ "voice": "am_michael",
+ "speed": 0.96,
+ "seconds": 61.378,
+ "voice_end_frame": 1841,
+ "words": 147,
+ "words_per_second_in_a_line": 2.59,
+ "words_per_minute_overall": 144,
+ "lines": [
+  {
+   "id": "hook1",
+   "text": "Everyone thinks AI companies make the money.",
+   "start": 0.0,
+   "end": 2.773,
+   "f0": 0,
+   "f1": 83,
+   "words_per_second": 2.52,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Everyone",
+     "t": 0.0,
+     "f": 0
+    },
+    {
+     "w": "thinks",
+     "t": 0.48,
+     "f": 14
+    },
+    {
+     "w": "AI",
+     "t": 1.04,
+     "f": 31
+    },
+    {
+     "w": "companies",
+     "t": 1.52,
+     "f": 46
+    },
+    {
+     "w": "make",
+     "t": 2.08,
+     "f": 62
+    },
+    {
+     "w": "the",
+     "t": 2.24,
+     "f": 67
+    },
+    {
+     "w": "money.",
+     "t": 2.4,
+     "f": 72
+    }
+   ]
+  },
+  {
+   "id": "hook2",
+   "text": "Most of them burn billions.",
+   "start": 2.973,
+   "end": 4.744,
+   "f0": 89,
+   "f1": 142,
+   "words_per_second": 2.82,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Most",
+     "t": 2.993,
+     "f": 90
+    },
+    {
+     "w": "of",
+     "t": 3.293,
+     "f": 99
+    },
+    {
+     "w": "them",
+     "t": 3.373,
+     "f": 101
+    },
+    {
+     "w": "burn",
+     "t": 3.613,
+     "f": 108
+    },
+    {
+     "w": "billions.",
+     "t": 4.093,
+     "f": 123
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "text": "Follow the data center invoice.",
+   "start": 5.004,
+   "end": 7.024,
+   "f0": 150,
+   "f1": 211,
+   "words_per_second": 2.48,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Follow",
+     "t": 5.004,
+     "f": 150
+    },
+    {
+     "w": "the",
+     "t": 5.404,
+     "f": 162
+    },
+    {
+     "w": "data",
+     "t": 5.564,
+     "f": 167
+    },
+    {
+     "w": "center",
+     "t": 5.964,
+     "f": 179
+    },
+    {
+     "w": "invoice.",
+     "t": 6.364,
+     "f": 191
+    }
+   ]
+  },
+  {
+   "id": "gpu1",
+   "text": "First in line: the chip makers.",
+   "start": 7.304,
+   "end": 9.447,
+   "f0": 219,
+   "f1": 283,
+   "words_per_second": 2.8,
+   "times_from": "spread (5 heard for 6 written)",
+   "words": [
+    {
+     "w": "First",
+     "t": 7.304,
+     "f": 219
+    },
+    {
+     "w": "in",
+     "t": 7.721,
+     "f": 232
+    },
+    {
+     "w": "line:",
+     "t": 7.888,
+     "f": 237
+    },
+    {
+     "w": "the",
+     "t": 8.221,
+     "f": 247
+    },
+    {
+     "w": "chip",
+     "t": 8.471,
+     "f": 254
+    },
+    {
+     "w": "makers.",
+     "t": 8.804,
+     "f": 264
+    }
+   ]
+  },
+  {
+   "id": "gpu2",
+   "text": "Nearly two hundred billion a year,",
+   "start": 9.627,
+   "end": 11.645,
+   "f0": 289,
+   "f1": 349,
+   "words_per_second": 2.97,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Nearly",
+     "t": 9.647,
+     "f": 289
+    },
+    {
+     "w": "two",
+     "t": 10.187,
+     "f": 306
+    },
+    {
+     "w": "hundred",
+     "t": 10.347,
+     "f": 310
+    },
+    {
+     "w": "billion",
+     "t": 10.667,
+     "f": 320
+    },
+    {
+     "w": "a",
+     "t": 11.067,
+     "f": 332
+    },
+    {
+     "w": "year,",
+     "t": 11.227,
+     "f": 337
+    }
+   ]
+  },
+  {
+   "id": "gpu3",
+   "text": "at margins above seventy percent.",
+   "start": 11.765,
+   "end": 13.84,
+   "f0": 353,
+   "f1": 415,
+   "words_per_second": 2.41,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "at",
+     "t": 11.785,
+     "f": 354
+    },
+    {
+     "w": "margins",
+     "t": 12.085,
+     "f": 363
+    },
+    {
+     "w": "above",
+     "t": 12.565,
+     "f": 377
+    },
+    {
+     "w": "seventy",
+     "t": 12.965,
+     "f": 389
+    },
+    {
+     "w": "percent.",
+     "t": 13.365,
+     "f": 401
+    }
+   ]
+  },
+  {
+   "id": "gpu4",
+   "text": "Before AI profits, silicon gets paid.",
+   "start": 14.08,
+   "end": 16.844,
+   "f0": 422,
+   "f1": 505,
+   "words_per_second": 2.17,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Before",
+     "t": 14.08,
+     "f": 422
+    },
+    {
+     "w": "AI",
+     "t": 14.4,
+     "f": 432
+    },
+    {
+     "w": "profits,",
+     "t": 14.96,
+     "f": 449
+    },
+    {
+     "w": "silicon",
+     "t": 15.52,
+     "f": 466
+    },
+    {
+     "w": "gets",
+     "t": 16.08,
+     "f": 482
+    },
+    {
+     "w": "paid.",
+     "t": 16.32,
+     "f": 490
+    }
+   ]
+  },
+  {
+   "id": "below",
+   "text": "Now look beneath the chips.",
+   "start": 17.124,
+   "end": 18.665,
+   "f0": 514,
+   "f1": 560,
+   "words_per_second": 3.24,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Now",
+     "t": 17.124,
+     "f": 514
+    },
+    {
+     "w": "look",
+     "t": 17.444,
+     "f": 523
+    },
+    {
+     "w": "beneath",
+     "t": 17.684,
+     "f": 531
+    },
+    {
+     "w": "the",
+     "t": 17.924,
+     "f": 538
+    },
+    {
+     "w": "chips.",
+     "t": 18.084,
+     "f": 543
+    }
+   ]
+  },
+  {
+   "id": "copper",
+   "text": "One mega campus takes fifty thousand tons of copper.",
+   "start": 18.885,
+   "end": 22.392,
+   "f0": 567,
+   "f1": 672,
+   "words_per_second": 2.57,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "One",
+     "t": 18.885,
+     "f": 567
+    },
+    {
+     "w": "mega",
+     "t": 19.125,
+     "f": 574
+    },
+    {
+     "w": "campus",
+     "t": 19.525,
+     "f": 586
+    },
+    {
+     "w": "takes",
+     "t": 20.085,
+     "f": 603
+    },
+    {
+     "w": "fifty",
+     "t": 20.485,
+     "f": 615
+    },
+    {
+     "w": "thousand",
+     "t": 20.885,
+     "f": 627
+    },
+    {
+     "w": "tons",
+     "t": 21.285,
+     "f": 639
+    },
+    {
+     "w": "of",
+     "t": 21.685,
+     "f": 651
+    },
+    {
+     "w": "copper.",
+     "t": 21.765,
+     "f": 653
+    }
+   ]
+  },
+  {
+   "id": "gear",
+   "text": "A third of the budget buys cooling and switchgear.",
+   "start": 22.592,
+   "end": 25.287,
+   "f0": 678,
+   "f1": 759,
+   "words_per_second": 3.34,
+   "times_from": "spread (10 heard for 9 written)",
+   "words": [
+    {
+     "w": "A",
+     "t": 22.592,
+     "f": 678
+    },
+    {
+     "w": "third",
+     "t": 22.656,
+     "f": 680
+    },
+    {
+     "w": "of",
+     "t": 22.978,
+     "f": 689
+    },
+    {
+     "w": "the",
+     "t": 23.107,
+     "f": 693
+    },
+    {
+     "w": "budget",
+     "t": 23.3,
+     "f": 699
+    },
+    {
+     "w": "buys",
+     "t": 23.687,
+     "f": 711
+    },
+    {
+     "w": "cooling",
+     "t": 23.944,
+     "f": 718
+    },
+    {
+     "w": "and",
+     "t": 24.395,
+     "f": 732
+    },
+    {
+     "w": "switchgear.",
+     "t": 24.588,
+     "f": 738
+    }
+   ]
+  },
+  {
+   "id": "trades1",
+   "text": "Carpenters frame the shells and raised floors.",
+   "start": 25.547,
+   "end": 28.214,
+   "f0": 766,
+   "f1": 846,
+   "words_per_second": 2.62,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Carpenters",
+     "t": 25.567,
+     "f": 767
+    },
+    {
+     "w": "frame",
+     "t": 26.187,
+     "f": 786
+    },
+    {
+     "w": "the",
+     "t": 26.507,
+     "f": 795
+    },
+    {
+     "w": "shells",
+     "t": 26.587,
+     "f": 798
+    },
+    {
+     "w": "and",
+     "t": 27.067,
+     "f": 812
+    },
+    {
+     "w": "raised",
+     "t": 27.227,
+     "f": 817
+    },
+    {
+     "w": "floors.",
+     "t": 27.627,
+     "f": 829
+    }
+   ]
+  },
+  {
+   "id": "trades2",
+   "text": "Electricians wire substations. Pipefitters plumb liquid cooling.",
+   "start": 28.394,
+   "end": 32.628,
+   "f0": 852,
+   "f1": 979,
+   "words_per_second": 1.65,
+   "times_from": "spread (8 heard for 7 written)",
+   "words": [
+    {
+     "w": "Electricians",
+     "t": 28.394,
+     "f": 852
+    },
+    {
+     "w": "wire",
+     "t": 29.268,
+     "f": 878
+    },
+    {
+     "w": "substations.",
+     "t": 29.56,
+     "f": 887
+    },
+    {
+     "w": "Pipefitters",
+     "t": 30.361,
+     "f": 911
+    },
+    {
+     "w": "plumb",
+     "t": 31.163,
+     "f": 935
+    },
+    {
+     "w": "liquid",
+     "t": 31.527,
+     "f": 946
+    },
+    {
+     "w": "cooling.",
+     "t": 31.964,
+     "f": 959
+    }
+   ]
+  },
+  {
+   "id": "trades3",
+   "text": "AI runs on blue-collar hands.",
+   "start": 32.848,
+   "end": 35.031,
+   "f0": 985,
+   "f1": 1051,
+   "words_per_second": 2.29,
+   "times_from": "spread (6 heard for 5 written)",
+   "words": [
+    {
+     "w": "AI",
+     "t": 32.848,
+     "f": 985
+    },
+    {
+     "w": "runs",
+     "t": 33.035,
+     "f": 991
+    },
+    {
+     "w": "on",
+     "t": 33.411,
+     "f": 1002
+    },
+    {
+     "w": "blue-collar",
+     "t": 33.599,
+     "f": 1008
+    },
+    {
+     "w": "hands.",
+     "t": 34.538,
+     "f": 1036
+    }
+   ]
+  },
+  {
+   "id": "power1",
+   "text": "Then somebody flips the switch.",
+   "start": 35.331,
+   "end": 37.132,
+   "f0": 1060,
+   "f1": 1114,
+   "words_per_second": 2.78,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Then",
+     "t": 35.331,
+     "f": 1060
+    },
+    {
+     "w": "somebody",
+     "t": 35.651,
+     "f": 1070
+    },
+    {
+     "w": "flips",
+     "t": 36.051,
+     "f": 1082
+    },
+    {
+     "w": "the",
+     "t": 36.451,
+     "f": 1094
+    },
+    {
+     "w": "switch.",
+     "t": 36.531,
+     "f": 1096
+    }
+   ]
+  },
+  {
+   "id": "power2",
+   "text": "One campus drinks a whole city's power.",
+   "start": 37.332,
+   "end": 39.716,
+   "f0": 1120,
+   "f1": 1191,
+   "words_per_second": 2.94,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "One",
+     "t": 37.332,
+     "f": 1120
+    },
+    {
+     "w": "campus",
+     "t": 37.652,
+     "f": 1130
+    },
+    {
+     "w": "drinks",
+     "t": 38.132,
+     "f": 1144
+    },
+    {
+     "w": "a",
+     "t": 38.532,
+     "f": 1156
+    },
+    {
+     "w": "whole",
+     "t": 38.612,
+     "f": 1158
+    },
+    {
+     "w": "city's",
+     "t": 38.772,
+     "f": 1163
+    },
+    {
+     "w": "power.",
+     "t": 39.252,
+     "f": 1178
+    }
+   ]
+  },
+  {
+   "id": "power3",
+   "text": "Data center power doubles by twenty thirty.",
+   "start": 39.916,
+   "end": 42.633,
+   "f0": 1197,
+   "f1": 1279,
+   "words_per_second": 2.58,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Data",
+     "t": 39.936,
+     "f": 1198
+    },
+    {
+     "w": "center",
+     "t": 40.316,
+     "f": 1209
+    },
+    {
+     "w": "power",
+     "t": 40.796,
+     "f": 1224
+    },
+    {
+     "w": "doubles",
+     "t": 41.116,
+     "f": 1233
+    },
+    {
+     "w": "by",
+     "t": 41.596,
+     "f": 1248
+    },
+    {
+     "w": "twenty",
+     "t": 41.756,
+     "f": 1253
+    },
+    {
+     "w": "thirty.",
+     "t": 42.156,
+     "f": 1265
+    }
+   ]
+  },
+  {
+   "id": "power4",
+   "text": "Utilities lock in nuclear plants and long contracts.",
+   "start": 42.833,
+   "end": 46.133,
+   "f0": 1285,
+   "f1": 1384,
+   "words_per_second": 2.42,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Utilities",
+     "t": 42.853,
+     "f": 1286
+    },
+    {
+     "w": "lock",
+     "t": 43.473,
+     "f": 1304
+    },
+    {
+     "w": "in",
+     "t": 43.873,
+     "f": 1316
+    },
+    {
+     "w": "nuclear",
+     "t": 44.033,
+     "f": 1321
+    },
+    {
+     "w": "plants",
+     "t": 44.433,
+     "f": 1333
+    },
+    {
+     "w": "and",
+     "t": 44.833,
+     "f": 1345
+    },
+    {
+     "w": "long",
+     "t": 44.993,
+     "f": 1350
+    },
+    {
+     "w": "contracts.",
+     "t": 45.393,
+     "f": 1362
+    }
+   ]
+  },
+  {
+   "id": "power5",
+   "text": "Every hour AI thinks, the grid collects.",
+   "start": 46.333,
+   "end": 48.954,
+   "f0": 1390,
+   "f1": 1469,
+   "words_per_second": 2.67,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Every",
+     "t": 46.333,
+     "f": 1390
+    },
+    {
+     "w": "hour",
+     "t": 46.653,
+     "f": 1400
+    },
+    {
+     "w": "AI",
+     "t": 46.973,
+     "f": 1409
+    },
+    {
+     "w": "thinks,",
+     "t": 47.453,
+     "f": 1424
+    },
+    {
+     "w": "the",
+     "t": 47.853,
+     "f": 1436
+    },
+    {
+     "w": "grid",
+     "t": 48.013,
+     "f": 1440
+    },
+    {
+     "w": "collects.",
+     "t": 48.333,
+     "f": 1450
+    }
+   ]
+  },
+  {
+   "id": "climax1",
+   "text": "AI apps fight for subscribers.",
+   "start": 49.254,
+   "end": 51.492,
+   "f0": 1478,
+   "f1": 1545,
+   "words_per_second": 2.23,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "AI",
+     "t": 49.254,
+     "f": 1478
+    },
+    {
+     "w": "apps",
+     "t": 49.734,
+     "f": 1492
+    },
+    {
+     "w": "fight",
+     "t": 50.134,
+     "f": 1504
+    },
+    {
+     "w": "for",
+     "t": 50.454,
+     "f": 1514
+    },
+    {
+     "w": "subscribers.",
+     "t": 50.614,
+     "f": 1518
+    }
+   ]
+  },
+  {
+   "id": "climax2",
+   "text": "Chips age out in years.",
+   "start": 51.672,
+   "end": 53.204,
+   "f0": 1550,
+   "f1": 1596,
+   "words_per_second": 3.26,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Chips",
+     "t": 51.692,
+     "f": 1551
+    },
+    {
+     "w": "age",
+     "t": 52.152,
+     "f": 1565
+    },
+    {
+     "w": "out",
+     "t": 52.392,
+     "f": 1572
+    },
+    {
+     "w": "in",
+     "t": 52.632,
+     "f": 1579
+    },
+    {
+     "w": "years.",
+     "t": 52.712,
+     "f": 1581
+    }
+   ]
+  },
+  {
+   "id": "climax3",
+   "text": "Copper, concrete, and megawatts bill for decades.",
+   "start": 53.384,
+   "end": 56.602,
+   "f0": 1602,
+   "f1": 1698,
+   "words_per_second": 2.17,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Copper,",
+     "t": 53.404,
+     "f": 1602
+    },
+    {
+     "w": "concrete,",
+     "t": 54.024,
+     "f": 1621
+    },
+    {
+     "w": "and",
+     "t": 54.584,
+     "f": 1638
+    },
+    {
+     "w": "megawatts",
+     "t": 54.744,
+     "f": 1642
+    },
+    {
+     "w": "bill",
+     "t": 55.464,
+     "f": 1664
+    },
+    {
+     "w": "for",
+     "t": 55.784,
+     "f": 1674
+    },
+    {
+     "w": "decades.",
+     "t": 55.944,
+     "f": 1678
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "text": "Don't just watch the miners. Watch who builds the mine, and owns the grid.",
+   "start": 56.882,
+   "end": 61.378,
+   "f0": 1706,
+   "f1": 1841,
+   "words_per_second": 3.11,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Don't",
+     "t": 56.882,
+     "f": 1706
+    },
+    {
+     "w": "just",
+     "t": 57.202,
+     "f": 1716
+    },
+    {
+     "w": "watch",
+     "t": 57.442,
+     "f": 1723
+    },
+    {
+     "w": "the",
+     "t": 57.682,
+     "f": 1730
+    },
+    {
+     "w": "miners.",
+     "t": 57.842,
+     "f": 1735
+    },
+    {
+     "w": "Watch",
+     "t": 58.722,
+     "f": 1762
+    },
+    {
+     "w": "who",
+     "t": 59.122,
+     "f": 1774
+    },
+    {
+     "w": "builds",
+     "t": 59.362,
+     "f": 1781
+    },
+    {
+     "w": "the",
+     "t": 59.682,
+     "f": 1790
+    },
+    {
+     "w": "mine,",
+     "t": 59.842,
+     "f": 1795
+    },
+    {
+     "w": "and",
+     "t": 60.242,
+     "f": 1807
+    },
+    {
+     "w": "owns",
+     "t": 60.402,
+     "f": 1812
+    },
+    {
+     "w": "the",
+     "t": 60.722,
+     "f": 1822
+    },
+    {
+     "w": "grid.",
+     "t": 60.882,
+     "f": 1826
+    }
+   ]
+  }
+ ]
+}

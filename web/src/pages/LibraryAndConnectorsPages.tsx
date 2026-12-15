@@ -1,3 +1,4 @@
+import { requestName } from "../components/requestName";
 import { useEffect, useState } from "react";
 import {
   BookOpen,
@@ -33,21 +34,31 @@ export function LibraryPage({
   const [widgets, setWidgets] = useState<Array<{ id: string; title: string; kind: string; code: string }>>([]);
   const [activeKitId, setActiveKitId] = useState<string | null>(brandKits[0]?.id || null);
 
-  const loadAll = async () => {
-    const [cRes, vRes, eRes, wRes] = await Promise.all([
-      api.get<{ canvases: CanvasBoard[] }>("/api/canvases"),
-      api.get<{ voices: VoiceClone[] }>("/api/voices"),
-      api.get<{ elements: typeof elements }>("/api/elements"),
-      api.get<{ widgets: typeof widgets }>("/api/widgets"),
-    ]);
-    setCanvases(cRes.canvases);
-    setVoices(vRes.voices);
-    setElements(eRes.elements);
-    setWidgets(wRes.widgets);
+  const [problem,setProblem]=useState("");
+  const [busy,setBusy]=useState(false);
+  const loadAll = async (signal?:AbortSignal) => {
+    setProblem("");setBusy(true);
+    try{
+      if(subRoute==="library-canvases"){
+        const r=await api.get<{canvases:CanvasBoard[]}>("/api/canvases");
+        if(!signal?.aborted)setCanvases(r.canvases);
+      }else if(subRoute==="library-voices"){
+        const r=await api.get<{voices:VoiceClone[]}>("/api/voices");
+        if(!signal?.aborted)setVoices(r.voices);
+      }else if(subRoute==="library-elements"){
+        const r=await api.get<{elements:typeof elements}>("/api/elements");
+        if(!signal?.aborted)setElements(r.elements);
+      }else if(subRoute==="library-widgets"){
+        const r=await api.get<{widgets:typeof widgets}>("/api/widgets");
+        if(!signal?.aborted)setWidgets(r.widgets);
+      }
+    }catch{if(!signal?.aborted)setProblem("Couldn’t load this collection.");}
+    finally{if(!signal?.aborted)setBusy(false);}
   };
-
   useEffect(() => {
-    void loadAll();
+    const controller=new AbortController();
+    void loadAll(controller.signal);
+    return ()=>controller.abort();
   }, [subRoute]);
 
   const activeKit = brandKits.find((k) => k.id === activeKitId) || brandKits[0] || null;
@@ -67,19 +78,19 @@ export function LibraryPage({
   ];
 
   return (
-    <div className="h-full overflow-y-auto bg-[var(--canvas)] px-8 py-8">
-      <div className="mx-auto max-w-[1040px] space-y-6">
+    <div className="desk-page library-page" aria-busy={busy}>
+      <div className="desk-content space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">Library</h1>
             <p className="text-[13px] text-[var(--text-muted)]">
-              Reusable Brand Kits, Infinite Canvases, Elements, Voices, and Interactive Widgets shared across your projects.
+              Manage the brand guidelines, canvases and elements you share across projects.
             </p>
           </div>
-          <div className="segmented-track">
+          <div className="desk-tabs w-full">
             {tabs.map((t) => (
               <button
-                key={t.route}
+                key={t.route} aria-pressed={subRoute===t.route}
                 onClick={() => onNavigate(t.route)}
                 className={`segmented-item inline-flex items-center gap-1.5 ${subRoute === t.route ? "segmented-item-active" : ""}`}
               >
@@ -89,13 +100,14 @@ export function LibraryPage({
           </div>
         </div>
 
+        {problem&&<div className="desk-empty" role="alert">{problem}<button className="studio-btn studio-btn-outline" onClick={()=>void loadAll()}>Retry</button></div>}
         {/* BRAND KITS */}
         {subRoute === "library-brand-kits" && (
-          <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
+          <div className="kit-editor">
             <div className="space-y-2">
               <button
                 onClick={async () => {
-                  const name = window.prompt("New Brand Kit name:", "My Brand");
+                  const name = await requestName("New brand kit", "My Brand");
                   if (!name) return;
                   const res = await api.post<{ brandKit: BrandKit }>("/api/brand-kits", { name });
                   setActiveKitId(res.brandKit.id);
@@ -125,13 +137,13 @@ export function LibraryPage({
             </div>
 
             {activeKit && (
-              <div className="studio-card p-6 space-y-5 text-xs">
+              <div key={activeKit.id} className="library-kit space-y-6 text-[13px]">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-lg font-semibold">{activeKit.name}</h2>
                     <p className="text-[var(--text-muted)]">{activeKit.tagline}</p>
                   </div>
-                  <button
+                  <button disabled={Boolean(activeKit.selected)}
                     onClick={async () => {
                       await api.put(`/api/brand-kits/${activeKit.id}`, { selected: true });
                       onNotify(`Set "${activeKit.name}" as active Brand Kit`);
@@ -139,17 +151,17 @@ export function LibraryPage({
                     }}
                     className="studio-btn studio-btn-primary"
                   >
-                    <Check className="size-3.5" /> Set Active Brand
+                    <Check className="size-3.5" /> {activeKit.selected?"Active brand":"Set active brand"}
                   </button>
                 </div>
 
                 <div>
                   <div className="mb-2 font-medium text-[var(--text-muted)]">Color Palette</div>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="library-palette">
                     {kitColors.map((sw, idx) => (
-                      <div key={idx} className="w-28 rounded-xl border bg-[var(--surface-raised)] p-2">
+                      <div key={idx} className="library-swatch">
                         <input
-                          type="color"
+                          aria-label={sw.name+" color"} type="color"
                           value={sw.hex}
                           onChange={async (e) => {
                             const next = kitColors.map((c, i) => (i === idx ? { ...c, hex: e.target.value } : c));
@@ -194,7 +206,7 @@ export function LibraryPage({
                     <div className="mb-1 font-medium text-[var(--text-muted)]">Motion Guidelines</div>
                     <textarea
                       rows={2}
-                      defaultValue={activeKit.motion_notes}
+                      aria-label="Motion guidelines" defaultValue={activeKit.motion_notes}
                       onBlur={(e) => void api.put(`/api/brand-kits/${activeKit.id}`, { motion_notes: e.target.value }).then(onReloadBrandKits)}
                       className="studio-input w-full"
                     />
@@ -203,7 +215,7 @@ export function LibraryPage({
                     <div className="mb-1 font-medium text-[var(--text-muted)]">Voice &amp; Copy Tone</div>
                     <textarea
                       rows={2}
-                      defaultValue={activeKit.voice_tone}
+                      aria-label="Voice and copy tone" defaultValue={activeKit.voice_tone}
                       onBlur={(e) => void api.put(`/api/brand-kits/${activeKit.id}`, { voice_tone: e.target.value }).then(onReloadBrandKits)}
                       className="studio-input w-full"
                     />
@@ -234,7 +246,7 @@ export function LibraryPage({
           <div className="space-y-4 text-xs">
             <button
               onClick={async () => {
-                const name = window.prompt("New reusable element name:", "Brand Intro Sting");
+                const name = await requestName("New reusable element", "Brand Intro Sting");
                 if (!name) return;
                 await api.post("/api/elements", { name, kind: "overlay" });
                 void loadAll();
@@ -264,7 +276,7 @@ export function LibraryPage({
           <div className="space-y-4 text-xs">
             <button
               onClick={async () => {
-                const name = window.prompt("Clone / Custom Voice Name:", "Founder Voice Clone");
+                const name = await requestName("New custom voice", "Founder Voice Clone");
                 if (!name) return;
                 await api.post("/api/voices", { name, accent: "Custom Clone", style: "Personal studio narrator" });
                 onNotify(`Added "${name}" to Voice Library`);
@@ -291,7 +303,7 @@ export function LibraryPage({
           <div className="space-y-4 text-xs">
             <button
               onClick={async () => {
-                const title = window.prompt("New Interactive Widget Title:", "Hook A/B Scorer");
+                const title = await requestName("New interactive widget", "Hook A/B Scorer");
                 if (!title) return;
                 await api.post("/api/widgets", { title, kind: "custom-html" });
                 void loadAll();

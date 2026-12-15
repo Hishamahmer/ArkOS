@@ -1,0 +1,59 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #000; }
+    .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .wrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    .tag { position: absolute; left: 0; width: 1080px; text-align: center; }
+    .tag span {
+      display: inline-block; font-family: "JetBrains Mono"; font-weight: 700; font-size: 30px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #ececec; background: #1c1c1c; border: 1px solid #3a3a3a; padding: 10px 18px; border-radius: 8px;
+    }
+    .tag.red span { background: #ff3b30; border-color: #ff3b30; color: #ffffff; }
+    #sw-ring { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #sw-ecl-type { position: absolute; left: 0; top: 330px; width: 1080px; text-align: center; }
+    #sw-ecl-a { display: block; font-family: "Playfair Display"; font-style: italic; font-weight: 700; font-size: 96px; line-height: 1; color: #ffffff; }
+    #sw-ecl-b { display: block; font-family: "League Gothic"; font-size: 240px; line-height: 0.88; color: #ffffff; letter-spacing: 0.02em; }
+  </style>
+  <div data-hf-id="hf-zcjw" id="root" data-composition-id="saw" data-width="1080" data-height="1920">
+    <div data-hf-id="hf-wpr0" class="wrap" id="sw-crater-push" data-layout-allow-overflow>
+      <video data-hf-id="hf-9512" id="sw-crater" class="clip full" data-start="0" data-duration="1.52" data-media-start="0.9" data-track-index="0" src="assets/video/craters.mp4" muted playsinline></video>
+    </div>
+    <div data-hf-id="hf-goub" class="wrap" id="sw-ori-push" data-layout-allow-overflow>
+      <img data-hf-id="hf-l8fy" id="sw-ori" class="clip full" data-start="1.52" data-duration="4.4" data-track-index="0" src="assets/images/orientale-v.jpg" alt="The rings of the Orientale basin, Artemis II" />
+    </div>
+    <div data-hf-id="hf-6g83" id="sw-ring-clip" class="clip" data-start="2.0" data-duration="3.92" data-track-index="1">
+      <svg data-hf-id="hf-az35" id="sw-ring" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+        <path data-hf-id="hf-5nsw" id="sw-ring-p" d="M 214 900 C 205 712, 380 636, 560 642 C 760 650, 880 760, 872 905 C 865 1062, 700 1160, 520 1158 C 330 1155, 215 1050, 212 905 C 211 860, 230 822, 262 790" fill="none" stroke="#ff3b30" stroke-width="10" stroke-linecap="round" />
+      </svg>
+    </div>
+    <div data-hf-id="hf-y9xr" id="sw-ori-tag" class="clip tag" data-start="2.1" data-duration="3.82" data-track-index="2" style="top: 545px"><span data-hf-id="hf-xe5u" id="sw-ori-tag-s">Orientale basin</span></div>
+    <div data-hf-id="hf-jkb2" id="sw-first" class="clip tag red" data-start="3.3" data-duration="2.62" data-track-index="3" style="top: 1205px"><span data-hf-id="hf-sqdf" id="sw-first-s">First time seen by human eyes</span></div>
+    <div data-hf-id="hf-4lkr" class="wrap" id="sw-ecl-push" data-layout-allow-overflow>
+      <video data-hf-id="hf-pg1s" id="sw-ecl" class="clip full" data-start="5.92" data-duration="2.16" data-media-start="1.4" data-track-index="0" src="assets/video/eclipse-b.mp4" muted playsinline style="object-position: 62% 50%"></video>
+    </div>
+    <div data-hf-id="hf-6eg6" id="sw-ecl-type" class="clip" data-start="6.1" data-duration="1.98" data-track-index="1">
+      <span data-hf-id="hf-yap8" id="sw-ecl-a">total solar</span><span data-hf-id="hf-kpdj" id="sw-ecl-b">ECLIPSE</span>
+    </div>
+    <div data-hf-id="hf-49dr" class="wrap" id="sw-earth-push" data-layout-allow-overflow>
+      <img data-hf-id="hf-3pmn" id="sw-earth" class="clip full" data-start="8.08" data-duration="2.16" data-track-index="0" src="assets/images/earthset-v.jpg" alt="Earthset over the lunar limb, Artemis II" />
+    </div>
+    <div data-hf-id="hf-s6rp" id="sw-earth-tag" class="clip tag" data-start="8.3" data-duration="1.94" data-track-index="1" style="top: 330px"><span data-hf-id="hf-k6rh" id="sw-earth-tag-s">Earthset · April 6, 2026</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const pop = (sel, at) => tl.fromTo(sel, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.17, ease: "back.out(2)" }, at);
+    tl.fromTo("#sw-crater-push", { scale: 1 }, { scale: 1.1, duration: 1.52, ease: "none" }, 0);
+    tl.fromTo("#sw-ori-push", { scale: 1 }, { scale: 1.12, duration: 4.4, ease: "none" }, 1.52);
+    const ring = document.querySelector("#sw-ring-p");
+    const RL = ring.getTotalLength();
+    tl.fromTo(ring, { attr: { "stroke-dasharray": RL, "stroke-dashoffset": RL } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.45, ease: "power2.out" }, 2.0);
+    pop("#sw-ori-tag-s", 2.1);
+    pop("#sw-first-s", 3.3);
+    tl.fromTo("#sw-ecl-push", { scale: 1.06 }, { scale: 1, duration: 2.16, ease: "power1.out" }, 5.92);
+    tl.fromTo("#sw-ecl-a", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.18, ease: "power3.out" }, 6.1);
+    tl.fromTo("#sw-ecl-b", { scale: 1.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.15, ease: "power3.out" }, 6.8);
+    tl.fromTo("#sw-earth-push", { scale: 1 }, { scale: 1.1, duration: 2.16, ease: "none" }, 8.08);
+    pop("#sw-earth-tag-s", 8.3);
+    window.__timelines["saw"] = tl;
+  </script>
+</template>

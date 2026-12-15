@@ -143,9 +143,7 @@ export function ActivationGate({
               Activate ArkOS
             </h1>
             <p className="text-[13px] leading-relaxed text-[var(--text-muted)]">
-              ArkOS is currently in <strong className="font-medium text-[var(--text)]">Public Beta</strong> (not the final main version yet). Sign up with your email for a free lifetime{" "}
-              <strong className="font-medium text-[var(--text)]">Community License Key</strong> — or unlock with{" "}
-              <strong className="font-medium text-[var(--text)]">ArkOS Pro ($29/mo)</strong>.
+            Sign in to keep your projects and creative assets together on this device. A free community account gives you access.
             </p>
           </div>
         </div>
@@ -263,7 +261,7 @@ export function ActivationGate({
             </form>
           )}
 
-          {/* Step 2: Paste Community or ArkOS Pro License Key */}
+          {/* Step 2: Enter activation key */}
           {step === "enter-key" && (
             <form onSubmit={(e) => void handleActivate(e)} className="space-y-3.5 text-xs">
               {sentNotice && (
@@ -291,7 +289,7 @@ export function ActivationGate({
 
               <label className="block space-y-1">
                 <span className="font-medium text-[var(--text)]">
-                  License Key (Community Free or ArkOS Pro)
+                License Key
                 </span>
                 <div className="relative">
                   <KeyRound className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
@@ -324,20 +322,8 @@ export function ActivationGate({
           )}
         </div>
 
-        {/* Footer: ArkOS Pro CTA + Subtle Maintainer Vault Config */}
+              {/* Account settings */}
         <div className="space-y-3 text-center text-[12px] text-[var(--text-muted)]">
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            <Crown className="size-3.5 text-[var(--text)]" />
-            <span>Want instant Day-1 access to all trending templates?</span>
-            <button
-              type="button"
-              onClick={() => openExternal(activation.checkoutUrl || "https://polar.sh")}
-              className="inline-flex items-center gap-1 font-semibold text-[var(--text)] hover:underline"
-            >
-              Get ArkOS Pro ($29/mo) <ExternalLink className="size-3" />
-            </button>
-          </div>
-
           <div>
             <button
               type="button"

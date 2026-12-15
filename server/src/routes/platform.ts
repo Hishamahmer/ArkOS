@@ -12,7 +12,7 @@ import {
 } from "../catalogData.js";
 import { configureAppOverride, getFullAppsCatalog, launchNativeApp } from "../appDetector.js";
 import { getFullModelCatalog, getFullProvidersCatalog, saveProviderOrder, testProviderConnection } from "../providers/realProviders.js";
-import { detectCliRuntimes, testLiveCliRuntime } from "../providers/cliRuntime.js";
+import { detectCliRuntimes, discoverAgy, testLiveCliRuntime } from "../providers/cliRuntime.js";
 import {
   MCP_QUICK_PRESETS,
   executeMcpServerTool,
@@ -171,19 +171,19 @@ platformRouter.patch("/activity/:id", (req, res) => {
 
 // --- Original ArkOS One-Shot Showcase Reels (100% Own Productions) ---
 const HOME_SHOWCASE_INSPIRATIONS = [
-  { id: "claude-56-editors", badge: "One Shot · Editorial", title: "Now It's Editors", category: "Motion", ratio: "3:4", duration: "0:28", poster: "/showcase/claude-56-editors/poster.jpg", preview: "/showcase/claude-56-editors/preview.mp4", skills: ["make-motion-graphics", "hyperframes"], summary: "Editorial cobalt-and-halftone motion reel produced in one shot — kinetic typography, surreal cutouts, and cinema lens transitions.", prompt: "Create a 30-second one-shot editorial motion-graphics reel in the cobalt halftone & bold Swiss typography style with sound risers and crisp pacing." },
-  { id: "monetize-chaos", badge: "One Shot · Motion Reel", title: "They Monetize Chaos", category: "Motion", ratio: "3:4", duration: "0:59", poster: "/showcase/monetize-chaos/poster.jpg", preview: "/showcase/monetize-chaos/preview.mp4", skills: ["make-motion-graphics", "voiceover"], summary: "Minimalist studio-white commentary reel with floating 3D props, razor-sharp kinetic type, and broadcast voice mix.", prompt: "Create a clean white-canvas kinetic motion-graphics commentary reel with floating editorial props, spring-pop text reveals, and -16 LUFS narration." },
-  { id: "marvel-vs-dc", badge: "One Shot · Archive Collage", title: "The Biggest Rivalry in Comics", category: "Video", ratio: "3:4", duration: "1:01", poster: "/showcase/marvel-vs-dc/poster.jpg", preview: "/showcase/marvel-vs-dc/preview.mp4", skills: ["video-styles", "edit-video"], summary: "Tactile archival collage documentary with sepia photography, yellow marker highlights, typewriter cuts, and sound design.", prompt: "Build an archive-collage documentary reel with vintage photography, animated yellow highlighter sweeps, paper textures, and tight beat cuts." },
-  { id: "crazy-for-you", badge: "One Shot · Music Reel", title: "Crazy For You", category: "AI Video", ratio: "3:4", duration: "0:47", poster: "/showcase/crazy-for-you/poster.jpg", preview: "/showcase/crazy-for-you/preview.mp4", skills: ["make-image", "make-social-loop"], summary: "Hand-illustrated cartoon character composited seamlessly into real coastal street scenes synced to music beats.", prompt: "Create a vibrant illustrated photo-doodle music reel compositing a bold cartoon character onto real daylight street scenes synced to the track." },
-  { id: "artemis-ii", badge: "One Shot · Space Explainer", title: "Artemis II", category: "Motion", ratio: "3:4", duration: "1:15", poster: "/showcase/artemis-ii/poster.jpg", preview: "/showcase/artemis-ii/preview.mp4", skills: ["make-motion-graphics", "make-sound"], summary: "Minimalist dark-canvas space documentary with orbital path animations, telemetry counters, and mission audio.", prompt: "Create a sleek space-science explainer reel with crisp orbital diagrams, telemetry countdown overlays, and documentary pacing." },
-  { id: "sunday", badge: "One Shot · Doodle Reel", title: "Sunday", category: "Design", ratio: "3:4", duration: "0:15", poster: "/showcase/sunday/poster.jpg", preview: "/showcase/sunday/preview.mp4", skills: ["make-static-graphic", "make-social-loop"], summary: "Playful giant illustrated character perched over real city rooftops with animated stickers, clouds, and sunbeams.", prompt: "Make a 15-second photo-doodle reel placing a playful oversized illustrated character over real sunlit rooftops with animated doodle stickers." },
-  { id: "cut-the-rest", badge: "One Shot · Kinetic Type", title: "Cut The Rest", category: "Motion", ratio: "3:4", duration: "0:23", poster: "/showcase/cut-the-rest/poster.jpg", preview: "/showcase/cut-the-rest/preview.mp4", skills: ["make-motion-graphics", "edit-video"], summary: "Punchy 23-second editorial typography reel pairing italic serif contrasts with crisp 3D object reveals.", prompt: "Build a crisp 25-second kinetic typography reel mixing bold sans and italic serif callouts with minimalist 3D icon beats." },
-  { id: "thor-mythology", badge: "One Shot · Paper Cutout", title: "Thor: Norse Mythology", category: "AI Video", ratio: "16:9", duration: "1:00", poster: "/showcase/thor-mythology/poster.jpg", preview: "/showcase/thor-mythology/preview.mp4", skills: ["video-styles", "voiceover"], summary: "Layered storybook paper-cutout diorama animation with depth parallax, theatrical lighting, and dramatic narration.", prompt: "Create a layered paper-cutout mythology storytelling video with warm stage depth, illustrated characters, and dramatic voiceover." },
-  { id: "ai-money-chain", badge: "One Shot · Finance Motion", title: "AI Money Chain", category: "Motion", ratio: "3:4", duration: "1:04", poster: "/showcase/ai-money-chain/poster.jpg", preview: "/showcase/ai-money-chain/preview.mp4", skills: ["make-motion-graphics", "make-deck"], summary: "Clean animated financial charts, cash-flow curves, and tactile visual metaphors engineered for high retention.", prompt: "Produce a crisp finance-explainer reel with animated red/emerald line charts, bold headline reveals, and clean studio white framing." },
+  { id: "claude-56-editors", badge: "One Shot · Editorial", title: "Now It's Editors", category: "Motion", ratio: "3:4", duration: "0:28", poster: "/showcase/claude-56-editors/poster.jpg", preview: "/showcase/claude-56-editors/full.mp4", skills: ["make-motion-graphics", "hyperframes"], summary: "Editorial cobalt-and-halftone motion reel produced in one shot — kinetic typography, surreal cutouts, and cinema lens transitions.", prompt: "Create a 30-second one-shot editorial motion-graphics reel in the cobalt halftone & bold Swiss typography style with sound risers and crisp pacing." },
+  { id: "monetize-chaos", badge: "One Shot · Motion Reel", title: "They Monetize Chaos", category: "Motion", ratio: "3:4", duration: "0:59", poster: "/showcase/monetize-chaos/poster.jpg", preview: "/showcase/monetize-chaos/full.mp4", skills: ["make-motion-graphics", "voiceover"], summary: "Minimalist studio-white commentary reel with floating 3D props, razor-sharp kinetic type, and broadcast voice mix.", prompt: "Create a clean white-canvas kinetic motion-graphics commentary reel with floating editorial props, spring-pop text reveals, and -16 LUFS narration." },
+  { id: "marvel-vs-dc", badge: "One Shot · Archive Collage", title: "The Biggest Rivalry in Comics", category: "Video", ratio: "3:4", duration: "1:01", poster: "/showcase/marvel-vs-dc/poster.jpg", preview: "/showcase/marvel-vs-dc/full.mp4", skills: ["video-styles", "edit-video"], summary: "Tactile archival collage documentary with sepia photography, yellow marker highlights, typewriter cuts, and sound design.", prompt: "Build an archive-collage documentary reel with vintage photography, animated yellow highlighter sweeps, paper textures, and tight beat cuts." },
+  { id: "crazy-for-you", badge: "One Shot · Music Reel", title: "Crazy For You", category: "AI Video", ratio: "3:4", duration: "0:47", poster: "/showcase/crazy-for-you/poster.jpg", preview: "/showcase/crazy-for-you/full.mp4", skills: ["make-image", "make-social-loop"], summary: "Hand-illustrated cartoon character composited seamlessly into real coastal street scenes synced to music beats.", prompt: "Create a vibrant illustrated photo-doodle music reel compositing a bold cartoon character onto real daylight street scenes synced to the track." },
+  { id: "artemis-ii", badge: "One Shot · Space Explainer", title: "Artemis II", category: "Motion", ratio: "3:4", duration: "1:15", poster: "/showcase/artemis-ii/poster.jpg", preview: "/showcase/artemis-ii/full.mp4", skills: ["make-motion-graphics", "make-sound"], summary: "Minimalist dark-canvas space documentary with orbital path animations, telemetry counters, and mission audio.", prompt: "Create a sleek space-science explainer reel with crisp orbital diagrams, telemetry countdown overlays, and documentary pacing." },
+  { id: "sunday", badge: "One Shot · Doodle Reel", title: "Sunday", category: "Design", ratio: "3:4", duration: "0:15", poster: "/showcase/sunday/poster.jpg", preview: "/showcase/sunday/full.mp4", skills: ["make-static-graphic", "make-social-loop"], summary: "Playful giant illustrated character perched over real city rooftops with animated stickers, clouds, and sunbeams.", prompt: "Make a 15-second photo-doodle reel placing a playful oversized illustrated character over real sunlit rooftops with animated doodle stickers." },
+  { id: "cut-the-rest", badge: "One Shot · Kinetic Type", title: "Cut The Rest", category: "Motion", ratio: "3:4", duration: "0:23", poster: "/showcase/cut-the-rest/poster.jpg", preview: "/showcase/cut-the-rest/full.mp4", skills: ["make-motion-graphics", "edit-video"], summary: "Punchy 23-second editorial typography reel pairing italic serif contrasts with crisp 3D object reveals.", prompt: "Build a crisp 25-second kinetic typography reel mixing bold sans and italic serif callouts with minimalist 3D icon beats." },
+  { id: "thor-mythology", badge: "One Shot · Paper Cutout", title: "Thor: Norse Mythology", category: "AI Video", ratio: "16:9", duration: "1:00", poster: "/showcase/thor-mythology/poster.jpg", preview: "/showcase/thor-mythology/full.mp4", skills: ["video-styles", "voiceover"], summary: "Layered storybook paper-cutout diorama animation with depth parallax, theatrical lighting, and dramatic narration.", prompt: "Create a layered paper-cutout mythology storytelling video with warm stage depth, illustrated characters, and dramatic voiceover." },
+  { id: "ai-money-chain", badge: "One Shot · Finance Motion", title: "AI Money Chain", category: "Motion", ratio: "3:4", duration: "1:04", poster: "/showcase/ai-money-chain/poster.jpg", preview: "/showcase/ai-money-chain/full.mp4", skills: ["make-motion-graphics", "make-deck"], summary: "Clean animated financial charts, cash-flow curves, and tactile visual metaphors engineered for high retention.", prompt: "Produce a crisp finance-explainer reel with animated red/emerald line charts, bold headline reveals, and clean studio white framing." },
 ];
 
 const WHATS_NEW_ITEMS = [
-  { id: "pro-drops-v11", title: "Drops & Templates — 30-Day Early Access", date: "Dec 2026", cover: "/showcase/claude-56-editors/poster.jpg", summary: "Install trending one-shot reel templates, skills, and style packs instantly with ArkOS Pro ($29/mo), or unlock every drop free after 30 days." },
+  { id: "pro-drops-v11", title: "Drops & Templates", date: "Dec 2026", cover: "/showcase/claude-56-editors/poster.jpg", summary: "Install a style, template, skill or workflow and use it in your next project." },
   { id: "cli-mcp-hub", title: "Real Local CLI Subscriptions & MCP Hub", date: "Dec 2026", cover: "/showcase/monetize-chaos/poster.jpg", summary: "Run Claude Code, OpenAI Codex, Gemini, and Ollama directly inside ArkOS with multi-account profiles, Auto-Handoff, and live JSON-RPC MCP tools." },
   { id: "one-shot-styles", title: "One-Shot Reels Without Back-and-Forth", date: "Dec 2026", cover: "/showcase/marvel-vs-dc/poster.jpg", summary: "Turn a brief or script directly into motion-graphics, archive-collage, photo-doodle, and space-explainer reels with built-in style systems." },
   { id: "built-in-studios", title: "Built-in Motion, Video, Design & DAW Engines", date: "Dec 2026", cover: "/showcase/sunday/poster.jpg", summary: "Edit timelines (.vvideo), design artboards (.vdesign), beats (.vdaw), and ARK MOTION titles natively inside ArkOS." },
@@ -191,12 +191,17 @@ const WHATS_NEW_ITEMS = [
   { id: "auto-updates-remote", title: "One-Click Updates & Phone Remote", date: "Dec 2026", cover: "/showcase/ai-money-chain/poster.jpg", summary: "Stay updated automatically via GitHub Releases without touching your .env keys, and monitor or launch jobs from your phone over Wi-Fi." },
 ];
 
-platformRouter.get("/catalog", (req, res) => {
+// First paint does not need the slower probe for installed apps and runtimes.
+platformRouter.get("/showcase", (_req, res) => {
+  res.json({ inspirations: HOME_SHOWCASE_INSPIRATIONS, techniques: CREATIVE_TECHNIQUES });
+});
+
+platformRouter.get("/catalog", async (req, res) => {
   const forceProbe = req.query.refresh === "1";
   const models = getFullModelCatalog();
-  const providers = getFullProvidersCatalog();
-  const apps = getFullAppsCatalog(forceProbe);
-  const cliRuntimes = detectCliRuntimes(forceProbe);
+  const [providers, apps, cliRuntimes] = await Promise.all([
+    getFullProvidersCatalog(forceProbe), getFullAppsCatalog(forceProbe), detectCliRuntimes(forceProbe),
+  ]);
   const mcpServers = listMcpServers();
   res.json({
     models,
@@ -215,12 +220,16 @@ platformRouter.get("/catalog", (req, res) => {
 });
 
 // --- Real Local CLI Subscriptions & Live Testing ---
-platformRouter.get("/cli/runtimes", (req, res) => {
-  res.json({ runtimes: detectCliRuntimes(req.query.refresh === "1") });
+platformRouter.get("/cli/antigravity/models", async (req, res) => {
+  res.json({runtime: await discoverAgy(req.query.refresh === "1")});
+});
+
+platformRouter.get("/cli/runtimes", async (req, res) => {
+  res.json({ runtimes: await detectCliRuntimes(req.query.refresh === "1") });
 });
 
 platformRouter.post("/cli/test/:id", async (req, res) => {
-  const id = req.params.id as "claude" | "codex" | "gemini" | "ollama";
+  const id = req.params.id as "claude" | "codex" | "gemini" | "antigravity" | "ollama";
   const result = await testLiveCliRuntime(id);
   res.json(result);
 });
@@ -292,29 +301,29 @@ platformRouter.post("/providers/:id/test", async (req, res) => {
   res.json(result);
 });
 
-platformRouter.post("/providers/order", (req, res) => {
+platformRouter.post("/providers/order", async (req, res) => {
   const order = Array.isArray(req.body?.order) ? req.body.order.map(String) : [];
   saveProviderOrder(order);
-  res.json({ ok: true, providers: getFullProvidersCatalog() });
+  res.json({ ok: true, providers: await getFullProvidersCatalog() });
 });
 
-platformRouter.get("/apps/catalog", (req, res) => {
-  res.json({ apps: getFullAppsCatalog(req.query.refresh === "1") });
+platformRouter.get("/apps/catalog", async (req, res) => {
+  res.json({ apps: await getFullAppsCatalog(req.query.refresh === "1") });
 });
 
-platformRouter.post("/apps/:id/launch", (req, res) => {
+platformRouter.post("/apps/:id/launch", async (req, res) => {
   const projectDir = req.body?.projectDir ? String(req.body.projectDir) : undefined;
-  const r = launchNativeApp(req.params.id, projectDir);
+  const r = await launchNativeApp(req.params.id, projectDir);
   res.json(r);
 });
 
-platformRouter.post("/apps/:id/configure", (req, res) => {
+platformRouter.post("/apps/:id/configure", async (req, res) => {
   const { exePath, connected } = req.body || {};
   configureAppOverride(req.params.id, {
     ...(exePath !== undefined ? { exePath: String(exePath) } : {}),
     ...(connected !== undefined ? { connected: Boolean(connected) } : {}),
   });
-  res.json({ ok: true, apps: getFullAppsCatalog(false) });
+  res.json({ ok: true, apps: await getFullAppsCatalog(false) });
 });
 
 platformRouter.post("/providers/env", (req, res) => {

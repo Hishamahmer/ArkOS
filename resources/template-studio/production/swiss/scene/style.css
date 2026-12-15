@@ -1,0 +1,292 @@
+/* ============================================================================
+ * style.css — Swiss Editorial Cobalt + Matte Grey + Pure Black Poster System (V2)
+ * Luxury After Effects optical focus-bloom + multi-plane parallax motion design
+ * ============================================================================ */
+
+@font-face {
+  font-family: 'TeX Gyre Heros';
+  src: url('../assets/fonts/texgyreheros-regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'TeX Gyre Heros';
+  src: url('../assets/fonts/texgyreheros-bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'TeX Gyre Heros Cn';
+  src: url('../assets/fonts/texgyreheroscn-bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: #030303;
+  font-family: 'TeX Gyre Heros', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: #030303;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  visibility: hidden;
+  will-change: transform, opacity, filter;
+}
+
+.full-layer {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  will-change: transform, opacity, filter;
+}
+
+.cam {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  will-change: transform, filter;
+}
+
+.full-svg {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  pointer-events: none;
+}
+
+/* Dynamic soft studio overhead spotlight drift on paper grounds */
+.studio-light {
+  position: absolute;
+  inset: -160px;
+  background: radial-gradient(ellipse 56% 42% at 50% 42%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 72%);
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+}
+
+/* Measured 4-value Swiss editorial grounds (visual_dna.json) */
+.bg-paper-light {
+  background: radial-gradient(ellipse 72% 58% at 50% 44%, #dcdad6 0%, #c6c4c2 52%, #8c8785 100%);
+}
+.bg-gallery-bright {
+  background: radial-gradient(ellipse 68% 48% at 50% 38%, #f1f0ec 0%, #d4d1cd 58%, #999490 100%);
+}
+.bg-slate-moody {
+  background: radial-gradient(ellipse 72% 56% at 50% 44%, #828280 0%, #686866 56%, #2f2d2b 100%);
+}
+.bg-charcoal-slate {
+  background: radial-gradient(ellipse 74% 60% at 50% 42%, #1d2028 0%, #0d0e13 68%, #040406 100%);
+}
+.bg-black {
+  background: #030303;
+}
+
+.cobalt-sun {
+  position: absolute;
+  border-radius: 50%;
+  background: #2132ee;
+  will-change: transform;
+}
+.cobalt-sun.dark-cobalt {
+  background: #1422c4;
+}
+
+.cutout {
+  position: absolute;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+}
+
+.plate-soft {
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 58%, transparent 96%);
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 58%, transparent 96%);
+}
+
+/* Swiss Neo-Grotesque Editorial Typography */
+.type-block {
+  position: absolute;
+  pointer-events: none;
+  z-index: 22;
+  will-change: transform, opacity, filter;
+}
+.type-block.white { color: #f7f7f5; }
+.type-block.dark  { color: #111113; }
+.type-block.shadow-crisp { text-shadow: 0 6px 32px rgba(0,0,0,0.72), 0 2px 8px rgba(0,0,0,0.56); }
+
+.t-lead {
+  font-weight: 400;
+  font-size: 54px;
+  letter-spacing: -0.052em;
+  line-height: 0.98;
+}
+.t-hero {
+  font-weight: 700;
+  font-size: 100px;
+  letter-spacing: -0.066em;
+  line-height: 0.89;
+  margin-top: 2px;
+}
+
+/* Signature optical Gaussian focus-bloom word spans */
+.w-tok {
+  display: inline-block;
+  margin-right: 0.21em;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+.w-tok:last-child { margin-right: 0; }
+.cobalt-dot { color: #2132ee; }
+
+/* Giant cropped bottom display word (S02) & charcoal background marquee (S09) */
+.giant-bottom-type {
+  position: absolute;
+  bottom: -26px;
+  left: -18px;
+  white-space: nowrap;
+  font-family: 'TeX Gyre Heros', sans-serif;
+  font-weight: 700;
+  font-size: 224px;
+  letter-spacing: -0.06em;
+  line-height: 0.82;
+  color: #111113;
+  will-change: transform, filter;
+}
+.giant-marquee {
+  white-space: nowrap;
+  font-family: 'TeX Gyre Heros', sans-serif;
+  font-weight: 700;
+  font-size: 275px;
+  letter-spacing: -0.055em;
+  line-height: 0.88;
+  color: #363638;
+  will-change: transform;
+}
+
+/* Swiss Micro-Furniture */
+.mf { position: absolute; color: #161618; pointer-events: none; z-index: 15; }
+.mf-xs { font-size: 16px; font-weight: 400; letter-spacing: 0.04em; line-height: 1.25; }
+.mf-lg { font-size: 40px; font-weight: 700; letter-spacing: -0.04em; line-height: 0.95; }
+.dim { color: rgba(20, 20, 24, 0.72); }
+.light-dim { color: rgba(244, 244, 242, 0.56); }
+.bold { font-weight: 700; }
+
+.circle-badge {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2px dashed rgba(20, 20, 24, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 24px;
+  color: #161618;
+  margin-left: auto;
+}
+
+.nle-toolbar {
+  position: absolute;
+  left: 786px;
+  top: 525px;
+  width: 56px;
+  padding: 10px 0;
+  background: #1a1b1f;
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: -10px 14px 24px rgba(0,0,0,0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  z-index: 12;
+}
+.tb-icon { color: #e4e4e2; font-size: 20px; line-height: 1; }
+.qr-block { position: absolute; width: 96px; height: 96px; z-index: 12; }
+
+.barcode {
+  position: absolute;
+  background: repeating-linear-gradient(
+    90deg,
+    #141416 0px, #141416 3px, transparent 3px, transparent 7px,
+    #141416 7px, #141416 14px, transparent 14px, transparent 17px,
+    #141416 17px, #141416 19px, transparent 19px, transparent 26px,
+    #141416 26px, #141416 32px, transparent 32px, transparent 37px
+  );
+  opacity: 0.72;
+}
+
+.dots3 { position: absolute; font-size: 32px; letter-spacing: 4px; line-height: 1; font-weight: 700; }
+
+.studio-badge { position: absolute; display: flex; align-items: center; gap: 10px; z-index: 18; }
+.sb-dot { width: 32px; height: 32px; border-radius: 50%; background: #111; display: inline-block; }
+.sb-sq  { width: 32px; height: 32px; background: #111; display: inline-block; }
+.sb-box {
+  border: 3px solid #111;
+  padding: 4px 14px;
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: #111;
+}
+
+/* True depth-of-field out-of-focus background UI card in S05 */
+.wireframe-ghost {
+  position: absolute;
+  width: 340px;
+  height: 360px;
+  background: rgba(236, 236, 232, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  padding: 24px;
+  filter: blur(4.5px);
+  z-index: 8;
+}
+.wg-bar { height: 22px; width: 65%; background: rgba(255,255,255,0.28); margin-bottom: 18px; }
+.wg-row { height: 14px; width: 92%; background: rgba(255,255,255,0.18); margin-bottom: 12px; }
+.wg-row.short { width: 58%; margin-bottom: 24px; }
+.wg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; height: 165px; }
+.wg-grid span { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); }
+
+.signal-badge { position: absolute; text-align: center; z-index: 20; }
+.sig-title { font-size: 20px; font-weight: 700; letter-spacing: 0.24em; color: #fff; margin-bottom: 6px; }
+.sig-row { display: flex; align-items: center; gap: 10px; text-align: left; }
+
+/* Global studio vignette + subtle organic film/paper grain */
+#global-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 84% 78% at 50% 48%, rgba(0,0,0,0) 58%, rgba(0,0,0,0.34) 100%);
+  pointer-events: none;
+  z-index: 95;
+}
+#grain-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  opacity: 0.068;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 100;
+}

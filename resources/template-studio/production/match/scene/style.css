@@ -1,0 +1,354 @@
+@font-face{font-family:Inter;src:url(../assets/fonts/inter-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Inter;src:url(../assets/fonts/inter-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(../assets/fonts/inter-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(../assets/fonts/Inter-700.woff2);font-weight:700 900}
+@font-face{font-family:Imp;src:url(../assets/fonts/impact.ttf)}
+@font-face{font-family:Bahn;src:url(../assets/fonts/bahnschrift.ttf)}
+@font-face{font-family:Caveat;src:url(../assets/fonts/Caveat-700-latin.woff2)}
+@font-face{font-family:Marker;src:url(../assets/fonts/permanent-marker-400.woff2)}
+@font-face{font-family:Mono;src:url(../assets/fonts/JetBrainsMono-700.woff2)}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#030709;font-family:Inter,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#030709}
+.scene{position:absolute;inset:0;overflow:hidden;visibility:hidden;background:#040a0c}
+.scene.light{background:#eeeeec}
+.scene.purewhite{background:#ffffff}
+.scene.wall{background:#ebecea}
+.cam{position:absolute;inset:0;transform-origin:540px 960px;will-change:transform,filter}
+.plate{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+
+/* ---------- global optical overlays ---------- */
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:90;pointer-events:none}
+#vig{position:absolute;inset:0;z-index:91;pointer-events:none;background:radial-gradient(ellipse 84% 74% at 50% 48%,rgba(0,0,0,0) 56%,rgba(0,4,6,.50) 100%)}
+#grain{position:absolute;inset:0;width:1080px;height:1920px;z-index:92;opacity:0;mix-blend-mode:overlay;pointer-events:none}
+
+/* Exact @earn.edits X-Star + Razor Anamorphic Optical Flare (f0912-f0915) */
+#xflare{position:absolute;inset:0;z-index:89;opacity:0;pointer-events:none;background:#000}
+#xflare .xf-h{position:absolute;left:0;right:0;top:958px;height:4px;background:linear-gradient(90deg,transparent 4%,#bfe8ff 34%,#fff 50%,#bfe8ff 66%,transparent 96%);box-shadow:0 0 38px 10px rgba(175,230,255,.85),0 0 110px 36px rgba(110,190,255,.35)}
+#xflare .xf-d1,#xflare .xf-d2{position:absolute;left:50%;top:960px;width:1600px;height:220px;margin:-110px -800px;background:radial-gradient(ellipse 50% 45% at 50% 50%,rgba(255,255,255,.46),rgba(190,225,255,.10) 45%,transparent 72%);mix-blend-mode:screen}
+#xflare .xf-d1{transform:rotate(56deg)}
+#xflare .xf-d2{transform:rotate(-56deg)}
+#xflare .xf-core{position:absolute;left:50%;top:960px;width:94px;height:94px;margin:-47px;border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(220,242,255,.8) 32%,transparent 72%)}
+
+/* ---------- S1 TACTILE COLLAGE WALL + 3D PERSPECTIVE SNAP + PURE CHEVRON HAZARD TAPE ---------- */
+.s1-bg{filter:blur(2.6px) brightness(.72) contrast(1.06);transform:scale(1.04)}
+.s1-vignette{position:absolute;inset:0;background:radial-gradient(ellipse 80% 56% at 50% 50%,rgba(0,0,0,0) 35%,rgba(2,5,7,.78) 100%);pointer-events:none}
+.s1-phone{position:absolute;left:156px;top:310px;width:206px;height:418px;border-radius:38px;background:linear-gradient(150deg,#252a30,#090b0d 45%,#15181c);border:2px solid rgba(255,255,255,.14);box-shadow:0 34px 66px rgba(0,0,0,.85);transform:rotate(-13deg);opacity:0}
+.s1-ph-cam{position:absolute;left:18px;top:18px;width:82px;height:82px;border-radius:20px;background:#0e1114;border:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+.s1-ph-cam i{display:block;border-radius:50%;background:radial-gradient(circle at 35% 35%,#293440,#040608 65%);border:2px solid #2b3138}
+.poster{position:absolute;left:240px;top:580px;width:600px;height:760px;padding:52px 42px;border:5px solid #ebe8e1;
+  background:linear-gradient(148deg,#cf5022 0%,#b83c14 55%,#962a0b 100%);
+  box-shadow:0 48px 96px rgba(0,0,0,.82),0 8px 20px rgba(0,0,0,.6),inset 0 0 42px rgba(0,0,0,.22);overflow:hidden}
+.p-paper{position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;background:repeating-linear-gradient(0deg,rgba(255,255,255,.18) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(0,0,0,.15) 0 2px,transparent 2px 6px)}
+.p-corn{position:absolute;font:700 32px Inter;color:#f4a246;opacity:.9}
+.p-corn.tl{left:18px;top:14px}.p-corn.tr{right:18px;top:14px}.p-corn.bl{left:18px;bottom:14px}.p-corn.br{right:18px;bottom:14px}
+.p-head{position:relative;margin-top:46px;font:144px/.87 Imp;color:#110400;letter-spacing:-.015em;text-align:center;z-index:2}
+.p-head div{transform-origin:50% 60%}
+.p-body{position:absolute;left:46px;right:46px;bottom:68px;font:500 20px/1.42 Inter;color:rgba(255,235,218,.88);text-align:center;z-index:2}
+.p-sun{position:absolute;inset:-240px;mix-blend-mode:screen;pointer-events:none;z-index:3;
+  background:linear-gradient(116deg,transparent 28%,rgba(255,222,175,.04) 37%,rgba(255,226,184,.38) 46%,rgba(255,244,224,.16) 53%,transparent 62%)}
+/* Pure bold yellow/black diagonal chevron hazard tapes heavily defocused in foreground (NO cheesy text!) */
+.haz-tape{position:absolute;width:2200px;height:142px;left:-560px;opacity:0;pointer-events:none;
+  background:repeating-linear-gradient(132deg,#ffd000 0 64px,#0b0d0e 64px 128px);
+  box-shadow:0 28px 58px rgba(0,0,0,.78);z-index:9}
+.haz-tape.h1{top:1295px;height:152px}
+.haz-tape.h2{top:690px;height:86px;z-index:1}
+
+/* ---------- S2 SPOTIFY 2-STAGE 3D DIVE (ZERO FAKE GREEN BOX BORDERS!) ---------- */
+#s2{background:radial-gradient(ellipse 80% 65% at 50% 42%,#0e191a 0%,#05090a 76%)}
+.pl-tilt{position:absolute;left:40px;top:140px;width:1000px;transform-origin:500px 520px}
+.pl{width:1000px;padding:64px 58px 88px;border-radius:26px;background:linear-gradient(180deg,#242c2e 0%,#121719 30%,#0a0d0e 58%);box-shadow:0 70px 140px rgba(0,0,0,.88),inset 0 1px 0 rgba(255,255,255,.10)}
+.pl-hero{display:flex;gap:38px;align-items:flex-end}
+.pl-art{width:300px;height:300px;background:linear-gradient(155deg,#f6f7f5,#dfe3df);box-shadow:0 26px 60px rgba(0,0,0,.68);padding:34px 28px;flex:none;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.pl-art-t{font:64px/.88 Caveat;color:#1d2122;text-align:center;transform:rotate(-8deg);letter-spacing:.02em;opacity:.86}
+.pl-meta{color:#fff;padding-bottom:8px;min-width:0;flex:1}
+.pl-kind{font:600 23px Inter;color:#9eb0b5}
+.pl-title{font:900 100px/1.02 Inter;letter-spacing:-.04em;margin:8px 0 18px;min-height:104px;white-space:nowrap}
+.pl-sub{font:400 22px Inter;color:#9ca8ac;display:flex;align-items:center;white-space:nowrap}.pl-sub b{color:#fff;font-weight:700;margin-right:6px}.sp-ico{width:22px;height:22px;margin-right:9px;flex:none}
+.pl-ctrl{display:flex;align-items:center;gap:38px;margin:46px 0 38px;color:#9ca8ac}
+.pl-play{width:104px;height:104px;border-radius:50%;background:#1ed760;display:flex;align-items:center;justify-content:center;box-shadow:0 0 42px rgba(30,215,96,.42);flex:none}
+.pl-play svg{width:48px;height:48px}
+.pl-mini-art{width:56px;height:70px;border-radius:10px;background:linear-gradient(145deg,#1891a8,#d4421a 70%);border:3px solid rgba(255,255,255,.22);flex:none}
+.pl-svg{width:46px;height:46px;color:#9ba8ac;flex:none}
+.pl-head-row{display:flex;gap:46px;font:500 23px Inter;color:#7a888d;border-bottom:1px solid #222a2d;padding-bottom:16px;margin-bottom:18px}
+.pl-row{display:flex;gap:42px;align-items:center;padding:18px 14px;border-radius:10px}
+.pl-row .info{flex:1}
+.pl-row .n{width:28px;font:400 30px Inter;color:#8e9ba0;text-align:center}
+.pl-row .t{font:700 44px Inter;color:#f5f7f8;min-height:54px;letter-spacing:-.015em}
+.pl-row .a{font:400 25px Inter;color:#7f8d92;margin-top:4px}
+.pl-row.dim{opacity:.44}
+.pl-row.active .t{color:#ffffff;text-shadow:0 0 24px rgba(255,255,255,.22)}
+.dof-tb{position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(7.5px);-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 28%,transparent 72%,#000 100%);mask-image:linear-gradient(180deg,#000 0%,transparent 28%,transparent 72%,#000 100%)}
+
+/* ---------- S3 LIVE 60FPS WIN-TUNNEL CYCLING CFD SIMULATION ---------- */
+#s3{background:radial-gradient(ellipse 85% 60% at 52% 48%,#0a1e24 0%,#040c10 62%,#020608 100%)}
+.s3-hdr{position:absolute;left:76px;right:76px;top:175px;z-index:6}
+.s3-tag{display:inline-flex;align-items:center;gap:12px;font:700 21px Mono;letter-spacing:.18em;color:#72e0d4;margin-bottom:16px}
+.s3-dot{width:11px;height:11px;border-radius:50%;background:#19ee68;box-shadow:0 0 14px #19ee68}
+.s3-top{font:800 72px/1.05 Inter;letter-spacing:-.035em;color:#f4f8fa}
+.s3-hud{position:absolute;left:76px;top:520px;z-index:6;opacity:0}
+.s3-pill.red{display:inline-flex;align-items:center;gap:12px;background:rgba(16,22,26,.86);border:1.5px solid rgba(255,74,62,.55);border-radius:12px;padding:12px 22px;font:700 23px Mono;color:#fff;letter-spacing:.08em;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.s3-pdot{width:11px;height:11px;border-radius:50%;background:#ff453a;box-shadow:0 0 12px #ff453a}
+.s3-watts{margin-top:12px;font:700 24px Mono;color:#9eb9c4;letter-spacing:.08em}
+.s3-watts b{color:#ff6b5e;font-size:32px}
+.s3-watts em{font-style:normal;color:#6de6d8}
+.s3-pocket{position:absolute;left:76px;top:1265px;z-index:6;background:rgba(8,34,20,.84);border:1.5px solid rgba(25,238,104,.55);color:#6dff9e;font:700 21px Mono;letter-spacing:.12em;padding:10px 18px;border-radius:10px;opacity:0;box-shadow:0 0 28px rgba(25,238,104,.22)}
+.bigtype{position:absolute;left:0;right:0;text-align:center;font:122px/.92 Imp;color:#fff;letter-spacing:.015em;text-shadow:0 14px 44px rgba(0,0,0,.75);white-space:nowrap;z-index:8}
+.bigtype span{display:inline-block;opacity:0;margin:0 8px}
+.s3-big{top:1515px}
+
+/* ---------- S4 + S5 SEAMLESS MATCH-CUT: PITCH-BLACK NEON MATRIX -> INSTAGRAM POST ---------- */
+#s45{background:#020708}
+.ig-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#020708}
+.ig-card{width:920px;background:#020708;border-radius:0;overflow:visible}
+.ig-head{display:flex;align-items:center;gap:18px;padding:24px 12px 20px;opacity:0}
+.ig-av{width:64px;height:64px;border-radius:50%;background:#0c1114;color:#fff;font:900 30px Inter;display:flex;align-items:center;justify-content:center;flex:none}
+.ig-user b{display:flex;align-items:center;gap:8px;font:700 28px Inter;color:#111}
+.ig-user span{display:block;font:500 21px Inter;color:#555;margin-top:2px}
+.ig-ver{width:24px;height:24px;flex:none}.ig-ver.sm{width:22px;height:22px;vertical-align:-3px;margin:0 6px 0 4px}
+/* Square media frame holding the LIVE neon matrix (scaled to fill 1080x1920 in S4, shrinks to 920x920 IG post in S5!) */
+.ig-media{position:relative;width:920px;height:920px;background:radial-gradient(ellipse 75% 65% at 50% 48%,#071b1c 0%,#020809 75%);overflow:hidden}
+.mx-board{position:absolute;inset:0;transform-origin:460px 460px}
+.mx-el{position:absolute;display:flex;align-items:center;justify-content:center;opacity:0}
+/* Row 1 */
+.mx-saves{left:56px;top:162px;width:340px;height:164px;border-radius:88px;border:5px solid #59ff1c;color:#59ff1c;font:900 64px Imp;letter-spacing:.04em;
+  box-shadow:0 0 34px rgba(89,255,28,.55),inset 0 0 26px rgba(89,255,28,.24);text-shadow:0 0 22px rgba(89,255,28,.85);overflow:hidden;transform-origin:100% 50%}
+.mx-circ-g{left:430px;top:148px;width:196px;height:196px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#8dff4d,#4de812);color:#062102;font:700 44px Inter;letter-spacing:-.02em;
+  box-shadow:0 0 54px rgba(89,255,28,.88),0 0 120px rgba(89,255,28,.32)}
+.mx-vert-g{left:664px;top:148px;width:82px;height:196px;border-radius:42px;background:rgba(12,56,22,.82);border:2px solid rgba(89,255,28,.4);writing-mode:vertical-rl;color:#6dff2b;font:800 32px Inter;letter-spacing:.08em;
+  box-shadow:0 0 32px rgba(89,255,28,.38);text-shadow:0 0 16px rgba(89,255,28,.8)}
+/* Row 2 */
+.mx-bar-w{left:224px;top:372px;width:44px;height:166px;border-radius:22px;background:#fff;box-shadow:0 0 34px rgba(255,95,80,.75),0 0 16px #fff}
+.mx-circ-r{left:314px;top:376px;width:166px;height:166px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff4636,#c90f08);
+  box-shadow:0 0 48px rgba(255,34,20,.8),0 0 95px rgba(255,34,20,.28)}
+.mx-circ-r svg,.mx-circ-o svg{width:92px;height:92px}
+.mx-pill-r{left:514px;top:376px;width:348px;height:166px;border-radius:86px;border:5px solid #ff2214;color:#ff2d1e;font:900 58px Imp;letter-spacing:.03em;
+  box-shadow:0 0 36px rgba(255,34,20,.52),inset 0 0 24px rgba(255,34,20,.22);text-shadow:0 0 18px rgba(255,34,20,.85);overflow:hidden;transform-origin:0% 50%}
+/* Row 3 */
+.mx-pill-o{left:84px;top:594px;width:346px;height:166px;border-radius:86px;border:5px solid #ff6a18;color:#ff7e36;font:900 52px Imp;letter-spacing:.05em;
+  box-shadow:0 0 30px rgba(255,106,24,.45),inset 0 0 20px rgba(255,106,24,.18);text-shadow:0 0 14px rgba(255,106,24,.7)}
+.mx-circ-o{left:468px;top:594px;width:166px;height:166px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8038,#e64b0a);
+  box-shadow:0 0 44px rgba(255,106,24,.75)}
+.mx-pill-os{left:672px;top:594px;width:82px;height:166px;border-radius:42px;background:linear-gradient(180deg,#ff7626,#d93f08);box-shadow:0 0 32px rgba(255,106,24,.6)}
+.mx-wm{position:absolute;left:0;right:0;bottom:34px;text-align:center;font:600 22px Inter;color:rgba(255,255,255,.26);letter-spacing:.04em}
+
+/* Instagram Footer & Live Typing Caption */
+.ig-foot{padding:24px 12px 30px;opacity:0}
+.ig-actions{display:flex;align-items:center;gap:32px;margin-bottom:20px}
+.ig-act{display:inline-flex;align-items:center;gap:9px;font:700 26px Inter;color:#111}
+.ig-act svg{width:34px;height:34px}
+.ig-cap1,.ig-cap2{font:500 30px/1.38 Inter;color:#111;white-space:nowrap}
+.ig-cap1 b,.ig-cap2 b{font-weight:800;margin-right:8px}
+.ig-cap2{margin-top:8px;opacity:0}
+.ig-meta{margin-top:18px;font:500 22px/1.55 Inter;color:#737373}.ig-meta span{font-size:19px;color:#999}
+
+/* ---------- S6 60FPS AERO OVERTAKE & SLIPSTREAM PRISM ---------- */
+#s6{background:radial-gradient(ellipse 75% 52% at 50% 50%,#0b292e 0%,#041114 55%,#020608 100%)}
+.s6-small{position:absolute;left:0;right:0;top:730px;text-align:center;font:700 46px Inter;letter-spacing:.36em;color:#8ee8e0;opacity:0;text-shadow:0 0 24px rgba(95,224,214,.4)}
+.s6-word{position:absolute;left:0;right:0;top:820px;height:210px;font:152px/1 Imp;color:#fff;white-space:nowrap}
+.s6-word .L{position:absolute;top:0;text-shadow:0 0 42px rgba(140,245,235,.35)}
+.s6-word .G{position:absolute;top:0;color:#4aeae0}
+.s6-word .G2{position:absolute;top:0;color:#19ee68}
+
+/* ---------- S7 ULTRA-CLEAN APPLE WHITE BREATH (NO CHEESY BAR!) ---------- */
+.s7-line{position:absolute;left:0;right:0;top:915px;text-align:center;font:700 49px Inter;letter-spacing:-.03em;color:#0e1012;white-space:nowrap}
+.s7-line span{display:inline-block;margin:0 .12em}
+
+/* ---------- S8 WARM SUNLIT OAK DESK + PIXEL-LOCKED iPHONE (cx=538.9, cy=963.43, w=353.37, h=777.45, ang=5.666deg) ---------- */
+.s8-bokeh{z-index:3;mix-blend-mode:screen}
+.screen{position:absolute;left:362.2px;top:574.7px;width:353.4px;height:777.5px;border-radius:48px;overflow:hidden;transform:rotate(5.666deg);
+  background:#0a0c10;color:#fff;z-index:2;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.07)}
+.ls-bg{position:absolute;inset:0;background:radial-gradient(ellipse 95% 65% at 45% 24%,#1d1f24 0%,#0f1014 55%,#07080a 100%)}
+.ls-date{position:absolute;left:0;right:0;top:52px;text-align:center;font:600 18px Inter;color:rgba(255,255,255,.82);z-index:2}
+.ls-time{position:absolute;left:0;right:0;top:76px;text-align:center;font:700 156px/.88 Bahn;letter-spacing:-.04em;color:rgba(255,255,255,.46);z-index:2;transform:scaleY(1.22);transform-origin:50% 0}
+.ls-badge{position:absolute;left:0;right:0;top:510px;text-align:center;z-index:2;pointer-events:none}
+.ls-badge span{font:800 56px/1 Mono;color:rgba(255,255,255,.10);letter-spacing:.26em}
+.notif{position:absolute;left:13px;right:13px;top:372px;height:82px;border-radius:20px;background:rgba(250,251,252,.96);display:flex;align-items:center;gap:11px;padding:0 13px;opacity:0;box-shadow:0 14px 28px rgba(0,0,0,.48);z-index:4}
+.ic-img{width:46px;height:46px;border-radius:11px;flex:none;object-fit:cover;box-shadow:0 3px 8px rgba(0,0,0,.16)}
+.nb{flex:1;color:#111;min-width:0}
+.nt{display:flex;justify-content:space-between;font:14px Inter}.nt b{font-weight:700}.nt span{color:#666;font-size:12px}
+.nx{font:500 14.5px/1.2 Inter;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1d2126}
+.ls-bot{position:absolute;left:32px;right:32px;bottom:42px;display:flex;justify-content:space-between;z-index:2}
+.ls-btn{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center}
+.ls-btn svg{width:21px;height:21px}
+.ls-home{position:absolute;left:50%;bottom:13px;width:124px;height:4.5px;margin-left:-62px;border-radius:4px;background:rgba(255,255,255,.62);z-index:3}
+/* Clean white glowing arrow + handwritten label strictly in LEFT wood margin (x=36..300 — ZERO overlap with phone!) */
+.hand-left{position:absolute;left:38px;top:940px;width:270px;opacity:0;z-index:6}
+.hand-left svg{width:230px;height:150px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45))}
+.hand-left span{position:absolute;left:18px;top:148px;font:68px Caveat;color:#ffffff;transform:rotate(-7deg);text-shadow:0 4px 16px rgba(0,0,0,.55);white-space:nowrap}
+/* 3D floating blue iMessage bubble popping directly off the RIGHT side of the phone (exact @earn.edits f0294-f0336!) */
+.bubble-r{position:absolute;left:575px;top:860px;background:linear-gradient(180deg,#2d9cff,#0a7cff);color:#fff;font:600 32px Inter;padding:18px 28px;border-radius:36px;box-shadow:0 22px 46px rgba(10,124,255,.38),0 10px 24px rgba(0,0,0,.35);transform-origin:0% 50%;opacity:0;white-space:nowrap;z-index:7}
+.bubble-r::after{content:"";position:absolute;left:-7px;bottom:8px;width:22px;height:22px;background:#0a7cff;border-radius:0 0 0 18px;transform:rotate(24deg)}
+.bu-u{position:relative;display:inline-block}
+.bu-u svg{position:absolute;left:-4px;right:-4px;bottom:-10px;width:calc(100% + 8px);height:16px;overflow:visible}
+
+/* ---------- S10 ZERO-CLIPPING APPLE KEYNOTE RACE CARD ---------- */
+.s10-kicker{position:absolute;left:84px;top:295px;font:700 22px Mono;letter-spacing:.18em;color:#6c7682}
+.s10-title{position:absolute;left:80px;top:338px;font:800 92px Inter;letter-spacing:-.04em;color:#0c0f12;white-space:nowrap}
+.ch-card{position:absolute;left:80px;top:498px;width:920px;background:#ffffff;border:1.5px solid #e2e6eb;border-radius:40px;padding:46px 48px 42px;box-shadow:0 36px 80px rgba(10,20,32,.08),0 4px 12px rgba(10,20,32,.04);transform-origin:50% 45%}
+.ch-h{display:flex;justify-content:space-between;align-items:center;font:700 32px Inter;color:#11161c;padding-bottom:26px;border-bottom:1.5px solid #eef1f5}
+.ch-h i{font:700 23px Mono;font-style:normal;background:#101419;color:#fff;padding:8px 20px;border-radius:24px}
+.ch-body{position:relative;padding-top:34px}
+.ch-bench{position:absolute;left:66.4%;top:20px;bottom:14px;width:0;border-left:2.5px dashed rgba(225,48,108,.48);opacity:0;z-index:3;pointer-events:none}
+.ch-bench span{position:absolute;top:-22px;left:-32px;background:#fff0f5;color:#d62976;font:700 18px Mono;padding:3px 9px;border-radius:8px;white-space:nowrap}
+.ch-row{margin-bottom:44px}
+.ch-brand{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.brand-ic{width:64px;height:64px;border-radius:16px;flex:none;object-fit:cover;box-shadow:0 8px 18px rgba(0,0,0,.14)}
+.ch-brand b{display:block;font:800 34px/1.1 Inter;color:#0e1217;letter-spacing:-.02em}
+.ch-brand small{display:block;font:500 21px Inter;color:#6c7784;margin-top:4px}
+.ch-v{margin-left:auto;font:900 50px Inter;color:#0e1217;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.ch-v.hi{color:#d62976}
+.ch-track{height:58px;border-radius:29px;background:#eef1f5;overflow:hidden;width:100%}
+.ch-fill{height:100%;border-radius:29px;width:0}
+.ch-fill.y{background:linear-gradient(90deg,#f5b800,#ffd900)}
+.ch-fill.ig{background:linear-gradient(90deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
+.ch-foot{display:flex;justify-content:space-between;align-items:center;padding-top:24px;border-top:1.5px solid #eef1f5;margin-top:4px}
+.ch-src{font:500 22px Inter;color:#7a8590}
+.ch-badge{background:#12c45c;color:#fff;font:800 25px Inter;letter-spacing:.02em;padding:12px 24px;border-radius:36px;opacity:0;white-space:nowrap;flex:none;box-shadow:0 12px 28px rgba(18,196,92,.34)}
+
+/* ---------- S11 AUTHENTIC PURE-WHITE GOOGLE.COM + CONNECTED AUTOCOMPLETE DROPDOWN ---------- */
+.g-brand{position:absolute;left:0;right:0;top:388px;text-align:center}
+.g-brand img{height:112px}
+.g-shell{position:absolute;left:64px;top:554px;width:952px;border-radius:36px;background:#ffffff;border:1.5px solid #dfe1e5;box-shadow:0 10px 34px rgba(32,33,36,.12),0 2px 8px rgba(32,33,36,.06);overflow:hidden}
+.g-input-row{height:108px;display:flex;align-items:center;gap:18px;padding:0 30px}
+.g-mag{width:34px;height:34px;flex:none}
+.g-t{flex:1;font:500 31px Inter;color:#202124;white-space:nowrap;letter-spacing:-.015em;overflow:hidden}
+.g-t .cur{display:inline-block;width:3px;height:38px;background:#1a73e8;vertical-align:-6px;margin-left:2px}
+.g-r-icons{display:flex;align-items:center;gap:16px;flex:none}
+.g-r-icons svg{width:32px;height:32px}
+.g-drop{overflow:hidden;max-height:0;opacity:0}
+.g-sep{height:1.5px;background:#e8eaed;margin:0 28px 10px}
+.g-row{display:flex;align-items:center;gap:22px;padding:22px 32px;opacity:0}
+.g-row.hi{background:#e8f0fe}
+.g-ic{width:64px;height:64px;border-radius:16px;background:#ffffff;border:1.5px solid #e8eaed;display:flex;align-items:center;justify-content:center;flex:none;padding:10px}
+.g-ic.wide{padding:5px}
+.g-ic.clock{background:#f8f9fa;padding:14px}
+.g-ic img,.g-ic svg{width:100%;height:100%;object-fit:contain}
+.g-meta{flex:1;min-width:0}
+.g-meta b{display:block;font:700 36px/1.12 Inter;color:#202124;letter-spacing:-.02em}
+.g-row.hi .g-meta b{color:#1a73e8}
+.g-meta span{display:block;font:500 22px Inter;color:#5f6368;margin-top:4px}
+.g-chip{font:800 22px Mono;font-style:normal;padding:9px 18px;border-radius:10px;background:#f1f3f4;color:#5f6368;white-space:nowrap}
+.g-chip.blue{background:#1a73e8;color:#ffffff;box-shadow:0 6px 18px rgba(26,115,232,.32)}
+
+/* ---------- S12 @earn.edits GLOWING BLUE SOCIAL TIMELINE (ZERO CLIPPING!) ---------- */
+.s12-wrap{position:absolute;inset:0}
+.s12-title{position:absolute;left:80px;right:80px;top:245px;font:800 72px/1.08 Inter;letter-spacing:-.035em;color:#0e1114}
+.s12-title span{opacity:0;display:inline-block}
+.tl-card{position:absolute;left:80px;top:515px;width:920px;background:#ffffff;border:1.5px solid #e3e7ec;border-radius:42px;padding:38px 46px;box-shadow:0 36px 80px rgba(10,20,32,.08),0 4px 12px rgba(10,20,32,.04)}
+.tl-line{position:absolute;left:104px;top:128px;width:6px;height:540px;background:#e5e9ef;border-radius:4px;overflow:hidden}
+.tl-line i{position:absolute;left:0;top:0;width:100%;height:0;background:linear-gradient(180deg,#4ea1ff,#1877F2);box-shadow:0 0 14px rgba(24,119,242,.55)}
+.tl-row{position:relative;display:flex;align-items:center;gap:28px;height:180px;padding:0 16px;border-radius:24px;opacity:.24}
+.nd-logo{width:88px;height:88px;border-radius:50%;background:#f2f4f7;border:2px solid #dfe4eb;display:flex;align-items:center;justify-content:center;flex:none;z-index:2;padding:16px;box-shadow:0 6px 14px rgba(10,20,32,.06)}
+.nd-logo img,.nd-logo svg{width:100%;height:100%;object-fit:contain}
+.tl-info{flex:1;min-width:0}
+.tl-info b{display:block;font:800 42px/1.1 Inter;color:#11161c;letter-spacing:-.025em}
+.tl-info small{display:block;font:500 22px Inter;color:#6e7987;margin-top:5px}
+.tl-yr{font:700 34px Mono;color:#788392;flex:none}
+.tl-row.on{opacity:1}
+.tl-row.on .nd-logo{background:#fff;border-color:#1877F2;box-shadow:0 0 0 6px rgba(24,119,242,.12),0 10px 24px rgba(24,119,242,.18)}
+.tl-row.fb.on{background:rgba(24,119,242,.08);box-shadow:inset 0 0 0 2px rgba(24,119,242,.26)}
+.tl-row.fb.on .nd-logo{border-color:#1877F2;box-shadow:0 0 0 12px rgba(24,119,242,.18),0 12px 30px rgba(24,119,242,.36)}
+.tl-row.fb.on b,.tl-row.fb.on .fb-yr{color:#1877F2}
+
+/* ---------- S13 EXACT @earn.edits SPARKLES + 1-FRAME PUNCH-IN + WAVY SQUIGGLE ---------- */
+.s13a{position:absolute;left:0;right:0;top:915px;text-align:center;font:700 58px Inter;letter-spacing:-.035em;color:#0e1012;white-space:nowrap}
+.s13a span{display:inline-block;margin:0 .12em}
+.s13b{position:absolute;left:0;right:0;top:905px;text-align:center;font:800 84px/1 Inter;letter-spacing:-.04em;color:#0e1012;white-space:nowrap;opacity:0}
+.s13-hi{position:relative;display:inline-block}
+.squig{position:absolute;left:0;right:0;bottom:-30px;width:100%;height:32px}
+.star{position:absolute;opacity:0;transform-origin:50% 50%}
+.star.big{filter:blur(6px) drop-shadow(0 0 34px rgba(24,240,100,.65))}
+.star.mid{filter:blur(1.5px) drop-shadow(0 0 22px rgba(24,240,100,.75))}
+.star.sm{filter:drop-shadow(0 0 14px rgba(24,240,100,.8))}
+
+/* ---------- S14 STUDIO BOOKS + LIVE 7-SEGMENT LED CLOCK + 3D BOOK-OCCLUDED TYPE ---------- */
+.clk-type{position:absolute;left:0;right:0;top:528px;text-align:center;z-index:2}
+.ct-row1{font:700 96px/1.05 Inter;letter-spacing:-.035em;color:#c9b8a3;opacity:0;text-shadow:0 12px 44px rgba(0,0,0,.6)}
+.ct-row2{font:800 132px/.98 Inter;letter-spacing:-.04em;color:#f5ece2;margin-top:8px;opacity:0;text-shadow:0 0 38px rgba(255,222,185,.35),0 14px 42px rgba(0,0,0,.7)}
+.ct-row2 span{font-weight:600;font-size:66px;color:#b8a58e;vertical-align:14px}
+.ct-row3{font:190px/.95 Imp;letter-spacing:.03em;color:#ff4536;margin-top:16px;opacity:0;text-shadow:0 0 56px rgba(255,64,46,.65),0 16px 40px rgba(0,0,0,.85)}
+.s14-fg{z-index:4;pointer-events:none}
+.clk-led{position:absolute;left:259px;top:1189px;width:330px;height:152px;transform:rotate(-2.6deg);display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none}
+.clk-led span{font:700 92px/1 Mono;letter-spacing:.06em;color:#ff541f;text-shadow:0 0 16px rgba(255,84,31,.95),0 0 42px rgba(255,60,15,.65)}
+
+/* ---------- S15 SYMMETRICAL FOREST-GREEN DIAMOND WORD WALL ---------- */
+.wrow{position:absolute;left:50%;width:4200px;margin-left:-2100px;display:flex;align-items:center;justify-content:center;gap:34px;white-space:nowrap;font:800 116px/1.02 Inter;letter-spacing:-.04em;color:#c4c9c8}
+.wrow .d{color:#0c6e30;text-shadow:0 0 22px rgba(12,110,48,.16)}
+.wall-vig{position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse 68% 58% at 50% 50%,rgba(235,236,234,0) 45%,rgba(148,154,152,.58) 100%)}
+
+/* ---------- S16 PURE-WHITE APPLE NOTES + AUTHENTIC SF-SYMBOL SVGS ---------- */
+.nt-ui{position:absolute;left:0;top:415px;width:1080px;height:1080px;padding:0 82px}
+.nt-stat{display:flex;align-items:center;justify-content:space-between;height:86px;color:#111}
+.nt-time{display:flex;align-items:center;gap:10px;font:700 32px Inter}
+.nt-time svg{width:24px;height:24px}
+.nt-sys{display:flex;align-items:center;gap:14px}
+.nt-sys svg{height:20px;width:auto}
+.nt-nav{display:flex;justify-content:space-between;align-items:center;height:108px;margin-top:8px}
+.nt-nav-r{display:flex;align-items:center;gap:16px}
+.nt-pill-btn{width:76px;height:76px;border-radius:50%;background:#f5f6f7;border:1.5px solid #e7e9ec;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.nt-pill-btn svg{width:32px;height:32px}
+.nt-pill-grp{height:76px;border-radius:38px;background:#f5f6f7;border:1.5px solid #e7e9ec;display:flex;align-items:center;gap:26px;padding:0 26px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.nt-pill-grp svg{width:30px;height:30px}
+.nt-ok{width:76px;height:76px;border-radius:50%;background:linear-gradient(180deg,#ecc146,#dba420);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(219,164,32,.36)}
+.nt-ok svg{width:34px;height:34px}
+.nt-title{font:800 74px Inter;letter-spacing:-.035em;color:#0e1114;margin-top:34px}
+.nt-body{font:400 44px/1.42 Inter;color:#1d2126;margin-top:26px;min-height:140px}
+.nt-body .mk{background:linear-gradient(transparent 48%,#ffe46b 48% 94%,transparent 94%);background-size:0 100%;background-repeat:no-repeat;padding:0 4px;border-radius:4px}
+.caret{display:inline-block;width:4.5px;height:50px;background:#e4b128;vertical-align:-9px;margin-left:2px}
+.nt-tool{position:absolute;left:82px;right:82px;top:760px;height:96px;display:flex;align-items:center;justify-content:space-around;background:#f4f5f7;border:1.5px solid #e7e9ec;border-radius:48px;box-shadow:0 10px 26px rgba(0,0,0,.05)}
+.nt-aa{font:600 38px Inter;color:#1d1d1f}
+.nt-tool svg{width:36px;height:36px}
+
+/* ---------- S17 INDEPENDENT 3D HANGING PROPS + FOREGROUND SWINGING PHONE ---------- */
+.s17-cd{z-index:2;transform-origin:219px 574px;filter:drop-shadow(0 18px 34px rgba(0,0,0,.6))}
+.s17-cam{z-index:2;transform-origin:248.6px 1424.1px;filter:drop-shadow(0 22px 40px rgba(0,0,0,.65))}
+.s17-type{position:absolute;inset:0;z-index:3}
+.s17-phone{z-index:6;transform-origin:874.5px 0px;pointer-events:none;filter:drop-shadow(-20px 24px 32px rgba(0,0,0,.78))}
+.s17-remix{position:absolute;left:0;right:0;top:810px;text-align:center;font:255px/1 Imp;color:#fff;letter-spacing:.01em;text-shadow:0 18px 50px rgba(0,0,0,.55);white-space:nowrap}
+.s17-remix span{display:inline-block;opacity:0}
+.s17-make{position:absolute;left:0;right:0;top:870px;text-align:center;font:230px/1 Imp;color:#fff;white-space:nowrap;text-shadow:0 16px 40px rgba(0,0,0,.6)}
+.s17-make span{display:inline-block;opacity:0;margin:0 12px}
+.s17-yours{position:absolute;left:0;right:0;top:940px;text-align:center;font:310px/1 Imp;color:#ffe21a;opacity:0;-webkit-text-stroke:8px #0a0e10;paint-order:stroke fill;text-shadow:0 24px 60px rgba(0,0,0,.75)}
+.s17-fine{position:absolute;left:64px;right:64px;bottom:108px;font:700 18px Mono;color:rgba(195,228,226,.48);letter-spacing:.12em;text-align:center;z-index:7}
+
+/* ---------- S18 CAMERA VIEWFINDER + OPENING PRINTED CLAPPERBOARD + 35MM FILMSTRIPS + FINALE ---------- */
+#s18{background:radial-gradient(ellipse 90% 80% at 50% 42%,#242527 0%,#141517 75%,#0b0c0d 100%)}
+.clap-stage{position:absolute;inset:0;transform-origin:540px 960px;z-index:2;-webkit-mask-image:radial-gradient(ellipse 68% 58% at 50% 48%,#000 58%,transparent 96%);mask-image:radial-gradient(ellipse 68% 58% at 50% 48%,#000 58%,transparent 96%)}
+.s18-stick{transform-origin:178px 716px;z-index:4;filter:drop-shadow(0 12px 20px rgba(0,0,0,.55))}
+/* Glowing cursive handwriting appearing in the open gap above the slate! */
+.clap-hand{position:absolute;left:356px;top:654px;z-index:3;opacity:0;transform:rotate(-7.2deg);transform-origin:0% 100%}
+.clap-hand span{font:50px/1 Caveat;color:#f6f6f2;text-shadow:0 4px 18px rgba(0,0,0,.9);white-space:nowrap}
+.clap-redline{display:block;height:4px;width:0;margin-top:4px;background:#e6261f;border-radius:3px;box-shadow:0 0 12px rgba(230,38,31,.85)}
+/* Red gaffer tape strip across top of slate (exact @earn.edits f0930!) */
+.clap-tape{position:absolute;left:316px;top:768px;background:#a81c19;padding:8px 26px;border-radius:3px;box-shadow:0 6px 16px rgba(0,0,0,.38);z-index:5;opacity:0;transform:rotate(-.6deg)}
+.clap-tape span{font:700 38px/1.1 Mono;color:#f8f5f0;letter-spacing:.02em;white-space:nowrap}
+/* Authentic 35mm Filmstrip Cutout Cards with Sprocket Holes */
+.filmstrip{position:absolute;width:270px;background:#0d0e10;border-radius:4px;padding:12px 10px;box-shadow:0 22px 46px rgba(0,0,0,.68);z-index:6;opacity:0}
+.filmstrip.fs1{left:224px;top:885px;transform:rotate(-8deg)}
+.filmstrip.fs2{left:520px;top:948px;transform:rotate(6deg)}
+.fs-sprock{display:flex;justify-content:space-between;padding:0 6px;margin:3px 0}
+.fs-sprock i{width:18px;height:12px;border-radius:2px;background:#e8e6df;opacity:.92}
+.fs-win{height:152px;margin:8px 2px;border-radius:3px;overflow:hidden;background:#081014;display:flex;align-items:center;justify-content:center;position:relative}
+/* Final bold white punchline slamming below the lifted clapperboard inside the viewfinder! */
+.s18-final{position:absolute;left:0;right:0;top:980px;text-align:center;z-index:5;opacity:0}
+.s18-fa{font:700 78px/1.05 Inter;letter-spacing:-.03em;color:#dfe5e8}
+.s18-fa span{display:inline-block;margin:0 8px;opacity:0}
+.s18-fb{font:260px/.92 Imp;color:#ffffff;letter-spacing:-.01em;margin-top:4px;opacity:0;text-shadow:0 16px 54px rgba(0,0,0,.7),0 0 36px rgba(255,255,255,.22)}
+.s18-sub{margin-top:26px;font:700 24px Mono;letter-spacing:.30em;color:#bcccd2;opacity:0}
+.studio{position:absolute;right:68px;bottom:412px;font:700 20px Mono;letter-spacing:.22em;color:rgba(255,255,255,.78);border-top:2px solid #19ee68;padding-top:8px;z-index:7;display:none}
+/* Authentic iOS Camera Viewfinder Chrome */
+.cam-ui{position:absolute;inset:0;pointer-events:none;z-index:8}
+.cu-top{position:absolute;left:0;right:0;top:0;height:158px;background:rgba(0,0,0,.88);display:flex;justify-content:space-around;align-items:flex-end;padding-bottom:28px}
+.cu-top svg{width:38px;height:38px;opacity:.92}
+.cu-bot{position:absolute;left:0;right:0;bottom:0;height:368px;background:rgba(0,0,0,.90)}
+.cu-modes{display:flex;justify-content:center;gap:42px;margin-top:30px;font:600 24px Inter;color:#bbb;letter-spacing:.06em}
+.cu-modes .on{color:#ffcc00}
+.cu-row{display:flex;justify-content:space-between;align-items:center;padding:52px 88px 0}
+.cu-thumb{width:92px;height:92px;border-radius:12px;background:#1e2226;border:2px solid #3c434a}
+.cu-flip{width:92px;height:92px;border-radius:50%;background:#1e2226;display:flex;align-items:center;justify-content:center}
+.cu-flip svg{width:42px;height:42px;opacity:.92}
+.shutter{width:162px;height:162px;border-radius:50%;border:7px solid #fff;display:flex;align-items:center;justify-content:center}
+.shutter i{width:130px;height:130px;border-radius:50%;background:#fff;display:block}

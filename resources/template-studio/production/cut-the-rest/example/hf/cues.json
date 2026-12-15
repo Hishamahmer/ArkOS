@@ -1,0 +1,256 @@
+{
+ "fps": 30,
+ "frames": 695,
+ "voice_end_frame": 623,
+ "scenes": [
+  {
+   "from": 0,
+   "to": 32
+  },
+  {
+   "from": 32,
+   "to": 94
+  },
+  {
+   "from": 94,
+   "to": 159
+  },
+  {
+   "from": 159,
+   "to": 223
+  },
+  {
+   "from": 223,
+   "to": 294
+  },
+  {
+   "from": 294,
+   "to": 375
+  },
+  {
+   "from": 375,
+   "to": 420
+  },
+  {
+   "from": 420,
+   "to": 470
+  },
+  {
+   "from": 470,
+   "to": 508
+  },
+  {
+   "from": 508,
+   "to": 549
+  },
+  {
+   "from": 549,
+   "to": 594
+  },
+  {
+   "from": 594,
+   "to": 635
+  },
+  {
+   "from": 635,
+   "to": 695
+  }
+ ],
+ "events": [
+  {
+   "f": 0,
+   "kind": "start",
+   "id": "start"
+  },
+  {
+   "f": 3,
+   "kind": "tick",
+   "id": "s1-b2"
+  },
+  {
+   "f": 11,
+   "kind": "tick",
+   "id": "s1-b4"
+  },
+  {
+   "f": 19,
+   "kind": "pop",
+   "id": "s1-b6"
+  },
+  {
+   "f": 25,
+   "kind": "tick",
+   "id": "s1-b8"
+  },
+  {
+   "f": 32,
+   "kind": "cut",
+   "id": "s2"
+  },
+  {
+   "f": 60,
+   "kind": "pop",
+   "id": "s2-l2"
+  },
+  {
+   "f": 94,
+   "kind": "boom",
+   "id": "s3"
+  },
+  {
+   "f": 115,
+   "kind": "pop",
+   "id": "s3-l2"
+  },
+  {
+   "f": 115,
+   "kind": "tick",
+   "id": "s3"
+  },
+  {
+   "f": 159,
+   "kind": "cut",
+   "id": "s4"
+  },
+  {
+   "f": 168,
+   "kind": "pop",
+   "id": "s4-duck"
+  },
+  {
+   "f": 174,
+   "kind": "tick",
+   "id": "s4-cactus"
+  },
+  {
+   "f": 188,
+   "kind": "tick",
+   "id": "s4-teapot"
+  },
+  {
+   "f": 194,
+   "kind": "pop",
+   "id": "s4-umbrella"
+  },
+  {
+   "f": 223,
+   "kind": "cut",
+   "id": "s5"
+  },
+  {
+   "f": 230,
+   "kind": "tick",
+   "id": "s5-teapot"
+  },
+  {
+   "f": 244,
+   "kind": "tick",
+   "id": "s5-select"
+  },
+  {
+   "f": 252,
+   "kind": "pop",
+   "id": "s5-l2"
+  },
+  {
+   "f": 294,
+   "kind": "cut",
+   "id": "s6"
+  },
+  {
+   "f": 300,
+   "kind": "tick",
+   "id": "s6-c1"
+  },
+  {
+   "f": 314,
+   "kind": "tick",
+   "id": "s6-c3"
+  },
+  {
+   "f": 328,
+   "kind": "tick",
+   "id": "s6-c5"
+  },
+  {
+   "f": 343,
+   "kind": "pop",
+   "id": "s6-l2"
+  },
+  {
+   "f": 375,
+   "kind": "cut",
+   "id": "s7"
+  },
+  {
+   "f": 395,
+   "kind": "swish",
+   "id": "s7"
+  },
+  {
+   "f": 420,
+   "kind": "boom",
+   "id": "s8"
+  },
+  {
+   "f": 429,
+   "kind": "pop",
+   "id": "s8-l2"
+  },
+  {
+   "f": 470,
+   "kind": "cut",
+   "id": "s9"
+  },
+  {
+   "f": 508,
+   "kind": "cut",
+   "id": "s10"
+  },
+  {
+   "f": 508,
+   "kind": "wipe",
+   "id": "s10-pillbg"
+  },
+  {
+   "f": 520,
+   "kind": "chime",
+   "id": "s10-pill"
+  },
+  {
+   "f": 549,
+   "kind": "cut",
+   "id": "s11"
+  },
+  {
+   "f": 575,
+   "kind": "tick",
+   "id": "s11-select"
+  },
+  {
+   "f": 594,
+   "kind": "cut",
+   "id": "s12"
+  },
+  {
+   "f": 594,
+   "kind": "pop",
+   "id": "s12-l1"
+  },
+  {
+   "f": 597,
+   "kind": "swish",
+   "id": "s12"
+  },
+  {
+   "f": 607,
+   "kind": "swish",
+   "id": "s12"
+  },
+  {
+   "f": 635,
+   "kind": "endcard",
+   "id": "s13"
+  }
+ ]
+}

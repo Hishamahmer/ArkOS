@@ -1,0 +1,64 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #000; }
+    .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    .wrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    .tag { position: absolute; left: 0; width: 1080px; text-align: center; }
+    .tag span {
+      display: inline-block; font-family: "JetBrains Mono"; font-weight: 700; font-size: 30px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #ececec; background: #1c1c1c; border: 1px solid #3a3a3a; padding: 10px 18px; border-radius: 8px;
+    }
+    #in-title { position: absolute; left: 0; top: 560px; width: 1080px; text-align: center; }
+    #in-title-a { display: inline-block; font-family: "League Gothic"; font-size: 300px; line-height: 0.9; color: #ffffff; }
+    #in-title-b { color: #ff3b30; }
+    #in-crew-v { position: absolute; left: -136px; top: 230px; width: 1352px; height: 760px; object-fit: cover; }
+    .name { position: absolute; left: 0; width: 1080px; text-align: center; }
+    .name span {
+      display: inline-block; font-family: "JetBrains Mono"; font-weight: 700; font-size: 40px; letter-spacing: 0.04em;
+      text-transform: uppercase; color: #ffffff;
+    }
+    .name span b { color: #8a8a8a; font-weight: 700; }
+  </style>
+  <div data-hf-id="hf-92j7" id="root" data-composition-id="intro" data-width="1080" data-height="1920">
+    <div data-hf-id="hf-sjlh" class="wrap" id="in-flame-push" data-layout-allow-overflow>
+      <video data-hf-id="hf-9pem" id="in-flame" class="clip full" data-start="0" data-duration="1" data-media-start="0.3" data-track-index="0" src="assets/video/flame-v.mp4" muted playsinline></video>
+    </div>
+    <div data-hf-id="hf-zlmu" class="wrap" id="in-earth-push" data-layout-allow-overflow>
+      <video data-hf-id="hf-atwt" id="in-earth" class="clip full" data-start="1" data-duration="1" data-media-start="0.6" data-track-index="0" src="assets/video/earth-from-orion.mp4" muted playsinline style="object-position: 47% 50%"></video>
+    </div>
+    <div data-hf-id="hf-wp81" id="in-title" class="clip" data-start="2" data-duration="1.36" data-track-index="1"><span data-hf-id="hf-nvz7" id="in-title-a">ARTEMIS <span data-hf-id="hf-7jqd" id="in-title-b">II</span></span></div>
+    <div data-hf-id="hf-k1w8" id="in-title-tag" class="clip tag" data-start="2.15" data-duration="1.21" data-track-index="2" style="top: 860px"><span data-hf-id="hf-eh8b" id="in-title-tag-s">April 2026</span></div>
+    <video data-hf-id="hf-j1b0" id="in-crew-v" class="clip" data-start="3.36" data-duration="5.6" data-media-start="0" data-playback-rate="0.48" data-track-index="0" src="assets/video/crew-group.mp4" muted playsinline></video>
+    <div data-hf-id="hf-ir1c" id="in-crew-tag" class="clip tag" data-start="3.6" data-duration="5.36" data-track-index="1" style="top: 210px"><span data-hf-id="hf-rz9c" id="in-crew-tag-s">4 astronauts</span></div>
+    <div data-hf-id="hf-dvzy" id="in-n1" class="clip name" data-start="4.96" data-duration="4.0" data-track-index="2" style="top: 990px"><span data-hf-id="hf-6h2z" id="in-n1-s">Reid Wiseman</span></div>
+    <div data-hf-id="hf-h7z4" id="in-n2" class="clip name" data-start="5.92" data-duration="3.04" data-track-index="3" style="top: 1065px"><span data-hf-id="hf-kv1o" id="in-n2-s">Victor Glover</span></div>
+    <div data-hf-id="hf-zdo8" id="in-n3" class="clip name" data-start="6.72" data-duration="2.24" data-track-index="4" style="top: 1140px"><span data-hf-id="hf-qdin" id="in-n3-s">Christina Koch</span></div>
+    <div data-hf-id="hf-tk8z" id="in-n4" class="clip name" data-start="7.6" data-duration="1.36" data-track-index="5" style="top: 1215px"><span data-hf-id="hf-cjyb" id="in-n4-s">Jeremy Hansen <b data-hf-id="hf-05zn">· CSA</b></span></div>
+    <div data-hf-id="hf-mx2h" class="wrap" id="in-lift-push" data-layout-allow-overflow>
+      <video data-hf-id="hf-y9ki" id="in-lift" class="clip full" data-start="8.96" data-duration="1.52" data-media-start="0.6" data-track-index="0" src="assets/video/liftoff-v.mp4" muted playsinline></video>
+    </div>
+    <div data-hf-id="hf-16yb" class="wrap" id="in-orion-push" data-layout-allow-overflow>
+      <img data-hf-id="hf-3r2i" id="in-orion" class="clip full" data-start="10.48" data-duration="0.88" data-track-index="0" src="assets/images/orion-moon.jpg" alt="Orion and the Moon on Flight Day 2" />
+    </div>
+    <div data-hf-id="hf-hdux" id="in-orion-tag" class="clip tag" data-start="10.6" data-duration="0.76" data-track-index="1" style="top: 300px"><span data-hf-id="hf-z06m" id="in-orion-tag-s">Orion · “Integrity”</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const pop = (sel, at) => tl.fromTo(sel, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.17, ease: "back.out(2)" }, at);
+    const slide = (sel, at) => tl.fromTo(sel, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.18, ease: "power3.out" }, at);
+    tl.fromTo("#in-flame-push", { scale: 1.12 }, { scale: 1, duration: 1.0, ease: "power2.out" }, 0);
+    tl.fromTo("#in-earth-push", { scale: 1 }, { scale: 1.08, duration: 1.0, ease: "none" }, 1);
+    tl.fromTo("#in-title-a", { scale: 1.12, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.16, ease: "power3.out" }, 2);
+    tl.fromTo("#in-title-tag-s", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "power2.out" }, 2.15);
+    tl.fromTo("#in-crew-v", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power1.out" }, 3.36);
+    pop("#in-crew-tag-s", 3.6);
+    slide("#in-n1-s", 4.96);
+    slide("#in-n2-s", 5.92);
+    slide("#in-n3-s", 6.72);
+    slide("#in-n4-s", 7.6);
+    tl.fromTo("#in-lift-push", { scale: 1 }, { scale: 1.1, duration: 1.52, ease: "none" }, 8.96);
+    tl.fromTo("#in-orion-push", { scale: 1.15 }, { scale: 1, duration: 0.88, ease: "power2.out" }, 10.48);
+    pop("#in-orion-tag-s", 10.6);
+    window.__timelines["intro"] = tl;
+  </script>
+</template>

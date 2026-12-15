@@ -313,7 +313,7 @@ export async function applyOtaUpdate(): Promise<{
 
   // Back up current compiled assets before swapping (never touching .env or .arkos-data)
   fs.mkdirSync(backupDir, { recursive: true });
-  for (const rel of ["server/dist", "web/dist", "desktop", "package.json"]) {
+  for (const rel of ["server/dist", "web/dist", "resources/template-studio", "desktop", "package.json"]) {
     const existing = path.join(APP_ROOT, rel);
     if (!fs.existsSync(existing)) continue;
     const dst = path.join(backupDir, rel);
@@ -326,7 +326,7 @@ export async function applyOtaUpdate(): Promise<{
   }
 
   // Apply ONLY clean application files — .env, .arkos-data/, and user projects are NEVER touched
-  const ALLOWED_DIRS = ["server/dist", "web/dist", "desktop", "electron", "build"];
+  const ALLOWED_DIRS = ["server/dist", "web/dist", "resources/template-studio", "desktop", "electron", "build"];
   const ALLOWED_FILES = ["package.json", "Install-ArkOS.ps1"];
 
   for (const relDir of ALLOWED_DIRS) {

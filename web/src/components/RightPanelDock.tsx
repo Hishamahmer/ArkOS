@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Check, Film, Maximize2, MessageSquarePlus, Minimize2, Plus, Send, Sparkles, Star, X } from "lucide-react";
+import { memo } from "react";
+import { Check, Film, Maximize2, Minimize2, Plus, Sparkles, Star, X } from "lucide-react";
 import type { BrandKit, CastMember, Deliverable, FileTreeNode, ProposedPlan, RightPanelTab } from "../types";
 import { FilesPanel, FileViewerPanel } from "./panels/FilesAndViewerPanel";
 import { CanvasBoardPanel } from "./panels/CanvasBoardPanel";
@@ -35,7 +35,7 @@ interface RightPanelDockProps {
   onNotify: (msg: string) => void;
 }
 
-export function RightPanelDock({
+export const RightPanelDock = memo(function RightPanelDock({
   tabs,
   activeTabId,
   maximized,
@@ -59,46 +59,22 @@ export function RightPanelDock({
   onInsertIntoComposer,
   onNotify,
 }: RightPanelDockProps) {
-  const [sideMessages, setSideMessages] = useState<Array<{ role: "user" | "assistant"; text: string }>>([
-    { role: "assistant", text: "Side Chat ready — ask quick questions or brainstorm hooks without cluttering your main thread." },
-  ]);
-  const [sideInput, setSideInput] = useState("");
-
   if (tabs.length === 0) return null;
   const activeTab = tabs.find((t) => t.id === activeTabId) || tabs[0];
 
-  const sendSideChat = () => {
-    if (!sideInput.trim()) return;
-    const q = sideInput.trim();
-    setSideMessages((p) => [
-      ...p,
-      { role: "user", text: q },
-      { role: "assistant", text: `Side note captured: "${q}". Click "Send to Main Chat" when you want to merge this idea into the primary timeline.` },
-    ]);
-    setSideInput("");
-  };
-
   return (
-    <section className={`flex h-full flex-col border-l bg-[var(--chrome)] ${maximized ? "flex-1" : "w-[44%] min-w-[340px] max-w-[740px]"}`}>
+    <section className={`arkos-dock-enter flex h-full flex-col border-l bg-[var(--chrome)] ${maximized ? "flex-1" : "w-[44%] min-w-[340px] max-w-[740px]"}`}>
       {/* Multi-Tab Header */}
       <div className="flex items-center justify-between gap-2 border-b bg-[var(--toolbar)] px-2 py-1.5">
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pb-0.5">
-          {tabs.map((tab) => (
-            <div
-              key={tab.id}
-              onClick={() => onSelectTab(tab.id)}
-              className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs transition ${
-                tab.id === activeTab.id
-                  ? "bg-[var(--surface-raised)] text-[var(--text)] font-semibold border"
-                  : "text-[var(--text-muted)] hover:bg-[var(--sidebar-row-hover)] hover:text-[var(--text)]"
-              }`}
-            >
-              <span className="max-w-[130px] truncate">{tab.title}</span>
-              <button onClick={(e) => { e.stopPropagation(); onCloseTab(tab.id); }} className="hover:text-rose-400">
-                <X className="size-3" />
-              </button>
-            </div>
-          ))}
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {tabs.length>1 ? <>
+            <select value={activeTab.id} aria-label="Open panels and files" className="panel-chooser"
+              onChange={e=>onSelectTab(e.target.value)}>
+              {tabs.map(t=><option value={t.id} key={t.id}>{t.title}</option>)}
+            </select>
+            <button className="studio-btn studio-btn-ghost" aria-label={"Close "+activeTab.title} title="Close this view"
+              onClick={()=>onCloseTab(activeTab.id)}><X size={14}/></button>
+          </> : <span className="truncate px-2 text-sm font-semibold">{activeTab.title}</span>}
         </div>
         <div className="flex items-center gap-1 pl-2">
           <button onClick={onToggleMaximize} title="Maximize / Restore" className="studio-btn studio-btn-ghost !p-1">
@@ -197,36 +173,6 @@ export function RightPanelDock({
           </div>
         )}
 
-        {activeTab.kind === "side-chat" && (
-          <div className="flex h-full flex-col text-xs">
-            <div className="border-b bg-[var(--surface)] px-3 py-2 font-semibold flex items-center gap-1.5">
-              <MessageSquarePlus className="size-4 text-[var(--accent)]" /> Side Chat (Scratchpad)
-            </div>
-            <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
-              {sideMessages.map((m, i) => (
-                <div key={i} className={`rounded-xl p-2.5 ${m.role === "user" ? "ml-6 bg-[var(--message-surface)]" : "mr-6 border bg-[var(--surface)]"}`}>
-                  <div>{m.text}</div>
-                  {m.role === "assistant" && i > 0 && (
-                    <button onClick={() => onInsertIntoComposer(sideMessages[i - 1]?.text || "")} className="mt-1.5 text-[10.5px] text-[var(--accent)] hover:underline">
-                      Merge into Main Composer →
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-            <div className="flex gap-1.5 border-t p-2.5">
-              <input
-                value={sideInput}
-                onChange={(e) => setSideInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter") sendSideChat(); }}
-                placeholder="Quick side question…"
-                className="studio-input flex-1 !py-1.5 !text-xs"
-              />
-              <button onClick={sendSideChat} className="studio-btn studio-btn-primary !px-2.5"><Send className="size-3.5" /></button>
-            </div>
-          </div>
-        )}
-
         {(activeTab.kind === "pull-requests" || activeTab.kind === "agent" || activeTab.kind === "widget") && (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-xs">
             <Sparkles className="size-8 text-[var(--accent)]" />
@@ -246,4 +192,4 @@ export function RightPanelDock({
       </div>
     </section>
   );
-}
+});

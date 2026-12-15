@@ -30,3 +30,8 @@ web/public/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local desktop profiles and private workspaces
+.arkos-*/
+*.local.db*
+*.user-workspace/

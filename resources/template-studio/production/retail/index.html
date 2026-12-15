@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* Palette (13/02 colour theory: neutrals + one accent; https://coolors.co/ffffff-f0f0f0-8a8a8a-111111-e6336f):
+         white ground ~60 %, ink type ~30 %, one raspberry-pink accent ~10 % (the scarf; Zara's numbers).
+         Contrast on white: ink 18.9:1, accent 4.2:1, grey 3.4:1 (graphics only), caption pill text 11.9:1. */
+      :root { --ground: #ffffff; --panel: #f0f0f0; --grey: #8a8a8a; --ink: #111111; --accent: #e6336f; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1080px; height: 1920px; background: var(--ground); }
+      /* Plain white studio plate behind the keyed presenter: her black top on white is the strongest value contrast. */
+      #plate { position: absolute; inset: 0; z-index: 0; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="62.68" data-fps="25" data-width="1080" data-height="1920">
+      <!-- Zara reel v2 (Varun Mayya Format B grammar, STYLE_GUIDE 4.1): the hook sentence on a 50/50 split (footage
+           over her, seam y = 960); then full-screen B-roll (scenes, z 5, cover her); she returns on camera, keyed (1.4x)
+           on plain white, at the map, the two comparisons, the turn and the kicker, with the graphic above her head.
+           Every scene starts on the 25 fps grid at a take change or a word onset. -->
+      <div id="plate"></div>
+      <div id="presenter" data-composition-id="presenter" data-composition-src="compositions/presenter.html" data-start="0" data-duration="62.68" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 3"></div>
+      <div id="hook" data-composition-id="hook" data-composition-src="compositions/hook.html" data-start="0" data-duration="6.48" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
+      <div id="tokyo" data-composition-id="tokyo" data-composition-src="compositions/tokyo.html" data-start="6.48" data-duration="6.28" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
+      <div id="map" data-composition-id="map" data-composition-src="compositions/map.html" data-start="12.76" data-duration="5.8" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
+      <div id="dispatch" data-composition-id="dispatch" data-composition-src="compositions/dispatch.html" data-start="18.56" data-duration="9.32" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
+      <div id="speed" data-composition-id="speed" data-composition-src="compositions/speed.html" data-start="27.88" data-duration="7.64" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
+      <div id="bars" data-composition-id="bars" data-composition-src="compositions/bars.html" data-start="35.52" data-duration="2.56" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
+      <div id="supply" data-composition-id="supply" data-composition-src="compositions/supply.html" data-start="38.08" data-duration="8.72" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
+      <div id="cost" data-composition-id="cost" data-composition-src="compositions/cost.html" data-start="46.8" data-duration="12.96" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
+      <div id="kicker" data-composition-id="kicker" data-composition-src="compositions/kicker.html" data-start="59.76" data-duration="2.92" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
+
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="62.68" data-track-index="3" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 20"></div>
+
+      <!-- Her voice through Martin's chain (assets/aroll/voice_chain.txt), cut with the picture. A continuous bed ~15 LU
+           under it (Kevin MacLeod, CC BY 4.0; assets/audio/CREDITS.md) that cuts hard from "Rising Tide" to "Dark Fog"
+           on "there lies a very harsh reality". One impact under the first word; a soft swish only on the five
+           section changes where the whole frame changes layout (split -> full, full -> her and back); the music cut at
+           48.80 carries that change on its own. No clicks. Swish peak = 0.15 s into the file, so each starts 0.11 s
+           before its cut. -->
+      <audio id="vo" class="clip" data-start="0" data-duration="62.68" data-track-index="10" data-volume="1" src="assets/aroll/voice.wav"></audio>
+      <audio id="bed" class="clip" data-start="0" data-duration="62.68" data-track-index="11" data-volume="1" src="assets/audio/bed.wav"></audio>
+      <audio id="fx-impact" class="clip" data-start="0" data-duration="0.9" data-track-index="12" data-volume="1" src="assets/audio/impact.wav"></audio>
+      <audio id="sw-1" class="clip" data-start="6.37" data-duration="0.57" data-track-index="13" data-volume="1" src="assets/audio/swish.wav"></audio>
+      <audio id="sw-2" class="clip" data-start="12.65" data-duration="0.57" data-track-index="13" data-volume="1" src="assets/audio/swish.wav"></audio>
+      <audio id="sw-3" class="clip" data-start="18.45" data-duration="0.57" data-track-index="13" data-volume="1" src="assets/audio/swish.wav"></audio>
+      <audio id="sw-4" class="clip" data-start="35.41" data-duration="0.57" data-track-index="13" data-volume="1" src="assets/audio/swish.wav"></audio>
+      <audio id="sw-5" class="clip" data-start="59.55" data-duration="0.57" data-track-index="13" data-volume="1" src="assets/audio/swish.wav"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- Film "sunday" (2 Dec 2026): a drawn giant out for a walk in a real street. 1080 x 1920, 30 frames a second,
+         15 s, on a beat of 0.6 s (100 a minute). tools/build.py copies this page and its pictures into ../hf/.
+         Everything DRAWN (the giant, the doodles, the lettering) is shown 15 times a second, as in the two reference
+         films that were measured (every second frame repeats the one before); the camera on the photograph runs at
+         the full 30. That is done once, at the foot of the script: the drawn things live on their own timeline, and
+         the film's timeline steps through it. -->
+    <script src="assets/kit/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "PD Title"; src: url("assets/kit/fonts/Anton-Regular.ttf") format("truetype"); }
+      @font-face { font-family: "PD Sans"; src: url("assets/kit/fonts/HankenGrotesk-wght.ttf") format("truetype"); font-weight: 100 900; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #3665b5; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #3665b5; }
+      .scene, .cam, .tilt, .shake, .quake { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .scene { overflow: hidden; }
+      .region { position: absolute; left: 0; width: 1080px; height: 1920px; }
+      .plate { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: block; }
+      .abs { position: absolute; display: block; }
+      .st { position: absolute; opacity: 0; }                 /* a sticker: hidden until it pops */
+      .st img { display: block; width: 100%; height: auto; }
+      .bird img { position: absolute; left: 0; top: 0; }
+      .fig { position: absolute; }
+      .fig img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+
+      /* the masthead: huge condensed capitals behind the giant and behind the buildings */
+      .title { position: absolute; left: 0; top: 100px; width: 1080px; text-align: center; white-space: nowrap;
+        font-family: "PD Title"; font-size: 336px; line-height: 1; color: #fff; }
+      .title .tall { display: inline-block; transform: scaleY(1.2); transform-origin: 50% 0; }
+      .title .l { display: inline-block; opacity: 0; }
+
+      .tag { position: absolute; left: 64px; top: 62px; font: 800 30px/1 "PD Sans"; color: #fff; letter-spacing: 1.5px;
+        text-transform: uppercase; opacity: 0; text-shadow: 0 2px 12px rgba(10, 30, 80, 0.35); white-space: nowrap; }
+      .tag svg { width: 26px; height: 34px; vertical-align: -7px; margin-right: 10px; }
+      .badge { position: absolute; left: 56px; top: 1606px; padding: 15px 30px 13px; border: 6px solid #141414;
+        border-radius: 60px; background: #ff3d9a; color: #fff; font: 900 42px/1 "PD Sans"; letter-spacing: 2px;
+        box-shadow: 7px 8px 0 #141414; opacity: 0; white-space: nowrap; }
+      .num { position: absolute; left: 826px; top: 1556px; font: 400 196px/1 "PD Title"; color: #fff;
+        -webkit-text-stroke: 12px #141414; paint-order: stroke fill; opacity: 0; }
+      #fill { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: #fdefce; opacity: 0; }
+      #shadow1 { position: absolute; left: -90px; top: 1600px; width: 1200px; height: 300px; border-radius: 50%; opacity: 0;
+        background: radial-gradient(closest-side, rgba(14, 11, 8, 0.74), rgba(14, 11, 8, 0.46) 52%, rgba(14, 11, 8, 0) 100%); }
+      #grade3 { position: absolute; left: 0; top: 0; width: 1080px; height: 1000px; mix-blend-mode: multiply;
+        background: linear-gradient(to bottom, rgba(96, 140, 222, 1) 0%, rgba(150, 184, 238, 1) 45%, rgba(255, 255, 255, 1) 100%); }
+      #shade3 { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px;
+        -webkit-mask-image: url("assets/plates/corner_front.png"); -webkit-mask-size: 1080px 1920px;
+        mask-image: url("assets/plates/corner_front.png"); mask-size: 1080px 1920px; }
+      svg.over { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+
+      <!-- ONE TALL WORLD for the first two shots: the skyline above, the street below. The camera starts on the
+           street (the world pushed up by one frame) and tilts up to the skyline at 2.0 s. -->
+      <section id="sA" class="clip scene" data-start="0" data-duration="7.2" data-track-index="1">
+        <div class="cam" id="camA"><div class="tilt" id="tiltA"><div class="shake" id="shakeA">
+
+          <div class="region" id="skyline" style="top: 0px;">
+            <img class="plate" src="assets/plates/skyline_sky.jpg" alt="" />
+            <div class="title" id="title2"><span class="tall"><span class="l">S</span><span class="l">U</span><span class="l">N</span><span class="l">D</span><span class="l">A</span><span class="l">Y</span></span></div>
+
+            <div class="st" id="sun2" style="left: 800px; top: 560px; width: 236px;"><img src="assets/art/sun.png" alt="" /></div>
+            <div class="st" id="cloud2a" style="left: 44px; top: 600px; width: 250px;"><img src="assets/art/cloud.png" alt="" /></div>
+            <div class="st" id="cloud2b" style="left: 690px; top: 1090px; width: 190px;"><img src="assets/art/cloud.png" alt="" /></div>
+            <div class="abs" id="kite2" style="left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0;">
+              <svg class="over" viewBox="0 0 1080 1920"><path d="M 857 872 Q 1000 1130 1004 1400" fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round" /></svg>
+              <img class="abs" src="assets/art/kite.png" style="left: 792px; top: 800px; width: 168px;" alt="" />
+            </div>
+
+            <div class="fig" id="walker" style="left: 290px; top: 452px; width: 872px; height: 1069px;">
+              <img id="wlines" src="assets/art/lines.png" style="left: -128px; top: 372px; width: 168px; opacity: 0;" alt="" />
+              <img id="walkA" src="assets/fig/walk_a.png" alt="" />
+              <img id="walkB" src="assets/fig/walk_b.png" style="opacity: 0;" alt="" />
+            </div>
+
+            <div class="quake" id="quake2">
+              <div class="st" id="bush2a" style="left: 236px; top: 1250px; width: 190px;"><img src="assets/art/bush_a.png" alt="" /></div>
+              <div class="st" id="bush2b" style="left: 600px; top: 1232px; width: 150px;"><img src="assets/art/bush_b.png" alt="" /></div>
+              <div class="st" id="bush2c" style="left: 868px; top: 1252px; width: 140px;"><img src="assets/art/pot.png" alt="" /></div>
+              <div class="st" id="puff2a" style="left: 0; top: 0; width: 190px;"><img src="assets/art/dust_b.png" alt="" /></div>
+              <div class="st" id="puff2b" style="left: 0; top: 0; width: 170px;"><img src="assets/art/dust_c.png" alt="" /></div>
+              <div class="st" id="puff2c" style="left: 0; top: 0; width: 190px;"><img src="assets/art/dust_b.png" alt="" /></div>
+              <div class="st" id="puff2d" style="left: 0; top: 0; width: 170px;"><img src="assets/art/dust_c.png" alt="" /></div>
+              <img class="plate" id="front2" src="assets/plates/skyline_front.png" alt="" />
+              <div class="st" id="tw2a" style="left: 282px; top: 1340px; width: 84px;"><img src="assets/art/twinkle.png" alt="" /></div>
+              <div class="st" id="tw2b" style="left: 948px; top: 1330px; width: 70px;"><img src="assets/art/spark.png" alt="" /></div>
+              <div class="st" id="tw2c" style="left: 560px; top: 1500px; width: 64px;"><img src="assets/art/spark.png" alt="" /></div>
+            </div>
+
+            <div class="st bird" id="bird2a" style="left: 0; top: 0; width: 150px; height: 130px;"><img class="up" src="assets/art/bird_up.png" style="width: 150px;" alt="" /><img class="dn" src="assets/art/bird_down.png" style="width: 143px; top: 22px; opacity: 0;" alt="" /></div>
+            <div class="st bird" id="bird2b" style="left: 0; top: 0; width: 104px; height: 90px;"><img class="up" src="assets/art/bird_up.png" style="width: 104px;" alt="" /><img class="dn" src="assets/art/bird_down.png" style="width: 99px; top: 15px; opacity: 0;" alt="" /></div>
+            <div class="st" id="fly2" style="left: 946px; top: 1128px; width: 92px;"><img src="assets/art/butterfly.png" alt="" /></div>
+          </div>
+
+          <div class="region" id="street" style="top: 1920px;">
+            <img class="plate" src="assets/plates/street.jpg" alt="" />
+            <div id="shadow1"></div>
+            <div class="st" id="burst1" style="left: -70px; top: 1300px; width: 520px;"><img src="assets/art/burst.png" alt="" /></div>
+            <div class="fig" id="shoewrap" style="left: 70px; top: -1874px; width: 944px; height: 3614px; opacity: 0;">
+              <img id="shoe" src="assets/fig/shoe.png" alt="" />
+            </div>
+            <div class="st" id="dust1a" style="left: 0; top: 0; width: 400px;"><img src="assets/art/dust_a.png" alt="" /></div>
+            <div class="st" id="dust1b" style="left: 0; top: 0; width: 340px;"><img src="assets/art/dust_b.png" alt="" /></div>
+            <div class="st" id="dust1c" style="left: 0; top: 0; width: 300px;"><img src="assets/art/dust_c.png" alt="" /></div>
+            <div class="st" id="leaf1a" style="left: 0; top: 0; width: 104px;"><img src="assets/art/leaf_a.png" alt="" /></div>
+            <div class="st" id="leaf1b" style="left: 0; top: 0; width: 88px;"><img src="assets/art/leaf_b.png" alt="" /></div>
+            <div class="st" id="leaf1c" style="left: 0; top: 0; width: 96px;"><img src="assets/art/leaf_a.png" alt="" /></div>
+            <div class="st" id="bang1" style="left: 176px; top: 836px; width: 70px;"><img src="assets/art/bang.png" alt="" /></div>
+            <div class="st" id="tw1a" style="left: 880px; top: 1240px; width: 96px;"><img src="assets/art/twinkle.png" alt="" /></div>
+            <div class="st" id="tw1b" style="left: 40px; top: 1300px; width: 80px;"><img src="assets/art/spark.png" alt="" /></div>
+            <!-- drawn life from the first frame, before the foot: a sun in the gap of sky, a butterfly over the road -->
+            <div class="st" id="sun1" style="left: 664px; top: 150px; width: 210px;"><img src="assets/art/sun.png" alt="" /></div>
+            <div class="st" id="fly1" style="left: 0; top: 0; width: 104px;"><img src="assets/art/butterfly.png" alt="" /></div>
+            <div class="st" id="tw1c" style="left: 236px; top: 1010px; width: 58px;"><img src="assets/art/spark.png" alt="" /></div>
+          </div>
+
+          <!-- the streak of the tilt, laid over both photographs for its middle frames (tools/smear.py) -->
+          <img class="abs" id="smear" src="assets/plates/tilt_smear.jpg" style="left: 0; top: 0; width: 1080px; height: 3840px; opacity: 0;" alt="" />
+
+        </div></div></div>
+      </section>
+
+      <!-- THE ROOF: she sits on the edge of a real building, legs over the wall -->
+      <section id="sB" class="clip scene" data-start="7.2" data-duration="7.8" data-track-index="2">
+        <div class="cam" id="camB"><div class="shake" id="shakeB">
+          <img class="plate" src="assets/plates/corner_sky.jpg" alt="" />
+          <div id="grade3"></div>
+          <div class="title" id="title3"><span class="tall"><span class="l" id="t3">SUNDAY</span></span></div>
+          <div class="st" id="sun3" style="left: 46px; top: 560px; width: 176px;"><img src="assets/art/sun.png" alt="" /></div>
+          <div class="st" id="cloud3" style="left: 800px; top: 806px; width: 210px;"><img src="assets/art/cloud.png" alt="" /></div>
+          <div class="abs" id="kite3" style="left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0;">
+            <svg class="over" viewBox="0 0 1080 1920"><path d="M 900 576 Q 1024 830 1016 1085" fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round" /></svg>
+            <img class="abs" src="assets/art/kite.png" style="left: 842px; top: 512px; width: 150px;" alt="" />
+          </div>
+          <img class="plate" id="front3" src="assets/plates/corner_front.png" alt="" />
+
+          <div id="shade3"><div class="fig" id="sitshade" style="left: 46px; top: 371px; width: 915px; height: 1274px; opacity: 0;"><img src="assets/fig/sit_shadow.png" alt="" /></div></div>
+          <div class="st" id="puff3a" style="left: 0; top: 0; width: 230px;"><img src="assets/art/dust_b.png" alt="" /></div>
+          <div class="st" id="puff3b" style="left: 0; top: 0; width: 210px;"><img src="assets/art/dust_c.png" alt="" /></div>
+          <div class="fig" id="sitter" style="left: 76px; top: 405px; width: 783px; height: 1142px; opacity: 0;">
+            <div class="fig" id="sitin" style="left: 0; top: 0; width: 783px; height: 1142px;">
+              <img id="sitA" src="assets/fig/sit_a_body.png" alt="" />
+              <img id="sitB" src="assets/fig/sit_b_body.png" style="opacity: 0;" alt="" />
+              <img id="legR" src="assets/fig/sit_legR.png" alt="" />
+              <img id="legL" src="assets/fig/sit_legL.png" alt="" />
+            </div>
+          </div>
+
+          <svg class="over" id="vine" viewBox="0 0 1080 1920">
+            <path id="vineK" d="M 984 1836 C 1016 1760 950 1720 984 1650 C 1018 1580 950 1540 984 1470 C 1016 1400 952 1362 986 1300 C 1004 1268 996 1248 994 1232" fill="none" stroke="#141414" stroke-width="17" stroke-linecap="round" />
+            <path id="vineG" d="M 984 1836 C 1016 1760 950 1720 984 1650 C 1018 1580 950 1540 984 1470 C 1016 1400 952 1362 986 1300 C 1004 1268 996 1248 994 1232" fill="none" stroke="#35b34a" stroke-width="8" stroke-linecap="round" />
+          </svg>
+          <div class="st" id="vl1" style="left: 0; top: 0; width: 58px;"><img src="assets/art/leaf_a.png" alt="" /></div>
+          <div class="st" id="vl2" style="left: 0; top: 0; width: 54px;"><img src="assets/art/leaf_b.png" alt="" /></div>
+          <div class="st" id="vl3" style="left: 0; top: 0; width: 58px;"><img src="assets/art/leaf_a.png" alt="" /></div>
+          <div class="st" id="vl4" style="left: 0; top: 0; width: 54px;"><img src="assets/art/leaf_b.png" alt="" /></div>
+          <div class="st" id="vl5" style="left: 0; top: 0; width: 60px;"><img src="assets/art/sprout.png" alt="" /></div>
+          <div class="st" id="vf1" style="left: 934px; top: 1150px; width: 104px;"><img src="assets/art/flower.png" alt="" /></div>
+          <div class="st" id="vf2" style="left: 1000px; top: 1206px; width: 70px;"><img src="assets/art/flower.png" alt="" /></div>
+
+          <div class="st" id="steam3a" style="left: 702px; top: 1586px; width: 44px;"><img src="assets/art/steam.png" alt="" /></div>
+          <div class="st" id="steam3b" style="left: 742px; top: 1592px; width: 38px;"><img src="assets/art/steam.png" alt="" /></div>
+          <div class="st" id="pot3" style="left: 836px; top: 1404px; width: 124px;"><img src="assets/art/pot.png" alt="" /></div>
+          <div class="st" id="tulip3" style="left: 930px; top: 1410px; width: 86px;"><img src="assets/art/tulip.png" alt="" /></div>
+          <div class="st" id="mari3" style="left: 20px; top: 1716px; width: 96px;"><img src="assets/art/marigold.png" alt="" /></div>
+          <div class="st" id="tw3s" style="left: 86px; top: 1660px; width: 62px;"><img src="assets/art/spark.png" alt="" /></div>
+
+          <div class="st" id="heart3" style="left: 716px; top: 468px; width: 176px;"><img src="assets/art/heart.png" alt="" /></div>
+          <div class="st" id="note3a" style="left: 0; top: 0; width: 84px;"><img src="assets/art/note.png" alt="" /></div>
+          <div class="st" id="note3b" style="left: 0; top: 0; width: 66px;"><img src="assets/art/note.png" alt="" /></div>
+          <div class="st" id="note3c" style="left: 0; top: 0; width: 76px;"><img src="assets/art/note.png" alt="" /></div>
+          <div class="st bird" id="bird3" style="left: 0; top: 0; width: 124px; height: 108px;"><img class="up" src="assets/art/bird_up.png" style="width: 124px;" alt="" /><img class="dn" src="assets/art/bird_down.png" style="width: 118px; top: 18px; opacity: 0;" alt="" /></div>
+          <div class="st" id="fly3" style="left: 0; top: 0; width: 92px;"><img src="assets/art/butterfly.png" alt="" /></div>
+
+          <div class="st" id="tw3a" style="left: 330px; top: 520px; width: 92px;"><img src="assets/art/twinkle.png" alt="" /></div>
+          <div class="st" id="tw3b" style="left: 908px; top: 934px; width: 80px;"><img src="assets/art/spark.png" alt="" /></div>
+          <div class="st" id="tw3c" style="left: 20px; top: 1000px; width: 74px;"><img src="assets/art/twinkle.png" alt="" /></div>
+          <div class="st" id="tw3d" style="left: 872px; top: 1560px; width: 70px;"><img src="assets/art/spark.png" alt="" /></div>
+          <div class="st" id="tw3e" style="left: 250px; top: 1560px; width: 66px;"><img src="assets/art/twinkle.png" alt="" /></div>
+
+          <div class="tag" id="tag3"><svg viewBox="0 0 26 34"><path d="M13 1 C6 1 1.5 6 1.5 12.4 C1.5 20.5 13 33 13 33 C13 33 24.5 20.5 24.5 12.4 C24.5 6 20 1 13 1 Z" fill="#fff" /><circle cx="13" cy="12.4" r="4.6" fill="#3f7fd6" /></svg>somewhere in your city</div>
+          <svg class="over" viewBox="0 0 1080 1920"><path id="under3" d="M 100 106 C 190 96 300 112 392 100 C 430 95 470 104 512 98" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" /></svg>
+          <div class="badge" id="badge3">CITY GIANTS</div>
+          <div class="num" id="num3">01</div>
+        </div></div>
+      </section>
+
+      <!-- THE CLOUD WIPE between the skyline and the roof: puffs grow until they fill the frame, then let go -->
+      <div id="wipe" class="clip" data-start="6.6" data-duration="1.3" data-track-index="3" style="position: absolute; left: 0; top: 0; width: 1080px; height: 1920px;">
+        <div id="fill"></div>
+        <div class="st wp" style="left: -140px; top: 1500px; width: 620px;"><img src="assets/art/dust_a.png" alt="" /></div>
+        <div class="st wp" style="left: 560px; top: 1560px; width: 640px;"><img src="assets/art/dust_b.png" alt="" /></div>
+        <div class="st wp" style="left: 240px; top: 1300px; width: 600px;"><img src="assets/art/dust_c.png" alt="" /></div>
+        <div class="st wp" style="left: -200px; top: 1020px; width: 640px;"><img src="assets/art/dust_b.png" alt="" /></div>
+        <div class="st wp" style="left: 600px; top: 1040px; width: 660px;"><img src="assets/art/dust_a.png" alt="" /></div>
+        <div class="st wp" style="left: 200px; top: 760px; width: 620px;"><img src="assets/art/dust_a.png" alt="" /></div>
+        <div class="st wp" style="left: -220px; top: 520px; width: 620px;"><img src="assets/art/dust_c.png" alt="" /></div>
+        <div class="st wp" style="left: 620px; top: 500px; width: 640px;"><img src="assets/art/dust_b.png" alt="" /></div>
+        <div class="st wp" style="left: 220px; top: 240px; width: 600px;"><img src="assets/art/dust_c.png" alt="" /></div>
+        <div class="st wp" style="left: -180px; top: -40px; width: 640px;"><img src="assets/art/dust_a.png" alt="" /></div>
+        <div class="st wp" style="left: 600px; top: -80px; width: 640px;"><img src="assets/art/dust_b.png" alt="" /></div>
+        <div class="st wp" style="left: 180px; top: -260px; width: 620px;"><img src="assets/art/dust_a.png" alt="" /></div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var D = 15, STEP = 1 / 15, B = 0.6;
+        var tl = gsap.timeline({ paused: true });          // the film: what the renderer seeks
+        var dr = gsap.timeline({ paused: true });          // everything drawn: shown 15 times a second
+        var q = function (s) { return document.querySelector(s); };
+        var qa = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+        /* ---- small moves ---- */
+        function pop(el, t, o) {                           // a sticker pops in: small, past its size, back
+          o = o || {};
+          dr.set(el, { opacity: 1 }, t);
+          dr.fromTo(el, { scale: o.from == null ? 0.12 : o.from, rotation: o.rot == null ? -16 : o.rot },
+            { scale: o.to || 1, rotation: 0, duration: o.dur || 0.4, ease: "back.out(" + (o.back || 2.6) + ")" }, t);
+        }
+        function unpop(el, t) { dr.to(el, { scale: 0, rotation: 14, duration: 0.2, ease: "back.in(2)" }, t); dr.set(el, { opacity: 0 }, t + 0.2); }
+        function rock(el, t0, t1, deg, period) {           // its picture rocks slowly, so that a sticker is never still
+          var img = el.querySelector("img"), n = Math.max(1, Math.round((t1 - t0) / period));
+          dr.fromTo(img, { rotation: -deg }, { rotation: deg, duration: period, ease: "sine.inOut", yoyo: true, repeat: n - 1 }, t0);
+        }
+        function twinkle(el, t, hold) {                    // a sparkle: pops, pulses, goes
+          pop(el, t, { dur: 0.27, rot: -40 });
+          dr.to(el, { scale: 0.7, duration: 0.2, yoyo: true, repeat: Math.max(1, Math.round((hold || 0.8) / 0.2)) | 1, ease: "sine.inOut" }, t + 0.27);
+        }
+        function quake(el, t, a) {                         // the ground answers a footfall: three drawings
+          dr.set(el, { y: a }, t).set(el, { y: -a * 0.45 }, t + STEP).set(el, { y: a * 0.2 }, t + 2 * STEP).set(el, { y: 0 }, t + 3 * STEP);
+        }
+        function puff(el, t, x, y, dx, dy, s) {            // a dust cloud: bursts out, drifts, shrinks away
+          dr.set(el, { opacity: 1, x: x, y: y, scale: 0.2 * s, rotation: dx > 0 ? 10 : -10 }, t);
+          dr.to(el, { x: x + dx, y: y + dy, scale: s, rotation: 0, duration: 0.3333, ease: "power2.out" }, t);
+          dr.to(el, { scale: 0, y: y + dy - 20, duration: 0.2667, ease: "power1.in" }, t + 0.3333 + STEP);
+          dr.set(el, { opacity: 0 }, t + 0.6667 + STEP);
+        }
+        function flap(el, t0, t1) {                        // a bird: wings up, wings down, every second drawing
+          var up = el.querySelector(".up"), dn = el.querySelector(".dn"), k = 0;
+          for (var t = t0; t < t1; t += STEP * 2, k++) {
+            dr.set(up, { opacity: k % 2 ? 0 : 1 }, t);
+            dr.set(dn, { opacity: k % 2 ? 1 : 0 }, t);
+          }
+        }
+        function pose(a, b, t, second) { dr.set(a, { opacity: second ? 0 : 1 }, t); dr.set(b, { opacity: second ? 1 : 0 }, t); }
+
+        gsap.set(".st", { transformOrigin: "50% 50%" });
+
+        /* ================= SHOT 1: the street (0 to 2.0 s) ================= */
+        gsap.set("#tiltA", { y: -1920 });
+        gsap.set("#camA", { transformOrigin: "50% 62%" });
+        tl.fromTo("#camA", { scale: 1.0 }, { scale: 1.05, duration: 2.0, ease: "none" }, 0);
+        quake("#shakeA", 0.0, 9);                          // she is coming: two far steps
+        quake("#shakeA", 0.6, 17);
+        // the street is already a drawing's home: a sun, a butterfly crossing low, a glint on the auto-rickshaw
+        gsap.set("#sun1", { opacity: 1 });
+        rock(q("#sun1"), 0, 2.4, 7, 0.6);
+        dr.set("#sun1", { y: -14 }, 0.6).set("#sun1", { y: 6 }, 0.6 + STEP).set("#sun1", { y: 0 }, 0.6 + 2 * STEP);
+        gsap.set("#fly1", { opacity: 1, x: 300, y: 1330 });
+        dr.to("#fly1", { x: 640, duration: 1.2, ease: "none" }, 0);
+        dr.to("#fly1", { y: 1250, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
+        dr.to("#fly1 img", { scaleX: 0.35, duration: 0.1333, yoyo: true, repeat: 13, ease: "none" }, 0);
+        dr.to("#fly1", { x: 1180, y: 900, duration: 0.3333, ease: "power2.in" }, 1.2);     // the landing blows it away
+        dr.set("#fly1", { opacity: 0 }, 1.5333);
+        twinkle(q("#tw1c"), 0.2, 0.5);
+        gsap.set("#shadow1", { transformOrigin: "50% 50%" });
+        tl.fromTo("#shadow1", { opacity: 0, scale: 0.25 }, { opacity: 1, scale: 1, duration: 0.7, ease: "power1.in" }, 0.5);
+        gsap.set("#shoewrap", { transformOrigin: "22% 100%" });
+        gsap.set("#shoe", { transformOrigin: "50% 100%" });
+        dr.set("#shoewrap", { opacity: 1 }, 0.9333);
+        dr.fromTo("#shoewrap", { y: -2150, rotation: -8 }, { y: 0, rotation: 0, duration: 0.2667, ease: "power1.in" }, 0.9333);
+        dr.set("#shoe", { scaleY: 0.9, scaleX: 1.05 }, 1.2);
+        dr.to("#shoe", { scaleY: 1, scaleX: 1, duration: 0.2667, ease: "back.out(3.2)" }, 1.2 + STEP);
+        quake("#shakeA", 1.2, 36);
+        pop("#burst1", 1.2, { dur: 0.2, from: 0.5, rot: 20, back: 1.4 });
+        unpop("#burst1", 1.4667);
+        puff("#dust1a", 1.2, -60, 1420, -150, -150, 1.0);
+        puff("#dust1b", 1.2, 760, 1470, 120, -170, 1.0);
+        puff("#dust1c", 1.2667, 380, 1640, 30, 60, 1.2);
+        [["#leaf1a", 120, 1560, -110, -560, -200], ["#leaf1b", 800, 1600, 150, -480, 240], ["#leaf1c", 500, 1660, 90, -700, 320]].forEach(function (L) {
+          dr.set(L[0], { opacity: 1, x: L[1], y: L[2], scale: 0.5, rotation: 0 }, 1.2);
+          dr.to(L[0], { x: L[1] + L[3], scale: 1, rotation: L[5], duration: 0.8, ease: "power1.out" }, 1.2);
+          dr.to(L[0], { y: L[2] + L[4], duration: 0.36, ease: "power2.out" }, 1.2);
+          dr.to(L[0], { y: L[2] + L[4] + 300, duration: 0.44, ease: "power2.in" }, 1.56);
+          dr.set(L[0], { opacity: 0 }, 2.0);
+        });
+        pop("#bang1", 1.3333, { dur: 0.27 });
+        rock(q("#bang1"), 1.6, 2.0, 9, 0.1333);
+        twinkle(q("#tw1a"), 1.4, 0.5);
+        twinkle(q("#tw1b"), 1.5333, 0.4);
+        // she steps on: the heel lifts, the foot goes up and out
+        dr.to("#shoewrap", { rotation: -9, duration: 0.1333, ease: "power1.in" }, 1.6667);
+        dr.to("#shoewrap", { y: -2500, x: 190, duration: 0.2667, ease: "power2.in" }, 1.7333);
+        dr.set("#shoewrap", { opacity: 0 }, 2.0);
+        tl.to("#shadow1", { opacity: 0, scale: 0.4, duration: 0.24, ease: "power1.in" }, 1.72);
+        // the camera tilts up after her (a real camera: every frame, with its streak), there on the bar's first beat
+        tl.to("#tiltA", { y: 0, duration: 0.4, ease: "power2.inOut" }, 2.0);
+        tl.to("#smear", { opacity: 1, duration: 0.1, ease: "none" }, 2.0333);
+        tl.to("#smear", { opacity: 0, duration: 0.1333, ease: "none" }, 2.2667);
+        tl.to("#camA", { scale: 1.0, duration: 0.4, ease: "power2.inOut" }, 2.0);
+        tl.set("#camA", { transformOrigin: "50% 40%" }, 2.4);
+        tl.fromTo("#camA", { scale: 1.0 }, { scale: 1.045, duration: 4.8, ease: "none", immediateRender: false }, 2.4);
+
+        /* ================= SHOT 2: the skyline (2.4 to 7.2 s) ================= */
+        var T2 = 2.4, wk = q("#walker"), X0 = -900, XT = 4.5;
+        gsap.set(wk, { transformOrigin: "50% 100%" });
+        dr.fromTo(wk, { x: X0 }, { x: 0, duration: XT, ease: "none" }, T2 - 0.3);
+        function wx(t) { return 290 + X0 * (1 - Math.min(1, Math.max(0, (t - (T2 - 0.3)) / XT))); }   // her left edge at t
+        var pf = ["#puff2a", "#puff2b", "#puff2c", "#puff2d"];
+        for (var k = 0; k < 8; k++) {
+          var t = T2 + k * B;
+          dr.fromTo(wk, { y: 0 }, { y: -30, duration: B / 2, ease: "sine.out", immediateRender: false }, t);   // a step: up ...
+          dr.to(wk, { y: 0, duration: B / 2, ease: "sine.in" }, t + B / 2);                                   // ... and down on the beat
+          dr.to(wk, { rotation: k % 2 ? 1.5 : -1.5, duration: B, ease: "sine.inOut" }, t);
+          pose("#walkA", "#walkB", t, k % 2 === 1);
+          dr.set("#wlines", { opacity: 1, y: k % 2 ? 150 : 0 }, t + 2 * STEP);        // speed lines behind her, mid-step
+          dr.set("#wlines", { opacity: 0 }, t + 5 * STEP);
+          quake("#quake2", t, 9);
+          var cx = wx(t) + 436;
+          puff(pf[(k % 2) * 2], t, cx - 350, 1300, -70, -60, 0.9);
+          puff(pf[(k % 2) * 2 + 1], t, cx + 170, 1310, 80, -50, 0.85);
+        }
+        // the masthead: one letter rises from behind the roofs on each of her steps, there ON the beat
+        qa("#title2 .l").forEach(function (el, i) {
+          var t = T2 + B * (i + 1);
+          gsap.set(el, { transformOrigin: "50% 100%" });
+          dr.set(el, { opacity: 1 }, t - 0.2667);
+          dr.fromTo(el, { y: 1180 }, { y: 0, duration: 0.2667, ease: "power3.out" }, t - 0.2667);
+          dr.fromTo(el, { scaleY: 1.14 }, { scaleY: 1, duration: 0.2667, ease: "back.out(3)", immediateRender: false }, t);
+        });
+        // the sky's own life
+        gsap.set("#cloud2a", { opacity: 1 }); gsap.set("#cloud2b", { opacity: 1 });
+        dr.fromTo("#cloud2a", { x: 0 }, { x: 70, duration: 5.2, ease: "none" }, 2.0);
+        dr.fromTo("#cloud2b", { x: 0 }, { x: -60, duration: 5.2, ease: "none" }, 2.0);
+        pop("#sun2", 2.7, { dur: 0.4 });
+        rock(q("#sun2"), 3.1, 7.2, 7, 0.6);
+        dr.set("#kite2", { opacity: 1 }, 3.3);
+        gsap.set("#kite2", { transformOrigin: "1004px 1400px" });
+        dr.fromTo("#kite2", { rotation: 16, scale: 0.2 }, { rotation: -3, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 3.3);
+        dr.to("#kite2", { rotation: 4, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 3 }, 3.8);
+        [["#bush2a", 3.9], ["#bush2b", 4.5], ["#bush2c", 5.1]].forEach(function (b) {
+          gsap.set(b[0], { transformOrigin: "50% 100%" });
+          dr.set(b[0], { opacity: 1 }, b[1]);
+          dr.fromTo(b[0], { scaleY: 0, scaleX: 0.6 }, { scaleY: 1, scaleX: 1, duration: 0.4, ease: "back.out(2.4)" }, b[1]);
+        });
+        twinkle(q("#tw2a"), 4.2, 0.8); twinkle(q("#tw2b"), 5.4, 0.8); twinkle(q("#tw2c"), 6.0, 0.6);
+        pop("#fly2", 3.0, { dur: 0.3 });
+        dr.to("#fly2", { x: -150, y: -90, duration: 2.4, ease: "sine.inOut" }, 3.3);
+        dr.to("#fly2 img", { scaleX: 0.35, duration: 0.1333, yoyo: true, repeat: 23, ease: "none" }, 3.3);
+        [["#bird2a", 2.5, 3.6, -200, 760, 1240, 500], ["#bird2b", 3.4, 3.4, -160, 930, 1200, 690]].forEach(function (b) {
+          dr.set(b[0], { opacity: 1 }, b[1]);
+          dr.fromTo(b[0], { x: b[3] }, { x: b[5], duration: b[2], ease: "none" }, b[1]);
+          dr.fromTo(b[0], { y: b[4] }, { y: b[6], duration: b[2], ease: "sine.inOut" }, b[1]);
+          flap(q(b[0]), b[1], b[1] + b[2]);
+        });
+
+        /* ================= THE CLOUD WIPE (6.75 to 7.65 s) ================= */
+        qa("#wipe .wp").forEach(function (el, i) {
+          var t = 6.7333 + (i % 6) * STEP * 0.5 + Math.floor(i / 6) * STEP;
+          dr.set(el, { opacity: 1 }, t);
+          dr.fromTo(el, { scale: 0, rotation: i % 2 ? 20 : -20 }, { scale: 1.25, rotation: 0, duration: 0.3333, ease: "back.out(1.5)" }, t);
+          dr.to(el, { scale: 0, rotation: i % 2 ? -16 : 16, duration: 0.2667, ease: "back.in(1.5)" }, 7.3333 + ((11 - i) % 6) * STEP * 0.5);
+        });
+        dr.set("#fill", { opacity: 1 }, 7.0667);
+        dr.set("#fill", { opacity: 0 }, 7.3333);
+
+        /* ================= SHOT 3: the roof (7.2 to 15 s) ================= */
+        gsap.set("#camB", { transformOrigin: "50% 44%" });
+        tl.fromTo("#camB", { scale: 1.0 }, { scale: 1.055, duration: 7.8, ease: "none" }, 7.2);
+        var st = q("#sitter"), sh = q("#sitshade");
+        gsap.set(st, { transformOrigin: "50% 50%" });
+        // she comes down onto the roof edge and lands on the beat (7.8)
+        dr.set(st, { opacity: 1 }, 7.6);
+        dr.fromTo(st, { y: -1500, rotation: -5 }, { y: 0, rotation: 0, duration: 0.2, ease: "power2.in" }, 7.6);
+        // her shadow on the wall: thrown down and to the right, as the photograph's own shadows are
+        dr.set(sh, { opacity: 1 }, 7.7333);
+        dr.fromTo(sh, { x: 110, y: -30 }, { x: 40, y: 34, duration: STEP, ease: "none" }, 7.7333);
+        gsap.set("#sitin", { transformOrigin: "50% 50%" });
+        dr.set("#sitin", { scaleY: 0.955, scaleX: 1.03, y: 26 }, 7.8);
+        dr.to("#sitin", { scaleY: 1, scaleX: 1, y: 0, duration: 0.3333, ease: "back.out(3)" }, 7.8 + STEP);
+        quake("#shakeB", 7.8, 24);
+        puff("#puff3a", 7.8, 20, 860, -90, -70, 1.0);
+        puff("#puff3b", 7.8, 800, 870, 110, -60, 1.0);
+        // she is at home up there: she breathes (from the roof edge up), and her legs swing over the wall, one
+        // toward us on each beat (each leg turns and grows about its knee: tools/prep.py cut them out)
+        gsap.set("#sitA, #sitB", { transformOrigin: "50% 570px" });
+        dr.to("#sitA, #sitB", { scaleY: 1.014, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 10 }, 8.4);
+        gsap.set("#legL", { transformOrigin: "274px 399px" });
+        gsap.set("#legR", { transformOrigin: "475px 399px" });
+        for (var j = 0; j < 11; j++) {
+          var lt = 8.4 + j * B, fore = j % 2 ? "#legR" : "#legL", back = j % 2 ? "#legL" : "#legR";
+          dr.to(fore, { scale: 1.075, rotation: j % 2 ? -1.6 : 1.6, duration: B, ease: "sine.inOut" }, lt);
+          dr.to(back, { scale: 1.0, rotation: 0, duration: B, ease: "sine.inOut" }, lt);
+        }
+        pop("#sun3", 8.1, { dur: 0.4 }); rock(q("#sun3"), 8.5, 15, 7, 0.6);
+        gsap.set("#cloud3", { opacity: 1 });
+        dr.fromTo("#cloud3", { x: 30 }, { x: -70, duration: 7.8, ease: "none" }, 7.2);
+        dr.set("#kite3", { opacity: 1 }, 8.7);
+        gsap.set("#kite3", { transformOrigin: "1016px 1085px" });
+        dr.fromTo("#kite3", { rotation: 18, scale: 0.2 }, { rotation: -4, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 8.7);
+        dr.to("#kite3", { rotation: 5, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 6 }, 9.2);
+        pop("#heart3", 9.0, { dur: 0.4 }); rock(q("#heart3"), 9.4, 10.4, 5, 0.3); unpop("#heart3", 10.4);
+        // the drink: two beats of it, then a happy sigh
+        pose("#sitA", "#sitB", 9.6, true); pose("#sitA", "#sitB", 10.8, false);
+        twinkle(q("#tw3a"), 10.8, 0.6);
+        [["#note3a", 9.7, 420, 470, -150, -190], ["#note3b", 10.1, 400, 500, -230, -150], ["#note3c", 10.5, 430, 460, -110, -230]].forEach(function (n) {
+          dr.set(n[0], { opacity: 1, x: n[2], y: n[3], scale: 0.3, rotation: -18 }, n[1]);
+          dr.to(n[0], { x: n[2] + n[4], y: n[3] + n[5], scale: 1, duration: 0.9, ease: "power1.out" }, n[1]);
+          dr.to(n[0], { rotation: 16, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 2 }, n[1]);
+          dr.to(n[0], { scale: 0, duration: 0.2, ease: "back.in(2)" }, n[1] + 0.9);
+          dr.set(n[0], { opacity: 0 }, n[1] + 1.1);
+        });
+        // a vine climbs the real lamp post, leaf by leaf, and flowers at the top
+        var vk = q("#vineK"), vg = q("#vineG"), len = vg.getTotalLength();
+        gsap.set([vk, vg], { strokeDasharray: len + " " + len, strokeDashoffset: len, opacity: 0 });
+        dr.set([vk, vg], { opacity: 1 }, 8.4);
+        dr.to([vk, vg], { strokeDashoffset: 0, duration: 2.4, ease: "none" }, 8.4);
+        ["#vl1", "#vl2", "#vl3", "#vl4", "#vl5"].forEach(function (id, i) {
+          var f = 0.1875 * (i + 1);                          // a leaf every 0.45 s (8.85, 9.3 ... 10.65): the score's notes
+          var p = vg.getPointAtLength(len * f), left = i % 2 === 0, el = q(id), w = el.offsetWidth;
+          gsap.set(el, { x: p.x + (left ? -w - 2 : 2), y: p.y - w * 0.8, transformOrigin: left ? "100% 90%" : "0% 90%" });
+          gsap.set(el.querySelector("img"), { rotation: left ? -58 : 58, scaleX: left ? -1 : 1 });
+          var t = 8.4 + 2.4 * f;
+          dr.set(el, { opacity: 1 }, t);
+          dr.fromTo(el, { scale: 0 }, { scale: 1, duration: 0.3333, ease: "back.out(3)" }, t);
+        });
+        pop("#vf1", 10.8, { dur: 0.4 }); rock(q("#vf1"), 11.2, 15, 8, 0.6);
+        pop("#vf2", 11.1, { dur: 0.4 }); rock(q("#vf2"), 11.5, 15, -9, 0.6);
+        // steam off the real kettles
+        [["#steam3a", 8.4], ["#steam3b", 8.9333], ["#steam3a", 9.6], ["#steam3b", 10.1333], ["#steam3a", 10.8], ["#steam3b", 11.3333], ["#steam3a", 12.0], ["#steam3b", 12.5333], ["#steam3a", 13.2], ["#steam3b", 13.7333]].forEach(function (s) {
+          dr.set(s[0], { opacity: 1, y: 0, scale: 0.3 }, s[1]);
+          dr.to(s[0], { y: -54, scale: 1, duration: 0.6, ease: "power1.out" }, s[1]);
+          dr.to(s[0], { y: -76, scale: 0, duration: 0.2667, ease: "power1.in" }, s[1] + 0.6);
+          dr.set(s[0], { opacity: 0 }, s[1] + 0.8667);
+        });
+        gsap.set("#steam3a, #steam3b", { transformOrigin: "50% 100%" });
+        // a bird comes to sit on the lamp
+        dr.set("#bird3", { opacity: 1 }, 9.4);
+        dr.fromTo("#bird3", { x: 1120 }, { x: 936, duration: 1.2, ease: "power1.out" }, 9.4);
+        dr.fromTo("#bird3", { y: 880 }, { y: 1104, duration: 1.2, ease: "sine.in" }, 9.4);
+        gsap.set("#bird3 img", { scaleX: -1, transformOrigin: "50% 50%" });
+        flap(q("#bird3"), 9.4, 10.6);
+        dr.set("#bird3 .up", { opacity: 1 }, 10.6); dr.set("#bird3 .dn", { opacity: 0 }, 10.6);
+        dr.to("#bird3", { y: 1094, duration: 0.1333, yoyo: true, repeat: 1, ease: "sine.out" }, 12.0);
+        dr.to("#bird3", { y: 1094, duration: 0.1333, yoyo: true, repeat: 1, ease: "sine.out" }, 13.2);
+        // small things on the real street
+        pop("#pot3", 11.4, { dur: 0.4 }); pop("#tulip3", 11.55, { dur: 0.4 }); rock(q("#tulip3"), 12.0, 15, 7, 0.6);
+        pop("#mari3", 11.7, { dur: 0.4 }); rock(q("#mari3"), 12.2, 15, -7, 0.6);
+        twinkle(q("#tw3s"), 9.0, 0.6);
+        dr.set("#fly3", { opacity: 1, x: -110, y: 1300 }, 11.2);
+        dr.to("#fly3", { x: 150, duration: 3.6, ease: "none" }, 11.2);
+        dr.to("#fly3", { y: 1180, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 3 }, 11.2);
+        dr.to("#fly3 img", { scaleX: 0.35, duration: 0.1333, yoyo: true, repeat: 27, ease: "none" }, 11.2);
+        // THE POSTER (the last bar): the masthead rises behind her, the number and the badge are stuck on
+        var t3 = q("#t3");
+        gsap.set(t3, { transformOrigin: "50% 100%" });
+        dr.set(t3, { opacity: 1 }, 12.0 - 0.2667);
+        dr.fromTo(t3, { y: 1500 }, { y: 0, duration: 0.2667, ease: "power3.out" }, 12.0 - 0.2667);
+        dr.fromTo(t3, { scaleY: 1.12 }, { scaleY: 1, duration: 0.2667, ease: "back.out(3)", immediateRender: false }, 12.0);
+        gsap.set("#num3, #badge3, #tag3", { transformOrigin: "50% 50%" });
+        dr.set("#badge3", { opacity: 1 }, 12.6);
+        dr.fromTo("#badge3", { scale: 0.2, rotation: -14 }, { scale: 1, rotation: -3, duration: 0.3333, ease: "back.out(2.6)" }, 12.6);
+        dr.set("#num3", { opacity: 1 }, 13.2);
+        dr.fromTo("#num3", { scale: 2.2, rotation: 12 }, { scale: 1, rotation: -4, duration: 0.2667, ease: "back.out(2)" }, 13.2);
+        dr.set("#tag3", { opacity: 1 }, 13.8);
+        dr.fromTo("#tag3", { x: -60 }, { x: 0, duration: 0.2667, ease: "power3.out" }, 13.8);
+        var un = q("#under3"), ul = un.getTotalLength();                     // ... and underlined by hand
+        gsap.set(un, { strokeDasharray: ul + " " + ul, strokeDashoffset: ul, opacity: 0 });   // hidden until it is drawn:
+        dr.set(un, { opacity: 1 }, 14.0667);                                                  // a round-ended line of no length is a dot
+        dr.to(un, { strokeDashoffset: 0, duration: 0.3333, ease: "power1.inOut" }, 14.0667);
+        pose("#sitA", "#sitB", 13.2, true); pose("#sitA", "#sitB", 14.4, false);
+        twinkle(q("#tw3b"), 14.4, 0.4); twinkle(q("#tw3c"), 14.4 + STEP, 0.4); twinkle(q("#tw3d"), 14.4 + 2 * STEP, 0.4); twinkle(q("#tw3e"), 14.4 + STEP, 0.4);
+
+        /* ---- the drawn timeline is stepped: 15 drawings a second ---- */
+        dr.to({}, { duration: 0.001 }, D - 0.001);
+        var N = Math.round(D / STEP);
+        tl.to(dr, { time: D, duration: D, ease: function (p) { return Math.floor(p * N + 1e-6) / N; } }, 0);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>

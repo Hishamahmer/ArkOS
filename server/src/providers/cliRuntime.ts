@@ -1,7 +1,8 @@
+import { initialAgyModels, parseAgyModels, checkedLevel, claudeModels, codexModels, type CliModelOption } from "./cliModels.js";
 import fs from "node:fs";
-import os from "node:os";
+import { Worker } from "node:worker_threads";
 import path from "node:path";
-import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { v4 as uuid } from "uuid";
 import { APP_ROOT, DATA_DIR, PORT } from "../config.js";
 import { db, type SqlRow } from "../db.js";
@@ -20,6 +21,7 @@ export interface CliRuntimeInfo {
   loginCommand: string;
   installHint: string;
   models: string[];
+  modelOptions?: CliModelOption[];
 }
 
 export interface CliTurnRequest {
@@ -66,261 +68,97 @@ function logToCliTerminal(text: string): void {
   broadcast("terminal.data", { termId: "cli-live", data: text });
 }
 
-function whichBin(name: string, fallbacks: string[] = []): string | null {
-  try {
-    const out = execFileSync(process.platform === "win32" ? "where" : "which", [name], {
-      encoding: "utf-8",
-      stdio: ["ignore", "pipe", "ignore"],
-      timeout: 2000,
-    });
-    const first = out
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .find((l) => l && !l.endsWith(".ps1"));
-    if (first && fs.existsSync(first)) return first;
-  } catch {}
-  for (const p of fallbacks) {
-    if (p && fs.existsSync(p)) return p;
-  }
-  return null;
-}
-
-function runQuickCmd(bin: string, args: string[], timeoutMs = 4000): { ok: boolean; out: string } {
-  try {
-    const r = spawnSync(bin, args, {
-      encoding: "utf-8",
-      stdio: ["ignore", "pipe", "pipe"],
-      timeout: timeoutMs,
-      windowsHide: true,
-    });
-    const combined = `${r.stdout || ""}\n${r.stderr || ""}`.trim();
-    return { ok: r.status === 0, out: combined };
-  } catch (err) {
-    return { ok: false, out: err instanceof Error ? err.message : "" };
-  }
-}
-
 let cachedRuntimes: { ts: number; list: CliRuntimeInfo[] } | null = null;
 
-export function detectCliRuntimes(force = false): CliRuntimeInfo[] {
+let agyCache: {path: string; ts: number; items: CliModelOption[]} | undefined;
+let agyPending: {path: string; promise: Promise<CliModelOption[]>} | undefined;
+
+function showAgyCatalog(runtime: CliRuntimeInfo, items: CliModelOption[], verified: boolean) {
+  runtime.modelOptions = items;
+  runtime.models = items.map(m => m.id);
+  runtime.authenticated = verified;
+  if (verified) runtime.authSummary = "Listed " + items.length + " models via agy models";
+}
+
+// agy models can take several seconds. Only the dedicated discovery request
+// waits for it. Other endpoints and the first paint can use the local list.
+export async function discoverAgy(force = false): Promise<CliRuntimeInfo | undefined> {
+  const runtime = (await detectCliRuntimes()).find(r => r.id === "antigravity");
+  if (!runtime?.path) return runtime;
+  const bin = runtime.path;
+  if (!force && agyCache?.path === bin && Date.now() - agyCache.ts < 600_000) {
+    showAgyCatalog(runtime, agyCache.items, true);
+    return runtime;
+  }
+  if (agyPending?.path !== bin) {
+    const promise = new Promise<CliModelOption[]>(resolve => {
+      execFile(bin, ["models"], { encoding: "utf8", timeout: 30_000, windowsHide: true }, (err, out) => {
+        resolve(err ? [] : parseAgyModels(out));
+      });
+    }).finally(() => { if (agyPending?.path === bin) agyPending = undefined; });
+    agyPending = { path: bin, promise };
+  }
+  const items = await agyPending.promise;
+  if (items.length) agyCache = {path: bin, ts: Date.now(), items};
+  for (const r of new Set([runtime, cachedRuntimes?.list.find(r => r.id === "antigravity")])) {
+    if (!r || r.path !== bin) continue;
+    if (items.length) showAgyCatalog(r, items, true);
+    else {
+      r.authenticated = false;
+      r.authSummary = "Could not refresh agy models. Check access in Antigravity.";
+    }
+  }
+  return runtime;
+}
+
+let pending: Promise<CliRuntimeInfo[]> | undefined;
+
+// Startup, provider settings and Studio share one scan. Never block chat, the
+// renderer or unrelated API calls while a local executable starts up.
+export async function detectCliRuntimes(force = false): Promise<CliRuntimeInfo[]> {
+  if (pending) return pending;
   if (!force && cachedRuntimes && Date.now() - cachedRuntimes.ts < 20_000) {
     return cachedRuntimes.list;
   }
+  pending = scanRuntimes().finally(() => { pending = undefined; });
+  return pending;
+}
 
-  const home = os.homedir();
-  const localApp = process.env.LOCALAPPDATA || path.join(home, "AppData", "Local");
-  const appData = process.env.APPDATA || path.join(home, "AppData", "Roaming");
-
-  // 1. Claude Code CLI
-  const claudeBin = whichBin("claude", [
-    path.join(home, ".local", "bin", "claude.exe"),
-    path.join(appData, "npm", "claude.cmd"),
-  ]);
-  let claudeVer = "";
-  let claudeAuth = false;
-  let claudeSummary = "Not installed";
-  if (claudeBin) {
-    claudeVer = runQuickCmd(claudeBin, ["--version"]).out.split(/\r?\n/)[0] || "installed";
-    const authRes = runQuickCmd(claudeBin, ["auth", "status"], 5000);
-    try {
-      const parsed = JSON.parse(authRes.out) as { loggedIn?: boolean; authMethod?: string; apiProvider?: string };
-      claudeAuth = Boolean(parsed.loggedIn);
-      claudeSummary = claudeAuth
-        ? `Logged in (${parsed.authMethod || "claude.ai"} subscription)`
-        : "Installed — click Login in Terminal to authenticate";
-    } catch {
-      claudeAuth = /logged\s*in|authenticated/i.test(authRes.out);
-      claudeSummary = claudeAuth ? "Logged in via Claude Code CLI" : "Installed — run `claude auth login`";
+async function scanRuntimes(): Promise<CliRuntimeInfo[]> {
+  // Windows process creation can stall even the async child_process APIs.
+  // Run probes away from the server event loop, without importing the DB in the worker.
+  const list = import.meta.url.endsWith(".ts")
+    ? await (await import("./runtimeProbe.js")).scanRuntimes()
+    : await new Promise<CliRuntimeInfo[]>((resolve,reject)=>{
+        const worker=new Worker(new URL("./runtimeProbe.js",import.meta.url),{workerData:{task:"arkos-desktop-probe"}});
+        worker.once("message",resolve);
+        worker.once("error",reject);
+        worker.once("exit",code=>reject(new Error("Provider scan exited "+code)));
+      });
+  for (const runtime of list) {
+    if (runtime.id === "antigravity" && runtime.path) {
+      const profile = getActiveCliProfile("antigravity");
+      if (profile?.binaryPath && fs.existsSync(profile.binaryPath)) runtime.path = profile.binaryPath;
+      const known = agyCache?.path === runtime.path ? agyCache.items : undefined;
+      showAgyCatalog(runtime, known ?? initialAgyModels(), !!known);
     }
-  }
-
-  // 2. OpenAI Codex CLI
-  const codexBin = whichBin("codex", [
-    path.join(localApp, "Programs", "OpenAI", "Codex", "bin", "codex.exe"),
-    path.join(appData, "npm", "codex.cmd"),
-  ]);
-  let codexVer = "";
-  let codexAuth = false;
-  let codexSummary = "Not installed";
-  if (codexBin) {
-    codexVer = runQuickCmd(codexBin, ["--version"]).out.split(/\r?\n/)[0] || "installed";
-    const loginRes = runQuickCmd(codexBin, ["login", "status"], 4000);
-    codexAuth = /logged\s*in/i.test(loginRes.out);
-    codexSummary = codexAuth
-      ? loginRes.out.split(/\r?\n/)[0] || "Logged in using ChatGPT"
-      : "Installed — run `codex login` in Terminal";
-  }
-
-  // 3. Gemini CLI
-  const geminiBin = whichBin("gemini", [
-    path.join(appData, "npm", "gemini.cmd"),
-    path.join(home, ".local", "bin", "gemini.exe"),
-  ]);
-  let geminiVer = "";
-  let geminiAuth = false;
-  let geminiSummary = "Not installed (install: npm i -g @google/gemini-cli)";
-  if (geminiBin) {
-    geminiVer = runQuickCmd(geminiBin, ["--version"]).out.split(/\r?\n/)[0] || "installed";
-    geminiAuth = fs.existsSync(path.join(home, ".gemini", "oauth_creds.json")) || Boolean(process.env.GEMINI_API_KEY);
-    geminiSummary = geminiAuth ? "Ready via Gemini CLI" : "Installed — run `gemini` in Terminal to sign in";
-  }
-
-  // 4. OpenCode CLI
-  const opencodeBin = whichBin("opencode", [
-    path.join(home, ".opencode", "bin", "opencode.exe"),
-    path.join(home, ".local", "bin", "opencode.exe"),
-    path.join(appData, "npm", "opencode.cmd"),
-  ]);
-  let opencodeVer = "";
-  if (opencodeBin) {
-    opencodeVer = runQuickCmd(opencodeBin, ["--version"]).out.split(/\r?\n/)[0] || "installed";
-  }
-
-  // 5. Antigravity CLI (agy)
-  const agyBin = whichBin("agy", [
-    path.join(localApp, "Programs", "Antigravity", "bin", "agy.cmd"),
-    path.join(home, ".local", "bin", "agy.exe"),
-  ]);
-  const agyVer = agyBin ? runQuickCmd(agyBin, ["--version"]).out.split(/\r?\n/)[0] || "installed" : "";
-
-  // 6. Cursor CLI
-  const cursorBin = whichBin("cursor", [
-    path.join(localApp, "Programs", "cursor", "resources", "app", "bin", "cursor.cmd"),
-  ]);
-  const cursorVer = cursorBin ? runQuickCmd(cursorBin, ["--version"]).out.split(/\r?\n/)[0] || "installed" : "";
-
-  // 7. Ollama Local
-  const ollamaBin = whichBin("ollama", [path.join(localApp, "Programs", "Ollama", "ollama.exe")]);
-  let ollamaVer = "";
-  let ollamaModels: string[] = [];
-  if (ollamaBin) {
-    ollamaVer = runQuickCmd(ollamaBin, ["--version"]).out.split(/\r?\n/)[0] || "installed";
-    const ls = runQuickCmd(ollamaBin, ["list"], 3000);
-    if (ls.ok) {
-      ollamaModels = ls.out
-        .split(/\r?\n/)
-        .slice(1)
-        .map((line) => line.trim().split(/\s+/)[0])
-        .filter(Boolean);
+    if (runtime.id === "codex") {
+      const profile = getActiveCliProfile("codex");
+      runtime.modelOptions = codexModels(profile?.homeDir || profile?.env.CODEX_HOME);
     }
+    if (runtime.id === "claude") runtime.modelOptions = claudeModels();
+    if (runtime.modelOptions) runtime.models = runtime.modelOptions.map(m => m.id);
   }
-
-  const list: CliRuntimeInfo[] = [
-    {
-      id: "claude",
-      name: "Claude Code CLI",
-      command: "claude",
-      installed: Boolean(claudeBin),
-      path: claudeBin,
-      version: claudeVer,
-      authenticated: claudeAuth,
-      authSummary: claudeSummary,
-      loginCommand: "claude auth login",
-      installHint: "irm https://claude.ai/install.ps1 | iex",
-      models: ["opus", "sonnet", "haiku", "fable"],
-    },
-    {
-      id: "codex",
-      name: "OpenAI Codex CLI",
-      command: "codex",
-      installed: Boolean(codexBin),
-      path: codexBin,
-      version: codexVer,
-      authenticated: codexAuth,
-      authSummary: codexSummary,
-      loginCommand: "codex login",
-      installHint: "npm i -g @openai/codex",
-      models: ["gpt-5.3-codex", "gpt-5.2", "o3", "o4-mini"],
-    },
-    {
-      id: "gemini",
-      name: "Gemini CLI",
-      command: "gemini",
-      installed: Boolean(geminiBin),
-      path: geminiBin,
-      version: geminiVer,
-      authenticated: geminiAuth,
-      authSummary: geminiSummary,
-      loginCommand: "gemini",
-      installHint: "npm i -g @google/gemini-cli",
-      models: ["gemini-2.5-pro", "gemini-2.5-flash"],
-    },
-    {
-      id: "antigravity",
-      name: "Antigravity CLI (agy)",
-      command: "agy",
-      installed: Boolean(agyBin),
-      path: agyBin,
-      version: agyVer,
-      authenticated: Boolean(agyBin),
-      authSummary: agyBin ? `Installed (${agyVer})` : "Not installed on PATH",
-      loginCommand: "agy --version",
-      installHint: "Install Antigravity CLI (`agy`) from Google Antigravity IDE",
-      models: ["gemini-4-neon", "claude-opus-5-5"],
-    },
-    {
-      id: "cursor",
-      name: "Cursor CLI",
-      command: "cursor",
-      installed: Boolean(cursorBin),
-      path: cursorBin,
-      version: cursorVer,
-      authenticated: Boolean(cursorBin),
-      authSummary: cursorBin ? `Installed (${cursorVer})` : "Not installed",
-      loginCommand: "cursor --version",
-      installHint: "Install Cursor shell command from Cursor IDE",
-      models: [],
-    },
-    {
-      id: "opencode",
-      name: "OpenCode CLI",
-      command: "opencode",
-      installed: Boolean(opencodeBin),
-      path: opencodeBin,
-      version: opencodeVer,
-      authenticated: Boolean(opencodeBin),
-      authSummary: opencodeBin ? `Installed (${opencodeVer})` : "Not installed",
-      loginCommand: "opencode auth login",
-      installHint: "npm i -g opencode-ai",
-      models: [],
-    },
-    {
-      id: "ollama",
-      name: "Ollama Local LLMs",
-      command: "ollama",
-      installed: Boolean(ollamaBin),
-      path: ollamaBin,
-      version: ollamaVer,
-      authenticated: Boolean(ollamaBin && ollamaModels.length > 0),
-      authSummary: ollamaBin
-        ? ollamaModels.length > 0
-          ? `${ollamaModels.length} local model(s): ${ollamaModels.slice(0, 3).join(", ")}`
-          : "Installed — pull a model with `ollama pull qwen2.5-coder`"
-        : "Not installed",
-      loginCommand: "ollama list",
-      installHint: "winget install Ollama.Ollama",
-      models: ollamaModels,
-    },
-  ];
-
   cachedRuntimes = { ts: Date.now(), list };
   return list;
 }
 
-function resolveClaudeAlias(model: string): string {
-  const m = (model || "").toLowerCase();
-  if (m.includes("fable")) return "opus";
-  if (m.includes("opus")) return "opus";
-  if (m.includes("haiku")) return "haiku";
-  if (m.includes("sonnet")) return "sonnet";
-  return "sonnet";
-}
-
-function resolveClaudeEffort(effort: string): string {
-  const e = (effort || "").toLowerCase();
-  if (e === "low" || e === "medium" || e === "high") return e;
-  if (e === "xhigh" || e === "max") return "high";
-  return "medium";
+function effortArgs(effort: string, flag: "--effort" | "-c"): string[] {
+  if (!effort || effort === "default") return [];
+  if (!/^(none|minimal|low|medium|high|xhigh|max|ultra|persistent)$/.test(effort)) {
+    throw new Error("Unsupported reasoning effort.");
+  }
+  return flag === "-c" ? ["-c", 'model_reasoning_effort="' + effort + '"'] : ["--effort", effort];
 }
 
 function buildCompactHistoryPrompt(req: CliTurnRequest): string {
@@ -357,27 +195,27 @@ function getActiveCliProfile(providerId: string): {
 }
 
 export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResponse> {
-  const runtimes = detectCliRuntimes(false);
+  const runtimes = await detectCliRuntimes(false);
   const claude = runtimes.find((r) => r.id === "claude");
   const profile = getActiveCliProfile("claude");
   const binPath = (profile?.binaryPath && fs.existsSync(profile.binaryPath) ? profile.binaryPath : claude?.path) || null;
   if (!binPath) throw new Error("Claude Code CLI is not installed.");
 
   const cwd = req.workspaceRoot && fs.existsSync(req.workspaceRoot) ? req.workspaceRoot : DATA_DIR;
-  const alias = resolveClaudeAlias(req.model);
+  const alias = /^(?:claude-(?:opus|sonnet|haiku|fable)-[\w.-]+|sonnet|opus|haiku|fable)$/i.test(req.model) ? req.model : "sonnet";
+  const level = effortArgs(req.effort, "--effort");
   const args = [
     "-p",
     "--output-format",
     "stream-json",
     "--verbose",
     "--include-partial-messages",
+    ...(profile?.launchArgs || []),
     "--model",
     alias,
-    "--effort",
-    resolveClaudeEffort(req.effort),
+    ...level,
     "--permission-mode",
-    req.runtimeMode === "plan" ? "plan" : "acceptEdits",
-    ...(profile?.launchArgs || []),
+    req.runtimeMode === "plan" ? "plan" : req.runtimeMode === "approval-required" ? "default" : "acceptEdits",
   ];
 
   if (req.systemPrompt) {
@@ -393,7 +231,7 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
     args.push("--mcp-config", mcpConfigPath);
   }
 
-  const commandPreview = `claude -p --model ${alias} --effort ${resolveClaudeEffort(req.effort)} (cwd: ${cwd})`;
+  const commandPreview = `claude -p --model ${alias} ${level.join(" ")} (cwd: ${cwd})`;
   logToCliTerminal(`\r\n$ ${commandPreview}\r\n`);
 
   const childEnv: Record<string, string | undefined> = { ...process.env, ...(profile?.env || {}) };
@@ -488,17 +326,17 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
     });
 
     proc.on("error", (err) => {
-      activeRuns.delete(req.threadId);
+      if (activeRuns.get(req.threadId) === proc) activeRuns.delete(req.threadId);
       reject(err);
     });
 
     proc.on("close", (code) => {
-      activeRuns.delete(req.threadId);
+      if (activeRuns.get(req.threadId) === proc) activeRuns.delete(req.threadId);
       if (buffer.trim()) handleJsonLine(buffer);
       const content = (streamedText || finalResultText).trim();
       logToCliTerminal(`\r\n[claude exited: ${code ?? 0}]\r\n`);
-      if (!content && code !== 0) {
-        reject(new Error(`Claude Code CLI exited (${code}): ${stderrText.slice(0, 400) || "No output"}`));
+      if (code !== 0) {
+        reject(new Error(`Claude Code CLI exited (${code}): ${stderrText.slice(0, 400) || content.slice(0, 400) || "No output"}`));
         return;
       }
       if (!streamedText && content) {
@@ -506,7 +344,7 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
       }
       resolve({
         content: content || "(Claude Code completed with no text output.)",
-        reasoning: `Executed live via local Claude Code CLI (${claude?.version || "custom profile"}) using your authenticated claude.ai subscription in ${cwd}${mcpConfigPath ? " with ArkOS Orchestrator MCP attached" : ""}.`,
+        reasoning: `Executed live via local Claude Code CLI (${claude?.version || "custom profile"}) with ${alias} in ${cwd}${mcpConfigPath ? " with ArkOS Orchestrator MCP attached" : ""}.`,
         toolCalls,
         providerUsed: "claude-cli",
         sessionId,
@@ -516,13 +354,14 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
       });
     });
 
+    proc.stdin.on("error", err => { stderrText ||= err.message; });
     proc.stdin.write(buildCompactHistoryPrompt(req));
     proc.stdin.end();
   });
 }
 
 export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnResponse> {
-  const runtimes = detectCliRuntimes(false);
+  const runtimes = await detectCliRuntimes(false);
   const codex = runtimes.find((r) => r.id === "codex");
   const profile = getActiveCliProfile("codex");
   const binPath = (profile?.binaryPath && fs.existsSync(profile.binaryPath) ? profile.binaryPath : codex?.path) || null;
@@ -556,18 +395,16 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
     if (req.projectId) args.push("-c", `mcp_servers.arkos_orchestrator.env.ARKOS_PROJECT_ID="${esc(req.projectId)}"`);
   }
 
-  // Only pass -m if user picked a real Codex/OpenAI slug; otherwise let ChatGPT Codex pick its subscribed default
-  if (/^(gpt-5(\.\d+)?(-codex|-mini)?|gpt-4\.1|o[34](-mini)?)$/i.test(req.model)) {
-    args.push("-m", req.model);
-  }
-  args.push("-");
+  const modelArgs = /^(?:gpt-|o[1-9]|codex-)[a-z0-9._-]*$/i.test(req.model) && req.model !== "codex-default" ? ["-m", req.model] : [];
+  const level = effortArgs(req.effort, "-c");
+  args.push(...modelArgs, ...level, "-");
 
-  const commandPreview = `codex exec --json -C "${cwd}"`;
+  const commandPreview = `codex exec --json ${[...modelArgs, ...level].join(" ")} -C "${cwd}"`;
   logToCliTerminal(`\r\n$ ${commandPreview}\r\n`);
 
   const promptPayload = [
     req.systemPrompt ? `[Studio Context]\n${req.systemPrompt.slice(0, 2200)}\n` : "",
-    buildCompactHistoryPrompt(req),
+    buildCompactHistoryPrompt({ ...req, cliSessionId: null }),
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -653,22 +490,22 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
     });
 
     proc.on("error", (err) => {
-      activeRuns.delete(req.threadId);
+      if (activeRuns.get(req.threadId) === proc) activeRuns.delete(req.threadId);
       reject(err);
     });
 
     proc.on("close", (code) => {
-      activeRuns.delete(req.threadId);
+      if (activeRuns.get(req.threadId) === proc) activeRuns.delete(req.threadId);
       if (buffer.trim()) handleLine(buffer);
       logToCliTerminal(`\r\n[codex exited: ${code ?? 0}]\r\n`);
       const content = finalText.trim();
-      if (!content && code !== 0) {
-        reject(new Error(`Codex CLI exited (${code}): ${stderrText.slice(0, 400) || "No output"}`));
+      if (code !== 0) {
+        reject(new Error(`Codex CLI exited (${code}): ${stderrText.slice(0, 400) || content.slice(0, 400) || "No output"}`));
         return;
       }
       resolve({
         content: content || "(Codex CLI completed with no text output.)",
-        reasoning: `Executed live via local OpenAI Codex CLI (${codex?.version || "custom profile"}) using your authenticated ChatGPT subscription in ${cwd} with ArkOS Orchestrator MCP attached.`,
+        reasoning: `Executed live via local OpenAI Codex CLI (${codex?.version || "custom profile"}) with ${modelArgs[1] || "the profile default"} in ${cwd} with ArkOS Orchestrator MCP attached.`,
         toolCalls,
         providerUsed: "codex-cli",
         sessionId,
@@ -678,13 +515,122 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
       });
     });
 
+    proc.stdin.on("error", err => { stderrText ||= err.message; });
     proc.stdin.write(promptPayload);
     proc.stdin.end();
   });
 }
 
+export async function runAntigravityCliTurn(req: CliTurnRequest): Promise<CliTurnResponse> {
+  const runtime = (await detectCliRuntimes()).find(r => r.id === "antigravity");
+  const profile = getActiveCliProfile("antigravity");
+  const bin = profile?.binaryPath || runtime?.path;
+  if (!bin) throw new Error("Antigravity CLI (agy) is not installed.");
+  const model = runtime?.modelOptions?.find(m => m.id === req.model);
+  if (!model) throw new Error("This model is unavailable in agy. Refresh Apps & Models and select a listed Antigravity model.");
+  const level = checkedLevel(model, req.effort);
+  const variant = level ? model.variants?.[level] : model.id;
+  if (!variant) throw new Error("Antigravity does not list that reasoning variant.");
+  const cwd = req.workspaceRoot && fs.existsSync(req.workspaceRoot) ? req.workspaceRoot : DATA_DIR;
+  const args = [
+    ...(profile?.launchArgs || []),
+    "--input-format", "stream-json", "--output-format", "stream-json",
+    "--disable-slash-commands", "--model", variant,
+    ...(level ? ["--effort", level] : []),
+    "--mode", req.runtimeMode === "full-access" ? "accept-edits" : "plan",
+    ...(req.cliSessionId ? ["--conversation", req.cliSessionId] : []),
+  ];
+  const commandPreview = "agy --model " + variant + (level ? " --effort " + level : "");
+  logToCliTerminal("\r\n$ " + commandPreview + "\r\n");
+  // Pass one turn as NDJSON over stdin. No chat text in shell arguments or logs.
+  const prompt = [req.systemPrompt, buildCompactHistoryPrompt(req)].filter(Boolean).join("\n\n");
+  return new Promise<CliTurnResponse>((resolve, reject) => {
+    const proc = spawn(bin, args, {
+      cwd, env: { ...process.env, ...profile?.env }, windowsHide: true, stdio: ["pipe", "pipe", "pipe"],
+    });
+    activeRuns.set(req.threadId, proc);
+    const release = () => { if (activeRuns.get(req.threadId) === proc) activeRuns.delete(req.threadId); };
+    let buffer = "", stderr = "", streamed = "";
+    let result: {status?: string; response?: string; conversation_id?: string; error?: string;
+      usage?: {input_tokens?: number; output_tokens?: number}} | undefined;
+    const toolCalls: CliTurnResponse["toolCalls"] = [];
+    // Only public answer fields are displayable. Ignore reasoning, tool input and output.
+    const answer = (v: unknown): string => {
+      if (typeof v === "string") return v;
+      if (Array.isArray(v)) return v.map(answer).join("");
+      if (!v || typeof v !== "object") return "";
+      const item = v as Record<string,unknown>;
+      if (item.type && !["text","output_text","assistant","message","agent_response"].includes(String(item.type))) return "";
+      return answer(item.text ?? item.content ?? item.response);
+    };
+    const seen = new Map<number,string>();
+    let transcript = "";
+    const handleLine = (line: string) => {
+      if (!line.trim()) return;
+      try {
+        const event = JSON.parse(line);
+        if (event.event === "result") result = event.result;
+        if (event.event === "assistant" && event.message?.role !== "user") {
+          const text = answer(event.message?.content);
+          if (text) transcript += (transcript ? "\n" : "") + text;
+        }
+        const step = event.event === "step_update" ? event.step_update : null;
+        if (step && ["agent_response","assistant_response"].includes(step.step_type)) {
+          const id = Number(step.step_index || 0);
+          const prev = seen.get(id) || "";
+          const full = answer(step.text ?? step.response ?? step.content);
+          let delta = answer(step.text_delta);
+          if (!delta && full.startsWith(prev)) delta = full.slice(prev.length);
+          if (delta) {
+            seen.set(id,prev + delta);
+            if (!prev && streamed) delta = "\n\n" + delta;
+            streamed += delta;
+            req.onDelta(delta);
+          }
+        }
+        if (step?.step_type === "tool") {
+          const tool = {id:"agy-"+step.step_index, name:String(step.tool_name || "tool"),
+            status:step.state === "DONE" ? "completed" : step.state === "ERROR" ? "failed" : "running", summary:""};
+          const index = toolCalls.findIndex(t => t.id === tool.id);
+          if (index < 0) toolCalls.push(tool);
+          else if(toolCalls[index].status===tool.status) return;
+          else toolCalls[index]=tool;
+          req.onToolCall?.(tool);
+        }
+      } catch { /* Ignore non-JSON CLI notices. */ }
+    };
+    proc.stdout.setEncoding("utf8");
+    proc.stdout.on("data", (chunk: string) => {
+      const lines = (buffer + chunk).split("\n");
+      buffer = lines.pop() || "";
+      lines.forEach(handleLine);
+    });
+    proc.stderr.setEncoding("utf8");
+    proc.stderr.on("data", chunk => { stderr = (stderr + chunk).slice(-1000); });
+    proc.on("error", err => { release(); reject(err); });
+    proc.stdin.on("error", err => { stderr ||= err.message; });
+    proc.on("close", code => {
+      release();
+      if (buffer.trim()) handleLine(buffer);
+      logToCliTerminal("\r\n[agy exited: " + code + "]\r\n");
+      if (code !== 0 || result?.status !== "SUCCESS") {
+        reject(new Error("Antigravity CLI failed. " + String(result?.error || stderr || result?.status || "Missing final result.").slice(0, 420)));
+        return;
+      }
+      const content = answer(result.response).trim() || streamed.trim() || transcript.trim() ||
+        (toolCalls.length ? "Antigravity ran " + toolCalls.length + " tools and returned no written answer. Check Files for changes or ask it to summarize this run."
+                          : "Antigravity returned no answer. Check the model connection and try again.");
+      if (!streamed) req.onDelta(content);
+      resolve({content, reasoning: "Antigravity CLI (agy) · " + variant, providerUsed: "antigravity-cli",
+        commandPreview, sessionId: result.conversation_id, toolCalls,
+        inputTokens: result.usage?.input_tokens || 0, outputTokens: result.usage?.output_tokens || 0});
+    });
+    proc.stdin.end(JSON.stringify({ event: "user", message: { content: prompt } }) + "\n");
+  });
+}
+
 export async function runGeminiCliTurn(req: CliTurnRequest): Promise<CliTurnResponse> {
-  const runtimes = detectCliRuntimes(false);
+  const runtimes = await detectCliRuntimes(false);
   const gemini = runtimes.find((r) => r.id === "gemini");
   if (!gemini?.path) throw new Error("Gemini CLI is not installed.");
 
@@ -715,11 +661,11 @@ export async function runGeminiCliTurn(req: CliTurnRequest): Promise<CliTurnResp
       errText += d.toString("utf-8");
     });
     proc.on("error", (err) => {
-      activeRuns.delete(req.threadId);
+      if (activeRuns.get(req.threadId) === proc) activeRuns.delete(req.threadId);
       reject(err);
     });
     proc.on("close", (code) => {
-      activeRuns.delete(req.threadId);
+      if (activeRuns.get(req.threadId) === proc) activeRuns.delete(req.threadId);
       if (!out.trim() && code !== 0) {
         reject(new Error(`Gemini CLI exited (${code}): ${errText.slice(0, 300)}`));
         return;
@@ -739,7 +685,7 @@ export async function runGeminiCliTurn(req: CliTurnRequest): Promise<CliTurnResp
 
 export async function runOllamaStreamingTurn(req: CliTurnRequest, modelName?: string): Promise<CliTurnResponse> {
   const base = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
-  const runtimes = detectCliRuntimes(false);
+  const runtimes = await detectCliRuntimes(false);
   const ollama = runtimes.find((r) => r.id === "ollama");
   const targetModel = modelName || ollama?.models[0] || "qwen4:35b-a3b";
 
@@ -800,9 +746,13 @@ export async function runOllamaStreamingTurn(req: CliTurnRequest, modelName?: st
   };
 }
 
-export async function testLiveCliRuntime(id: "claude" | "codex" | "gemini" | "ollama"): Promise<{ ok: boolean; status: string; latencyMs: number; sample?: string }> {
+export async function testLiveCliRuntime(id: "claude" | "codex" | "gemini" | "antigravity" | "ollama"): Promise<{ ok: boolean; status: string; latencyMs: number; sample?: string }> {
   const start = Date.now();
   try {
+    if (id === "antigravity") {
+      const agy = await discoverAgy(true);
+      return { ok: !!agy?.authenticated, status: agy?.authSummary || "Antigravity unavailable", latencyMs: Date.now() - start };
+    }
     if (id === "claude") {
       const res = await runClaudeCliTurn({
         threadId: `test-${Date.now()}`,

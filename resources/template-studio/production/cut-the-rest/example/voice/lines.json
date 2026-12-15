@@ -1,0 +1,331 @@
+{
+ "fps": 30,
+ "voice": "am_michael",
+ "speed": 0.85,
+ "seconds": 20.764,
+ "voice_end_frame": 623,
+ "words": 47,
+ "words_per_second_in_a_line": 2.59,
+ "words_per_minute_overall": 136,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Saying more doesn't make you more useful.",
+   "start": 0.0,
+   "end": 2.597,
+   "f0": 0,
+   "f1": 78,
+   "words_per_second": 2.7,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Saying",
+     "t": 0.02,
+     "f": 1
+    },
+    {
+     "w": "more",
+     "t": 0.64,
+     "f": 19
+    },
+    {
+     "w": "doesn't",
+     "t": 0.96,
+     "f": 29
+    },
+    {
+     "w": "make",
+     "t": 1.36,
+     "f": 41
+    },
+    {
+     "w": "you",
+     "t": 1.6,
+     "f": 48
+    },
+    {
+     "w": "more",
+     "t": 1.84,
+     "f": 55
+    },
+    {
+     "w": "useful.",
+     "t": 2.0,
+     "f": 60
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "text": "Saying what's relevant does.",
+   "start": 3.017,
+   "end": 4.767,
+   "f0": 91,
+   "f1": 143,
+   "words_per_second": 2.29,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Saying",
+     "t": 3.037,
+     "f": 91
+    },
+    {
+     "w": "what's",
+     "t": 3.497,
+     "f": 105
+    },
+    {
+     "w": "relevant",
+     "t": 3.817,
+     "f": 115
+    },
+    {
+     "w": "does.",
+     "t": 4.217,
+     "f": 127
+    }
+   ]
+  },
+  {
+   "id": "body1",
+   "text": "Every unrelated detail buries the one that matters.",
+   "start": 5.187,
+   "end": 9.251,
+   "f0": 156,
+   "f1": 278,
+   "words_per_second": 1.97,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "Every",
+     "t": 5.187,
+     "f": 156
+    },
+    {
+     "w": "unrelated",
+     "t": 5.587,
+     "f": 168
+    },
+    {
+     "w": "detail",
+     "t": 6.467,
+     "f": 194
+    },
+    {
+     "w": "buries",
+     "t": 7.347,
+     "f": 220
+    },
+    {
+     "w": "the",
+     "t": 7.987,
+     "f": 240
+    },
+    {
+     "w": "one",
+     "t": 8.147,
+     "f": 244
+    },
+    {
+     "w": "that",
+     "t": 8.387,
+     "f": 252
+    },
+    {
+     "w": "matters.",
+     "t": 8.627,
+     "f": 259
+    }
+   ]
+  },
+  {
+   "id": "body2",
+   "text": "And the extras you add to sound smart?",
+   "start": 9.671,
+   "end": 11.975,
+   "f0": 290,
+   "f1": 359,
+   "words_per_second": 3.47,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "And",
+     "t": 9.691,
+     "f": 291
+    },
+    {
+     "w": "the",
+     "t": 9.911,
+     "f": 297
+    },
+    {
+     "w": "extras",
+     "t": 9.991,
+     "f": 300
+    },
+    {
+     "w": "you",
+     "t": 10.471,
+     "f": 314
+    },
+    {
+     "w": "add",
+     "t": 10.631,
+     "f": 319
+    },
+    {
+     "w": "to",
+     "t": 10.871,
+     "f": 326
+    },
+    {
+     "w": "sound",
+     "t": 11.111,
+     "f": 333
+    },
+    {
+     "w": "smart?",
+     "t": 11.431,
+     "f": 343
+    }
+   ]
+  },
+  {
+   "id": "body3",
+   "text": "That's not information. That's vanity.",
+   "start": 12.395,
+   "end": 15.068,
+   "f0": 372,
+   "f1": 452,
+   "words_per_second": 1.87,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "That's",
+     "t": 12.395,
+     "f": 372
+    },
+    {
+     "w": "not",
+     "t": 12.795,
+     "f": 384
+    },
+    {
+     "w": "information.",
+     "t": 13.035,
+     "f": 391
+    },
+    {
+     "w": "That's",
+     "t": 13.915,
+     "f": 417
+    },
+    {
+     "w": "vanity.",
+     "t": 14.315,
+     "f": 429
+    }
+   ]
+  },
+  {
+   "id": "keep",
+   "text": "If it doesn't help them, it's for you.",
+   "start": 15.568,
+   "end": 17.775,
+   "f0": 467,
+   "f1": 533,
+   "words_per_second": 3.63,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "If",
+     "t": 15.568,
+     "f": 467
+    },
+    {
+     "w": "it",
+     "t": 15.728,
+     "f": 472
+    },
+    {
+     "w": "doesn't",
+     "t": 15.888,
+     "f": 477
+    },
+    {
+     "w": "help",
+     "t": 16.208,
+     "f": 486
+    },
+    {
+     "w": "them,",
+     "t": 16.448,
+     "f": 493
+    },
+    {
+     "w": "it's",
+     "t": 16.848,
+     "f": 505
+    },
+    {
+     "w": "for",
+     "t": 17.088,
+     "f": 513
+    },
+    {
+     "w": "you.",
+     "t": 17.328,
+     "f": 520
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "text": "So say what's useful. Cut the rest.",
+   "start": 18.195,
+   "end": 20.764,
+   "f0": 546,
+   "f1": 623,
+   "words_per_second": 2.72,
+   "times_from": "heard",
+   "words": [
+    {
+     "w": "So",
+     "t": 18.215,
+     "f": 546
+    },
+    {
+     "w": "say",
+     "t": 18.515,
+     "f": 555
+    },
+    {
+     "w": "what's",
+     "t": 18.835,
+     "f": 565
+    },
+    {
+     "w": "useful.",
+     "t": 19.155,
+     "f": 575
+    },
+    {
+     "w": "Cut",
+     "t": 19.715,
+     "f": 591
+    },
+    {
+     "w": "the",
+     "t": 20.035,
+     "f": 601
+    },
+    {
+     "w": "rest.",
+     "t": 20.195,
+     "f": 606
+    }
+   ]
+  }
+ ]
+}

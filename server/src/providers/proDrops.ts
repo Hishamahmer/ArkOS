@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { CUSTOM_SKILLS_DIR, DATA_DIR } from "../config.js";
 import { db, getSetting, setSetting, type SqlRow } from "../db.js";
-
+import { OPEN_TESTING, testingDrops } from "./testingDrops.js";
 export const PRO_PLAN_NAME = "ArkOS Pro";
 export const PRO_PRICE_MONTHLY_USD = 29;
 export const PRO_PRICE_LABEL = "$29/month";
@@ -54,6 +54,8 @@ export interface DropCatalogRaw {
   trending?: boolean;
   previewImage: string;
   previewVideo?: string;
+  durationSeconds?: number;
+  landscape?: boolean;
   tags: string[];
   includedItems: string[];
   /** Only present for >= 30-day free open-source archive drops; < 30-day Pro drops live strictly in the private vault! */
@@ -79,6 +81,8 @@ export interface DropCatalogItem {
   trending: boolean;
   previewImage: string;
   previewVideo: string;
+  durationSeconds?: number;
+  landscape?: boolean;
   tags: string[];
   includedItems: string[];
   source: "vault" | "open-source";
@@ -108,16 +112,8 @@ function daysAgoIso(daysAgo: number): string {
   return new Date(Date.now() - daysAgo * DAY_MS).toISOString();
 }
 
-/**
- * Curated starter catalog:
- * - Drops >= 30 days old are 100% FREE & Open Source with full installable payloads included.
- * - New trending drops (< 30 days old) include ONLY public preview metadata here — their real
- *   templates, skills, and style packs live exclusively inside the private vault repository
- *   and are delivered via the Cloudflare Worker Vault to ArkOS Pro ($29/mo) subscribers immediately
- *   and automatically unlocked for everyone on Day 30.
- */
+// The beta ships local exercises for preview entries. Release access is managed separately.
 const STARTER_DROPS: DropCatalogRaw[] = [
-  // ---- NEW TRENDING PRO EARLY-ACCESS DROPS (< 30 days old — payloads strictly in private vault!) ----
   {
     id: "drop-editorial-cobalt-reel",
     title: "Editorial Cobalt One-Shot Reel Pack",
@@ -125,12 +121,13 @@ const STARTER_DROPS: DropCatalogRaw[] = [
     category: "Motion Graphics",
     tagline: "Surreal halftone cutouts, bold cobalt typography, cinema lens transitions & rhythmic cuts in one shot.",
     description:
-      "Produce studio-grade editorial motion reels (like 'Claude 5.6: Now It's Editors') without endless back-and-forth prompting — complete with timing beats, typography rules, and transition curves.",
+      "Turn a short script into a reel with cobalt accents and halftone cutouts. Use the timing guide to coordinate headlines, cuts and camera moves.",
     publishedAt: "2026-12-10T00:00:00Z",
     version: "1.0.0",
     trending: true,
     previewImage: "/showcase/claude-56-editors/poster.jpg",
-    previewVideo: "/showcase/claude-56-editors/preview.mp4",
+    previewVideo: "/showcase/claude-56-editors/full.mp4",
+    durationSeconds: 28.63,
     tags: ["One Shot", "Editorial", "Motion Graphics", "Trending"],
     includedItems: ["Halftone & cobalt style spec", "One-shot scene builder skill", "Camera & lens cut presets", "-16 LUFS sound design map"],
   },
@@ -141,12 +138,13 @@ const STARTER_DROPS: DropCatalogRaw[] = [
     category: "Short-Form Video",
     tagline: "Crisp white-canvas commentary reels with floating 3D props, spring-pop text & broadcast audio.",
     description:
-      "Turn any script or hot take into a clean, high-retention commentary reel (like 'They Monetize Chaos') with automated pacing, visual prop cues, and kinetic typography.",
+      "Pair a voiceover with clean backgrounds, 3D objects and animated type. Plan when each visual appears against the script.",
     publishedAt: "2026-12-08T00:00:00Z",
     version: "2.1.0",
     trending: true,
     previewImage: "/showcase/monetize-chaos/poster.jpg",
-    previewVideo: "/showcase/monetize-chaos/preview.mp4",
+    previewVideo: "/showcase/monetize-chaos/full.mp4",
+    durationSeconds: 59.367,
     tags: ["One Shot", "Commentary", "24fps Type", "Trending"],
     includedItems: ["3-hook script framework", "White-canvas motion spec", "4-step Mini-Flow pipeline", "Audio loudness checklist"],
   },
@@ -157,12 +155,13 @@ const STARTER_DROPS: DropCatalogRaw[] = [
     category: "YouTube & Storytelling",
     tagline: "Sepia photography, animated yellow highlighter sweeps, paper textures & documentary beat cuts.",
     description:
-      "Build high-retention historical & cultural storytelling reels (like 'The Biggest Rivalry in Comics') in one shot with archival framing, typewriter titles, and textured sound beds.",
+      "Tell a story through archival photos, typewritten titles and highlighted details. Each scene pairs an image with a line of narration.",
     publishedAt: "2026-12-04T00:00:00Z",
     version: "1.4.0",
     trending: true,
     previewImage: "/showcase/marvel-vs-dc/poster.jpg",
-    previewVideo: "/showcase/marvel-vs-dc/preview.mp4",
+    previewVideo: "/showcase/marvel-vs-dc/full.mp4",
+    durationSeconds: 61.566,
     tags: ["Archive Collage", "Documentary", "One Shot", "Trending"],
     includedItems: ["Archival cutout prompt kit", "Highlighter sweep animation rules", "Beat-cut pacing skill", "Sound design cues sheet"],
   },
@@ -173,12 +172,13 @@ const STARTER_DROPS: DropCatalogRaw[] = [
     category: "AI Video & Design",
     tagline: "Hand-illustrated cartoon characters composited seamlessly onto real sunlit photography & street scenes.",
     description:
-      "Recreate vibrant photo-doodle reels (like 'Crazy For You' and 'Sunday') with locked character styling, crisp shadow integration, animated stickers, and music-synced cuts.",
+      "Combine illustrated characters with real locations. Keep the drawing style consistent, match the shadows to the scene and time each cut to the music.",
     publishedAt: "2026-11-28T00:00:00Z",
     version: "1.2.0",
     trending: true,
     previewImage: "/showcase/crazy-for-you/poster.jpg",
-    previewVideo: "/showcase/crazy-for-you/preview.mp4",
+    previewVideo: "/showcase/crazy-for-you/full.mp4",
+    durationSeconds: 47.0,
     tags: ["Photo Doodle", "Music Reel", "Character", "Trending"],
     includedItems: ["Character-over-photo prompt kit", "Animated sticker cues", "Beat-sync cut template", "Color & shadow matching guide"],
   },
@@ -189,12 +189,13 @@ const STARTER_DROPS: DropCatalogRaw[] = [
     category: "Motion & 3D",
     tagline: "Dark-canvas orbital diagrams, NASA-style telemetry counters, red signal alerts & documentary narration.",
     description:
-      "Structured visual explainer skill (like 'Artemis II') that turns complex technical or science topics into crisp, hypnotic vertical explainers in one shot.",
+      "Explain a science topic with orbital diagrams, telemetry and narration. The visual guide covers pacing, labels and transitions.",
     publishedAt: "2026-11-22T00:00:00Z",
     version: "1.3.0",
     trending: false,
     previewImage: "/showcase/artemis-ii/poster.jpg",
-    previewVideo: "/showcase/artemis-ii/preview.mp4",
+    previewVideo: "/showcase/artemis-ii/full.mp4",
+    durationSeconds: 75.2,
     tags: ["Space Explainer", "Data Motion", "Skill"],
     includedItems: ["Orbital diagram generator skill", "Telemetry HUD typography tokens", "Documentary script blueprint"],
   },
@@ -207,21 +208,22 @@ const STARTER_DROPS: DropCatalogRaw[] = [
     category: "Short-Form Video",
     tagline: "Punchy editorial typography mixing bold sans & italic serif contrasts with minimalist 3D icon beats.",
     description:
-      "Graduated to Open Source after 30 days! Installs a ready-to-use kinetic typography prompt template and safe-zone timing blueprint directly into ArkOS.",
+      "Set the pace with short lines, bold type and clean transitions. Install the prompt and timing guide, then add your script.",
     publishedAt: "2026-10-15T00:00:00Z",
     version: "1.0.0",
     trending: false,
     previewImage: "/showcase/cut-the-rest/poster.jpg",
-    previewVideo: "/showcase/cut-the-rest/preview.mp4",
+    previewVideo: "/showcase/cut-the-rest/full.mp4",
+    durationSeconds: 23.167,
     tags: ["Kinetic Type", "Reels", "Open Source"],
     includedItems: ["Sans + italic serif hierarchy", "9:16 safe-zone coordinates", "Ready-to-run Composer prompt"],
     openSourcePayload: {
       composerPrompt:
-        "Use the Cut The Rest Kinetic Type Pack on my active project: format for 9:16 (1080x1920, 24fps), pair clean white canvas with bold sans + italic serif emphasis, keep all text inside safe margins (top >= 220px, bottom <= 1480px, sides >= 90px), and normalize dialogue audio to -16 LUFS.",
+        "Create a Cut The Rest reel at 1080 × 1920, 30 fps with voice-timed type, tactile paper and original object metaphors. Topic or script — ",
       styleTokens: {
-        fps: 24,
+        fps: 30,
         aspect: "9:16",
-        fontFamily: "Inter + Instrument Serif",
+        fontFamily: "TeX Gyre Heros + TeX Gyre Termes",
         safeTopPx: 220,
         safeBottomPx: 440,
         accentHighlight: "#111113",
@@ -235,12 +237,13 @@ const STARTER_DROPS: DropCatalogRaw[] = [
     category: "Motion Graphics",
     tagline: "4-step automated workflow: script data points, animate clean charts, layer visual metaphors & master audio.",
     description:
-      "Graduated to Open Source after 30 days! Installs a complete 4-stage Mini-Flow inside your workspace (like 'AI Money Chain') to turn business or tech stories into crisp visual reels.",
+      "Turn business or technology stories into a chart-led video with a four-step workflow for scripting, animation, visuals and audio.",
     publishedAt: "2026-10-08T00:00:00Z",
     version: "1.0.0",
     trending: false,
     previewImage: "/showcase/ai-money-chain/poster.jpg",
-    previewVideo: "/showcase/ai-money-chain/preview.mp4",
+    previewVideo: "/showcase/ai-money-chain/full.mp4",
+    durationSeconds: 63.767,
     tags: ["Finance Reel", "Charts", "Mini-Flow", "Open Source"],
     includedItems: ["4-step runnable Mini-Flow", "Animated chart callout rules", "Audio mastering checklist"],
     openSourcePayload: {
@@ -262,12 +265,13 @@ const STARTER_DROPS: DropCatalogRaw[] = [
     category: "Design & Brand",
     tagline: "Compose giant playful illustrated characters over real city photography with bright sticker energy.",
     description:
-      "Graduated to Open Source after 30 days! Installs the `$photo-doodle-director` skill (inspired by 'Sunday') into your ArkOS Skills library so you can invoke it in any chat.",
+      "Place oversized illustrated characters in real city scenes. Install the skill, then start with a photo and a description of the action.",
     publishedAt: "2026-10-01T00:00:00Z",
     version: "1.0.0",
     trending: false,
     previewImage: "/showcase/sunday/poster.jpg",
-    previewVideo: "/showcase/sunday/preview.mp4",
+    previewVideo: "/showcase/sunday/full.mp4",
+    durationSeconds: 15.0,
     tags: ["Photo Doodle", "Illustration", "Skill", "Open Source"],
     includedItems: ["$photo-doodle-director SKILL.md", "Perspective & scale rules", "Sticker animation guide"],
     openSourcePayload: {
@@ -285,12 +289,14 @@ const STARTER_DROPS: DropCatalogRaw[] = [
     category: "YouTube & Storytelling",
     tagline: "Layered theatrical paper-cutout diorama worlds with warm depth shadows and epic narration.",
     description:
-      "Graduated to Open Source after 30 days! Installs the `$paper-cutout-storyteller` skill (inspired by 'Thor: Norse Mythology') for storybook visual explainers.",
+      "Build a storybook scene with layered paper cutouts, warm shadows and narration. Install the skill and add a story to get started.",
     publishedAt: "2026-09-22T00:00:00Z",
     version: "1.0.0",
     trending: false,
     previewImage: "/showcase/thor-mythology/poster.jpg",
-    previewVideo: "/showcase/thor-mythology/preview.mp4",
+    previewVideo: "/showcase/thor-mythology/full.mp4",
+    durationSeconds: 59.7,
+    landscape: true,
     tags: ["Paper Cutout", "Storytelling", "Skill", "Open Source"],
     includedItems: ["$paper-cutout-storyteller SKILL.md", "3-plane parallax layer guide", "Narration & -16 LUFS chain"],
     openSourcePayload: {
@@ -480,9 +486,9 @@ export function deactivateLicense(): void {
 
 function computeDropState(raw: DropCatalogRaw, isPro: boolean, installedRow: SqlRow | undefined, source: "vault" | "open-source"): DropCatalogItem {
   const publishedMs = Date.parse(raw.publishedAt) || Date.now();
-  const unlockMs = publishedMs + FREE_UNLOCK_DELAY_DAYS * DAY_MS;
+  const unlockMs = publishedMs + (OPEN_TESTING ? 0 : FREE_UNLOCK_DELAY_DAYS) * DAY_MS;
   const remainingMs = unlockMs - Date.now();
-  const isFreeNow = remainingMs <= 0;
+  const isFreeNow = OPEN_TESTING || remainingMs <= 0;
   const daysUntilFree = isFreeNow ? 0 : Math.ceil(remainingMs / DAY_MS);
 
   return {
@@ -504,6 +510,8 @@ function computeDropState(raw: DropCatalogRaw, isPro: boolean, installedRow: Sql
     trending: Boolean(raw.trending),
     previewImage: raw.previewImage || "/showcase/claude-56-editors/poster.jpg",
     previewVideo: raw.previewVideo || "",
+    durationSeconds: raw.durationSeconds,
+    landscape: raw.landscape,
     tags: Array.isArray(raw.tags) ? raw.tags : [],
     includedItems: Array.isArray(raw.includedItems) ? raw.includedItems : [],
     source,
@@ -543,7 +551,7 @@ export async function listDropsCatalog(): Promise<{
   }
   if (remote) {
     for (const d of remote) {
-      byId.set(d.id, { raw: d, source: "vault" });
+      if (!OPEN_TESTING || !byId.has(d.id)) byId.set(d.id, { raw: d, source: "vault" });
     }
   }
 
@@ -563,12 +571,13 @@ export async function getProStatusSummary() {
   const freeNowCount = drops.filter((d) => d.isFreeNow).length;
 
   return {
-    planName: lic.active ? PRO_PLAN_NAME : "Open Source (Free)",
+    openTesting: OPEN_TESTING,
+    planName: OPEN_TESTING ? "Open testing" : lic.active ? PRO_PLAN_NAME : "Open Source (Free)",
     tier: lic.active ? ("pro" as const) : ("free" as const),
     isPro: lic.active,
     priceMonthlyUsd: PRO_PRICE_MONTHLY_USD,
     priceLabel: PRO_PRICE_LABEL,
-    freeUnlockDelayDays: FREE_UNLOCK_DELAY_DAYS,
+    freeUnlockDelayDays: OPEN_TESTING ? 0 : FREE_UNLOCK_DELAY_DAYS,
     license: {
       active: lic.active,
       status: lic.status,
@@ -607,8 +616,7 @@ export async function installDropById(dropId: string, projectId?: string | null)
     throw Object.assign(new Error(`Drop "${dropId}" was not found.`), { statusCode: 404 });
   }
 
-  // Enforce the 30-day rule server-side!
-  if (!target.isFreeNow && !lic.active) {
+  if (!target.canInstallNow) {
     throw Object.assign(
       new Error(
         `"${target.title}" is an ArkOS Pro Early-Access drop. Unlock it immediately with ArkOS Pro (${PRO_PRICE_LABEL}), or wait ${target.daysUntilFree} day(s) when it becomes free for open-source users.`
@@ -617,11 +625,10 @@ export async function installDropById(dropId: string, projectId?: string | null)
     );
   }
 
-  // Resolve real payload:
-  // 1) From Cloudflare Vault Worker (required for all < 30-day Pro drops!)
-  // 2) Or from the bundled open-source archive for >= 30-day free drops
-  let payload: DropBundlePayload | null = null;
-  if (cfg.vaultUrl) {
+  const starter = STARTER_DROPS.find(d => d.id === dropId);
+  let payload: DropBundlePayload | null = OPEN_TESTING && starter
+    ? starter.openSourcePayload ?? testingDrops[dropId] ?? null : null;
+  if (!payload && cfg.vaultUrl) {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       "User-Agent": "ArkOS-Desktop/1.1",
@@ -638,14 +645,13 @@ export async function installDropById(dropId: string, projectId?: string | null)
     if (resp.ok) {
       const body = (await resp.json()) as { payload?: DropBundlePayload };
       if (body.payload) payload = body.payload;
-    } else if (!target.isFreeNow) {
+    } else if (!target.isFreeNow || OPEN_TESTING) {
       const errBody = (await resp.json().catch(() => ({}))) as { error?: string };
       throw Object.assign(new Error(errBody.error || `Vault declined download (HTTP ${resp.status})`), { statusCode: resp.status });
     }
   }
 
   if (!payload) {
-    const starter = STARTER_DROPS.find((d) => d.id === dropId);
     if (starter?.openSourcePayload && target.isFreeNow) {
       payload = starter.openSourcePayload;
     }
@@ -654,7 +660,7 @@ export async function installDropById(dropId: string, projectId?: string | null)
   if (!payload) {
     throw Object.assign(
       new Error(
-        `Connect your ArkOS Vault Worker URL in Settings → Plan & Billing to download Pro Early-Access bundles from your private repository.`
+        `The bundle was unavailable. Check your catalog connection and try again.`
       ),
       { statusCode: 422 }
     );
@@ -751,7 +757,9 @@ export function getInstalledDropLaunchPrompt(dropId: string): {
   return {
     ok: true,
     title: String(row.title || ""),
-    composerPrompt: String(row.composer_prompt || ""),
+    composerPrompt: dropId === "drop-clean-kinetic-captions"
+      ? "Create a Cut The Rest reel at 1080 × 1920, 30 fps. Topic or script — "
+      : String(row.composer_prompt || ""),
     skillId: row.skill_id ? String(row.skill_id) : null,
     flowId: row.flow_id ? String(row.flow_id) : null,
   };

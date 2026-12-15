@@ -11,6 +11,7 @@ export type PageRoute =
   | "library-widgets"
   | "connectors"
   | "drops"
+  | "template-studio"
   | "routines"
   | "skills"
   | "techniques"
@@ -31,7 +32,6 @@ export type RightSurfaceKind =
   | "flows"
   | "motion"
   | "lineage"
-  | "side-chat"
   | "widget"
   | "assets"
   | "plan"
@@ -348,6 +348,7 @@ export interface CliRuntimeInfo {
   authSummary: string;
   loginCommand: string;
   installHint: string;
+  modelOptions?: Array<{id: string; name: string; levels: string[]; defaultLevel?: string}>;
   models: string[];
 }
 
@@ -499,12 +500,15 @@ export interface DropCatalogItem {
   trending: boolean;
   previewImage: string;
   previewVideo?: string;
+  durationSeconds?: number;
+  landscape?: boolean;
   tags: string[];
   includedItems: string[];
   source: "vault" | "open-source";
 }
 
 export interface ProStatusSummary {
+  openTesting: boolean;
   planName: string;
   tier: "free" | "pro";
   isPro: boolean;
@@ -570,6 +574,8 @@ declare global {
         maximize: () => Promise<boolean>;
         isMaximized: () => Promise<boolean>;
         close: () => Promise<void>;
+        startDrag?: () => Promise<void>;
+        startResize?: (edge: "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se") => Promise<void>;
         onMaximizedChange: (cb: (val: boolean) => void) => () => void;
       };
     };

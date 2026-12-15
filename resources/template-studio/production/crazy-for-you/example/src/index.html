@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- Film "crazy-for-you" (3 Dec 2026): a wordless love story in the photo-doodle style, on 47.0 s of the song the
+         user gave (2:42 to 3:29 of it). 1080 x 1920, 24 frames a second, 1128 frames; every number below that is
+         called a frame is a frame of 24, the rate the takes are filmed at, so a take is shown frame for frame.
+         (It is NOT stepped down to 12 drawings a second: the song is slow and dreamy, and the user was shown the
+         first shot at its full 24. tools/finish_song.py --pictures 12 would do it.)
+         ELEVEN SHOTS, each a living clip (assets/live/sNN.mp4: a start picture animated by the PC's video model, cut
+         by tools/live_cut.py). They change on the song's bar lines (sound/grid.json), moved to the nearest even frame:
+           bridge  0, 96, 184 | chorus 268 (the bass and drums come in), 326, 384, 498, 614, 730, 844, 960 | end 1128.
+         Over the shots, drawn in the page: a heart that bursts over the cut into the chorus, small sparkles and
+         hearts on the chorus's bar lines, a few of the song's WORDS at the moment they are sung (the user, 3 Dec
+         01:35: "you can also add captions/lyrics text here and there may be when i says crazy for you crazy for
+         you ... you decuide qwhats best"; the times: sound/lyrics.json), and the title, which is the last
+         "crazy for you" but one, written as it is sung.
+         A clip lies in an untimed box and is timed by itself (HyperFrames: a video is never inside a timed element).
+         tools/build.py copies this page and src/assets into ../hf/. -->
+    <script src="assets/kit/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "PD Hand"; src: url("assets/kit/fonts/Pacifico-Regular.ttf") format("truetype"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #ffffff; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #ffffff; }
+      .shot, .arr, .cam { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 50% 50%; }
+      video.v { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; display: block; }
+      #ov { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; z-index: 30; }
+      .dd { position: absolute; opacity: 0; overflow: visible; }
+      #burst { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; overflow: visible; }
+      #flash { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: #ffffff; opacity: 0; }
+      #lyr { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .ly { position: absolute; white-space: nowrap; font-family: "PD Hand", cursive; line-height: 1; color: #ffffff;
+        -webkit-text-stroke: 11px #17130f; paint-order: stroke fill; opacity: 0; transform-origin: 50% 55%; }
+      .ly.pink { color: #ff5c9d; }
+      /* the pink "you" is a sticker: a white band round its dark outline, so that it reads on her pink cardigan too */
+      .ly.pink::before { content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: #ffffff;
+        -webkit-text-stroke: var(--ring, 30px) #ffffff; paint-order: stroke fill; }
+      #title { position: absolute; left: 0; top: 116px; width: 1080px; text-align: center; transform: rotate(-4deg);
+        font-family: "PD Hand", cursive; font-size: 176px; line-height: 0.98; color: #ffffff; white-space: nowrap;
+        -webkit-text-stroke: 13px #17130f; paint-order: stroke fill; }
+      #title .w { display: inline-block; opacity: 0; }
+      #title .pink { color: #ff5c9d; }
+      /* his credit, at his word (3 Dec 02:39: "put a watermark at the end made by studio"): small, in the title's
+         script, beside her legs on the building, where no app's buttons or caption lie over it */
+      #credit { position: absolute; left: 770px; top: 1285px; white-space: nowrap; font-family: "PD Hand", cursive;
+        font-size: 64px; line-height: 1; color: #ffffff; -webkit-text-stroke: 7px #17130f; paint-order: stroke fill; opacity: 0; }
+      #theart { position: absolute; left: 826px; top: 328px; width: 116px; height: 116px; opacity: 0; overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="47" data-width="1080" data-height="1920">
+      <!-- the eleven shots (3 Dec 01:10: the crossing is now two shots of a bar each, a close one and a wide one, and the
+           tiptoe shot has given way to the park where her shadow and her footsteps arrive) -->
+      <div class="shot" id="sh1"><div class="arr"><div class="cam"><video class="clip v" id="v1" data-start="0.0" data-duration="4.000000000" data-track-index="1" muted playsinline src="assets/live/s01.mp4"></video></div></div></div>
+      <div class="shot" id="sh2"><div class="arr"><div class="cam"><video class="clip v" id="v2" data-start="4.0" data-duration="3.666666666" data-track-index="2" muted playsinline src="assets/live/s02.mp4"></video></div></div></div>
+      <div class="shot" id="sh3"><div class="arr"><div class="cam"><video class="clip v" id="v3" data-start="7.666666666666667" data-duration="3.500000000" data-track-index="3" muted playsinline src="assets/live/s03.mp4"></video></div></div></div>
+      <div class="shot" id="sh4"><div class="arr"><div class="cam"><video class="clip v" id="v4" data-start="11.166666666666666" data-duration="2.416666666" data-track-index="4" muted playsinline src="assets/live/s04.mp4"></video></div></div></div>
+      <div class="shot" id="sh5"><div class="arr"><div class="cam"><video class="clip v" id="v5" data-start="13.583333333333334" data-duration="2.416666666" data-track-index="5" muted playsinline src="assets/live/s04w.mp4"></video></div></div></div>
+      <div class="shot" id="sh6"><div class="arr"><div class="cam"><video class="clip v" id="v6" data-start="16.0" data-duration="4.750000000" data-track-index="6" muted playsinline src="assets/live/s05b.mp4"></video></div></div></div>
+      <div class="shot" id="sh7"><div class="arr"><div class="cam"><video class="clip v" id="v7" data-start="20.75" data-duration="4.833333333" data-track-index="7" muted playsinline src="assets/live/s06.mp4"></video></div></div></div>
+      <div class="shot" id="sh8"><div class="arr"><div class="cam"><video class="clip v" id="v8" data-start="25.583333333333332" data-duration="4.833333333" data-track-index="8" muted playsinline src="assets/live/s07.mp4"></video></div></div></div>
+      <div class="shot" id="sh9"><div class="arr"><div class="cam"><video class="clip v" id="v9" data-start="30.416666666666668" data-duration="4.750000000" data-track-index="9" muted playsinline src="assets/live/s08.mp4"></video></div></div></div>
+      <div class="shot" id="sh10"><div class="arr"><div class="cam"><video class="clip v" id="v10" data-start="35.166666666666664" data-duration="4.833333333" data-track-index="10" muted playsinline src="assets/live/s09.mp4"></video></div></div></div>
+      <div class="shot" id="sh11"><div class="arr"><div class="cam"><video class="clip v" id="v11" data-start="40.0" data-duration="7" data-track-index="11" muted playsinline src="assets/live/s10.mp4"></video></div></div></div>
+
+      <!-- what is drawn over them -->
+      <div class="clip" id="ov" data-start="0" data-duration="47" data-track-index="20" data-layout-ignore>
+        <svg width="0" height="0" style="position: absolute;">
+          <defs>
+            <symbol id="star" viewBox="0 0 100 100" overflow="visible"><path d="M50 4 C54 34 66 46 96 50 C66 54 54 66 50 96 C46 66 34 54 4 50 C34 46 46 34 50 4 Z" fill="#ffffff" stroke="#17130f" stroke-width="7" stroke-linejoin="round" /></symbol>
+            <symbol id="heart" viewBox="0 0 100 100" overflow="visible"><path d="M50 90 C18 64 4 46 6 28 C8 10 30 2 50 24 C70 2 92 10 94 28 C96 46 82 64 50 90 Z" fill="#f2395c" stroke="#17130f" stroke-width="7" stroke-linejoin="round" /><path d="M24 26 C26 20 32 18 37 20" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" /></symbol>
+            <symbol id="heartp" viewBox="0 0 100 100" overflow="visible"><path d="M50 90 C18 64 4 46 6 28 C8 10 30 2 50 24 C70 2 92 10 94 28 C96 46 82 64 50 90 Z" fill="#ff8fc0" stroke="#17130f" stroke-width="7" stroke-linejoin="round" /></symbol>
+          </defs>
+        </svg>
+        <div id="pops"></div>
+        <svg id="burst" viewBox="0 0 1080 1920"><g transform="translate(-270 -660)"><g id="burstg"><path d="M540 1120 C380 1000 310 910 320 820 C330 730 440 690 540 800 C640 690 750 730 760 820 C770 910 700 1000 540 1120 Z" fill="#ff4f7e" stroke="#17130f" stroke-width="10" stroke-linejoin="round" /></g></g></svg>
+        <div id="lyr"></div>
+        <div id="flash"></div>
+        <div id="title"><span class="w" id="w1">crazy</span><br /><span class="w" id="w2">for</span> <span class="w pink" id="w3">you</span></div>
+        <svg id="theart" viewBox="0 0 100 100"><use href="#heart" /></svg>
+        <div id="credit"></div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        "use strict";
+        var FPS = 24;
+        // His credit at the end ("put a watermark at the end made by studio ... and give watermark version seperately",
+        // 3 Dec 02:39). "" renders the film WITHOUT it: renders/crazy-for-you_v2.mp4 is that film, and
+        // renders/crazy-for-you_v2_credit.mp4 the same film with the credit.
+        var CREDIT = "made by studio";
+        function F(n) { return n / FPS; }
+        var tl = gsap.timeline({ paused: true });
+        var CUT = [0, 96, 184, 268, 326, 384, 498, 614, 730, 844, 960, 1128];
+        // the chorus's bar lines that fall INSIDE a shot (the others are cuts)
+        var BAR = [556, 672, 786, 902];
+        // her footsteps in the park shot (shot 6, frames 384 to 498): on the first and third beat of its two bars
+        var STEP = [384, 412, 440, 470];
+
+        // ---- each shot: it arrives a little large and settles, and the camera creeps in for as long as it lasts
+        var N = CUT.length - 1;
+        for (var i = 0; i < N; i++) {
+          var a = CUT[i], b = CUT[i + 1], sh = "#sh" + (i + 1);
+          // the park shot (the sixth) drops by 22 px at each of her footsteps: it starts 3% large, so that the drop
+          // never shows the page's white above the picture (seen on a still at 17.25 s, 3 Dec 01:32)
+          var s0 = i === 5 ? 1.03 : 1.0;
+          tl.fromTo(sh + " .cam", { scale: s0 }, { scale: s0 + (i === N - 1 ? 0.07 : 0.045), duration: F(b - a), ease: "none" }, F(a));
+          if (i > 0) tl.fromTo(sh + " .arr", { scale: i >= 3 ? 1.07 : 1.035 }, { scale: 1, duration: F(i >= 3 ? 10 : 14), ease: "power3.out" }, F(a));
+        }
+        // ---- a bar line inside a shot: the whole picture gives a little, like a breath on the beat
+        BAR.forEach(function (f) {
+          var k = 0; while (CUT[k + 1] <= f) k++;
+          var sh = "#sh" + (k + 1);
+          tl.fromTo(sh, { scale: 1 }, { scale: 1.022, duration: F(2), ease: "power2.out", immediateRender: false }, F(f));
+          tl.to(sh, { scale: 1, duration: F(10), ease: "power2.out" }, F(f + 2));
+        });
+
+        // ---- each of her footsteps drops the whole park by a few px and lets it spring back
+        STEP.forEach(function (f) {
+          tl.fromTo("#sh6", { y: 0 }, { y: 22, duration: F(2), ease: "power2.in", immediateRender: false }, F(f));
+          tl.to("#sh6", { y: 0, duration: F(9), ease: "back.out(3)" }, F(f + 2));
+        });
+
+        // ---- small doodles that pop on the chorus's bar lines: [symbol, x, y, size, frame, turn]
+        var POPS = [
+          ["star", 92, 300, 120, 268, -10], ["heart", 884, 250, 110, 272, 12], ["star", 930, 1500, 96, 276, 8], ["heartp", 70, 1380, 90, 280, -14],
+          ["heart", 880, 330, 96, 326, 10], ["star", 110, 240, 104, 330, -8],
+          ["star", 900, 1560, 100, 384, 6], ["heartp", 120, 1500, 84, 388, -10],
+          ["star", 96, 300, 96, 440, 10], ["heart", 900, 240, 90, 444, -12],
+          ["heart", 60, 540, 100, 498, 8], ["star", 910, 1480, 110, 502, -6],   // (the heart stood at 110, 1420: on the sleeping boy's face in shot 7)
+          ["star", 880, 270, 100, 556, 12], ["heartp", 100, 330, 86, 560, -8],
+          ["heart", 860, 1500, 120, 672, -8], ["heart", 120, 1540, 96, 676, 10], ["star", 610, 170, 104, 680, 6], ["heartp", 84, 420, 90, 684, -12],
+          ["star", 110, 280, 110, 730, -8], ["heart", 900, 330, 100, 734, 10],
+          ["heartp", 930, 1120, 96, 786, 8], ["star", 60, 1130, 100, 790, -10],
+          ["heart", 110, 300, 110, 844, -10], ["star", 910, 250, 104, 848, 8],
+          ["star", 100, 1500, 96, 902, 10], ["heart", 890, 1540, 104, 906, -8]
+        ];
+        var box = document.getElementById("pops");
+        POPS.forEach(function (p) {
+          var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          s.setAttribute("viewBox", "0 0 100 100");
+          s.setAttribute("class", "dd");
+          s.style.left = p[1] + "px"; s.style.top = p[2] + "px"; s.style.width = p[3] + "px"; s.style.height = p[3] + "px";
+          var u = document.createElementNS("http://www.w3.org/2000/svg", "use");
+          u.setAttribute("href", "#" + p[0]);
+          s.appendChild(u); box.appendChild(s);
+          tl.set(s, { opacity: 1 }, F(p[4]));
+          tl.fromTo(s, { scale: 0, rotation: p[5] - 40 }, { scale: 1, rotation: p[5], duration: F(6), ease: "back.out(2.6)", immediateRender: false }, F(p[4]));
+          tl.to(s, { y: -26, duration: F(22), ease: "none" }, F(p[4] + 6));
+          tl.to(s, { scale: 0, duration: F(4), ease: "power2.in" }, F(p[4] + 24));
+          tl.set(s, { opacity: 0 }, F(p[4] + 28));
+        });
+
+        // ---- the cut into the chorus (frame 268): the heart over her head (at about 270, 240 of the frame when shot 3
+        //      ends) grows until it covers the picture, and lets go of the next shot. The path's own middle is (540, 900);
+        //      its group is shifted so that this middle lies on her heart.
+        tl.set("#burst", { opacity: 1 }, F(256));
+        tl.fromTo("#burstg", { scale: 0.12, svgOrigin: "540 900" }, { scale: 15, svgOrigin: "540 900", duration: F(12), ease: "power3.in", immediateRender: false }, F(256));
+        tl.to("#burst", { opacity: 0, duration: F(8), ease: "power1.out" }, F(268));
+
+        // ---- the song's words, each at the frame it is sung (sound/lyrics.json). Not every line: "can't stop loving
+        //      you" as she crosses the city, and "crazy for you" the three times it is sung in bars 8 to 11. The last
+        //      word of each hook, "you", is sung on the bar line: it pops in pink beside HIM, on the cut.
+        //      [word, x, y (the word's middle), size, tilt, frame in, frame out, pink]
+        var WORDS = [
+          ["can’t", 372, 1290, 146, -5, 252, 302], ["stop", 730, 1290, 146, -3, 268, 302],
+          ["loving", 470, 330, 150, -5, 354, 384], ["you", 800, 350, 170, -3, 368, 384, 1],
+          ["crazy", 342, 300, 124, -5, 699, 730], ["for", 640, 300, 124, -3, 722, 730], ["you", 240, 1420, 150, -6, 730, 754, 1],
+          ["crazy", 400, 150, 118, -5, 757, 786], ["for", 700, 150, 118, -3, 779, 786], ["you", 840, 1420, 150, 5, 783, 808, 1],
+          ["crazy", 400, 150, 118, -4, 814, 844], ["for", 700, 150, 118, -2, 837, 844], ["you", 905, 655, 150, 5, 844, 868, 1]
+          // (rows 2 and 3 are placed for the palm shot with her two cupped hands, s08b: "crazy for" in the sky above
+          //  her, each "you" on one of her open palms beside him: first tried just above his head (510, 965), where
+          //  pink on her pink cardigan and on the tulip could not be read. A word that leaves on a cut is gone AT the
+          //  cut's frame. The places for the first palm shot: index.html.before-cup-words-0206.bak in _work.)
+        ];
+        var lyr = document.getElementById("lyr");
+        WORDS.forEach(function (w) {
+          var e = document.createElement("div");
+          e.className = "ly" + (w[7] ? " pink" : "");
+          e.textContent = w[0];
+          e.style.left = w[1] + "px"; e.style.top = w[2] + "px"; e.style.fontSize = w[3] + "px";
+          e.style.webkitTextStrokeWidth = Math.round(w[3] * 0.085) + "px";
+          e.setAttribute("data-t", w[0]);
+          e.style.setProperty("--ring", Math.round(w[3] * 0.085 + 18) + "px");
+          lyr.appendChild(e);
+          gsap.set(e, { xPercent: -50, yPercent: -50 });
+          tl.set(e, { opacity: 1 }, F(w[5]));
+          tl.fromTo(e, { scale: 1.9, rotation: w[4] - 9 }, { scale: 1, rotation: w[4], duration: F(7), ease: "back.out(2.4)", immediateRender: false }, F(w[5]));
+          tl.to(e, { scale: 0, duration: F(4), ease: "power2.in" }, F(w[6] - 4));
+          tl.set(e, { opacity: 0 }, F(w[6]));
+        });
+
+        // ---- into the last shot (frame 960): one bright breath
+        tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.85, duration: F(4), ease: "power2.in", immediateRender: false }, F(956));
+        tl.to("#flash", { opacity: 0, duration: F(12), ease: "power2.out" }, F(960));
+
+        // ---- the title IS the song's hook, written as it is sung for the last time but one: "crazy" on the third beat
+        //      of bar 13 (41.12 s), "for you" into the first beat of bar 14 (42.15 s). (Until 3 Dec 01:50 the words
+        //      stood on the beats of bar 14, frames 1018, 1032 and 1046: "crazy" came up where "you" is sung.)
+        [["#w1", 987], ["#w2", 1009], ["#w3", 1012]].forEach(function (w) {
+          tl.set(w[0], { opacity: 1 }, F(w[1]));
+          tl.fromTo(w[0], { scale: 1.9, rotation: -8 }, { scale: 1, rotation: 0, duration: F(8), ease: "back.out(2.2)", immediateRender: false }, F(w[1]));
+        });
+        // the hook's last time: the heart pops on its "crazy" (43.54 s), and on its "you" (44.61 s) the title and the
+        // heart give once, like a heartbeat
+        tl.set("#theart", { opacity: 1 }, F(1045));
+        tl.fromTo("#theart", { scale: 0, rotation: -30 }, { scale: 1, rotation: 10, duration: F(8), ease: "back.out(3)", immediateRender: false }, F(1045));
+        tl.fromTo("#title", { scale: 1 }, { scale: 1.06, duration: F(3), ease: "power2.out", immediateRender: false }, F(1072));
+        tl.to("#title", { scale: 1, duration: F(12), ease: "power2.out" }, F(1075));
+        tl.fromTo("#theart", { scale: 1 }, { scale: 1.35, duration: F(3), ease: "power2.out", immediateRender: false }, F(1072));
+        tl.to("#theart", { scale: 1, duration: F(12), ease: "power2.out" }, F(1075));
+        // ---- his credit: it comes up ten frames after the title's heartbeat and stays over the fade to white
+        if (CREDIT) {
+          document.getElementById("credit").textContent = CREDIT;
+          gsap.set("#credit", { xPercent: -50, yPercent: -50, rotation: -3 });
+          tl.set("#credit", { opacity: 1 }, F(1082));
+          tl.fromTo("#credit", { scale: 1.6 }, { scale: 1, duration: F(8), ease: "back.out(2.2)", immediateRender: false }, F(1082));
+        }
+
+        // ---- and out, with the song's own fade
+        tl.fromTo("#flash", { opacity: 0 }, { opacity: 1, duration: F(22), ease: "power1.in", immediateRender: false }, F(1106));
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>

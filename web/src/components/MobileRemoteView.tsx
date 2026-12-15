@@ -1,6 +1,7 @@
+import { levelLabel, providerLabel, type AgentModels, type AgentMessage } from "./AgentPicker";
 import { useState } from "react";
 import { ArrowLeft, ArrowUp, Monitor, Plus, Smartphone } from "lucide-react";
-import type { ChatMessage, ModelItem, Project, Thread } from "../types";
+import type { ChatMessage, Project, Thread } from "../types";
 
 export function MobileRemoteView({
   projects,
@@ -11,9 +12,7 @@ export function MobileRemoteView({
   messages,
   streamingText,
   sending,
-  models,
-  selectedModel,
-  onSelectModel,
+  agent,
   onSelectThread,
   onSend,
   onExitMobile,
@@ -26,31 +25,19 @@ export function MobileRemoteView({
   messages: ChatMessage[];
   streamingText: string;
   sending: boolean;
-  models: ModelItem[];
-  selectedModel: string;
-  onSelectModel: (id: string) => void;
+  agent: AgentModels;
   onSelectThread: (id: string) => void;
-  onSend: (opts: {
-    content: string;
-    model: string;
-    effort: string;
-    runtimeMode: string;
-    privateChat: boolean;
-    attachments: Array<{ name: string }>;
-  }) => void;
+  onSend: (opts: AgentMessage) => void;
   onExitMobile: () => void;
 }) {
   const [view, setView] = useState<"list" | "chat">("list");
   const [input, setInput] = useState("");
-  const chatModels = models.filter((m) => m.modality === "chat");
-  const activeMobileModel = chatModels.find((m) => m.id === selectedModel)?.id || chatModels[0]?.id || "";
-
+  const choiceKey = (option: AgentModels["current"]) => option.provider + "/" + option.id;
   const submit = () => {
-    if (!input.trim()) return;
+    if (!input.trim() || agent.current.unavailable) return;
     onSend({
       content: input.trim(),
-      model: selectedModel,
-      effort: "medium",
+      ...agent.selection,
       runtimeMode: "full-access",
       privateChat: false,
       attachments: [],
@@ -155,10 +142,15 @@ export function MobileRemoteView({
       {/* Mobile Bottom Composer */}
       <div className="border-t bg-[var(--surface)] p-3 space-y-2">
         <div className="flex items-center gap-2">
-          <select value={activeMobileModel} onChange={(e) => onSelectModel(e.target.value)} className="studio-input flex-1 !py-1 !text-xs">
-            {chatModels.slice(0, 15).map((m) => (
-              <option key={m.id} value={m.id}>{m.name}</option>
-            ))}
+          <select value={choiceKey(agent.current)} aria-label="Agent model and CLI" onChange={e=>{
+            const next=agent.options.find(o=>choiceKey(o)===e.target.value);
+            if (next) agent.choose(next);
+          }} className="studio-input min-w-0 flex-1 !py-1 !text-xs">
+            {agent.options.map(o=><option key={choiceKey(o)} value={choiceKey(o)}>{o.name} · {providerLabel(o.provider)}</option>)}
+          </select>
+          <select value={agent.selection.effort} disabled={!agent.current.levels.length} aria-label="Reasoning effort"
+            onChange={e=>agent.choose(agent.current,e.target.value)} className="studio-input !w-auto !py-1 !text-xs">
+            {(agent.current.levels.length ? agent.current.levels : ["default"]).map(l=><option key={l} value={l}>{levelLabel(l)}</option>)}
           </select>
         </div>
         <div className="flex items-center gap-2">
@@ -173,7 +165,7 @@ export function MobileRemoteView({
           />
           <button
             onClick={submit}
-            disabled={sending || !input.trim()}
+            disabled={sending || !input.trim() || agent.current.unavailable}
             className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--text)] text-white disabled:opacity-40"
           >
             <ArrowUp className="size-4" />

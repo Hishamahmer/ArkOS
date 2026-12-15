@@ -1,11 +1,22 @@
+import {jobFor, briefFor, recordOutputs, includeAttachments} from "../providers/production.js";
+import { isPinned } from "../providers/cliModels.js";
 import { Router } from "express";
 import { v4 as uuid } from "uuid";
 import { db, type SqlRow } from "../db.js";
 import { broadcast } from "../wsHub.js";
-import { runAgentTurn } from "../providers/llmRouter.js";
+import { runAgentTurn, type TurnResult } from "../providers/llmRouter.js";
 import { stopActiveCliRun } from "../providers/cliRuntime.js";
 
 export const threadsRouter = Router();
+
+// Persist a partial response while a CLI is working, so a reconnect can
+// recover the visible conversation without replaying another thread's stream.
+const active = new Map<string,string>();
+export function recoverInterruptedTurns() {
+  db.prepare("UPDATE messages SET content=? WHERE content='' AND role='assistant' AND thread_id IN (SELECT id FROM threads WHERE status='working')")
+    .run("ArkOS was closed during this reply. Send a follow-up to continue.");
+  db.prepare("UPDATE threads SET status='ready' WHERE status='working'").run();
+}
 
 threadsRouter.get("/threads", (req, res) => {
   const includeArchived = req.query.archived === "1";
@@ -151,11 +162,23 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   if (!content) return res.status(400).json({ error: "Message content required" });
   const attachments = Array.isArray(req.body?.attachments) ? req.body.attachments : [];
   const model = String(req.body?.model || thread.model || "claude-sonnet-4-6");
+  const provider = String(req.body?.provider ?? (model === thread.model ? thread.provider : "auto"));
+  if (req.body?.provider != null && provider !== "auto" && !isPinned(provider)) {
+    return res.status(400).json({ error: "Unknown chat provider." });
+  }
+  const runtimeMode = String(req.body?.runtimeMode || thread.runtime_mode || "full-access");
   const effort = String(req.body?.effort || thread.effort || "medium");
 
+  if (active.has(req.params.id) && !req.body?.steer) return res.status(409).json({error:"This chat is still working. Wait for the reply or stop the current turn."});
+  const proposedId=String(req.body?.messageId??"");
+  const userMsgId = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(proposedId) ? proposedId : uuid();
+  if(db.prepare("SELECT 1 FROM messages WHERE id=?").get(userMsgId))return res.status(409).json({error:"This message is already saved."});
+  let job;
+  try { job=jobFor(req.params.id,String(project.id),String(project.workspace_root),req.body?.productionId); }
+  catch(err){return res.status(400).json({error:err instanceof Error?err.message:"Production folder unavailable."});}
+  if(job&&!isPinned(provider))return res.status(400).json({error:"Select Antigravity, Claude Code or Codex for file-based production."});
   const now = new Date().toISOString();
   const turnId = `turn-${uuid().slice(0, 8)}`;
-  const userMsgId = uuid();
   const assistantMsgId = uuid();
 
   // Auto-title thread on first prompt if still "New Chat"
@@ -164,12 +187,13 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
     db.prepare(`UPDATE threads SET title = ?, updated_at = ? WHERE id = ?`).run(autoTitle, now, req.params.id);
   }
 
+  const receipt=job && req.body?.productionId ? [{name:job.title+" · "+job.folder,kind:"production"},...attachments] : attachments;
   db.prepare(
     `INSERT INTO messages (id, thread_id, turn_id, role, content, attachments_json, model, created_at, updated_at)
      VALUES (?, ?, ?, 'user', ?, ?, ?, ?, ?)`
-  ).run(userMsgId, req.params.id, turnId, content, JSON.stringify(attachments), model, now, now);
+  ).run(userMsgId, req.params.id, turnId, content, JSON.stringify(receipt), model, now, now);
 
-  db.prepare(`UPDATE threads SET status = 'working', model = ?, effort = ?, updated_at = ? WHERE id = ?`).run(model, effort, now, req.params.id);
+  db.prepare(`UPDATE threads SET status = 'working', model = ?, effort = ?, provider = ?, runtime_mode = ?, updated_at = ? WHERE id = ?`).run(model, effort, provider, runtimeMode, now, req.params.id);
   broadcast("thread.state.changed", { threadId: req.params.id, status: "working" });
 
   // Gather prior history
@@ -186,26 +210,66 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
     stopActiveCliRun(req.params.id);
   }
 
+  const tid = req.params.id;
+  active.set(tid,assistantMsgId);
+  const readMessage = db.prepare("SELECT * FROM messages WHERE id = ?");
+  broadcast("thread.message.started", {threadId:tid, user:readMessage.get(userMsgId), assistant:readMessage.get(assistantMsgId)});
+  let partial = "";
+  const calls = new Map<string,TurnResult["toolCalls"][number]>();
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  const flush = () => {
+    pending = undefined;
+    if (active.get(tid) !== assistantMsgId) return;
+    db.prepare("UPDATE messages SET content=?, tool_calls_json=?, updated_at=? WHERE id=?")
+      .run(partial, JSON.stringify([...calls.values()]),new Date().toISOString(),assistantMsgId);
+  };
+  let result: TurnResult;
+  try {
   // Execute real agent turn (Claude Code CLI / Codex CLI / Gemini CLI / Ollama / Live Cloud APIs + Auto-Handoff)
-  const result = await runAgentTurn(
+  const additions=(job && req.body?.productionId) ? "" : await includeAttachments(String(project.workspace_root),attachments,job);
+  if(active.get(tid)!==assistantMsgId)throw Error("Stopped.");
+  result = await runAgentTurn(
     {
-      threadId: req.params.id,
+      threadId: tid,
+      progress({delta,tool}) {
+        if (active.get(tid) !== assistantMsgId) return;
+        if (delta) partial += delta;
+        if (tool) calls.set(tool.id,tool);
+        pending ??= setTimeout(flush,350);
+      },
       projectId: String(project.id),
-      workspaceRoot: String(project.workspace_root),
+      workspaceRoot: job?.dir ?? String(project.workspace_root),
+      production: !!job,
       model,
-      provider: String(thread.provider || "auto"),
+      provider,
       effort,
-      runtimeMode: String(req.body?.runtimeMode || thread.runtime_mode || "full-access"),
-      cliSessionId: thread.cli_session_id ? String(thread.cli_session_id) : null,
+      runtimeMode,
+      cliSessionId: thread.model === model && thread.cli_session_id ? String(thread.cli_session_id) : null,
       prevCliProvider: thread.cli_provider ? String(thread.cli_provider) : null,
-      userPrompt: content,
+      userPrompt: (job ? briefFor(job,content) : content) + additions,
       history: historyRows,
       attachments,
     },
     assistantMsgId
   );
+  if(job && active.get(tid)===assistantMsgId){
+    try {result.content+="\n\n"+await recordOutputs(job,tid);}
+    catch {result.content+="\n\nCould not verify the outputs. Inspect Files → "+job.folder;}
+    broadcast("files.changed",{projectId:job.project});
+  }
 
+  } catch (err) {
+    result = {content: (partial ? partial + "\n\n" : "") + "Could not complete this turn. " +
+      (err instanceof Error ? err.message : "Please try again."), toolCalls:[...calls.values()],
+      reasoning:"", providerUsed:"error", widgets:[], inputTokens:0, outputTokens:0};
+  } finally { clearTimeout(pending); }
   const doneAt = new Date().toISOString();
+  if (active.get(tid) !== assistantMsgId) {
+    db.prepare("UPDATE messages SET content=?,updated_at=? WHERE id=?").run(partial || "Stopped.", doneAt, assistantMsgId);
+    return res.json({stopped:true});
+  }
+  active.delete(tid);
+  if (!result.content.trim()) result.content = partial || "No answer returned. Check the provider and retry.";
   const prevHandoffs = (() => {
     try { return JSON.parse(String(thread.handoff_history_json || "[]")) as unknown[]; } catch { return []; }
   })();
@@ -218,7 +282,7 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
     result.reasoning,
     JSON.stringify(result.toolCalls),
     JSON.stringify(result.widgets),
-    JSON.stringify({ input: result.inputTokens, output: result.outputTokens, provider: result.providerUsed, handoff: result.handoff || null }),
+    JSON.stringify({ input: result.inputTokens, output: result.outputTokens, provider: result.providerUsed, effort: result.requestedEffort, handoff: result.handoff || null }),
     doneAt,
     assistantMsgId
   );
@@ -261,7 +325,10 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
 
 // Stop active CLI agent turn cleanly
 threadsRouter.post("/threads/:id/stop", (req, res) => {
+  const last = active.get(req.params.id);
+  active.delete(req.params.id);
   const stopped = stopActiveCliRun(req.params.id);
+  if(last) db.prepare("UPDATE messages SET content=CASE WHEN content='' THEN 'Stopped.' ELSE content END WHERE id=?").run(last);
   db.prepare(`UPDATE threads SET status = 'ready', updated_at = ? WHERE id = ?`).run(new Date().toISOString(), req.params.id);
   broadcast("thread.state.changed", { threadId: req.params.id, status: "ready" });
   res.json({ ok: true, stopped });

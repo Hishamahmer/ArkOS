@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Steal Like an Artist — V5 60fps Cinema</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="bx" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur id="bxn" stdDeviation="0 0"/></filter>
+    <filter id="by" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur id="byn" stdDeviation="0 0"/></filter>
+  </defs>
+</svg>
+
+<div id="stage">
+
+<!-- ============ S1 TACTILE COLLAGE WALL + 3D SNAP + CHEVRON HAZARD TAPE ============ -->
+<section class="scene" id="s1"><div class="cam">
+  <img class="plate s1-bg" id="s1-bg" src="../assets/plates_v5/s1_wall.jpg">
+  <div class="s1-vignette"></div>
+  <!-- Floating 3D matte-black iPhone silhouette peeking behind top-left in angle 2 (exact @earn.edits f0023!) -->
+  <div class="s1-phone" id="s1-phone">
+    <div class="s1-ph-cam"><i></i><i></i><i></i></div>
+  </div>
+  <!-- Hero tactile burnt-vermilion editorial poster with ornate corner filigree & warm diagonal sunbeam -->
+  <div class="poster" id="s1-poster">
+    <div class="p-paper"></div>
+    <div class="p-corn tl">✦</div><div class="p-corn tr">✦</div>
+    <div class="p-corn bl">✦</div><div class="p-corn br">✦</div>
+    <div class="p-head">
+      <div id="s1-w0">NOTHING</div>
+      <div id="s1-w1">IS</div>
+      <div id="s1-w2">ORIGINAL.</div>
+    </div>
+    <div class="p-body">Every idea you love was borrowed, remixed, and rebuilt. Creativity isn't inventing from zero—it's studying the masters and making it unmistakably yours.</div>
+    <div class="p-sun" id="s1-sun"></div>
+  </div>
+  <!-- Pure defocused yellow/black chevron hazard tapes (NO cheesy text — exact @earn.edits f0023-f0047!) -->
+  <div class="haz-tape h1" id="s1-h1"></div>
+  <div class="haz-tape h2" id="s1-h2"></div>
+</div></section>
+
+<!-- ============ S2 SPOTIFY 2-STAGE 3D DIVE ============ -->
+<section class="scene dark" id="s2"><div class="cam">
+  <div class="pl-tilt" id="s2-tilt">
+    <div class="pl">
+      <div class="pl-hero">
+        <div class="pl-art">
+          <div class="pl-art-t">STEAL<br>LIKE AN<br>ARTIST</div>
+        </div>
+        <div class="pl-meta">
+          <div class="pl-kind">Album</div>
+          <div class="pl-title" id="s2-title"></div>
+          <div class="pl-sub"><img class="sp-ico" src="../assets/logos/spotify.svg" alt=""><b>Remix Club</b> • 2026 • 6 songs, 14 min</div>
+        </div>
+      </div>
+      <div class="pl-ctrl">
+        <div class="pl-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#000"/></svg></div>
+        <div class="pl-mini-art"></div>
+        <!-- Authentic Spotify SVG icons -->
+        <svg class="pl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        <svg class="pl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <svg class="pl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+        <svg class="pl-svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      </div>
+      <div class="pl-head-row"><span>#</span><span>Title</span></div>
+      <div class="pl-row" id="s2-r1"><span class="n">1</span><div class="info"><div class="t"></div><div class="a">Remix Club</div></div></div>
+      <div class="pl-row" id="s2-r2"><span class="n">2</span><div class="info"><div class="t"></div><div class="a">Remix Club</div></div></div>
+      <div class="pl-row" id="s2-r3"><span class="n">3</span><div class="info"><div class="t"></div><div class="a">Remix Club</div></div></div>
+      <div class="pl-row dim"><span class="n">4</span><div class="info"><div class="t">The Slipstream Effect</div><div class="a">Remix Club</div></div></div>
+      <div class="pl-row dim"><span class="n">5</span><div class="info"><div class="t">Copy Ten, Not One</div><div class="a">Remix Club</div></div></div>
+      <div class="pl-row dim"><span class="n">6</span><div class="info"><div class="t">Great Artists Steal</div><div class="a">Remix Club</div></div></div>
+    </div>
+  </div>
+  <div class="dof-tb"></div>
+</div></section>
+
+<!-- ============ S3 LIVE 60FPS AERO WIND-TUNNEL CYCLING SIMULATION (ZERO FROZEN STILLS!) ============ -->
+<section class="scene" id="s3"><div class="cam">
+  <canvas class="full" id="s3-cfd" width="1080" height="1920"></canvas>
+  <div class="s3-hdr" id="s3-hdr">
+    <div class="s3-tag"><i class="s3-dot"></i>AERO WIND TUNNEL · LIVE CFD</div>
+    <div class="s3-top" id="s3-top"></div>
+  </div>
+  <!-- Precision minimalist lead-rider wind telemetry badge -->
+  <div class="s3-hud" id="s3-hud">
+    <div class="s3-pill red"><span class="s3-pdot"></span>LEAD RIDER · 100% HEADWIND</div>
+    <div class="s3-watts"><b id="s3-w">412</b><span>W</span> · <em id="s3-kmh">48 KM/H</em></div>
+  </div>
+  <div class="s3-pocket" id="s3-pocket">SLIPSTREAM POCKET · LOW DRAG</div>
+  <div class="bigtype s3-big" id="s3-big"><span>FIGHTS</span> <span>THE</span> <span>WIND.</span></div>
+</div></section>
+
+<!-- ============ S4 + S5 SEAMLESS MATCH-CUT: PITCH-BLACK NEON MATRIX -> INSTAGRAM FEED POST ============ -->
+<section class="scene" id="s45"><div class="cam" id="s45-cam">
+  <!-- White Instagram Feed canvas (hidden during S4 pitch-black neon phase, seamlessly revealed at S5 match-cut!) -->
+  <div class="ig-stage" id="ig-stage">
+    <div class="ig-card" id="ig-card">
+      <div class="ig-head" id="ig-head">
+        <div class="ig-av">S</div>
+        <div class="ig-user">
+          <b>steal.artist
+            <svg class="ig-ver" viewBox="0 0 24 24"><path fill="#0095F6" d="M12 2l2.39 1.73 2.95-.08.99 2.79 2.34 1.8-.83 2.84.83 2.84-2.34 1.8-.99 2.79-2.95-.08L12 22l-2.39-1.73-2.95.08-.99-2.79-2.34-1.8.83-2.84-.83-2.84 2.34-1.8.99-2.79 2.95.08L12 2z"/><path fill="#fff" d="M10.4 15.6l-3-3 1.4-1.4 1.6 1.6 4.6-4.6 1.4 1.4-6 6z"/></svg>
+          </b>
+          <span>♪ steal.artist · Original audio</span>
+        </div>
+      </div>
+
+      <!-- The LIVE @earn.edits glowing neon matrix lives INSIDE this frame! Full-bleed in S4 -> zooms into IG square in S5! -->
+      <div class="ig-media" id="ig-media">
+        <div class="mx-board" id="mx-board">
+          <!-- Row 1: Green circle + vertical green pill + stretching MIMIC/SAVES pill -->
+          <div class="mx-el mx-saves" id="mx-saves"><span id="mx-saves-t">SAVES</span></div>
+          <div class="mx-el mx-circ-g" id="mx-behind"><span>Behind</span></div>
+          <div class="mx-el mx-vert-g" id="mx-draft">DRAFT</div>
+          <!-- Row 2: Red rotating arrow + glowing red -30% pill + vertical white bar -->
+          <div class="mx-el mx-bar-w" id="mx-barw"></div>
+          <div class="mx-el mx-circ-r" id="mx-ar1">
+            <svg viewBox="0 0 40 40"><path d="M11 20h18M21 12l8 8-8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="mx-el mx-pill-r" id="mx-drag"><span>−30% DRAG</span></div>
+          <!-- Row 3: Orange outlined empty pill + orange rotating arrow + orange vertical pill -->
+          <div class="mx-el mx-pill-o" id="mx-o1"><span>ENERGY</span></div>
+          <div class="mx-el mx-circ-o" id="mx-ar2">
+            <svg viewBox="0 0 40 40"><path d="M11 20h18M21 12l8 8-8 8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="mx-el mx-pill-os" id="mx-os"></div>
+          <div class="mx-wm">slipstream.lab</div>
+        </div>
+      </div>
+
+      <!-- Authentic Instagram action icons + live typing caption (exact @earn.edits f0150-f0218!) -->
+      <div class="ig-foot" id="ig-foot">
+        <div class="ig-actions">
+          <span class="ig-act"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><b>4,812</b></span>
+          <span class="ig-act"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><b>84</b></span>
+          <span class="ig-act"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><b>294</b></span>
+          <span class="ig-act"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><b>619</b></span>
+        </div>
+        <div class="ig-cap1">
+          <b>steal.artist</b>
+          <svg class="ig-ver sm" viewBox="0 0 24 24"><path fill="#0095F6" d="M12 2l2.39 1.73 2.95-.08.99 2.79 2.34 1.8-.83 2.84.83 2.84-2.34 1.8-.99 2.79-2.95-.08L12 22l-2.39-1.73-2.95.08-.99-2.79-2.34-1.8.83-2.84-.83-2.84 2.34-1.8.99-2.79 2.95.08L12 2z"/><path fill="#fff" d="M10.4 15.6l-3-3 1.4-1.4 1.6 1.6 4.6-4.6 1.4 1.4-6 6z"/></svg>
+          <span id="ig-t1"></span>
+        </div>
+        <div class="ig-cap2" id="ig-cap2">
+          <b>slipstream.co</b>
+          <span id="ig-t2"></span>
+        </div>
+        <div class="ig-meta">View all comments<br><span>December 11, 2026</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ S6 60FPS AERO OVERTAKE & SLIPSTREAM PRISM ============ -->
+<section class="scene" id="s6"><div class="cam">
+  <canvas class="full" id="s6-fx" width="1080" height="1920"></canvas>
+  <div class="s6-small" id="s6-small">THAT'S THE</div>
+  <div class="s6-word" id="s6-word"></div>
+</div></section>
+
+<!-- ============ S7 ULTRA-CLEAN APPLE WHITE BREATH ============ -->
+<section class="scene light" id="s7"><div class="cam">
+  <div class="s7-line" id="s7-line"></div>
+</div></section>
+
+<!-- ============ S8 WARM SUNLIT OAK DESK + PIXEL-LOCKED iPHONE + 3-MOVE @earn.edits CAMERA ============ -->
+<section class="scene" id="s8"><div class="cam">
+  <img class="plate" src="../assets/plates_v5/desk_phone.jpg">
+  <canvas class="full s8-bokeh" id="s8-bokeh" width="1080" height="1920"></canvas>
+  <!-- Pixel-locked to exact OpenCV-detected screen rect (cx=538.9, cy=963.43, w=353.37, h=777.45, angle=5.666deg) -->
+  <div class="screen" id="s8-screen">
+    <div class="ls-bg"></div>
+    <div class="ls-date">Tue, Aug 2</div>
+    <div class="ls-time">9:41</div>
+    <div class="ls-badge"><span>2016</span></div>
+    <!-- Official Instagram notification -->
+    <div class="notif" id="s8-n2">
+      <img class="ic-img" src="../assets/logos/instagram.svg" alt="Instagram">
+      <div class="nb"><div class="nt"><b>Instagram</b><span>now</span></div><div class="nx">Introducing Instagram Stories.</div></div>
+    </div>
+    <!-- Official Snapchat notification typing live -->
+    <div class="notif" id="s8-n1">
+      <img class="ic-img" src="../assets/logos/snapchat.svg" alt="Snapchat">
+      <div class="nb"><div class="nt"><b>Snapchat</b><span>2016</span></div><div class="nx" id="s8-nx1"></div></div>
+    </div>
+    <div class="ls-bot">
+      <div class="ls-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6v4l-1.5 2.5V21a1.5 1.5 0 0 1-3 0V8.5L9 6V2z"/><line x1="9" y1="5" x2="15" y2="5"/></svg></div>
+      <div class="ls-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+    </div>
+    <div class="ls-home"></div>
+  </div>
+  <!-- White glowing hand-drawn curved arrow + handwritten label cleanly in LEFT wood margin (ZERO collision!) -->
+  <div class="hand-left" id="s8-hand">
+    <svg viewBox="0 0 230 160"><path id="s8-arrow" d="M 38 148 C 44 76, 108 42, 206 38 M 180 20 L 208 38 L 182 58" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Stories</span>
+  </div>
+  <!-- 3D floating blue iMessage bubble popping directly off the RIGHT side of the phone + red hand-drawn underline! -->
+  <div class="bubble-r" id="s8-bubble">
+    Instagram <span class="bu-u">copied it.<svg viewBox="0 0 180 18"><path id="s8-redline" d="M4 11 Q 50 4, 95 10 T 176 9" fill="none" stroke="#ff3b30" stroke-width="5.5" stroke-linecap="round"/></svg></span>
+  </div>
+</div></section>
+
+<!-- ============ S10 ZERO-CLIPPING APPLE KEYNOTE RACE CARD ============ -->
+<section class="scene light" id="s10"><div class="cam">
+  <div class="s10-kicker">DAILY ACTIVE USERS · 2017</div>
+  <div class="s10-title" id="s10-title"></div>
+  <div class="ch-card" id="s10-card">
+    <div class="ch-h">
+      <span>Stories vs. All of Snapchat</span>
+      <i>2017</i>
+    </div>
+    <div class="ch-body">
+      <!-- Live vertical overtake dashed benchmark at 166M (66.4%) -->
+      <div class="ch-bench" id="s10-bench"><span>166M</span></div>
+      <div class="ch-row" id="s10-r1">
+        <div class="ch-brand">
+          <img class="brand-ic" src="../assets/logos/snapchat.svg" alt="Snapchat">
+          <div><b>Snapchat</b><small>Entire app · invented Stories</small></div>
+          <div class="ch-v" id="s10-v1">0M</div>
+        </div>
+        <div class="ch-track"><div class="ch-fill y" id="s10-f1"></div></div>
+      </div>
+      <div class="ch-row" id="s10-r2">
+        <div class="ch-brand">
+          <img class="brand-ic" src="../assets/logos/instagram.svg" alt="Instagram">
+          <div><b>Instagram Stories</b><small>Copied feature · 1 year later</small></div>
+          <div class="ch-v hi" id="s10-v2">0M</div>
+        </div>
+        <div class="ch-track"><div class="ch-fill ig" id="s10-f2"></div></div>
+      </div>
+    </div>
+    <div class="ch-foot">
+      <span class="ch-src">Official 2017 daily active users</span>
+      <div class="ch-badge" id="s10-badge">1.5× MORE USERS</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ S11 AUTHENTIC PURE-WHITE GOOGLE.COM + CONNECTED AUTOCOMPLETE DROPDOWN ============ -->
+<section class="scene purewhite" id="s11"><div class="cam">
+  <div class="g-brand" id="s11-logo"><img src="../assets/logos/google_wordmark.svg" alt="Google"></div>
+  <!-- Authentic unified Google search box whose autocomplete dropdown expands directly inside the SAME white pill! -->
+  <div class="g-shell" id="s11-shell">
+    <div class="g-input-row">
+      <svg class="g-mag" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+      <div class="g-t" id="s11-t"></div>
+      <div class="g-r-icons">
+        <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path fill="#34A853" d="M11 18.92V22h2v-3.08z"/><path fill="#FBBC05" d="M7.05 12H5a7 7 0 0 0 2.05 4.95l1.42-1.42A5 5 0 0 1 7.05 12z"/><path fill="#EA4335" d="M17 12h2a7 7 0 0 1-11.95 4.95l1.42-1.42A5 5 0 0 0 17 12z"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="3" fill="#4285F4"/><path fill="#EA4335" d="M7 5h10l1.5 2H20a2 2 0 0 1 2 2v3h-2V9H4v3H2V9a2 2 0 0 1 2-2h1.5L7 5z"/><path fill="#FBBC05" d="M2 12h2v7a1 1 0 0 0 1 1h7v2H5a3 3 0 0 1-3-3v-7z"/><circle cx="18.5" cy="17.5" r="2.2" fill="#34A853"/></svg>
+      </div>
+    </div>
+    <div class="g-drop" id="s11-drop">
+      <div class="g-sep"></div>
+      <div class="g-row" id="s11-r0">
+        <div class="g-ic clock"><svg viewBox="0 0 24 24" fill="none" stroke="#70757a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div>
+        <div class="g-meta"><b>Archie</b><span>1990 · First search engine</span></div>
+        <i class="g-chip">1ST</i>
+      </div>
+      <div class="g-row" id="s11-r1">
+        <div class="g-ic"><img src="../assets/logos/yahoo_icon.svg" alt="Yahoo!"></div>
+        <div class="g-meta"><b>Yahoo!</b><span>1994 · Web directory pioneer</span></div>
+        <i class="g-chip">2ND</i>
+      </div>
+      <div class="g-row" id="s11-r2">
+        <div class="g-ic wide"><img src="../assets/logos/altavista.svg" alt="AltaVista"></div>
+        <div class="g-meta"><b>AltaVista</b><span>1995 · Full-text web search</span></div>
+        <i class="g-chip">3RD</i>
+      </div>
+      <div class="g-row hi" id="s11-r3">
+        <div class="g-ic"><img src="../assets/logos/google_g.svg" alt="Google"></div>
+        <div class="g-meta"><b>Google</b><span>1998 · Arrived late, won search</span></div>
+        <i class="g-chip blue">#1 TODAY</i>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ S12 @earn.edits GLOWING BLUE SOCIAL TIMELINE (ZERO CLIPPING + SLIDE-UP EXIT!) ============ -->
+<section class="scene light" id="s12"><div class="cam">
+  <div class="s12-wrap" id="s12-wrap">
+    <div class="s12-title" id="s12-title"></div>
+    <div class="tl-card" id="s12-card">
+      <div class="tl-line"><i id="s12-line"></i></div>
+      <div class="tl-row" id="s12-r1">
+        <div class="nd-logo"><svg viewBox="0 0 40 40"><circle cx="20" cy="8" r="3.4" fill="#526880"/><circle cx="31" cy="14" r="3.4" fill="#526880"/><circle cx="31" cy="26" r="3.4" fill="#526880"/><circle cx="20" cy="32" r="3.4" fill="#526880"/><circle cx="9" cy="26" r="3.4" fill="#526880"/><circle cx="9" cy="14" r="3.4" fill="#526880"/><circle cx="20" cy="20" r="4.4" fill="#1877F2"/><path d="M20 8L20 32M9 14L31 26M31 14L9 26" stroke="#8aa0b5" stroke-width="1.8"/></svg></div>
+        <div class="tl-info"><b>SixDegrees</b><small>First social profile network</small></div>
+        <span class="tl-yr">1997</span>
+      </div>
+      <div class="tl-row" id="s12-r2">
+        <div class="nd-logo"><img src="../assets/logos/friendster.svg" alt="Friendster"></div>
+        <div class="tl-info"><b>Friendster</b><small>First viral social graph</small></div>
+        <span class="tl-yr">2002</span>
+      </div>
+      <div class="tl-row" id="s12-r3">
+        <div class="nd-logo"><img src="../assets/logos/myspace.svg" alt="MySpace"></div>
+        <div class="tl-info"><b>MySpace</b><small>100M+ users before Facebook</small></div>
+        <span class="tl-yr">2003</span>
+      </div>
+      <div class="tl-row fb" id="s12-r4">
+        <div class="nd-logo fb-ic"><img src="../assets/logos/facebook.svg" alt="Facebook"></div>
+        <div class="tl-info"><b>Facebook</b><small>Arrived 4th · became 3B+ giant</small></div>
+        <span class="tl-yr fb-yr">2004</span>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ S13 EXACT @earn.edits SPARKLES + 1-FRAME 1.95x PUNCH-IN + WAVY SQUIGGLE ============ -->
+<section class="scene light" id="s13"><div class="cam">
+  <div class="s13a" id="s13a"></div>
+  <div class="s13b" id="s13b">
+    <span class="s13-pre">The copier </span><span class="s13-hi">rides it.<svg class="squig" viewBox="0 0 320 34"><path id="s13-sq" d="M4 18 Q 20 4 36 18 T 68 18 T 100 18 T 132 18 T 164 18 T 196 18 T 228 18 T 260 18 T 292 18 T 316 18" fill="none" stroke="#18eb64" stroke-width="8" stroke-linecap="round"/></svg></span>
+  </div>
+  <!-- 4 authentic @earn.edits glowing emerald 4-point sparkles (2 huge blurred FG + 2 crisp mid) -->
+  <svg class="star big" id="s13-st1" viewBox="0 0 100 100" style="left:-70px;top:410px;width:460px;height:460px"><path d="M50 0 C54 39 61 46 100 50 C61 54 54 61 50 100 C46 61 39 54 0 50 C39 46 46 39 50 0Z" fill="#18f064"/></svg>
+  <svg class="star big" id="s13-st2" viewBox="0 0 100 100" style="left:670px;top:1020px;width:420px;height:420px"><path d="M50 0 C54 39 61 46 100 50 C61 54 54 61 50 100 C46 61 39 54 0 50 C39 46 46 39 50 0Z" fill="#18f064"/></svg>
+  <svg class="star mid" id="s13-st3" viewBox="0 0 100 100" style="left:365px;top:850px;width:110px;height:110px"><path d="M50 0 C54 39 61 46 100 50 C61 54 54 61 50 100 C46 61 39 54 0 50 C39 46 46 39 50 0Z" fill="#18f064"/></svg>
+  <svg class="star sm" id="s13-st4" viewBox="0 0 100 100" style="left:790px;top:730px;width:48px;height:48px"><path d="M50 0 C54 39 61 46 100 50 C61 54 54 61 50 100 C46 61 39 54 0 50 C39 46 46 39 50 0Z" fill="#18f064"/></svg>
+</div></section>
+
+<!-- ============ S14 STUDIO BOOKS + LIVE 7-SEGMENT LED CLOCK + 3D BOOK-OCCLUDED TYPE (ZERO REPEATED S1!) ============ -->
+<section class="scene" id="s14"><div class="cam">
+  <img class="plate" src="../assets/plates_v5/clock_books.jpg">
+  <canvas class="full" id="s14-bokeh" width="1080" height="1920"></canvas>
+  <!-- 3D typography sandwiched BEHIND the top edge of the hardcover book stack! -->
+  <div class="clk-type" id="s14-type">
+    <div class="ct-row1" id="s14-w1">Don't copy</div>
+    <div class="ct-row2" id="s14-w2"><span>one</span> <b>person.</b></div>
+    <div class="ct-row3" id="s14-w3">THEFT</div>
+  </div>
+  <!-- Real NB3 book-stack foreground occlusion layer! -->
+  <img class="plate s14-fg" src="../assets/plates_v5/clock_books_fg.png">
+  <!-- Live glowing red-orange LED digital display locked to oval clock glass (cx=424, cy=1265, rot=-2.6deg) -->
+  <div class="clk-led" id="s14-led">
+    <span id="s14-digits">00:01</span>
+  </div>
+</div></section>
+
+<!-- ============ S15 SYMMETRICAL FOREST-GREEN DIAMOND WORD WALL (ZERO BLANK HOLES!) ============ -->
+<section class="scene wall" id="s15"><div class="cam" id="s15-cam"></div><div class="wall-vig"></div></section>
+
+<!-- ============ S16 PURE-WHITE APPLE NOTES + AUTHENTIC iOS SF-SYMBOL SVGS (ZERO CLIPPING!) ============ -->
+<section class="scene purewhite" id="s16"><div class="cam">
+  <div class="nt-ui" id="s16-ui">
+    <div class="nt-stat" id="s16-stat">
+      <div class="nt-time">
+        <b>2:00</b>
+        <!-- Authentic iOS bell-slash SVG -->
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+      </div>
+      <div class="nt-sys">
+        <!-- 4-bar cellular signal SVG -->
+        <svg viewBox="0 0 22 14"><rect x="1" y="9" width="3.2" height="4" rx="1" fill="#111"/><rect x="6" y="6.5" width="3.2" height="6.5" rx="1" fill="#111"/><rect x="11" y="3.5" width="3.2" height="9.5" rx="1" fill="#111"/><rect x="16" y="1" width="3.2" height="12" rx="1" fill="#111"/></svg>
+        <!-- Wi-Fi SVG -->
+        <svg viewBox="0 0 20 15" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><path d="M2 5.5a11.5 11.5 0 0 1 16 0"/><path d="M5.2 9a7 7 0 0 1 9.6 0"/><circle cx="10" cy="12.5" r="1.4" fill="#111" stroke="none"/></svg>
+        <!-- Battery SVG -->
+        <svg viewBox="0 0 28 14"><rect x="1" y="1.5" width="22" height="11" rx="3" fill="none" stroke="#111" stroke-width="1.6"/><rect x="3.2" y="3.6" width="16.5" height="6.8" rx="1.4" fill="#111"/><path d="M24.5 4.8v4.4a1.4 1.4 0 0 0 0-4.4z" fill="#111"/></svg>
+      </div>
+    </div>
+    <div class="nt-nav" id="s16-nav">
+      <div class="nt-pill-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+      <div class="nt-nav-r">
+        <div class="nt-pill-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></div>
+        <div class="nt-pill-grp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <svg viewBox="0 0 24 24" fill="#111"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </div>
+        <div class="nt-ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      </div>
+    </div>
+    <div class="nt-title" id="s16-title">Note to self</div>
+    <div class="nt-body"><span id="s16-t"></span><i class="caret" id="s16-c"></i></div>
+    <!-- Floating iOS glass bottom toolbar with authentic SF-Symbol SVGs -->
+    <div class="nt-tool" id="s16-tool">
+      <span class="nt-aa">Aa</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="7" r="2"/><line x1="11" y1="7" x2="20" y2="7"/><circle cx="6" cy="12" r="2"/><line x1="11" y1="12" x2="20" y2="12"/><circle cx="6" cy="17" r="2"/><line x1="11" y1="17" x2="20" y2="17"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="4" x2="10" y2="20"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ S17 INDEPENDENT 3D HANGING PROPS + FOREGROUND SWINGING PHONE + 2-FRAME INVERT FLASH ============ -->
+<section class="scene" id="s17"><div class="cam">
+  <img class="plate" src="../assets/plates_v5/hanging_bg.jpg">
+  <!-- Independently rotating iridescent CD + floating vintage rangefinder camera -->
+  <img class="plate s17-cd" id="s17-cd" src="../assets/plates_v5/hanging_cd.png">
+  <img class="plate s17-cam" id="s17-cam" src="../assets/plates_v5/hanging_cam.png">
+  <!-- Typography layer BEHIND the swinging phone! -->
+  <div class="s17-type" id="s17-type">
+    <div class="s17-remix" id="s17-remix"></div>
+    <div class="s17-make" id="s17-make"><span id="s17-m1">MAKE</span> <span id="s17-m2">IT</span></div>
+    <div class="s17-yours" id="s17-yours">YOURS</div>
+  </div>
+  <!-- Real glossy coiled rotary phone hanging at x=72..88% swinging IN FRONT OF the text! -->
+  <img class="plate s17-phone" id="s17-phone" src="../assets/plates_v5/hanging_phone.png">
+  <div class="s17-fine">STEAL THE THINKING NOT THE LOOK · STUDY TEN MASTERS · REMIX EVERYTHING · MAKE IT UNMISTAKABLY YOURS</div>
+</div></section>
+
+<!-- ============ S18 AUTHENTIC iOS CAMERA VIEWFINDER + OPENING PRINTED CLAPPERBOARD + 35MM FILMSTRIPS + FINALE ============ -->
+<section class="scene" id="s18"><div class="cam" id="s18-cam">
+  <!-- Moving clapperboard group that smoothly slides up & shrinks to reveal final "Great artists steal."! -->
+  <div class="clap-stage" id="s18-stage">
+    <img class="plate" id="s18-base" src="../assets/plates_v5/clapper_base.jpg">
+    <!-- Glowing cursive handwriting appearing in the open gap above the slate with glowing red underline! -->
+    <div class="clap-hand" id="s18-hand">
+      <span id="s18-htxt"></span>
+      <i class="clap-redline" id="s18-rline"></i>
+    </div>
+    <!-- Movable rainbow top clap-stick pivoting smoothly from left hinge (pivot_x=178, pivot_y=716) -->
+    <img class="plate s18-stick" id="s18-stick" src="../assets/plates_v5/clapper_stick.png">
+    <!-- Red gaffer-tape strip across top of slate typing "Good artists copy." -->
+    <div class="clap-tape" id="s18-tape"><span id="s18-ttxt"></span></div>
+    <!-- TWO authentic 35mm sprocket-hole filmstrips bouncing onto the slate showing flashbacks of THIS reel! -->
+    <div class="filmstrip fs1" id="s18-fs1">
+      <div class="fs-sprock"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="fs-win" id="s18-w1"></div>
+      <div class="fs-sprock"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="filmstrip fs2" id="s18-fs2">
+      <div class="fs-sprock"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="fs-win" id="s18-w2"></div>
+      <div class="fs-sprock"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <!-- Final bold CTA / punchline slamming cleanly below the lifted clapperboard inside the viewfinder! -->
+  <div class="s18-final" id="s18-final">
+    <div class="s18-fa" id="s18-fa"><span>Great</span> <span>artists</span></div>
+    <div class="s18-fb" id="s18-fb">steal.</div>
+    <div class="s18-sub" id="s18-sub">STEAL LIKE AN ARTIST · AUSTIN KLEON</div>
+  </div>
+  <div class="studio" id="studio">MADE BY studio</div>
+
+  <!-- 100% Authentic iOS Camera Viewfinder Chrome (crisp thin vector SVGs — ZERO Unicode symbols!) -->
+  <div class="cam-ui">
+    <div class="cu-top">
+      <!-- Flash Off -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+      <!-- Live Photo concentric rings -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" stroke-dasharray="2.5 2.5"/><circle cx="12" cy="12" r="10" stroke-dasharray="1.6 3.4"/></svg>
+      <!-- Timer -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
+      <!-- Three overlapping filter circles -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><circle cx="12" cy="8.5" r="4.5"/><circle cx="8.5" cy="14.5" r="4.5"/><circle cx="15.5" cy="14.5" r="4.5"/></svg>
+    </div>
+    <div class="cu-bot">
+      <div class="cu-modes"><span>SLO-MO</span><span>VIDEO</span><span class="on">PHOTO</span><span>PORTRAIT</span><span>SQUARE</span></div>
+      <div class="cu-row">
+        <div class="cu-thumb"></div>
+        <div class="shutter" id="s18-sh"><i></i></div>
+        <div class="cu-flip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- Exact @earn.edits X-Star + Razor Anamorphic Optical Flare (tr_4_wall_props_x_clap.jpg f0912-f0915!) -->
+<div id="xflare">
+  <div class="xf-h"></div>
+  <div class="xf-d1"></div>
+  <div class="xf-d2"></div>
+  <div class="xf-core"></div>
+</div>
+<div id="flash"></div>
+<div id="vig"></div>
+<canvas id="grain" width="540" height="960"></canvas>
+</div>
+<script src="./reel.js"></script>
+</body>
+</html>

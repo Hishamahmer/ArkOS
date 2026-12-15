@@ -1,0 +1,1044 @@
+{
+ "fps": 30,
+ "frames": 1847,
+ "voice_end_frame": 1792,
+ "scenes": [
+  {
+   "from": 0,
+   "to": 39
+  },
+  {
+   "from": 39,
+   "to": 124
+  },
+  {
+   "from": 124,
+   "to": 210
+  },
+  {
+   "from": 210,
+   "to": 283
+  },
+  {
+   "from": 283,
+   "to": 331
+  },
+  {
+   "from": 331,
+   "to": 374
+  },
+  {
+   "from": 374,
+   "to": 442
+  },
+  {
+   "from": 442,
+   "to": 538
+  },
+  {
+   "from": 538,
+   "to": 596
+  },
+  {
+   "from": 596,
+   "to": 695
+  },
+  {
+   "from": 695,
+   "to": 776
+  },
+  {
+   "from": 776,
+   "to": 841
+  },
+  {
+   "from": 841,
+   "to": 908
+  },
+  {
+   "from": 908,
+   "to": 1009
+  },
+  {
+   "from": 1009,
+   "to": 1094
+  },
+  {
+   "from": 1094,
+   "to": 1157
+  },
+  {
+   "from": 1157,
+   "to": 1202
+  },
+  {
+   "from": 1202,
+   "to": 1257
+  },
+  {
+   "from": 1257,
+   "to": 1310
+  },
+  {
+   "from": 1310,
+   "to": 1382
+  },
+  {
+   "from": 1382,
+   "to": 1430
+  },
+  {
+   "from": 1430,
+   "to": 1556
+  },
+  {
+   "from": 1556,
+   "to": 1652
+  },
+  {
+   "from": 1652,
+   "to": 1705
+  },
+  {
+   "from": 1705,
+   "to": 1847
+  }
+ ],
+ "events": [
+  {
+   "f": 0,
+   "kind": "start",
+   "id": "start"
+  },
+  {
+   "f": 2,
+   "kind": "slam",
+   "id": "s1-jolt"
+  },
+  {
+   "f": 4,
+   "kind": "tick",
+   "id": "s1"
+  },
+  {
+   "f": 25,
+   "kind": "swish",
+   "id": "s1"
+  },
+  {
+   "f": 32,
+   "kind": "bigwhoosh",
+   "id": "s1"
+  },
+  {
+   "f": 39,
+   "kind": "cut",
+   "id": "s2"
+  },
+  {
+   "f": 52,
+   "kind": "slam",
+   "id": "s2-jolt"
+  },
+  {
+   "f": 54,
+   "kind": "pop",
+   "id": "s2"
+  },
+  {
+   "f": 57,
+   "kind": "tap",
+   "id": "s2"
+  },
+  {
+   "f": 58,
+   "kind": "pop",
+   "id": "s2"
+  },
+  {
+   "f": 67,
+   "kind": "slam",
+   "id": "s2"
+  },
+  {
+   "f": 72,
+   "kind": "swish",
+   "id": "s2ring"
+  },
+  {
+   "f": 124,
+   "kind": "boom",
+   "id": "s3"
+  },
+  {
+   "f": 124,
+   "kind": "type",
+   "id": "s3"
+  },
+  {
+   "f": 127,
+   "kind": "type",
+   "id": "s3"
+  },
+  {
+   "f": 130,
+   "kind": "type",
+   "id": "s3"
+  },
+  {
+   "f": 133,
+   "kind": "type",
+   "id": "s3"
+  },
+  {
+   "f": 136,
+   "kind": "stamp",
+   "id": "s3"
+  },
+  {
+   "f": 138,
+   "kind": "swish",
+   "id": "s3"
+  },
+  {
+   "f": 144,
+   "kind": "tick",
+   "id": "s3"
+  },
+  {
+   "f": 174,
+   "kind": "pop",
+   "id": "s3"
+  },
+  {
+   "f": 210,
+   "kind": "cut",
+   "id": "s4"
+  },
+  {
+   "f": 210,
+   "kind": "whoosh",
+   "id": "s4"
+  },
+  {
+   "f": 221,
+   "kind": "tap",
+   "id": "s4"
+  },
+  {
+   "f": 236,
+   "kind": "slam",
+   "id": "s4-jolt"
+  },
+  {
+   "f": 245,
+   "kind": "swish",
+   "id": "s4"
+  },
+  {
+   "f": 253,
+   "kind": "pop",
+   "id": "s4"
+  },
+  {
+   "f": 283,
+   "kind": "cut",
+   "id": "s5"
+  },
+  {
+   "f": 283,
+   "kind": "whoosh",
+   "id": "s5"
+  },
+  {
+   "f": 311,
+   "kind": "ding",
+   "id": "s5"
+  },
+  {
+   "f": 311,
+   "kind": "slam",
+   "id": "s5-jolt"
+  },
+  {
+   "f": 323,
+   "kind": "coin",
+   "id": "s5"
+  },
+  {
+   "f": 326,
+   "kind": "coin",
+   "id": "s5"
+  },
+  {
+   "f": 329,
+   "kind": "coin",
+   "id": "s5"
+  },
+  {
+   "f": 331,
+   "kind": "cut",
+   "id": "s6"
+  },
+  {
+   "f": 337,
+   "kind": "swish",
+   "id": "s6"
+  },
+  {
+   "f": 374,
+   "kind": "cut",
+   "id": "s7"
+  },
+  {
+   "f": 374,
+   "kind": "type",
+   "id": "s7"
+  },
+  {
+   "f": 380,
+   "kind": "type",
+   "id": "s7"
+  },
+  {
+   "f": 390,
+   "kind": "swish",
+   "id": "s7"
+  },
+  {
+   "f": 392,
+   "kind": "whoosh",
+   "id": "s7"
+  },
+  {
+   "f": 395,
+   "kind": "swish",
+   "id": "s7"
+  },
+  {
+   "f": 405,
+   "kind": "slam",
+   "id": "s7-jolt"
+  },
+  {
+   "f": 442,
+   "kind": "bigwhoosh",
+   "id": "s8"
+  },
+  {
+   "f": 456,
+   "kind": "tap",
+   "id": "s8"
+  },
+  {
+   "f": 463,
+   "kind": "tick",
+   "id": "s8"
+  },
+  {
+   "f": 471,
+   "kind": "tap",
+   "id": "s8"
+  },
+  {
+   "f": 486,
+   "kind": "tap",
+   "id": "s8"
+  },
+  {
+   "f": 501,
+   "kind": "tap",
+   "id": "s8"
+  },
+  {
+   "f": 503,
+   "kind": "pop",
+   "id": "s8"
+  },
+  {
+   "f": 507,
+   "kind": "swish",
+   "id": "s8"
+  },
+  {
+   "f": 516,
+   "kind": "tap",
+   "id": "s8"
+  },
+  {
+   "f": 531,
+   "kind": "tap",
+   "id": "s8"
+  },
+  {
+   "f": 538,
+   "kind": "cut",
+   "id": "s9"
+  },
+  {
+   "f": 538,
+   "kind": "whoosh",
+   "id": "s9"
+  },
+  {
+   "f": 552,
+   "kind": "tap",
+   "id": "s9"
+  },
+  {
+   "f": 558,
+   "kind": "tap",
+   "id": "s9"
+  },
+  {
+   "f": 575,
+   "kind": "swish",
+   "id": "s9"
+  },
+  {
+   "f": 596,
+   "kind": "cut",
+   "id": "s10"
+  },
+  {
+   "f": 602,
+   "kind": "type",
+   "id": "s10"
+  },
+  {
+   "f": 632,
+   "kind": "swish",
+   "id": "s10"
+  },
+  {
+   "f": 632,
+   "kind": "tap",
+   "id": "s10"
+  },
+  {
+   "f": 660,
+   "kind": "swish",
+   "id": "s10"
+  },
+  {
+   "f": 660,
+   "kind": "tap",
+   "id": "s10"
+  },
+  {
+   "f": 695,
+   "kind": "cut",
+   "id": "s11"
+  },
+  {
+   "f": 697,
+   "kind": "type",
+   "id": "s11"
+  },
+  {
+   "f": 702,
+   "kind": "type",
+   "id": "s11"
+  },
+  {
+   "f": 707,
+   "kind": "type",
+   "id": "s11"
+  },
+  {
+   "f": 711,
+   "kind": "type",
+   "id": "s11"
+  },
+  {
+   "f": 715,
+   "kind": "type",
+   "id": "s11"
+  },
+  {
+   "f": 719,
+   "kind": "type",
+   "id": "s11"
+  },
+  {
+   "f": 723,
+   "kind": "type",
+   "id": "s11"
+  },
+  {
+   "f": 728,
+   "kind": "type",
+   "id": "s11"
+  },
+  {
+   "f": 732,
+   "kind": "tick",
+   "id": "s11"
+  },
+  {
+   "f": 733,
+   "kind": "swish",
+   "id": "s11"
+  },
+  {
+   "f": 745,
+   "kind": "slam",
+   "id": "s11-jolt"
+  },
+  {
+   "f": 776,
+   "kind": "cut",
+   "id": "s12"
+  },
+  {
+   "f": 794,
+   "kind": "coin",
+   "id": "s12"
+  },
+  {
+   "f": 798,
+   "kind": "coin",
+   "id": "s12"
+  },
+  {
+   "f": 802,
+   "kind": "coin",
+   "id": "s12"
+  },
+  {
+   "f": 806,
+   "kind": "coin",
+   "id": "s12"
+  },
+  {
+   "f": 810,
+   "kind": "coin",
+   "id": "s12"
+  },
+  {
+   "f": 816,
+   "kind": "slam",
+   "id": "s12-jolt"
+  },
+  {
+   "f": 816,
+   "kind": "swish",
+   "id": "s12"
+  },
+  {
+   "f": 841,
+   "kind": "cut",
+   "id": "s13"
+  },
+  {
+   "f": 841,
+   "kind": "wipe",
+   "id": "s13"
+  },
+  {
+   "f": 846,
+   "kind": "type",
+   "id": "s13"
+  },
+  {
+   "f": 864,
+   "kind": "swish",
+   "id": "s13line"
+  },
+  {
+   "f": 872,
+   "kind": "swish",
+   "id": "s13"
+  },
+  {
+   "f": 879,
+   "kind": "ding",
+   "id": "s13"
+  },
+  {
+   "f": 879,
+   "kind": "slam",
+   "id": "s13-jolt"
+  },
+  {
+   "f": 885,
+   "kind": "coin",
+   "id": "s13"
+  },
+  {
+   "f": 889,
+   "kind": "coin",
+   "id": "s13"
+  },
+  {
+   "f": 908,
+   "kind": "boom",
+   "id": "s14"
+  },
+  {
+   "f": 910,
+   "kind": "tick",
+   "id": "s14"
+  },
+  {
+   "f": 951,
+   "kind": "pop",
+   "id": "s14"
+  },
+  {
+   "f": 977,
+   "kind": "pop",
+   "id": "s14"
+  },
+  {
+   "f": 979,
+   "kind": "coin",
+   "id": "s14"
+  },
+  {
+   "f": 983,
+   "kind": "coin",
+   "id": "s14"
+  },
+  {
+   "f": 987,
+   "kind": "coin",
+   "id": "s14"
+  },
+  {
+   "f": 1009,
+   "kind": "cut",
+   "id": "s15"
+  },
+  {
+   "f": 1036,
+   "kind": "tap",
+   "id": "s15"
+  },
+  {
+   "f": 1049,
+   "kind": "slam",
+   "id": "s15-jolt"
+  },
+  {
+   "f": 1062,
+   "kind": "swish",
+   "id": "s15"
+  },
+  {
+   "f": 1094,
+   "kind": "bigwhoosh",
+   "id": "s16"
+  },
+  {
+   "f": 1102,
+   "kind": "tap",
+   "id": "s16"
+  },
+  {
+   "f": 1114,
+   "kind": "tap",
+   "id": "s16"
+  },
+  {
+   "f": 1126,
+   "kind": "tap",
+   "id": "s16"
+  },
+  {
+   "f": 1138,
+   "kind": "swish",
+   "id": "s16"
+  },
+  {
+   "f": 1138,
+   "kind": "tap",
+   "id": "s16"
+  },
+  {
+   "f": 1150,
+   "kind": "tap",
+   "id": "s16"
+  },
+  {
+   "f": 1157,
+   "kind": "cut",
+   "id": "s17"
+  },
+  {
+   "f": 1157,
+   "kind": "pop",
+   "id": "s17"
+  },
+  {
+   "f": 1171,
+   "kind": "knock",
+   "id": "s17"
+  },
+  {
+   "f": 1171,
+   "kind": "slam",
+   "id": "s17-jolt"
+  },
+  {
+   "f": 1187,
+   "kind": "tick",
+   "id": "s17"
+  },
+  {
+   "f": 1193,
+   "kind": "tap",
+   "id": "s17"
+  },
+  {
+   "f": 1202,
+   "kind": "cut",
+   "id": "s18"
+  },
+  {
+   "f": 1204,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1205,
+   "kind": "tick",
+   "id": "s18"
+  },
+  {
+   "f": 1208,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1211,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1215,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1218,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1223,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1227,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1230,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1235,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1239,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1241,
+   "kind": "swish",
+   "id": "s18"
+  },
+  {
+   "f": 1244,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1248,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1252,
+   "kind": "type",
+   "id": "s18"
+  },
+  {
+   "f": 1257,
+   "kind": "soft",
+   "id": "s19"
+  },
+  {
+   "f": 1260,
+   "kind": "wipe",
+   "id": "s19"
+  },
+  {
+   "f": 1269,
+   "kind": "wipe",
+   "id": "s19"
+  },
+  {
+   "f": 1277,
+   "kind": "wipe",
+   "id": "s19"
+  },
+  {
+   "f": 1281,
+   "kind": "slam",
+   "id": "s19-jolt"
+  },
+  {
+   "f": 1287,
+   "kind": "swish",
+   "id": "s19"
+  },
+  {
+   "f": 1310,
+   "kind": "cut",
+   "id": "s20"
+  },
+  {
+   "f": 1312,
+   "kind": "whoosh",
+   "id": "s20"
+  },
+  {
+   "f": 1317,
+   "kind": "swish",
+   "id": "s20"
+  },
+  {
+   "f": 1326,
+   "kind": "swish",
+   "id": "s20"
+  },
+  {
+   "f": 1327,
+   "kind": "tap",
+   "id": "s20"
+  },
+  {
+   "f": 1346,
+   "kind": "stamp",
+   "id": "s20"
+  },
+  {
+   "f": 1348,
+   "kind": "slam",
+   "id": "s20-jolt"
+  },
+  {
+   "f": 1354,
+   "kind": "swish",
+   "id": "s20"
+  },
+  {
+   "f": 1358,
+   "kind": "stamp",
+   "id": "s20"
+  },
+  {
+   "f": 1382,
+   "kind": "cut",
+   "id": "s21"
+  },
+  {
+   "f": 1385,
+   "kind": "swish",
+   "id": "s21"
+  },
+  {
+   "f": 1386,
+   "kind": "tick",
+   "id": "s21"
+  },
+  {
+   "f": 1393,
+   "kind": "swish",
+   "id": "s21"
+  },
+  {
+   "f": 1401,
+   "kind": "swish",
+   "id": "s21"
+  },
+  {
+   "f": 1412,
+   "kind": "swish",
+   "id": "s21"
+  },
+  {
+   "f": 1422,
+   "kind": "swish",
+   "id": "s21"
+  },
+  {
+   "f": 1430,
+   "kind": "cut",
+   "id": "s22"
+  },
+  {
+   "f": 1430,
+   "kind": "pop",
+   "id": "s22"
+  },
+  {
+   "f": 1435,
+   "kind": "pop",
+   "id": "s22"
+  },
+  {
+   "f": 1440,
+   "kind": "pop",
+   "id": "s22"
+  },
+  {
+   "f": 1445,
+   "kind": "stamp",
+   "id": "s22"
+  },
+  {
+   "f": 1466,
+   "kind": "pop",
+   "id": "s22"
+  },
+  {
+   "f": 1474,
+   "kind": "pop",
+   "id": "s22"
+  },
+  {
+   "f": 1482,
+   "kind": "pop",
+   "id": "s22"
+  },
+  {
+   "f": 1497,
+   "kind": "type",
+   "id": "s22"
+  },
+  {
+   "f": 1523,
+   "kind": "slam",
+   "id": "s22-jolt"
+  },
+  {
+   "f": 1535,
+   "kind": "pop",
+   "id": "s22"
+  },
+  {
+   "f": 1556,
+   "kind": "cut",
+   "id": "s23"
+  },
+  {
+   "f": 1589,
+   "kind": "swish",
+   "id": "s23"
+  },
+  {
+   "f": 1602,
+   "kind": "whoosh",
+   "id": "s23"
+  },
+  {
+   "f": 1609,
+   "kind": "slam",
+   "id": "s23-jolt"
+  },
+  {
+   "f": 1631,
+   "kind": "pop",
+   "id": "s23"
+  },
+  {
+   "f": 1652,
+   "kind": "cut",
+   "id": "s24"
+  },
+  {
+   "f": 1652,
+   "kind": "stamp",
+   "id": "s24"
+  },
+  {
+   "f": 1659,
+   "kind": "stamp",
+   "id": "s24"
+  },
+  {
+   "f": 1685,
+   "kind": "pop",
+   "id": "s24"
+  },
+  {
+   "f": 1690,
+   "kind": "swish",
+   "id": "s24"
+  },
+  {
+   "f": 1690,
+   "kind": "whoosh",
+   "id": "s24"
+  },
+  {
+   "f": 1705,
+   "kind": "bigwhoosh",
+   "id": "s25"
+  },
+  {
+   "f": 1705,
+   "kind": "boom",
+   "id": "s25"
+  },
+  {
+   "f": 1705,
+   "kind": "endcard",
+   "id": "s25"
+  },
+  {
+   "f": 1714,
+   "kind": "slam",
+   "id": "s25"
+  },
+  {
+   "f": 1719,
+   "kind": "slam",
+   "id": "s25"
+  },
+  {
+   "f": 1731,
+   "kind": "riser",
+   "id": "s25"
+  },
+  {
+   "f": 1731,
+   "kind": "slam",
+   "id": "s25-jolt"
+  },
+  {
+   "f": 1752,
+   "kind": "wipe",
+   "id": "s25"
+  },
+  {
+   "f": 1784,
+   "kind": "swish",
+   "id": "s25line"
+  },
+  {
+   "f": 1792,
+   "kind": "slam",
+   "id": "s25-jolt"
+  }
+ ]
+}

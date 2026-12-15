@@ -1,0 +1,471 @@
+<!-- Film 1, "cut the rest" (1 Dec 2026), on the user's topic: relevant information is what is useful; anything
+     unnecessary in a conversation is only vanity, so leave it out. Our own words; nothing of a reference is in it.
+     Every time comes from the voice (voice/lines.json): a scene starts when its words are spoken (data-from), a word
+     shows on the frame it is said (data-words="@line:a-b").
+     The framings change from scene to scene, as the references' do: words in the middle with things round the edges,
+     a thing above its words, a stack on the left with the thing running off the right edge, one line dead centre.
+     Built by: py -3.13 -I tools/hf_build.py films/cut-the-rest -->
+<film motion-blur="180" blur-phase="-180" lead="3" />
+<style>
+  .t-block { position: absolute; left: 0; width: 1080px; text-align: center; }
+  .t-stack { position: absolute; }
+  .t-stack .sz-head { text-align: left; }
+  .t-stack.t-right .sz-head { text-align: right; }
+  .t-shape { position: absolute; }
+  .t-obj { display: block; width: 100%; }
+  /* the verdict box, and its light form for a dark scene */
+  .t-pillbox { position: relative; display: inline-block; padding: 6px 30px 16px; font-size: 112px; line-height: 1; font-weight: 700;
+    letter-spacing: -0.068em; color: #f5f5f5; white-space: nowrap;
+    filter: drop-shadow(0 16px 16px rgba(24, 24, 26, 0.30)) drop-shadow(0 4px 5px rgba(24, 24, 26, 0.20)); }
+  .t-pillbg { position: absolute; inset: 0; background: #292929; border-radius: 18px; }
+  .t-pilltext { position: relative; }
+  .t-pillbox.t-inv { color: #262626; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.55)); }
+  .t-pillbox.t-inv .t-pillbg { background: #f2f2f2; }
+  .sz-dark .sz-micro { color: #a9a9a9; }
+  .sz-dark .sz-ring { border-color: rgba(240, 240, 240, 0.30); }
+  /* a counter: a serif number over a tiny label */
+  .t-count { font-family: "SZ Serif", serif; font-style: italic; font-size: 58px; line-height: 1; letter-spacing: -0.02em; color: #2a2a2a; }
+  /* four corner marks round a word */
+  .t-corners { position: absolute; }
+  .t-corners i { position: absolute; width: 24px; height: 24px; border: 3px solid #2a2a2a; }
+  .t-corners i:nth-child(1) { left: 0; top: 0; border-right: none; border-bottom: none; }
+  .t-corners i:nth-child(2) { right: 0; top: 0; border-left: none; border-bottom: none; }
+  .t-corners i:nth-child(3) { left: 0; bottom: 0; border-right: none; border-top: none; }
+  .t-corners i:nth-child(4) { right: 0; bottom: 0; border-left: none; border-top: none; }
+  /* a phrase somebody adds: a small card of the ground's own colour, drawn by its shadow */
+  .t-chip { position: relative; display: inline-block; padding: 13px 30px 21px; border-radius: 44px; background: #f7f7f7;
+    font-family: "SZ Serif", serif; font-style: italic; font-size: 46px; line-height: 1; letter-spacing: -0.03em; color: #3c3c3c; white-space: nowrap;
+    box-shadow: 10px 18px 26px rgba(24, 24, 26, 0.18), 2px 4px 7px rgba(24, 24, 26, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.8); }
+  /* a round seat for a sign: the ground's own colour, drawn by light and shadow only */
+  .t-seat { position: absolute; width: 360px; height: 360px; border-radius: 50%; background: #f2f2f2;
+    box-shadow: 14px 22px 34px rgba(24, 24, 26, 0.20), -9px -11px 22px rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
+  .t-i { position: absolute; left: 0; top: 0; width: 360px; height: 360px; text-align: center; font-family: "SZ Serif", serif; font-weight: 700;
+    font-size: 262px; line-height: 336px; color: #2a2a2a; }
+  .t-strike { filter: drop-shadow(0 0 9px rgba(216, 64, 47, 0.55)); }
+  /* a message card: its words at the top, five lines under them, one of them the useful one */
+  .t-msg { position: absolute; left: 150px; top: 540px; width: 780px; height: 770px; }
+  .t-msg .t-stack { left: 66px; top: 62px; }
+  .t-msg > i { position: absolute; left: 66px; height: 18px; border-radius: 9px; background: #dedede; }
+  .t-msg > i.on { height: 28px; border-radius: 14px; background: #2b2b2b; }
+  .t-cursor { position: absolute; width: 46px; height: 46px; }
+</style>
+
+<!-- 1 HOOK "Saying more": the two words in the middle, and speech bubbles that keep coming round them; a counter
+     runs. A short first scene: a pull-back in, straight into a pull-back out. -->
+<section id="s1" class="sz-scene" data-from="0" data-in="none 0 1.32 24 28" data-out="none 0 0.84 8 1.45">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <svg class="sz-abs" style="left: -160px; top: 260px;" width="1400" height="1400" viewBox="0 0 1400 1400">
+        <circle cx="700" cy="700" r="640" fill="none" stroke="rgba(40,40,40,0.16)" stroke-width="2" />
+      </svg>
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 318px; top: 420px; width: 430px; transform: rotate(-6deg);">
+        <img id="s1-b1" class="t-obj sz-float" src="assets/art/bubble.png" alt="" />
+      </div>
+      <div class="sz-abs" style="left: -80px; top: 690px; width: 300px; transform: rotate(10deg) scaleX(-1);">
+        <img id="s1-b2" class="t-obj sz-float sz-room" src="assets/art/bubble.png" data-pop="3 10" data-sfx="tick" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 860px; top: 580px; width: 330px; transform: rotate(-9deg);">
+        <img id="s1-b3" class="t-obj sz-float sz-room" src="assets/art/bubble.png" data-pop="7 10" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 70px; top: 1200px; width: 290px; transform: rotate(-8deg);">
+        <img id="s1-b4" class="t-obj sz-float sz-room" src="assets/art/bubble.png" data-pop="11 10" data-sfx="tick" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 720px; top: 1170px; width: 310px; transform: rotate(7deg) scaleX(-1);">
+        <img id="s1-b5" class="t-obj sz-float sz-room" src="assets/art/bubble.png" data-pop="15 10" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 390px; top: 1370px; width: 330px; transform: rotate(3deg);">
+        <img id="s1-b6" class="t-obj sz-float sz-room" src="assets/art/bubble.png" data-pop="@hook:1 10" data-sfx="pop" alt="" />
+      </div>
+      <div class="sz-abs sz-far" style="left: 850px; top: 250px; width: 230px; transform: rotate(12deg);">
+        <img id="s1-b7" class="t-obj" src="assets/art/bubble.png" data-pop="22 9" alt="" />
+      </div>
+      <div class="sz-abs sz-far" style="left: -30px; top: 300px; width: 220px; transform: rotate(-14deg) scaleX(-1);">
+        <img id="s1-b8" class="t-obj" src="assets/art/bubble.png" data-pop="25 7" data-sfx="tick" alt="" />
+      </div>
+      <div class="t-block" style="top: 872px;">
+        <p id="s1-l1" class="sz-head" style="font-size: 124px;" data-words="@hook:0-2 pop">Saying <b>more</b></p>
+      </div>
+      <div class="t-block" style="top: 1016px;">
+        <p id="s1-count" class="t-count"><span data-count="9 412 1 31">9</span></p>
+        <p id="s1-countlabel" class="sz-micro" style="margin-top: 4px;" data-layout-ignore>words, and counting</p>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="-50 36"><div class="sz-drift sz-layer">
+      <img class="t-shape sz-near sz-more" src="assets/art/bubble.png" style="left: -330px; top: 1480px; width: 700px;" alt="" />
+      <div class="t-shape sz-near" style="left: 800px; top: -190px; width: 470px; height: 300px; border-radius: 110px; background: #4a4a4a;"></div>
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 2 HOOK "doesn't make you more useful." The useful thing above its words. Arrives still pulling back; a push;
+     leaves sliding down. -->
+<section id="s2" class="sz-scene" data-from="@hook:2" data-in="none 0 1.39 36 28" data-push="1.10 20 end-9 0.5 0.5" data-out="down 0.075 1 9 1.35">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <div class="sz-abs sz-ring" style="left: 180px; top: 318px; width: 720px; height: 720px;" data-fade="3 9"></div>
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs sz-room" style="left: 312px; top: 446px; width: 456px;" data-turn="12 0 40">
+        <img id="s2-tool" class="t-obj sz-float" src="assets/art/multitool.png" alt="" />
+      </div>
+      <div class="t-block" style="top: 980px;">
+        <p id="s2-l1" class="sz-head" style="font-size: 78px;" data-words="@hook:2-5 pop">doesn’t make you</p>
+        <p id="s2-l2" class="sz-head" style="font-size: 156px; margin-top: 2px;" data-words="@hook:5-7 rise" data-sfx="pop@+5"><b>more useful.</b></p>
+      </div>
+      <div id="s2-micro" class="t-block sz-micro" style="top: 1252px;" data-lines="@hook:6+6 6" data-layout-ignore>
+        <span class="sz-l">Useful means it changes</span>
+        <span class="sz-l">what they do next.</span>
+      </div>
+      <div id="s2-bars" class="sz-abs sz-bars" style="left: 452px; top: 1340px; height: 44px;" data-code="useful" data-bars="18" data-fade="@hook:6+10 8" data-layout-ignore></div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="50 -40"><div class="sz-drift sz-layer">
+      <div class="t-shape sz-near sz-more" style="left: 800px; top: 1430px; width: 560px; height: 560px; border-radius: 50%; background: #2a2a2a;"></div>
+      <div class="t-shape sz-near" style="left: -250px; top: 110px; width: 430px; height: 180px; border-radius: 90px; background: #3a3a3a;"></div>
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 3 TURN "Saying what's relevant does." A stack on the left; a target with one arrow in its middle runs off the
+     right edge, and a ring draws itself round it on "relevant". A boom on its cut. Arrives sliding down; leaves
+     in a whip to the left. -->
+<section id="s3" class="sz-scene" data-from="@turn" data-cut="boom" data-in="down 0.10 1.25 36 28" data-push="1.10 22 end-9 0.45 0.5" data-out="left 0.12 1 9 1.4">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="1">
+      <svg class="sz-abs" style="left: 470px; top: 800px; transform: rotate(-90deg);" width="820" height="820" viewBox="0 0 820 820" data-layout-ignore>
+        <circle cx="410" cy="410" r="396" fill="none" stroke="#2a2a2a" stroke-width="4" stroke-linecap="round" pathLength="1" data-draw="@turn:2 18" data-sfx="tick" />
+      </svg>
+      <div class="sz-abs sz-room" style="left: 540px; top: 890px; width: 680px;" data-turn="-8 0 44" data-layout-ignore>
+        <img id="s3-target" class="t-obj sz-float" src="assets/art/target.png" alt="" />
+      </div>
+      <div class="t-stack" style="left: 150px; top: 470px;">
+        <p id="s3-l1" class="sz-head sz-it" style="font-size: 92px;" data-words="@turn:0-2 slide">Saying what’s</p>
+        <p id="s3-l2" class="sz-head" style="font-size: 164px; margin-top: 6px;" data-words="@turn:2-3 rise" data-sfx="pop"><b>relevant</b></p>
+        <p id="s3-l3" class="sz-head" style="font-size: 92px; margin-top: 10px;" data-words="@turn:3-4 pop">does.</p>
+      </div>
+      <div id="s3-corners" class="t-corners" style="left: 128px; top: 566px; width: 600px; height: 178px;" data-fade="@turn:2+5 5"><i></i><i></i><i></i><i></i></div>
+      <div id="s3-micro" class="sz-abs sz-micro sz-left" style="left: 154px; top: 900px; width: 400px;" data-lines="@turn:3+4 6" data-layout-ignore>
+        <span class="sz-l">Relevant: it answers the question</span>
+        <span class="sz-l">that was asked. Not the one</span>
+        <span class="sz-l">you wish had been asked.</span>
+      </div>
+      <div id="s3-bars" class="sz-abs sz-bars" style="left: 154px; top: 1010px; height: 44px;" data-code="relevant" data-bars="16" data-fade="@turn:3+10 8" data-layout-ignore></div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="60 -40"><div class="sz-drift sz-layer">
+      <div class="t-shape sz-near sz-more" style="left: 760px; top: -220px; width: 540px; height: 540px; border-radius: 50%; background: #2a2a2a;"></div>
+      <div class="t-shape sz-near" style="left: -250px; top: 1500px; width: 460px; height: 190px; border-radius: 95px; background: #3a3a3a;"></div>
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 4 BODY "Every unrelated detail": one line dead centre; five things that have nothing to do with each other
+     come in round it, one on each beat. Arrives still whipping left; leaves on a pull-back. -->
+<section id="s4" class="sz-scene" data-from="@body1" data-in="left 0.12 1.2 36 28" data-push="1.07 14 end-9 0.5 0.5" data-out="none 0 0.84 8 1.45">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 70px; top: 440px; width: 310px; transform: rotate(-8deg);">
+        <img id="s4-duck" class="t-obj sz-float sz-room" src="assets/art/duck.png" data-pop="@body1:1 12" data-sfx="pop" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 760px; top: 330px; width: 236px; transform: rotate(7deg);">
+        <img id="s4-cactus" class="t-obj sz-float sz-room" src="assets/art/cactus.png" data-pop="@body1:1+6 12" data-sfx="tick" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 420px; top: 560px; width: 270px; transform: rotate(5deg);">
+        <img id="s4-dice" class="t-obj sz-float sz-room" src="assets/art/dice.png" data-pop="@body1:1+13 12" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 40px; top: 1150px; width: 400px; transform: rotate(5deg);">
+        <img id="s4-teapot" class="t-obj sz-float sz-room" src="assets/art/teapot.png" data-pop="@body1:1+20 12" data-sfx="tick" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 600px; top: 1120px; width: 460px; transform: rotate(-10deg);">
+        <img id="s4-umbrella" class="t-obj sz-float sz-room" src="assets/art/umbrella.png" data-pop="@body1:2 12" data-sfx="pop" alt="" />
+      </div>
+      <div class="t-block" style="top: 884px;">
+        <p id="s4-l1" class="sz-head" style="font-size: 86px;" data-words="@body1:0-3 pop">Every <b>unrelated detail</b></p>
+      </div>
+      <div id="s4-micro" class="t-block sz-micro" style="top: 1002px;" data-lines="@body1:1+8 8" data-layout-ignore>
+        <span class="sz-l">The weather that day. Who else was there.</span>
+        <span class="sz-l">What it reminded you of.</span>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="-40 -30"><div class="sz-drift sz-layer">
+      <img class="t-shape sz-near sz-more" src="assets/art/dice.png" style="left: -300px; top: 1560px; width: 640px;" alt="" />
+      <img class="t-shape sz-near" src="assets/art/teapot.png" style="left: 240px; top: 60px; width: 420px; opacity: 0.85;" alt="" />
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 5 BODY "buries the one that matters." The same things, now on top of a key; a selection box finds it on "one".
+     Arrives still pulling back; a slow push to the key; leaves upwards. -->
+<section id="s5" class="sz-scene" data-from="@body1:3" data-in="none 0 1.39 40 28" data-push="1.14 30 end-9 0.5 0.45" data-out="up 0.075 1 9 1.35">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs" style="left: 296px; top: 590px; width: 490px;">
+        <img id="s5-key" class="t-obj sz-float" src="assets/art/key.png" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 620px; top: 440px; width: 330px; transform: rotate(8deg);" data-layout-ignore>
+        <img id="s5-dice" class="t-obj sz-float sz-room" src="assets/art/dice.png" data-move="0 50 0 16 szIn" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 86px; top: 800px; width: 410px; transform: rotate(-6deg);" data-layout-ignore>
+        <img id="s5-teapot" class="t-obj sz-float sz-room" src="assets/art/teapot.png" data-move="0 44 2 18 szIn" data-sfx="tick@+5" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 50px; top: 400px; width: 300px; transform: rotate(-10deg);" data-layout-ignore>
+        <img id="s5-duck" class="t-obj sz-float sz-room" src="assets/art/duck.png" data-move="0 40 1 17 szIn" alt="" />
+      </div>
+      <div class="sz-abs" style="left: 790px; top: 700px; width: 250px; transform: rotate(7deg);" data-layout-ignore>
+        <img id="s5-cactus" class="t-obj sz-float sz-room" src="assets/art/cactus.png" data-move="0 34 3 19 szIn" alt="" />
+      </div>
+      <div id="s5-select" class="sz-abs sz-dash" style="left: 420px; top: 668px; width: 250px; height: 250px;" data-fade="@body1:5 6" data-sfx="tick">
+        <span class="sz-dot" style="left: -9px; top: -9px;"></span><span class="sz-dot" style="right: -9px; top: -9px;"></span>
+        <span class="sz-dot" style="left: -9px; bottom: -9px;"></span><span class="sz-dot" style="right: -9px; bottom: -9px;"></span>
+      </div>
+      <svg id="s5-cursor" class="t-cursor" style="left: 706px; top: 940px;" viewBox="0 0 24 24" data-fade="@body1:5-5 5" data-move="-34 -24 @body1:5-5 @body1:5+9 szIn">
+        <path d="M3 2 L21 11 L13 13 L11 21 Z" fill="#1c1c1c" stroke="#f4f4f4" stroke-width="1.2" stroke-linejoin="round" />
+      </svg>
+      <div class="t-block" style="top: 1150px;">
+        <p id="s5-l1" class="sz-head sz-it" style="font-size: 88px;" data-words="@body1:3-6 slide">buries the one</p>
+        <p id="s5-l2" class="sz-head" style="font-size: 140px; margin-top: 6px;" data-words="@body1:6-8 rise" data-sfx="pop"><b>that matters.</b></p>
+      </div>
+      <div id="s5-micro" class="t-block sz-micro" style="top: 1412px;" data-lines="@body1:7+6 7" data-layout-ignore>
+        <span class="sz-l">It is still in there.</span>
+        <span class="sz-l">Nobody is going to dig for it.</span>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="50 40"><div class="sz-drift sz-layer">
+      <img class="t-shape sz-near sz-more" src="assets/art/umbrella.png" style="left: 690px; top: 1330px; width: 700px;" alt="" />
+      <img class="t-shape sz-near" src="assets/art/duck.png" style="left: -280px; top: 1380px; width: 500px;" alt="" />
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 6 BODY "And the extras you add to sound smart?" The words in the middle under a graduation cap; phrases nobody
+     needs gather round them. Arrives sliding up; leaves in a whip to the left. -->
+<section id="s6" class="sz-scene" data-from="@body2" data-in="up 0.10 1.25 40 28" data-push="1.10 26 end-9 0.5 0.48" data-out="left 0.12 1 9 1.4">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <div class="sz-abs sz-ring" style="left: 160px; top: 300px; width: 760px; height: 760px;" data-fade="3 10"></div>
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs sz-room" style="left: 330px; top: 452px; width: 420px;" data-turn="-7 0 44">
+        <img id="s6-cap" class="t-obj sz-float" src="assets/art/cap.png" alt="" />
+      </div>
+      <div class="t-block" style="top: 810px;">
+        <p id="s6-l1" class="sz-head" style="font-size: 74px;" data-words="@body2:0-5 pop">And the <b>extras</b> you add</p>
+        <p id="s6-l2" class="sz-head sz-it" style="font-size: 142px; line-height: 0.92; margin-top: 8px;" data-words="@body2:5-8 rise" data-sfx="pop@+17">to sound smart?</p>
+      </div>
+      <div class="sz-abs" style="left: 60px; top: 560px; transform: rotate(-7deg);" data-layout-ignore>
+        <div id="s6-c1" class="sz-room" data-pop="@body2:2 12" data-sfx="tick"><span class="t-chip">Fun fact:</span></div>
+      </div>
+      <div class="sz-abs" style="left: 706px; top: 520px; transform: rotate(6deg);" data-layout-ignore>
+        <div id="s6-c2" class="sz-room" data-pop="@body2:2+7 12"><span class="t-chip">Technically,</span></div>
+      </div>
+      <div class="sz-abs" style="left: 48px; top: 1130px; transform: rotate(4deg);" data-layout-ignore>
+        <div id="s6-c3" class="sz-room" data-pop="@body2:3 12" data-sfx="tick"><span class="t-chip">Long story short,</span></div>
+      </div>
+      <div class="sz-abs" style="left: 640px; top: 1150px; transform: rotate(-4deg);" data-layout-ignore>
+        <div id="s6-c4" class="sz-room" data-pop="@body2:4+2 12"><span class="t-chip">As I always say,</span></div>
+      </div>
+      <div class="sz-abs" style="left: 320px; top: 1300px; transform: rotate(2deg);" data-layout-ignore>
+        <div id="s6-c5" class="sz-room" data-pop="@body2:5+2 12" data-sfx="tick"><span class="t-chip">Not to brag, but</span></div>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="-50 30"><div class="sz-drift sz-layer">
+      <div class="t-shape sz-near sz-more" style="left: -250px; top: -110px; width: 520px; height: 300px; border-radius: 150px; background: #2a2a2a;"></div>
+      <div class="t-shape sz-near" style="left: 850px; top: 1520px; width: 420px; height: 420px; border-radius: 50%; background: #3a3a3a;"></div>
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 7 BODY "That's not information." The sign for information, struck through in the film's one colour, above the
+     words. Arrives still whipping left; leaves on a pull-back. -->
+<section id="s7" class="sz-scene" data-from="@body3" data-in="left 0.12 1.2 36 28" data-push="1.08 16 end-9 0.5 0.48" data-out="none 0 0.84 8 1.45">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="1">
+      <div id="s7-seat" class="t-seat" style="left: 360px; top: 480px;">
+        <span class="t-i">i</span>
+      </div>
+      <svg class="t-strike sz-abs" style="left: 340px; top: 460px;" width="400" height="400" viewBox="0 0 400 400">
+        <line x1="34" y1="366" x2="366" y2="34" stroke="#d8402f" stroke-width="13" stroke-linecap="round" pathLength="1" data-draw="@body3:2+4 7" data-sfx="swish" />
+      </svg>
+      <div class="t-block" style="top: 916px;">
+        <p id="s7-l1" class="sz-head" style="font-size: 78px;" data-words="@body3:0-2 pop">That’s not</p>
+        <p id="s7-l2" class="sz-head" style="font-size: 150px; margin-top: 2px;" data-words="@body3:2-3 rise"><b>information.</b></p>
+      </div>
+      <div id="s7-micro" class="t-block sz-micro" style="top: 1186px;" data-lines="@body3:2+8 6" data-layout-ignore>
+        <span class="sz-l">It adds length.</span>
+        <span class="sz-l">It adds nothing else.</span>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="40 50"><div class="sz-drift sz-layer">
+      <svg class="t-shape sz-near sz-more" style="left: 720px; top: 1380px;" width="640" height="640" viewBox="0 0 100 100">
+        <path d="M50 0 C55 35 65 45 100 50 C65 55 55 65 50 100 C45 65 35 55 0 50 C35 45 45 35 50 0Z" fill="#2a2a2a" />
+      </svg>
+      <div class="t-shape sz-near" style="left: -240px; top: 150px; width: 430px; height: 180px; border-radius: 90px; background: #3a3a3a;"></div>
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 8 BODY "That's vanity." The word as the hero, over a hand mirror. A boom on its cut. Arrives still pulling back;
+     leaves sliding down. -->
+<section id="s8" class="sz-scene" data-from="@body3:3" data-cut="boom" data-in="none 0 1.39 40 28" data-push="1.12 22 end-9 0.5 0.5" data-out="down 0.075 1 9 1.35">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <div class="sz-abs sz-ring" style="left: 140px; top: 760px; width: 800px; height: 800px;" data-fade="4 10"></div>
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs sz-room" style="left: 410px; top: 850px; width: 260px;" data-turn="18 7 44">
+        <img id="s8-mirror" class="t-obj sz-float" src="assets/art/mirror.png" alt="" />
+      </div>
+      <div class="t-block" style="top: 470px;">
+        <p id="s8-l1" class="sz-head" style="font-size: 74px;" data-words="@body3:3-4 pop">That’s</p>
+        <p id="s8-l2" class="sz-head sz-it" style="font-size: 310px; line-height: 0.86; margin-top: -18px;" data-words="@body3:4-5 rise" data-sfx="pop">vanity.</p>
+      </div>
+      <div id="s8-micro" class="sz-abs sz-micro sz-left" style="left: 136px; top: 1250px; width: 260px;" data-lines="@body3:4+8 6" data-layout-ignore>
+        <span class="sz-l">Said for the one</span>
+        <span class="sz-l">who is speaking,</span>
+        <span class="sz-l">not for the one</span>
+        <span class="sz-l">who is listening.</span>
+      </div>
+      <div id="s8-bars" class="sz-abs sz-bars" style="left: 740px; top: 1262px; height: 50px;" data-code="vanity" data-bars="18" data-fade="@body3:4+12 8" data-layout-ignore></div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="-50 -60"><div class="sz-drift sz-layer">
+      <img class="t-shape sz-near sz-more" src="assets/art/mirror.png" style="left: 880px; top: 1430px; width: 400px;" alt="" />
+      <div class="t-shape sz-near" style="left: -240px; top: 110px; width: 460px; height: 200px; border-radius: 100px; background: #3a3a3a;"></div>
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 9 KEEP "If it doesn't help them,": a lifebuoy runs off the left edge; the words stand on the right.
+     Arrives sliding down; leaves in a whip to the right. -->
+<section id="s9" class="sz-scene" data-from="@keep" data-in="down 0.10 1.25 36 28" data-push="1.06 12 end-9 0.5 0.5" data-out="right 0.12 1 9 1.4">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <div class="sz-abs sz-grid" style="left: 60px; top: 520px; width: 620px; height: 620px;"></div>
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs sz-room" style="left: -170px; top: 440px; width: 700px;" data-turn="-16 0 36" data-layout-ignore>
+        <img id="s9-buoy" class="t-obj sz-float" src="assets/art/lifebuoy.png" alt="" />
+      </div>
+      <div class="t-stack t-right" style="right: 150px; top: 1010px;">
+        <p id="s9-l1" class="sz-head" style="font-size: 80px;" data-words="@keep:0-3 pop">If it doesn’t</p>
+        <p id="s9-l2" class="sz-head" style="font-size: 150px; margin-top: 2px;" data-words="@keep:3-5 rise"><b>help them,</b></p>
+      </div>
+      <div id="s9-micro" class="sz-abs sz-micro" style="right: 154px; top: 1326px; width: 420px; text-align: right;" data-lines="@keep:3+2 6" data-layout-ignore>
+        <span class="sz-l">Ask it of every sentence,</span>
+        <span class="sz-l">before it leaves.</span>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="-40 30"><div class="sz-drift sz-layer">
+      <div class="t-shape sz-near sz-more" style="left: 800px; top: -220px; width: 540px; height: 540px; border-radius: 50%; background: #2a2a2a;"></div>
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 10 KEEP "it's for you." The verdict, on the film's one dark scene: a trophy, and under it a light box that
+     wipes in. Arrives still whipping right; leaves upwards. -->
+<section id="s10" class="sz-scene sz-dark" data-from="@keep:5" data-in="right 0.12 1.2 36 28" data-push="1.10 14 end-9 0.5 0.46" data-out="up 0.075 1 9 1.35">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="0.6">
+      <div class="sz-abs sz-ring" style="left: 180px; top: 320px; width: 720px; height: 720px;" data-fade="2 8"></div>
+    </div>
+    <div class="sz-layer" data-depth="1">
+      <div class="sz-abs sz-room" style="left: 348px; top: 450px; width: 384px;" data-turn="8 0 36">
+        <img id="s10-trophy" class="t-obj" src="assets/art/trophy.png" alt="" />
+      </div>
+      <div class="t-block" style="top: 950px;">
+        <span class="t-pillbox t-inv">
+          <span id="s10-pillbg" class="t-pillbg" data-wipe="0 14" data-sfx="wipe"></span>
+          <span id="s10-pill" class="t-pilltext" data-words="@keep:5-8 pop" data-sfx="chime@+12">it’s for you.</span>
+        </span>
+      </div>
+      <div id="s10-micro" class="t-block sz-micro" style="top: 1140px;" data-lines="@keep:7+3 6" data-layout-ignore>
+        <span class="sz-l">The detail was never for them.</span>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="50 -30"><div class="sz-drift sz-layer">
+      <div class="t-shape sz-near sz-more" style="left: 800px; top: 1380px; width: 520px; height: 520px; border-radius: 50%; background: #5a5a5a;"></div>
+      <div class="t-shape sz-near" style="left: -230px; top: 100px; width: 420px; height: 170px; border-radius: 85px; background: #4e4e4e;"></div>
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 11 CLOSE "So say what's useful." A message card: its words at the top, five lines under them, and the one that
+     does the work is picked out. Arrives sliding up; leaves in a whip to the left. -->
+<section id="s11" class="sz-scene" data-from="@close" data-in="up 0.10 1.25 36 28" data-push="1.07 16 end-9 0.5 0.5" data-out="left 0.12 1 9 1.4">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="1">
+      <div id="s11-msg" class="t-msg sz-card">
+        <div class="t-stack">
+          <p id="s11-l1" class="sz-head sz-it" style="font-size: 88px;" data-words="@close:0-2 slide">So say</p>
+          <p id="s11-l2" class="sz-head" style="font-size: 122px; margin-top: 4px;" data-words="@close:2-4 rise"><b>what’s useful.</b></p>
+        </div>
+        <i style="top: 372px; width: 560px;"></i>
+        <i style="top: 440px; width: 640px;"></i>
+        <i class="on" style="top: 508px; width: 500px;"></i>
+        <i style="top: 590px; width: 610px;"></i>
+        <i style="top: 658px; width: 400px;"></i>
+        <div id="s11-select" class="sz-abs sz-dash" style="left: 40px; top: 482px; width: 552px; height: 80px;" data-fade="@close:3 6" data-sfx="tick">
+          <span class="sz-dot" style="left: -9px; top: -9px;"></span><span class="sz-dot" style="right: -9px; top: -9px;"></span>
+          <span class="sz-dot" style="left: -9px; bottom: -9px;"></span><span class="sz-dot" style="right: -9px; bottom: -9px;"></span>
+        </div>
+        <svg id="s11-cursor" class="t-cursor" style="left: 630px; top: 578px;" viewBox="0 0 24 24" data-fade="@close:3-6 5" data-move="-34 -22 @close:3-6 @close:3+8 szIn">
+          <path d="M3 2 L21 11 L13 13 L11 21 Z" fill="#1c1c1c" stroke="#f4f4f4" stroke-width="1.2" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div id="s11-micro" class="t-block sz-micro" style="top: 1368px;" data-lines="@close:3+4 6" data-layout-ignore>
+        <span class="sz-l">Five lines were written. One did the work.</span>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="40 50"><div class="sz-drift sz-layer">
+      <div class="t-shape sz-near sz-more" style="left: 820px; top: -200px; width: 520px; height: 520px; border-radius: 50%; background: #2a2a2a;"></div>
+      <div class="t-shape sz-near" style="left: -240px; top: 1500px; width: 460px; height: 190px; border-radius: 95px; background: #3a3a3a;"></div>
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 12 CLOSE "Cut the rest." The same card; the four other lines are struck out, one after the other; scissors run
+     off the right edge. Arrives still whipping left; leaves upwards into the end card. -->
+<section id="s12" class="sz-scene" data-from="@close:4" data-in="left 0.12 1.2 36 28" data-push="1.08 14 end-9 0.5 0.5" data-out="up 0.075 1 9 1.35">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="1">
+      <div id="s12-msg" class="t-msg sz-card">
+        <div class="t-stack" style="top: 40px;">
+          <p id="s12-l1" class="sz-hero" style="font-size: 190px; text-align: left; display: inline-block;" data-words="@close:4-5 pop" data-sfx="pop">Cut</p>
+          <p id="s12-l2" class="sz-head sz-it" style="font-size: 104px; display: inline-block; margin-left: 22px;" data-words="@close:5-7 slide">the rest.</p>
+        </div>
+        <i style="top: 372px; width: 560px;"></i>
+        <i style="top: 440px; width: 640px;"></i>
+        <i class="on" style="top: 508px; width: 500px;"></i>
+        <i style="top: 590px; width: 610px;"></i>
+        <i style="top: 658px; width: 400px;"></i>
+        <svg class="sz-abs" style="left: 0; top: 0;" width="780" height="770" viewBox="0 0 780 770">
+          <line x1="48" y1="381" x2="646" y2="381" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round" pathLength="1" data-draw="3 6" data-sfx="swish" />
+          <line x1="48" y1="449" x2="726" y2="449" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round" pathLength="1" data-draw="8 6" />
+          <line x1="48" y1="599" x2="696" y2="599" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round" pathLength="1" data-draw="13 6" data-sfx="swish" />
+          <line x1="48" y1="667" x2="486" y2="667" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round" pathLength="1" data-draw="18 6" />
+        </svg>
+      </div>
+      <div class="sz-abs sz-room" style="left: 640px; top: 1100px; width: 470px;" data-turn="-22 0 30" data-layout-ignore>
+        <img id="s12-scissors" class="t-obj sz-float" src="assets/art/scissors.png" alt="" />
+      </div>
+      <div id="s12-micro" class="sz-abs sz-micro sz-left" style="left: 160px; top: 1366px; width: 380px;" data-lines="@close:6+4 6" data-layout-ignore>
+        <span class="sz-l">What is left is the part</span>
+        <span class="sz-l">they came for.</span>
+      </div>
+    </div>
+    <div class="sz-layer" data-depth="2" data-drift="60 30"><div class="sz-drift sz-layer">
+      <div class="t-shape sz-near sz-more" style="left: -250px; top: 60px; width: 500px; height: 220px; border-radius: 110px; background: #2a2a2a;"></div>
+    </div></div>
+  </div></div></div>
+</section>
+
+<!-- 13 END CARD: it arrives and then stands perfectly still, as the references' end cards do. No sound of its own. -->
+<section id="s13" class="sz-scene" data-from="end+12" data-len="60" data-in="up 0.10 1 28 20">
+  <div class="sz-in"><div class="sz-push"><div class="sz-out">
+    <div class="sz-layer" data-depth="1">
+      <div class="t-block" style="top: 880px;">
+        <p id="s13-l1" class="sz-lead">the short version</p>
+        <p id="s13-l2" class="sz-head" style="font-size: 96px; margin-top: 6px;"><b>Say less.</b></p>
+      </div>
+    </div>
+  </div></div></div>
+</section>

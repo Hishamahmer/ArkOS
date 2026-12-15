@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawn } from "node:child_process";
+import { findExecutable as whichCommand } from "./findExecutable.js";
+import { spawn } from "node:child_process";
 import extractedAppsJson from "./extractedApps.json" with { type: "json" };
 import { getSetting, setSetting } from "./db.js";
 
@@ -118,19 +119,6 @@ const ICON_BY_APP_ID: Record<string, string> = {
   moda: "/icons/tiles/moda.svg",
 };
 
-function whichCommand(cmd: string): string | null {
-  try {
-    const out = execFileSync(process.platform === "win32" ? "where" : "which", [cmd], {
-      encoding: "utf-8",
-      stdio: ["ignore", "pipe", "ignore"],
-      timeout: 1500,
-    });
-    return out.split(/\r?\n/).map((l) => l.trim()).find(Boolean) || null;
-  } catch {
-    return null;
-  }
-}
-
 function firstExisting(paths: string[]): string | null {
   for (const p of paths) {
     if (!p) continue;
@@ -159,7 +147,7 @@ const pf86 = process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)";
 const localApp = process.env["LOCALAPPDATA"] || path.join(os.homedir(), "AppData", "Local");
 const appData = process.env["APPDATA"] || path.join(os.homedir(), "AppData", "Roaming");
 
-const WINDOWS_DETECTORS: Record<string, () => string | null> = {
+const WINDOWS_DETECTORS: Record<string, () => string | null | Promise<string | null>> = {
   "after-effects": () => firstExisting([`${pf}\\Adobe\\Adobe After Effects*\\Support Files\\AfterFX.exe`]),
   premiere: () => firstExisting([`${pf}\\Adobe\\Adobe Premiere Pro*\\Adobe Premiere Pro.exe`]),
   photoshop: () => firstExisting([`${pf}\\Adobe\\Adobe Photoshop*\\Photoshop.exe`]),
@@ -191,19 +179,18 @@ const WINDOWS_DETECTORS: Record<string, () => string | null> = {
 let cachedDetection: Record<string, string | null> | null = null;
 let cachedAt = 0;
 
-function detectInstalledApps(force = false): Record<string, string | null> {
+let pendingDetection: Promise<Record<string, string | null>> | undefined;
+async function detectInstalledApps(force = false) {
+  if (pendingDetection) return pendingDetection;
   if (!force && cachedDetection && Date.now() - cachedAt < 60_000) return cachedDetection;
-  const result: Record<string, string | null> = {};
-  for (const [id, fn] of Object.entries(WINDOWS_DETECTORS)) {
-    try {
-      result[id] = fn();
-    } catch {
-      result[id] = null;
-    }
-  }
-  cachedDetection = result;
-  cachedAt = Date.now();
-  return result;
+  pendingDetection = Promise.all(Object.entries(WINDOWS_DETECTORS).map(async ([id, detect]) => {
+    try { return [id, await detect()] as const; }
+    catch { return [id, null] as const; }
+  })).then(entries => {
+    cachedAt = Date.now();
+    return cachedDetection = Object.fromEntries(entries);
+  }).finally(() => { pendingDetection = undefined; });
+  return pendingDetection;
 }
 
 function mapCategory(cats: string[]): AppCatalogEntry["category"] {
@@ -216,8 +203,8 @@ function mapCategory(cats: string[]): AppCatalogEntry["category"] {
   return "Video";
 }
 
-export function getFullAppsCatalog(forceProbe = false): AppCatalogEntry[] {
-  const detected = detectInstalledApps(forceProbe);
+export async function getFullAppsCatalog(forceProbe = false): Promise<AppCatalogEntry[]> {
+  const detected = await detectInstalledApps(forceProbe);
   const overrides = getSetting<Record<string, { exePath?: string; connected?: boolean }>>("appOverrides", {});
 
   const rawExtracted = extractedAppsJson as Array<{
@@ -306,8 +293,8 @@ export function configureAppOverride(appId: string, patch: { exePath?: string; c
   setSetting("appOverrides", current);
 }
 
-export function launchNativeApp(appId: string, projectDir?: string): { launched: boolean; message: string; path?: string } {
-  const catalog = getFullAppsCatalog(false);
+export async function launchNativeApp(appId: string, projectDir?: string): Promise<{ launched: boolean; message: string; path?: string }> {
+  const catalog = await getFullAppsCatalog(false);
   const app = catalog.find((a) => a.id === appId);
   if (!app) return { launched: false, message: `Unknown app: ${appId}` };
 
@@ -327,12 +314,12 @@ export function launchNativeApp(appId: string, projectDir?: string): { launched:
   return { launched: false, message: app.detectedPath ? `Ready at ${app.detectedPath}` : `Locate ${app.name}.exe in Configure to launch directly.` };
 }
 
-export function detectLocalCLIs(): { claudeCli: boolean; codexCli: boolean; opencodeCli: boolean; gitCli: boolean; ffmpegCli: boolean } {
+export async function detectLocalCLIs(): Promise<{ claudeCli: boolean; codexCli: boolean; opencodeCli: boolean; gitCli: boolean; ffmpegCli: boolean }> {
   return {
-    claudeCli: Boolean(whichCommand("claude")),
-    codexCli: Boolean(whichCommand("codex")),
-    opencodeCli: Boolean(whichCommand("opencode")),
-    gitCli: Boolean(whichCommand("git")),
-    ffmpegCli: Boolean(whichCommand("ffmpeg")),
+    claudeCli: Boolean(await whichCommand("claude")),
+    codexCli: Boolean(await whichCommand("codex")),
+    opencodeCli: Boolean(await whichCommand("opencode")),
+    gitCli: Boolean(await whichCommand("git")),
+    ffmpegCli: Boolean(await whichCommand("ffmpeg")),
   };
 }

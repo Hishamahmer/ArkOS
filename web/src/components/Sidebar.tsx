@@ -1,18 +1,21 @@
-import { useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import {
   Archive,
   Blocks,
   BookMarked,
   CalendarClock,
-  Command,
+  Search,
   Compass,
   Crown,
   DownloadCloud,
   Folder,
   FolderPlus,
   GitBranch,
+  Hash,
   HelpCircle,
   Layers,
+  Clapperboard,
+  LayoutTemplate,
   MessageSquarePlus,
   MoreHorizontal,
   PenLine,
@@ -27,6 +30,7 @@ import {
 import type { ActivationSummary, ActivityJob, PageRoute, PetRecord, Project, ProStatusSummary, Thread } from "../types";
 
 interface SidebarProps {
+  onMetaAds:()=>void;
   collapsed: boolean;
   route: PageRoute;
   onNavigate: (r: PageRoute) => void;
@@ -54,10 +58,11 @@ interface SidebarProps {
   onOpenSettingsTab: (tab: string) => void;
 }
 
-export function Sidebar({
+export const Sidebar = memo(function Sidebar({
   collapsed,
   route,
   onNavigate,
+  onMetaAds,
   projects,
   activeProjectId,
   onSelectProject,
@@ -77,19 +82,35 @@ export function Sidebar({
   activation = null,
   onOpenSettingsTab,
 }: SidebarProps) {
+  const [expandChats,setExpandChats]=useState(false);
   const [menuThreadId, setMenuThreadId] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
-  if (collapsed) return null;
+  useEffect(() => {
+    if (!menuThreadId) return;
+    const onDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuThreadId(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuThreadId(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuThreadId]);
 
   const pinnedThreads = threads.filter((t) => Boolean(t.pinned_at) && !t.archived_at);
   const recentThreads = threads.filter((t) => !t.pinned_at && !t.archived_at);
   const runningCount = jobs.filter((j) => j.status === "running").length;
 
   const navItemClass = (active: boolean) =>
-    `flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition ${
+    `desk-nav ${active ? "is-current" : ""} flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-[background-color,color,box-shadow] duration-150 ${
       active
-        ? "bg-[var(--sidebar-row-active)] text-[var(--sidebar-foreground)] font-medium"
-        : "text-[var(--sidebar-foreground)]/85 hover:bg-[var(--sidebar-row-hover)] hover:text-[var(--sidebar-foreground)]"
+        ? "bg-[var(--sidebar-row-active)] text-[var(--sidebar-foreground)] font-medium shadow-[0_1px_2px_rgba(17,17,19,0.06)] ring-1 ring-black/[0.05]"
+        : "text-[var(--sidebar-foreground)]/82 hover:bg-[var(--sidebar-row-hover)] hover:text-[var(--sidebar-foreground)]"
     }`;
 
   const renderThreadRow = (t: Thread, highlightCard: boolean) => {
@@ -98,11 +119,11 @@ export function Sidebar({
       <div key={t.id} className="group relative">
         <button
           onClick={() => onSelectThread(t.id)}
-          className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition ${
+          className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition-[background-color,color,box-shadow] duration-150 ${
             active
-              ? "bg-[var(--sidebar-row-active)] text-[var(--text)] font-medium"
+              ? "bg-[var(--sidebar-row-active)] text-[var(--text)] font-medium shadow-[0_1px_2px_rgba(17,17,19,0.06)] ring-1 ring-black/[0.05]"
               : highlightCard
-                ? "bg-[var(--sidebar-row-hover)]/85 text-[var(--text)] hover:bg-[var(--sidebar-row-active)]"
+                ? "bg-[var(--sidebar-row-hover)] text-[var(--text)] hover:bg-black/[0.065]"
                 : "text-[var(--sidebar-foreground)]/80 hover:bg-[var(--sidebar-row-hover)] hover:text-[var(--text)]"
           }`}
         >
@@ -124,8 +145,8 @@ export function Sidebar({
 
         {menuThreadId === t.id && (
           <div
-            onMouseLeave={() => setMenuThreadId(null)}
-            className="absolute right-1 top-8 z-40 w-40 rounded-xl border bg-[var(--surface-overlay)] p-1 text-xs shadow-xl"
+            ref={menuRef}
+            className="arkos-popover absolute right-1 top-8 z-40 w-40 rounded-xl border bg-[var(--surface-overlay)] p-1 text-xs"
           >
             <button
               onClick={() => {
@@ -180,45 +201,50 @@ export function Sidebar({
   };
 
   return (
-    <aside className="flex h-full w-[236px] shrink-0 flex-col border-r border-[var(--sidebar-border)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)] select-none">
+    <aside
+      aria-hidden={collapsed}
+      inert={collapsed}
+      aria-label="Workspace"
+      className={`desk-sidebar h-full shrink-0 overflow-hidden bg-[var(--sidebar)] text-[var(--sidebar-foreground)] select-none ${
+        collapsed ? "opacity-0 pointer-events-none" : "border-r border-[var(--sidebar-border)]"
+      }`}
+    >
+      <div className="desk-rail flex h-full w-[236px] flex-col">
       {/* Primary ArkOS Navigation List */}
-      <div className="space-y-0.5 px-2.5 pt-2.5">
+      <div className="desk-primary space-y-0.5 px-2.5 pt-2.5">
         <div className="flex items-center justify-between">
-          <button onClick={() => onNewChat()} className={`${navItemClass(route === "home")} flex-1`}>
+          <button onClick={() => onNewChat()} aria-label="New chat" className={`${navItemClass(route === "home")} flex-1`}>
             <MessageSquarePlus className="size-4 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
-            <span>New chat</span>
-          </button>
-          <button
-            onClick={() => onNewChat()}
-            title="Start fresh chat (Ctrl+N)"
-            className="flex size-7 items-center justify-center rounded-lg text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-row-hover)] hover:text-[var(--text)]"
-          >
-            <PenLine className="size-3.5" strokeWidth={1.65} />
+            <span>New chat</span><kbd className="ml-auto">Ctrl+N</kbd>
           </button>
         </div>
 
         <button onClick={onOpenCommandPalette} className={navItemClass(false)}>
-          <Command className="size-4 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
+          <Search className="size-4 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
           <span className="flex-1 text-left">Search</span>
-          <span className="font-mono-code text-[10px] text-[var(--sidebar-muted)]">Ctrl K</span>
+          <span className="font-mono-code text-[10px] text-[var(--sidebar-muted)]">Ctrl+K</span>
         </button>
 
-        <button onClick={() => onNavigate("connectors")} className={navItemClass(route === "connectors")}>
+        <button onClick={() => onNavigate("connectors")} aria-current={route === "connectors"?"page":undefined} className={navItemClass(route === "connectors")}>
           <Blocks className="size-4 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
           <span>Apps &amp; Models</span>
         </button>
 
-        <button onClick={() => onNavigate("drops")} className={navItemClass(route === "drops")}>
-          <Layers className="size-4 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
-          <span className="flex-1 text-left">Drops &amp; Templates</span>
-          {proStatus && proStatus.counts.earlyAccess > 0 && (
-            <span className="rounded-md bg-[var(--secondary)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text)]">
-              {proStatus.isPro ? "PRO" : `${proStatus.counts.earlyAccess} NEW`}
-            </span>
-          )}
+        <button onClick={() => onNavigate("template-studio")} aria-current={route === "template-studio"?"page":undefined} className={navItemClass(route === "template-studio")}>
+          <LayoutTemplate className="size-4 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
+          <span>Template Studio</span>
         </button>
 
-        <button onClick={() => onNavigate("techniques")} className={navItemClass(route === "techniques")}>
+        <button onClick={onMetaAds} className={navItemClass(false)} title="Remake a competitor ad with your own brand">
+          <Clapperboard className="size-4 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
+          <span>Meta ads</span>
+        </button>
+        <button onClick={() => onNavigate("drops")} aria-current={route === "drops"?"page":undefined} className={navItemClass(route === "drops")}>
+          <Layers className="size-4 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
+          <span className="flex-1 text-left">Drops &amp; Templates</span>
+        </button>
+
+        <button onClick={() => onNavigate("techniques")} aria-current={route === "techniques"?"page":undefined} className={navItemClass(route === "techniques")}>
           <Compass className="size-4 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
           <span>Techniques</span>
         </button>
@@ -233,11 +259,28 @@ export function Sidebar({
       </div>
 
       {/* Scrollable Middle: Pinned Threads, Projects & Recents */}
-      <div className="mt-3 flex-1 space-y-5 overflow-y-auto px-2.5 pb-4">
+      <div className="desk-rail-lower mt-3 flex-1 space-y-5 overflow-y-auto px-2.5 pb-4">
         {/* Pinned / Active Threads Pills (Exact Voyager Look) */}
         {pinnedThreads.length > 0 && (
           <div className="space-y-1">
             {pinnedThreads.map((t) => renderThreadRow(t, true))}
+          </div>
+        )}
+
+        {/* Recents (hidden when grouped inside projects via Compact/Boring Sidebar) */}
+        {!boringSidebar && (
+          <div className="space-y-1">
+            <div className="px-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--sidebar-muted)]">Chats</div>
+            {recentThreads.length === 0 ? (
+              <div className="px-2 py-1 text-[11.5px] text-[var(--sidebar-muted)]">Your chats will appear here</div>
+            ) : (
+              <>
+                {(expandChats ? recentThreads : recentThreads.slice(0,5)).map(t=>renderThreadRow(t,false))}
+                {recentThreads.length>5 && <button className="px-2 py-1 text-xs text-[var(--sidebar-muted)] hover:underline" aria-expanded={expandChats} onClick={()=>setExpandChats(open=>!open)}>
+                  {expandChats?"Show fewer":"All chats ("+recentThreads.length+")"}
+                </button>}
+              </>
+            )}
           </div>
         )}
 
@@ -246,30 +289,19 @@ export function Sidebar({
           <div className="flex items-center justify-between px-1">
             <button
               onClick={() => onNavigate("projects")}
-              className="text-[11.5px] font-medium text-[var(--sidebar-muted)] hover:text-[var(--text)]"
+              className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--sidebar-muted)] hover:text-[var(--text)]"
             >
               Projects
-            </button>
-            <button
-              onClick={onAddProjectFolder}
-              title="Link a local project folder"
-              className="rounded p-0.5 text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-row-hover)] hover:text-[var(--text)]"
-            >
-              <FolderPlus className="size-3.5" />
             </button>
           </div>
 
           <button
             onClick={onAddProjectFolder}
-            className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--text)] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition hover:bg-[var(--surface-raised)]"
+            className="flex w-full items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--text)] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-[background-color,border-color,transform] duration-150 hover:border-black/15 hover:bg-[var(--surface-raised)] active:scale-[0.985]"
           >
             <FolderPlus className="size-3.5 text-[var(--sidebar-muted)]" />
-            <span>Add project</span>
+            <span>Add project folder</span>
           </button>
-
-          <p className="px-1 text-[11px] leading-snug text-[var(--sidebar-muted)]">
-            A project is a folder on your computer that ArkOS works in
-          </p>
 
           {projects.length > 0 && (
             <div className="space-y-1 pt-0.5">
@@ -286,9 +318,9 @@ export function Sidebar({
                         onNewChat(p.id);
                       }}
                       title={p.workspace_root}
-                      className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] transition ${
+                      className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] transition-[background-color,color,box-shadow] duration-150 ${
                         isActive
-                          ? "bg-[var(--sidebar-row-active)] font-medium text-[var(--text)]"
+                          ? "bg-[var(--sidebar-row-active)] font-medium text-[var(--text)] shadow-[0_1px_2px_rgba(17,17,19,0.06)] ring-1 ring-black/[0.05]"
                           : "text-[var(--sidebar-foreground)]/80 hover:bg-[var(--sidebar-row-hover)]"
                       }`}
                     >
@@ -307,38 +339,26 @@ export function Sidebar({
           )}
         </div>
 
-        {/* Recents (hidden when grouped inside projects via Compact/Boring Sidebar) */}
-        {!boringSidebar && (
-          <div className="space-y-1">
-            <div className="px-1 text-[11.5px] font-medium text-[var(--sidebar-muted)]">Recents</div>
-            {recentThreads.length === 0 ? (
-              <div className="px-2 py-1 text-[11.5px] text-[var(--sidebar-muted)]">No recent chats yet</div>
-            ) : (
-              recentThreads.slice(0, 18).map((t) => renderThreadRow(t, false))
-            )}
-          </div>
-        )}
-
-        {/* Subtle Secondary Workspace Links */}
-        <div className="space-y-0.5 border-t border-[var(--sidebar-border)] pt-3">
-          <button onClick={() => onNavigate("usage")} className={navItemClass(route === "usage")}>
+        <details className="space-y-0.5 border-t border-[var(--sidebar-border)] pt-2">
+          <summary className="cursor-pointer rounded-md px-2 py-2 text-[13px] font-medium text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-row-hover)]">More</summary>
+          <button onClick={() => onNavigate("usage")} aria-current={route === "usage"?"page":undefined} className={navItemClass(route === "usage")}>
             <TrendingUp className="size-3.5 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
             <span className="text-[12px]">Usage</span>
           </button>
-          <button onClick={() => onNavigate("routines")} className={navItemClass(route === "routines")}>
+          <button onClick={() => onNavigate("routines")} aria-current={route === "routines"?"page":undefined} className={navItemClass(route === "routines")}>
             <CalendarClock className="size-3.5 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
             <span className="text-[12px]">Routines</span>
           </button>
-          <button onClick={() => onNavigate("skills")} className={navItemClass(route === "skills")}>
+          <button onClick={() => onNavigate("skills")} aria-current={route === "skills"?"page":undefined} className={navItemClass(route === "skills")}>
             <Puzzle className="size-3.5 shrink-0 text-[var(--sidebar-muted)]" strokeWidth={1.65} />
-            <span className="text-[12px]">Skills (66+)</span>
+            <span className="text-[12px]">Skills</span>
           </button>
-          <button onClick={() => onNavigate("activity")} className={navItemClass(route === "activity")}>
+          <button onClick={() => onNavigate("activity")} aria-current={route === "activity"?"page":undefined} className={navItemClass(route === "activity")}>
             <span className={`size-2 rounded-full ${runningCount > 0 ? "bg-emerald-500 animate-pulse" : "bg-[var(--sidebar-muted)]/40"}`} />
             <span className="flex-1 text-left text-[12px]">Activity</span>
             {runningCount > 0 && <span className="text-[10.5px] font-semibold text-emerald-600">{runningCount}</span>}
           </button>
-        </div>
+        </details>
       </div>
 
       {/* Bottom Footer: Update Pill + What's New + ArkOS Custom Branding */}
@@ -376,10 +396,9 @@ export function Sidebar({
                 <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-1 py-px text-[9px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   Beta
                 </span>
-                {proStatus?.isPro && <Crown className="size-3 text-amber-500 shrink-0" />}
               </div>
               <div className="truncate text-[10.5px] text-[var(--sidebar-muted)]">
-                {proStatus?.isPro ? "ArkOS Pro · Active" : activation?.email || "Community · Free"}
+              Open testing
               </div>
             </div>
           </button>
@@ -402,6 +421,7 @@ export function Sidebar({
           </div>
         </div>
       </div>
+      </div>
     </aside>
   );
-}
+});

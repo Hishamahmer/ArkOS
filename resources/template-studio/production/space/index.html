@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; background: #000; }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-r3tj" id="root" data-composition-id="main" data-start="0" data-duration="75.1" data-width="1080" data-height="1920">
+      <!-- Scenes (graphics track) -->
+      <div data-hf-id="hf-78bm" id="hook" data-composition-id="hook" data-composition-src="compositions/hook.html" data-start="0" data-duration="2" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 1"></div>
+      <div data-hf-id="hf-lxk5" id="intro" data-composition-id="intro" data-composition-src="compositions/intro.html" data-start="2" data-duration="11.36" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 2"></div>
+      <div data-hf-id="hf-0cog" id="record" data-composition-id="record" data-composition-src="compositions/record.html" data-start="13.36" data-duration="10" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 3"></div>
+      <div data-hf-id="hf-0xef" id="physics" data-composition-id="physics" data-composition-src="compositions/physics.html" data-start="23.36" data-duration="15.04" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 4"></div>
+      <div data-hf-id="hf-i72c" id="saw" data-composition-id="saw" data-composition-src="compositions/saw.html" data-start="38.4" data-duration="10.24" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
+      <div data-hf-id="hf-4fgy" id="receipt" data-composition-id="receipt" data-composition-src="compositions/receipt.html" data-start="48.64" data-duration="7.81" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 6"></div>
+      <div data-hf-id="hf-3cdt" id="impact" data-composition-id="impact" data-composition-src="compositions/impact.html" data-start="56.45" data-duration="6.64" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 7"></div>
+      <div data-hf-id="hf-egzk" id="close" data-composition-id="close" data-composition-src="compositions/close.html" data-start="63.09" data-duration="12.01" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 8"></div>
+
+      <!-- Captions (one captions track) -->
+      <div data-hf-id="hf-yp1n" id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="75.1" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 20"></div>
+
+      <!-- Voice and music -->
+      <audio data-hf-id="hf-4xlo" id="vo" class="clip" data-start="0" data-duration="75.1" data-track-index="3" data-volume="1" src="assets/audio/narration_tight.wav"></audio>
+      <audio data-hf-id="hf-15yw" id="bed" class="clip" data-start="0" data-duration="75.1" data-media-start="16" data-track-index="4" data-volume="0.032" data-fade-out="1.2" src="assets/audio/bgm.mp3"></audio>
+
+      <!-- Whooshes on section cuts (file peak at 0.525 s) -->
+      <audio data-hf-id="hf-qeub" id="wh-1" class="clip" data-start="1.5" data-duration="1.2" data-track-index="5" data-volume="0.5" src="assets/audio/whoosh.mp3"></audio>
+      <audio data-hf-id="hf-rwhf" id="wh-2" class="clip" data-start="12.86" data-duration="1.2" data-track-index="5" data-volume="0.5" src="assets/audio/whoosh.mp3"></audio>
+      <audio data-hf-id="hf-139h" id="wh-3" class="clip" data-start="26.22" data-duration="1.2" data-track-index="5" data-volume="0.5" src="assets/audio/whoosh.mp3"></audio>
+      <audio data-hf-id="hf-inb3" id="wh-4" class="clip" data-start="48.14" data-duration="1.2" data-track-index="5" data-volume="0.5" src="assets/audio/whoosh.mp3"></audio>
+      <audio data-hf-id="hf-tg4b" id="wh-5" class="clip" data-start="55.95" data-duration="1.2" data-track-index="5" data-volume="0.5" src="assets/audio/whoosh.mp3"></audio>
+      <audio data-hf-id="hf-ogfu" id="wh-6" class="clip" data-start="62.59" data-duration="1.2" data-track-index="5" data-volume="0.5" src="assets/audio/whoosh.mp3"></audio>
+      <audio data-hf-id="hf-vvm6" id="wh-7" class="clip" data-start="68.43" data-duration="1.2" data-track-index="5" data-volume="0.5" src="assets/audio/whoosh.mp3"></audio>
+
+      <!-- Clicks on tags and names -->
+      <audio data-hf-id="hf-7xfa" id="ck-1" class="clip" data-start="5.6" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-tuop" id="ck-2" class="clip" data-start="6.96" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-qx49" id="ck-3" class="clip" data-start="7.92" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-uwyn" id="ck-4" class="clip" data-start="8.72" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-lbjy" id="ck-5" class="clip" data-start="10" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-081e" id="ck-6" class="clip" data-start="15.2" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-ajc4" id="ck-7" class="clip" data-start="40.5" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-b686" id="ck-8" class="clip" data-start="41.7" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-mt4h" id="ck-9" class="clip" data-start="60.37" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-5tau" id="ck-10" class="clip" data-start="61.73" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-cgov" id="ck-11" class="clip" data-start="67.59" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-9zrj" id="ck-12" class="clip" data-start="69.69" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+      <audio data-hf-id="hf-wcs3" id="ck-13" class="clip" data-start="71.25" data-duration="0.4" data-track-index="6" data-volume="0.4" src="assets/audio/click.mp3"></audio>
+
+      <!-- Hits: impact on frame 0 (file hit at 0.37 s), riser crest on the record, glitch on "no signal", swell into Orientale -->
+      <audio data-hf-id="hf-dfar" id="fx-impact" class="clip" data-start="0" data-duration="2" data-media-start="0.33" data-track-index="7" data-volume="0.85" src="assets/audio/impact.mp3"></audio>
+      <audio data-hf-id="hf-khab" id="fx-riser" class="clip" data-start="16.95" data-duration="3.53" data-media-start="6.5" data-track-index="7" data-volume="0.4" src="assets/audio/riser.mp3"></audio>
+      <audio data-hf-id="hf-cdmj" id="fx-glitch" class="clip" data-start="32.5" data-duration="1" data-track-index="7" data-volume="0.45" src="assets/audio/glitch.mp3"></audio>
+      <audio data-hf-id="hf-ejid" id="fx-swell" class="clip" data-start="37.39" data-duration="3" data-track-index="7" data-volume="0.45" src="assets/audio/whoosh-build.mp3"></audio>
+      <audio data-hf-id="hf-tx4y" id="fx-ticks" class="clip" data-start="17.6" data-duration="2.88" data-track-index="8" data-volume="0.22" src="assets/audio/ticks.wav"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

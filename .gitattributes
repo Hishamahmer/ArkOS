@@ -1,0 +1,9 @@
+# Preserve the exact reviewed bytes used by the offline resource catalogs.
+resources/template-studio/production/** -text
+web/public-arkos/** -text
+docs/** -text
+build/** -text
+
+# Keep full-length masters accessible on a fresh checkout.
+web/public-arkos/showcase/crazy-for-you/full.mp4 filter=lfs diff=lfs merge=lfs -text
+web/public-arkos/showcase/thor-mythology/full.mp4 filter=lfs diff=lfs merge=lfs -text

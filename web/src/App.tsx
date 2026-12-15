@@ -1,4 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {prepare,type ProductionDraft,type Prepared} from "./components/ProductionCard";
+import { useAgentModels, type AgentMessage } from "./components/AgentPicker";
+import { requestName } from "./components/requestName";
+import "./desktop.css";
+import { Activity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Sparkles, X } from "lucide-react";
 import type {
   ActivationSummary,
@@ -42,6 +46,7 @@ import { CommandPalette, ShortcutsModal } from "./components/CommandPalette";
 import { ThemeEditorModal } from "./components/ThemeEditorModal";
 import { AppsAndModelsPage } from "./pages/AppsAndModelsPage";
 import { DropsPage } from "./pages/DropsPage";
+import { TemplateStudio } from "./pages/TemplateStudio";
 import { UsageAnalyticsPage } from "./pages/UsageAnalyticsPage";
 import { MobileRemoteView } from "./components/MobileRemoteView";
 import {
@@ -69,22 +74,50 @@ function flattenFilePaths(nodes: FileTreeNode[]): string[] {
 }
 
 export function App() {
-  const [route, setRouteState] = useState<PageRoute>("home");
-  const [navHistory, setNavHistory] = useState<PageRoute[]>(["home"]);
-  const [navIdx, setNavIdx] = useState(0);
+  const [{history:navHistory,index:navIdx,studioOpened},setNavigation]=useState({
+    history:["home"] as PageRoute[],index:0,studioOpened:false,
+  });
+  const route=navHistory[navIdx];
+  const chatRoute=route==="home"||route==="thread";
+  const chatMode=navHistory.slice(0,navIdx+1).reverse().find(p=>p==="home"||p==="thread") || "home";
+  const studioVisible=route==="template-studio";
+  const studioPane=useRef<HTMLDivElement>(null);
+  const chatPane=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    for(const view of [studioPane.current,chatPane.current]){
+      if(view?.hidden)view.querySelectorAll<HTMLMediaElement>("video,audio").forEach(el=>el.pause());
+    }
+  },[route]);
   const [connectorsTab, setConnectorsTab] = useState<"providers" | "apps" | "models" | "mcp">("providers");
   const [settingsSection, setSettingsSection] = useState("appearance");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const workspace = useRef<HTMLElement>(null);
+  const previousRail = useRef(sidebarCollapsed);
+  useLayoutEffect(() => {
+    if (previousRail.current === sidebarCollapsed) return;
+    previousRail.current = sidebarCollapsed;
+    if (!workspace.current || document.documentElement.hasAttribute("data-reduce-motion") ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const motion = workspace.current.animate(
+      [{ transform: sidebarCollapsed ? "translateX(18px)" : "translateX(-18px)", opacity: .84 },
+       { transform: "translateX(0)", opacity: 1 }],
+      { duration: 165, easing: "cubic-bezier(.2,.76,.24,1)" }
+    );
+    return () => motion.cancel();
+  }, [sidebarCollapsed]);
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [production,setProduction]=useState<ProductionDraft>();
+  const [metaRequest,setMetaRequest]=useState(0);
+  const [preparing,setPreparing]=useState(false);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [plans, setPlans] = useState<ProposedPlan[]>([]);
   const [childThreads, setChildThreads] = useState<LineageThreadSummary[]>([]);
   const [stashes, setStashes] = useState<PromptStash[]>([]);
-  const [queuedPrompt, setQueuedPrompt] = useState<string | null>(null);
+  const [queuedPrompt, setQueuedPrompt] = useState<(AgentMessage & {threadId: string}) | null>(null);
   const [updateAvailableVersion, setUpdateAvailableVersion] = useState<string | null>(null);
   const [proStatus, setProStatus] = useState<ProStatusSummary | null>(null);
   const [activation, setActivation] = useState<ActivationSummary | null>(null);
@@ -92,8 +125,22 @@ export function App() {
   const [mobileMode, setMobileMode] = useState(() => new URLSearchParams(window.location.search).get("mobile") === "1");
   const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
   const [streamingText, setStreamingText] = useState("");
-  const [composerValue, setComposerValue] = useState("");
-  const [sending, setSending] = useState(false);
+  // A local keystroke must not re-render the shell. A deliberate re-insert of
+  // the same prompt still has to replace the last edited text.
+  const draftText = useRef("");
+  const [{ value: composerValue, revision }, setInsertion] = useState({ value: "", revision: 0 });
+  const rememberDraft = useCallback((value: string) => { draftText.current = value; }, []);
+  const setComposerValue = useCallback((next: string | ((prev: string) => string)) => {
+    const value = typeof next === "function" ? next(draftText.current) : next;
+    draftText.current = value;
+    setInsertion(prev => ({ value, revision: prev.revision + 1 }));
+  }, []);
+  const [sendingIds, setSendingIds] = useState<Set<string>>(new Set());
+  const sending = route === "thread" && !!activeThreadId && (sendingIds.has(activeThreadId) || threads.some(t => t.id === activeThreadId && t.status === "working"));
+  const markSending = useCallback((id:string, busy:boolean) => {
+    setSendingIds(prior => {const next=new Set(prior); if(busy)next.add(id);else next.delete(id);return next;});
+  },[]);
+  const turns = useRef(new Map<string,number>());
 
   const [fileTree, setFileTree] = useState<FileTreeNode[]>([]);
   const [cast, setCast] = useState<CastMember[]>([]);
@@ -120,7 +167,7 @@ export function App() {
     defaultModel: "claude-opus-5-5",
   });
   const [customThemes, setCustomThemes] = useState<Array<{ id: string; label: string; appearance: string; colors_json: string }>>([]);
-  const [selectedModel, setSelectedModel] = useState("claude-opus-5-5");
+
 
   // Right dock tabs (collapsed cleanly on initial Home launch to match Voyager screenshot 8)
   const [rightTabs, setRightTabs] = useState<RightPanelTab[]>([]);
@@ -138,32 +185,34 @@ export function App() {
   const [tourOpen, setTourOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
+  const routeRef = useRef(route);
+  routeRef.current = route;
+  const threadListRequest = useRef(0);
   const wsRef = useRef<WebSocket | null>(null);
+  const activeProjectIdRef = useRef<string | null>(activeProjectId);
+  const activeThreadIdRef = useRef<string | null>(activeThreadId);
+  useEffect(() => { activeProjectIdRef.current = activeProjectId; }, [activeProjectId]);
+  useEffect(() => { activeThreadIdRef.current = activeThreadId; }, [activeThreadId]);
 
-  const setRoute = useCallback((next: PageRoute) => {
-    setRouteState(next);
-    setNavHistory((prev) => {
-      const sliced = prev.slice(0, navIdx + 1);
-      if (sliced[sliced.length - 1] === next) return sliced;
-      const updated = [...sliced, next].slice(-30);
-      setNavIdx(updated.length - 1);
-      return updated;
+  // Keep navigation atomic. A repeated click must not clear forward history.
+  const setRoute = useCallback((next:PageRoute)=>{
+    if (next === "home" || next === "thread") setRightMaximized(false);
+    setNavigation(prev=>{
+      if(prev.history[prev.index]===next)return prev;
+      const history=[...prev.history.slice(0,prev.index+1),next].slice(-40);
+      return {history,index:history.length-1,studioOpened:prev.studioOpened||next==="template-studio"};
     });
-  }, [navIdx]);
-
-  const goBack = () => {
-    if (navIdx <= 0) return;
-    const nextIdx = navIdx - 1;
-    setNavIdx(nextIdx);
-    setRouteState(navHistory[nextIdx]);
-  };
-
-  const goForward = () => {
-    if (navIdx >= navHistory.length - 1) return;
-    const nextIdx = navIdx + 1;
-    setNavIdx(nextIdx);
-    setRouteState(navHistory[nextIdx]);
-  };
+  },[]);
+  const step = useCallback((delta:number)=>{
+    setNavigation(prev=>{
+      const index=prev.index+delta;
+      return index<0||index>=prev.history.length?prev:{...prev,index};
+    });
+  },[]);
+  const goBack=()=>step(-1),goForward=()=>step(1);
+  useEffect(()=>{
+    if(!chatRoute)setRightMaximized(false);
+  },[chatRoute]);
 
   const notify = useCallback((title: string, type: ToastItem["type"] = "info", description?: string) => {
     const id = `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -179,7 +228,6 @@ export function App() {
     setSettings({ ...res.settings, themeId, appearance });
     setCustomThemes(res.customThemes);
     setEnvStatus(res.envStatus);
-    if (typeof res.settings.defaultModel === "string") setSelectedModel(res.settings.defaultModel);
   }, []);
 
   const loadProjects = useCallback(async () => {
@@ -189,9 +237,11 @@ export function App() {
   }, []);
 
   const loadThreads = useCallback(async () => {
+    const request=++threadListRequest.current;
     const res = await api.get<{ threads: Thread[] }>("/api/threads");
+    if(request!==threadListRequest.current)return;
     setThreads(res.threads);
-    setActiveThreadId((curr) => curr || res.threads[0]?.id || null);
+    setActiveThreadId((curr) => res.threads.some(t => t.id === curr) ? curr : res.threads[0]?.id || null);
   }, []);
 
   const loadCatalog = useCallback(async (forceProbe = false) => {
@@ -211,6 +261,13 @@ export function App() {
     setProviders(res.providers);
     setApps(res.apps);
     setCliRuntimes(res.cliRuntimes || []);
+    const agy = res.cliRuntimes?.find(r => r.id === "antigravity");
+    if (agy?.installed) {
+      void api.get<{runtime?:CliRuntimeInfo}>("/api/cli/antigravity/models" + (forceProbe ? "?refresh=1" : ""))
+        .then(({runtime}) => {
+          if (runtime) setCliRuntimes(list => list.map(r => r === agy ? runtime : r));
+        }).catch(() => { /* Offline users can still use the initial choices. */ });
+    }
     setMcpPresets(res.mcpPresets || []);
     setInspirations(res.inspirations);
     setTechniques(res.techniques);
@@ -264,25 +321,31 @@ export function App() {
     }
   }, []);
 
+  const projectLoad=useRef(0),threadLoad=useRef(0);
   const loadProjectContext = useCallback(async (pid: string | null) => {
+    const request=++projectLoad.current;
     if (!pid) return;
     const [fRes, cRes, dRes] = await Promise.all([
       api.get<{ tree: FileTreeNode[] }>(`/api/projects/${pid}/files`),
       api.get<{ cast: CastMember[] }>(`/api/cast?projectId=${pid}`),
       api.get<{ deliverables: Deliverable[] }>(`/api/projects/${pid}/deliverables`),
     ]);
+    if(request!==projectLoad.current)return;
     setFileTree(fRes.tree);
     setCast(cRes.cast);
     setDeliverables(dRes.deliverables);
   }, []);
 
   const loadThreadDetail = useCallback(async (tid: string | null) => {
+    const request=++threadLoad.current;
     if (!tid) return;
     const res = await api.get<{ thread: Thread; messages: ChatMessage[]; plans: ProposedPlan[]; childThreads?: LineageThreadSummary[] }>(`/api/threads/${tid}`);
+    if(request!==threadLoad.current || activeThreadIdRef.current!==tid)return;
+    setThreads(old => old.map(t => t.id===tid ? res.thread : t));
     setMessages(res.messages);
     setPlans(res.plans);
     setChildThreads(res.childThreads || []);
-    setActiveProjectId(res.thread.project_id);
+    if(routeRef.current==="thread")setActiveProjectId(res.thread.project_id);
   }, []);
 
   useEffect(() => {
@@ -291,7 +354,16 @@ export function App() {
 
   useEffect(() => {
     if (!activation?.activated) return;
-    void Promise.all([
+    // Preserve compatibility with older shells. The full catalog also
+    // returns these entries if the optional early response is unavailable.
+    let disposed = false;
+    void api.get<{ inspirations: InspirationItem[]; techniques: TechniqueItem[] }>("/api/showcase")
+      .then(data => {
+        if (disposed) return;
+        if (Array.isArray(data.inspirations)) setInspirations(prev => prev.length ? prev : data.inspirations);
+        if (Array.isArray(data.techniques)) setTechniques(prev => prev.length ? prev : data.techniques);
+      }).catch(() => {});
+    void Promise.allSettled([
       loadSettings(),
       loadProjects(),
       loadThreads(),
@@ -302,7 +374,9 @@ export function App() {
       loadPet(),
       loadStashes(),
       loadProStatus(),
-    ]);
+    ]).then(results=>{
+      if(results.some(r=>r.status==="rejected"))notify("Some workspace data could not load.","warning","Check your connections and refresh.");
+    });
     const t = setTimeout(() => {
       void api
         .get<{ hasUpdate?: boolean; latestVersion?: string }>("/api/updates/check")
@@ -311,7 +385,7 @@ export function App() {
         })
         .catch(() => {});
     }, 3000);
-    return () => clearTimeout(t);
+    return () => { disposed = true; clearTimeout(t); };
   }, [activation?.activated, loadSettings, loadProjects, loadThreads, loadCatalog, loadSkills, loadBrandKits, loadActivity, loadPet, loadStashes, loadProStatus]);
 
   useEffect(() => {
@@ -319,24 +393,98 @@ export function App() {
   }, [activeProjectId, loadProjectContext]);
 
   useEffect(() => {
-    void loadThreadDetail(activeThreadId);
-  }, [activeThreadId, loadThreadDetail]);
+    setStreamingText("");
+    setStreamingMessageId(null);
+    setMessages(old=>old.filter(m=>m.thread_id===activeThreadId));
+    if (route==="thread") void loadThreadDetail(activeThreadId).catch(()=>notify("Could not reopen this chat","error"));
+  }, [activeThreadId,route,loadThreadDetail,notify]);
+  useEffect(()=>{
+    if(!activeThreadId||route!=="thread")return;
+    const refresh=()=>{void loadThreadDetail(activeThreadId).catch(()=>{});};
+    const timer=sending ? window.setInterval(refresh,2500) : undefined;
+    window.addEventListener("focus",refresh);
+    return ()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);};
+  },[activeThreadId,route,sending,loadThreadDetail]);
 
   // Apply Voyager Theme (Pure Crisp White by default!)
   useEffect(() => {
     const themeId = String(settings.themeId || "default-white");
     const appearance = (settings.appearance as "light" | "dark" | "system") || "light";
-    applyThemeToDocument(themeId, appearance, customThemes);
+    const refresh = () => applyThemeToDocument(themeId, appearance, customThemes);
+    refresh();
+    if (appearance !== "system") return;
+    const osTheme = matchMedia("(prefers-color-scheme: dark)");
+    osTheme.addEventListener("change", refresh);
+    return () => osTheme.removeEventListener("change", refresh);
   }, [settings.themeId, settings.appearance, customThemes]);
 
-  // Live WebSocket subscription
   useEffect(() => {
-    const ws = createArkWebSocket((event, payload) => {
+    const root = document.documentElement;
+    root.toggleAttribute("data-reduce-motion", Boolean(settings.reducedMotion));
+    return () => root.removeAttribute("data-reduce-motion");
+  }, [settings.reducedMotion]);
+
+  // Live WebSocket subscription (single persistent socket + 60fps rAF streaming batch)
+  useEffect(() => {
+    let pendingDelta = "";
+    let pendingThread = "";
+    let fullText = "";
+    let pendingMsgId: string | null = null;
+    let rafId = 0;
+
+    const flushDelta = () => {
+      rafId = 0;
+      if (pendingThread !== activeThreadIdRef.current) {pendingDelta="";return;}
+      if (pendingMsgId !== null) {
+        const msgId = pendingMsgId;
+        const chunk = pendingDelta;
+        pendingDelta = "";
+        setStreamingMessageId(msgId);
+        fullText += chunk;
+        setStreamingText(fullText);
+      }
+    };
+
+    const receive = (event:string, payload:unknown) => {
       const p = payload as Record<string, unknown>;
-      if (event === "thread.message.delta") {
-        setStreamingMessageId(String(p.messageId || ""));
-        setStreamingText((prev) => prev + String(p.delta || ""));
+      const tid=String(p.threadId||"");
+      const current=tid===activeThreadIdRef.current;
+      if(event==="thread.message.started"){
+        void loadThreads();
+        if (!current) return;
+        ++threadLoad.current;
+        const pair = [p.user,p.assistant] as ChatMessage[];
+        const ids = new Set(pair.map(m=>m.id));
+        setMessages(old=>[...old.filter(m=>m.thread_id===tid&&!ids.has(m.id)),...pair]);
+        setStreamingText("");setStreamingMessageId(null);
+      } else if(event==="thread.state.changed"){
+        setThreads(old=>old.map(t=>t.id===tid?{...t,status:String(p.status) as Thread["status"]}:t));
+        if(current && p.status==="ready")void loadThreadDetail(tid);
+      } else if(event==="thread.tool.progress"){
+        if(!current)return;
+        const tool=p.tool as {id:string;name:string;status:string};
+        setMessages(old=>old.map(m=>{
+          if(m.id!==p.messageId)return m;
+          const calls=JSON.parse(m.tool_calls_json || "[]");
+          return {...m,tool_calls_json:JSON.stringify([...calls.filter((t:{id:string})=>t.id!==tool.id),tool])};
+        }));
+      } else if (event === "thread.message.delta") {
+        if(!current)return;
+        if(pendingMsgId!==p.messageId) {pendingDelta="";fullText="";}
+        pendingThread=tid;
+        pendingMsgId = String(p.messageId || "");
+        pendingDelta += String(p.delta || "");
+        if (!rafId) rafId = window.requestAnimationFrame(flushDelta);
       } else if (event === "thread.message.complete") {
+        if(!current){void loadThreads();return;}
+        const m=p.message as ChatMessage;
+        if (m) setMessages(old=>old.map(row=>row.id===m.id?m:row));
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        pendingDelta = "";
+        pendingMsgId = null;
         setStreamingMessageId(null);
         setStreamingText("");
         void loadThreads();
@@ -348,23 +496,73 @@ export function App() {
         const chunk = String(p.data || "");
         setTerminalOutputs((prev) => ({ ...prev, [termId]: ((prev[termId] || "") + chunk).slice(-32000) }));
       } else if (event === "files.changed") {
-        void loadProjectContext(activeProjectId);
-      } else if (event === "lineage.updated") {
+        void loadProjectContext(activeProjectIdRef.current);
+      } else if (event === "thread.deleted") {
+        if (activeThreadIdRef.current === p.id) {
+          setMessages([]);
+          setPlans([]);
+          setChildThreads([]);
+          setStreamingText("");
+          setStreamingMessageId(null);
+        }
         void loadThreads();
-        void loadThreadDetail(activeThreadId);
+      } else if (event === "lineage.updated" || event === "thread.created") {
+        void loadThreads();
+        if (activeThreadIdRef.current) void loadThreadDetail(activeThreadIdRef.current);
       } else if (event === "thread.handoff") {
         notify(`Auto-handoff: ${String(p.from || "")} → ${String(p.to || "")}`, "info", String(p.reason || "").slice(0, 90));
       }
-    });
-    wsRef.current = ws;
-    return () => ws.close();
-  }, [activeProjectId, activeThreadId, loadActivity, loadPet, loadProjectContext, loadThreadDetail, loadThreads, notify]);
+    };
+    let disposed=false,retry=500,timer:number|undefined;
+    const connect=()=>{
+      if(disposed)return;
+      const ws=createArkWebSocket(receive);
+      wsRef.current=ws;
+      ws.onopen=()=>{
+        if(disposed)return;
+        retry=500;
+        if(!activeThreadIdRef.current)return;
+        void loadThreads().catch(()=>{});
+        if(routeRef.current==="thread")void loadThreadDetail(activeThreadIdRef.current).catch(()=>{});
+      };
+      ws.onclose=()=>{
+        if(disposed)return;
+        wsRef.current=null;
+        timer=window.setTimeout(connect,retry);
+        retry=Math.min(10000,retry*2);
+      };
+    };
+    connect();
+    return () => {
+      disposed=true;
+      window.clearTimeout(timer);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      wsRef.current?.close();
+      wsRef.current=null;
+    };
+  }, [loadActivity, loadPet, loadProjectContext, loadThreadDetail, loadThreads, notify]);
+
+  const newChat=useCallback((project?:string)=>{
+    setProduction(undefined);
+    if(project)setActiveProjectId(project);
+    setComposerValue("");
+    setRoute("home");
+  },[setComposerValue,setRoute]);
 
   // Global Keyboard Shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.key.toLowerCase() === "k") {
+      if (e.defaultPrevented || e.isComposing) return;
+      if (document.querySelector("dialog[open]")) {
+        if ((mod && ["k","b","n","`","/"].includes(e.key.toLowerCase())) ||
+            (e.altKey && ["ArrowLeft","ArrowRight"].includes(e.key))) e.preventDefault();
+        return;
+      }
+      if (e.altKey && !mod && (e.key==="ArrowLeft"||e.key==="ArrowRight")) {
+        e.preventDefault();
+        step(e.key==="ArrowLeft"?-1:1);
+      } else if (mod && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCmdOpen((o) => !o);
       } else if (mod && e.key.toLowerCase() === "b") {
@@ -381,12 +579,15 @@ export function App() {
         setThemeEditorOpen((o) => !o);
       } else if (mod && e.key.toLowerCase() === "n" && !e.shiftKey) {
         e.preventDefault();
-        setRoute("home");
+        newChat();
+      } else if (e.key === "Escape") {
+        setWhatsNewOpen(false);
+        setTourOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [setRoute]);
+  }, [newChat,step]);
 
   const patchSettings = async (patch: Record<string, unknown>) => {
     const enriched = patch.themeId ? { ...patch, _userPickedTheme: true } : patch;
@@ -403,7 +604,8 @@ export function App() {
         : kind === "motion"
           ? "Motion Graphics"
           : kind.replace("-", " ").replace(/\b\w/g, (c) => c.toUpperCase()));
-    setRightTabs((prev) => (prev.some((t) => t.id === id) ? prev : [...prev, { id, kind, title, filePath: extra?.filePath }]));
+    setRightTabs(prev => prev.some(t=>t.id===id) ? prev :
+      [...prev.filter(t=>t.kind==="file"||kind==="file"), {id,kind,title,filePath:extra?.filePath}]);
     setActiveRightTabId(id);
     if (route !== "home" && route !== "thread") setRoute("thread");
   };
@@ -462,10 +664,7 @@ export function App() {
                     name: "Video 1",
                     type: "video",
                     muted: false,
-                    clips: [
-                      { id: "c1", label: "Hook Intro", start: 0, duration: 4, color: "#111113", text: "ARKOS CUT" },
-                      { id: "c2", label: "Hero Reveal", start: 4, duration: 5, color: "#2563eb", text: "MAIN STORY" },
-                    ],
+                    clips: [],
                   },
                 ],
               },
@@ -480,9 +679,7 @@ export function App() {
                   width: 1080,
                   height: 1080,
                   background: "#ffffff",
-                  layers: [
-                    { id: "l1", type: "text", name: "Headline", x: 120, y: 420, w: 840, h: 120, fill: "#111113", text: "ARKOS", fontSize: 88, fontWeight: 700 },
-                  ],
+                  layers: [],
                 },
                 null,
                 2
@@ -494,8 +691,8 @@ export function App() {
                   bpm: 120,
                   steps: 16,
                   tracks: [
-                    { id: "kick", name: "Kick", instrument: "kick", volume: 0.85, muted: false, color: "#111113", pattern: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0] },
-                    { id: "snare", name: "Snare", instrument: "snare", volume: 0.7, muted: false, color: "#2563eb", pattern: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0] },
+                    { id: "kick", name: "Kick", instrument: "kick", volume: 0.85, muted: false, color: "#111113", pattern: Array(16).fill(0) },
+                    { id: "snare", name: "Snare", instrument: "snare", volume: 0.7, muted: false, color: "#2563eb", pattern: Array(16).fill(0) },
                   ],
                 },
                 null,
@@ -509,68 +706,90 @@ export function App() {
     openPanel(kind);
   };
 
-  const handleSend = async (opts: {
-    content: string;
-    model: string;
-    effort: string;
-    runtimeMode: string;
-    privateChat: boolean;
-    steer?: boolean;
-    attachments: Array<{ name: string; path?: string; url?: string; mime?: string }>;
-  }) => {
-    setSending(true);
-    setComposerValue("");
+  const handleSend = async (opts: AgentMessage) => {
+    let targetThreadId = route === "thread" ? activeThreadId : null;
+    let seq=0;
+    const messageId=globalThis.crypto.randomUUID?.() || "pending-"+Date.now();
+    let prepared:Prepared|undefined;
     try {
-      let targetThreadId = route === "thread" ? activeThreadId : null;
+      if(opts.production){
+        if(!activeProjectId||!activation?.email)throw Error("Select a project first.");
+        setPreparing(true);
+        try{
+          prepared=await prepare(activation.email,opts.production,activeProjectId,opts.content,opts.attachments);
+        }finally{setPreparing(false);}
+        if(activeProjectIdRef.current!==activeProjectId)throw Error("Project changed. The folder is available in the original project.");
+
+        notify(prepared.title+" · "+prepared.folder,"success");
+        void loadProjectContext(activeProjectId);
+      }
       if (!targetThreadId) {
         const created = await api.post<{ thread: Thread }>("/api/threads", {
           project_id: activeProjectId,
           title: opts.content.slice(0, 48),
           model: opts.model,
+          provider: opts.provider,
           effort: opts.effort,
           runtime_mode: opts.runtimeMode,
           private_chat: opts.privateChat,
         });
         targetThreadId = created.thread.id;
+        activeThreadIdRef.current = targetThreadId;
+        ++threadListRequest.current;
+        setThreads(old=>[created.thread,...old.filter(t=>t.id!==created.thread.id)]);
         setActiveThreadId(targetThreadId);
         setRoute("thread");
-        await loadThreads();
+        if(prepared)setProduction(undefined);
       }
+      seq=(turns.current.get(targetThreadId)||0)+1;
+      turns.current.set(targetThreadId,seq);
+      markSending(targetThreadId,true);
+      setComposerValue("");
       setStreamingText("");
+      const now=new Date().toISOString();
+      const optimistic:ChatMessage={
+        id:messageId,role:"user",thread_id:targetThreadId,turn_id:null,
+        content:opts.content,model:opts.model,reasoning:"",created_at:now,updated_at:now,
+        tool_calls_json:"[]",attachments_json:JSON.stringify(opts.attachments),widgets_json:"[]",token_usage_json:"{}"
+      };
+      ++threadLoad.current;
+      setMessages(old=>[...old.filter(m=>m.thread_id===targetThreadId&&m.id!==messageId),optimistic]);
       await api.post(`/api/threads/${targetThreadId}/messages`, {
         content: opts.content,
+        messageId,productionId:prepared?.id,
         model: opts.model,
+        provider: opts.provider,
         effort: opts.effort,
         runtimeMode: opts.runtimeMode,
         steer: Boolean(opts.steer),
         attachments: opts.attachments,
       });
-      await Promise.all([loadThreadDetail(targetThreadId), loadThreads(), loadProjectContext(activeProjectId)]);
+      await Promise.allSettled([activeThreadIdRef.current===targetThreadId && loadThreadDetail(targetThreadId),loadThreads(),loadProjectContext(activeProjectIdRef.current)]);
+      return true;
     } catch (err) {
+      setMessages(old=>old.filter(m=>m.id!==messageId||m.turn_id!==null));
+      if(!targetThreadId||targetThreadId===activeThreadIdRef.current){
+        if(!draftText.current)setComposerValue(opts.content);
+        if(targetThreadId)void loadThreadDetail(targetThreadId).catch(()=>{});
+      }
       notify("Failed to send message", "error", err instanceof Error ? err.message : undefined);
+      return false;
     } finally {
-      setSending(false);
-      setStreamingMessageId(null);
-      setStreamingText("");
+      if(targetThreadId && turns.current.get(targetThreadId)===seq){
+        markSending(targetThreadId,false);
+        if(activeThreadIdRef.current===targetThreadId){setStreamingMessageId(null);setStreamingText("");}
+      }
     }
   };
 
   // Auto-dispatch queued follow-up message immediately when active turn finishes
   useEffect(() => {
-    if (!sending && queuedPrompt && route === "thread") {
-      const next = queuedPrompt;
+    if (!sending && queuedPrompt && route === "thread" && queuedPrompt.threadId === activeThreadId) {
       setQueuedPrompt(null);
-      void handleSend({
-        content: next,
-        model: selectedModel,
-        effort: "high",
-        runtimeMode: "full-access",
-        privateChat: false,
-        attachments: [],
-      });
+      void handleSend(queuedPrompt);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sending, queuedPrompt]);
+  }, [sending, queuedPrompt, activeThreadId, route]);
 
   const handleThreadAction = async (
     threadId: string,
@@ -584,7 +803,7 @@ export function App() {
       await api.patch(`/api/threads/${threadId}`, { archived: true });
       notify("Chat archived — restore anytime in Settings -> Archived Chats");
     } else if (action === "rename") {
-      const next = window.prompt("Rename chat:");
+      const next = await requestName("Rename chat",threads.find(t=>t.id===threadId)?.title);
       if (next) await api.patch(`/api/threads/${threadId}`, { title: next });
     } else if (action === "fork") {
       const res = await api.post<{ thread: Thread }>(`/api/threads/${threadId}/fork`, {});
@@ -607,13 +826,15 @@ export function App() {
   const handleStopTurn = async () => {
     if (!activeThreadId) return;
     await api.post(`/api/threads/${activeThreadId}/stop`, {});
-    setSending(false);
+    markSending(activeThreadId,false);
+    await loadThreadDetail(activeThreadId);
     setStreamingMessageId(null);
     notify("Stopped running CLI turn", "info");
   };
 
   const activeProject = useMemo(() => projects.find((p) => p.id === activeProjectId) || projects[0] || null, [projects, activeProjectId]);
   const activeThread = useMemo(() => threads.find((t) => t.id === activeThreadId) || null, [threads, activeThreadId]);
+  const agent = useAgentModels(models, cliRuntimes, settings, chatMode === "thread" ? activeThread : null);
   const flatFiles = useMemo(() => flattenFilePaths(fileTree), [fileTree]);
   const runningJobs = jobs.filter((j) => j.status === "running");
 
@@ -636,10 +857,8 @@ export function App() {
           canGoForward={false}
           onBack={() => {}}
           onForward={() => {}}
-          onOpenPhone={() => {}}
           onOpenActivity={() => {}}
           onOpenSettings={() => {}}
-          onToggleRightPanel={() => {}}
           runningJobsCount={0}
         />
         <ActivationGate
@@ -681,9 +900,7 @@ export function App() {
         messages={messages}
         streamingText={streamingText}
         sending={sending}
-        models={models}
-        selectedModel={selectedModel}
-        onSelectModel={setSelectedModel}
+        agent={agent}
         onSelectThread={(id) => {
           setActiveThreadId(id);
           setRoute("thread");
@@ -694,9 +911,38 @@ export function App() {
     );
   }
 
+  const routeTitle =
+    route === "home"
+      ? activeProject?.title || ""
+      : route === "thread"
+        ? activeThread?.title || activeProject?.title || ""
+        : route === "connectors"
+          ? "Apps & Models"
+          : route === "template-studio"
+            ? "Template Studio"
+          : route === "drops"
+            ? "Drops & Templates"
+            : route === "settings"
+              ? "Settings"
+              : route === "projects"
+                ? "Projects"
+                : route === "techniques"
+                  ? "Techniques"
+                  : route === "skills"
+                    ? "Skills"
+                    : route === "routines"
+                      ? "Routines"
+                      : route === "usage"
+                        ? "Usage"
+                        : route === "activity"
+                          ? "Activity"
+                          : route.startsWith("library-")
+                            ? "Library"
+                            : "";
+
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[var(--canvas)] text-[var(--text)]">
-      {/* Native Frameless Windows Desktop Titlebar (Exact Voyager Header) */}
+    <div className="desktop-shell flex h-screen w-screen flex-col overflow-hidden bg-[var(--canvas)] text-[var(--text)]">
+      {/* Native Frameless Windows Desktop Titlebar */}
       <WindowTitlebar
         sidebarCollapsed={sidebarCollapsed}
         onToggleSidebar={() => setSidebarCollapsed((c) => !c)}
@@ -704,16 +950,12 @@ export function App() {
         canGoForward={navIdx < navHistory.length - 1}
         onBack={goBack}
         onForward={goForward}
-        onOpenPhone={() => {
-          setSettingsSection("phone");
-          setRoute("settings");
-        }}
         onOpenActivity={() => setRoute("activity")}
         onOpenSettings={() => {
           setSettingsSection("appearance");
           setRoute("settings");
         }}
-        onToggleRightPanel={() => {
+        onToggleRightPanel={route!=="home"?undefined:() => {
           if (rightTabs.length > 0) {
             setRightTabs([]);
             setActiveRightTabId(null);
@@ -723,6 +965,7 @@ export function App() {
           }
         }}
         runningJobsCount={runningJobs.length}
+        pageTitle={routeTitle}
       />
 
       {/* Main Desktop Shell Body */}
@@ -731,6 +974,7 @@ export function App() {
           collapsed={sidebarCollapsed}
           route={route}
           onNavigate={setRoute}
+          onMetaAds={()=>{setMetaRequest(n=>n+1);setRoute("template-studio");}}
           projects={projects}
           activeProjectId={activeProjectId}
           onSelectProject={setActiveProjectId}
@@ -740,10 +984,7 @@ export function App() {
             setActiveThreadId(id);
             setRoute("thread");
           }}
-          onNewChat={(pid) => {
-            if (pid) setActiveProjectId(pid);
-            setRoute("home");
-          }}
+          onNewChat={newChat}
           onAddProjectFolder={() => void handleAddProjectFolder()}
           onThreadAction={(tid, act) => void handleThreadAction(tid, act)}
           onOpenCommandPalette={() => setCmdOpen(true)}
@@ -763,19 +1004,35 @@ export function App() {
 
         <div className="flex flex-1 flex-col overflow-hidden">
           <div className="flex flex-1 overflow-hidden">
-            {!rightMaximized && (
-              <main className="flex flex-1 flex-col overflow-hidden">
-                {(route === "home" || route === "thread") && (
+              <main ref={workspace} className="desk-main" data-view={route} hidden={rightMaximized&&chatRoute}>
+                {proStatus && proStatus.openTesting === undefined && (
+                  <div role="status" className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-2 text-[13px]">
+                    <span>Save your work, then reopen ArkOS to finish updating the desktop app.</span>
+                    {window.desktopBridge?.restartApp && <button className="studio-btn studio-btn-outline"
+                      onClick={() => void window.desktopBridge?.restartApp?.()}>Restart ArkOS</button>}
+                  </div>
+                )}
+                <div className="desk-pane desk-chat" hidden={!chatRoute} ref={chatPane}>
+                  <Activity mode={chatRoute?"visible":"hidden"}>
                   <HomeAndChatView
-                    mode={route}
+                    key={chatMode==="thread"?activeThreadId:"home"}
+                    mode={chatMode}
+                    production={chatMode==="home"?production:undefined}
+                    preparing={preparing}
+                    setProduction={setProduction}
+                    profileEmail={activation.email}
                     thread={activeThread}
-                    messages={messages}
+                    chats={threads}
+                    onSwitchChat={setActiveThreadId}
+                    messages={messages.filter(m=>m.thread_id===activeThreadId)}
                     plans={plans}
                     streamingMessageId={streamingMessageId}
                     streamingText={streamingText}
                     composerValue={composerValue}
+                    insertionRevision={revision}
+                    onDraftChange={rememberDraft}
                     onComposerChange={setComposerValue}
-                    onSend={(o) => void handleSend(o)}
+                    onSend={handleSend}
                     sending={sending}
                     settings={settings}
                     onPatchSettings={patchSettings}
@@ -789,8 +1046,8 @@ export function App() {
                       const res = await api.del<{ stashes: PromptStash[] }>(`/api/stashes/${id}`);
                       setStashes(res.stashes || []);
                     }}
-                    queuedPrompt={queuedPrompt}
-                    onQueuePrompt={setQueuedPrompt}
+                    queuedPrompt={queuedPrompt?.threadId === activeThreadId ? queuedPrompt.content : null}
+                    onQueuePrompt={msg => setQueuedPrompt(msg && activeThreadId ? {...msg, threadId: activeThreadId} : null)}
                     childThreads={childThreads}
                     onOpenUrlInBrowser={(url) => openPanel("preview", { filePath: url, title: "Browser" })}
                     projects={projects}
@@ -798,8 +1055,7 @@ export function App() {
                     onSelectProject={setActiveProjectId}
                     onAddProjectFolder={() => void handleAddProjectFolder()}
                     models={models}
-                    selectedModel={selectedModel}
-                    onSelectModel={setSelectedModel}
+                    agent={agent}
                     apps={apps}
                     skills={skills}
                     cast={cast}
@@ -835,8 +1091,7 @@ export function App() {
                       await loadThreadDetail(activeThreadId);
                       void handleSend({
                         content: `Implement approved plan: ${pl.title}`,
-                        model: selectedModel,
-                        effort: "high",
+                        ...agent.selection,
                         runtimeMode: "full-access",
                         privateChat: false,
                         attachments: [],
@@ -844,8 +1099,25 @@ export function App() {
                     }}
                     onNotify={notify}
                   />
-                )}
+                  </Activity>
+                </div>
 
+                {studioOpened&&<div className="desk-pane" ref={studioPane} hidden={!studioVisible}>
+                  <TemplateStudio
+                    metaRequest={metaRequest}
+                    onProduce={(job,content)=>{setProduction(job);setComposerValue(content.trim());setRoute("home");}}
+                    manageConnections={() => { setConnectorsTab("providers"); setRoute("connectors"); }}
+                    key={activation.email}
+                    brandKits={brandKits}
+                    project={activeProject}
+                    projects={projects}
+                    selectProject={setActiveProjectId}
+                    email={activation.email}
+                  />
+                </div>}
+
+                <div className="desk-pane desk-route" hidden={chatRoute||studioVisible}
+                  key={route.startsWith("library-")?"library":route}>
                 {route === "connectors" && (
                   <AppsAndModelsPage
                     models={models}
@@ -863,6 +1135,7 @@ export function App() {
                     }}
                     onOpenBuiltInEngine={(k, preset) => void handleOpenBuiltInEngine(k, preset)}
                     onStartChatWithSkill={(sk, prompt) => {
+                      setProduction(undefined);
                       setComposerValue(`$${sk} ${prompt || ""}`.trim());
                       setRoute("home");
                     }}
@@ -879,16 +1152,13 @@ export function App() {
                 {route === "drops" && (
                   <DropsPage
                     activeProjectId={activeProjectId}
-                    proStatus={proStatus}
                     onRefreshProStatus={loadProStatus}
                     onReloadSkills={loadSkills}
-                    onUsePromptInChat={(prompt) => {
+                    onUsePromptInChat={(prompt,item) => {
+                    const key=item.previewVideo?.match(/\/showcase\/([\w-]+)\//)?.[1];
+                    setProduction(key?{key,title:item.title,project:activeProjectId}:undefined);
                       setComposerValue(prompt);
                       setRoute("home");
-                    }}
-                    onOpenPlanSettings={() => {
-                      setSettingsSection("plan");
-                      setRoute("settings");
                     }}
                     onNotify={notify}
                   />
@@ -903,10 +1173,7 @@ export function App() {
                       setActiveProjectId(pid);
                       notify("Switched active project");
                     }}
-                    onNewChatInProject={(pid) => {
-                      setActiveProjectId(pid);
-                      setRoute("home");
-                    }}
+                    onNewChatInProject={newChat}
                     onNotify={(m) => notify(m, "success")}
                   />
                 )}
@@ -914,8 +1181,10 @@ export function App() {
                 {route === "explore" && (
                   <ExplorePage
                     inspirations={inspirations}
-                    onUsePrompt={(prompt) => {
-                      setComposerValue(prompt);
+                    onUsePrompt={(prompt,item) => {
+                      const key=item.preview?.match(/\/showcase\/([\w-]+)\//)?.[1] || item.id;
+                      setProduction({key,title:item.title,project:activeProjectId});
+                      setComposerValue(key==="cut-the-rest"?"Create a Cut The Rest reel at 1080 × 1920, 30 fps. Topic or script — ":prompt);
                       setRoute("home");
                     }}
                   />
@@ -956,6 +1225,7 @@ export function App() {
                   <TechniquesPage
                     techniques={techniques}
                     onUsePrompt={(p) => {
+                      setProduction(undefined);
                       setComposerValue(p);
                       setRoute("home");
                     }}
@@ -987,11 +1257,16 @@ export function App() {
                       await api.post("/api/activation/deactivate", {});
                       await loadActivation();
                     }}
+                    projects={projects}
+                    onOpenThread={(tid) => {
+                      setActiveThreadId(tid);
+                      setRoute("thread");
+                    }}
                     onNotify={(m) => notify(m, "success")}
                   />
                 )}
+                </div>
               </main>
-            )}
 
             {(route === "home" || route === "thread") && (
               <RightPanelDock
@@ -1059,7 +1334,7 @@ export function App() {
       {/* Toast Stack */}
       <div className="fixed bottom-4 left-4 z-50 space-y-2 pointer-events-none">
         {toasts.map((t) => (
-          <div key={t.id} className="pointer-events-auto flex items-center gap-3 rounded-xl border bg-[var(--surface-overlay)] px-3.5 py-2.5 text-xs shadow-lg">
+          <div key={t.id} className="arkos-toast-enter pointer-events-auto flex items-center gap-3 rounded-xl border bg-[var(--surface-overlay)] px-3.5 py-2.5 text-xs shadow-lg">
             <span className={`size-2 rounded-full ${t.type === "error" ? "bg-rose-500" : t.type === "success" ? "bg-emerald-500" : "bg-[var(--accent)]"}`} />
             <div>
               <div className="font-semibold">{t.title}</div>
@@ -1074,8 +1349,8 @@ export function App() {
 
       {/* What's New Modal (with ArkOS showcase covers) */}
       {whatsNewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-[1px]" onClick={() => setWhatsNewOpen(false)}>
-          <div className="max-h-[84vh] w-full max-w-3xl overflow-hidden rounded-2xl border bg-[var(--surface)] shadow-2xl flex flex-col" onClick={(e) => e.stopPropagation()}>
+        <div className="arkos-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/28 p-4 backdrop-blur-[2px]" onClick={() => setWhatsNewOpen(false)}>
+          <div className="arkos-modal-panel max-h-[84vh] w-full max-w-3xl overflow-hidden rounded-2xl border bg-[var(--surface)] shadow-2xl flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b px-6 py-4">
               <div className="flex items-center gap-2.5">
                 <img src="/arkos-logo.png" alt="ArkOS" className="size-7 rounded-lg border bg-white object-contain" />
@@ -1104,8 +1379,8 @@ export function App() {
 
       {/* Take the Tour Modal */}
       {tourOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-[1px]" onClick={() => setTourOpen(false)}>
-          <div className="w-full max-w-xl rounded-2xl border bg-[var(--surface)] p-6 shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
+        <div className="arkos-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/28 p-4 backdrop-blur-[2px]" onClick={() => setTourOpen(false)}>
+          <div className="arkos-modal-panel w-full max-w-xl rounded-2xl border bg-[var(--surface)] p-6 shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <img src="/arkos-logo.png" alt="ArkOS" className="size-8 rounded-lg border bg-white object-contain" />
@@ -1152,7 +1427,7 @@ export function App() {
           setRoute("thread");
         }}
         onOpenPanel={(k) => openPanel(k)}
-        onNewChat={() => setRoute("home")}
+        onNewChat={() => newChat()}
         onApplyTheme={(tid) => void patchSettings({ themeId: tid })}
         onOpenThemeEditor={() => setThemeEditorOpen(true)}
         onToggleTerminal={() => setTerminalOpen((o) => !o)}

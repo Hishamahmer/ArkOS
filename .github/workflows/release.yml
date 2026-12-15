@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout ArkOS
         uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -68,6 +70,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path (Join-Path $stage "web") | Out-Null
 
           Copy-Item -Recurse -Force "server/dist" (Join-Path $stage "server/dist")
+          New-Item -ItemType Directory -Force -Path (Join-Path $stage "resources") | Out-Null
+          Copy-Item -Recurse -Force "resources/template-studio" (Join-Path $stage "resources/template-studio")
           Copy-Item -Recurse -Force "web/dist" (Join-Path $stage "web/dist")
           Copy-Item -Recurse -Force "desktop" (Join-Path $stage "desktop")
           Copy-Item -Recurse -Force "electron" (Join-Path $stage "electron")
