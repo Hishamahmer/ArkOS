@@ -40,6 +40,7 @@ export function libraryFor(email:string){
   }
   const json=(method:string,data:unknown)=>({method,headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
   return {
+    compare:<T>(suffix:string,data?:unknown)=>call<T>("compare"+suffix,data===undefined?{}:json("POST",data)),
     production:(key:string)=>call<{title:string;style:string;files:string[];checks:string[];recipe:string}>("production/"+encodeURIComponent(key)),
     prepare:(body:FormData)=>call<{id:string;folder:string;title:string;count:number;format:string}>("production",{method:"POST",body}),
     connections:(refresh=false)=>call<{readers:string[];images:string[]}>("walkthrough/connections"+(refresh?"?refresh=1":"")),

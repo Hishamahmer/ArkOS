@@ -15,6 +15,8 @@ import {
 export interface TurnContext {
   threadId: string;
   production?: boolean;
+  comparison?: "kit" | "plain";
+  signal?: AbortSignal;
   progress?: (update: { delta?: string; tool?: TurnResult["toolCalls"][number] }) => void;
   projectId: string;
   workspaceRoot: string;
@@ -86,7 +88,7 @@ async function callAnthropicApi(systemPrompt: string, ctx: TurnContext, onDelta:
   const key = process.env.ANTHROPIC_API_KEY?.trim();
   if (!key) return null;
   const apiModel = ctx.model.includes("opus") ? "claude-opus-4-20250514" : "claude-sonnet-4-20250514";
-  const messages = [...ctx.history.slice(-16), { role: "user", content: ctx.userPrompt }].map((m) => ({
+  const messages = [...ctx.history, { role: "user", content: ctx.userPrompt }].map((m) => ({
     role: m.role === "assistant" ? "assistant" : "user",
     content: m.content,
   }));
@@ -129,7 +131,7 @@ async function callOpenAICompatible(
 ): Promise<TurnResult> {
   const messages = [
     { role: "system", content: systemPrompt },
-    ...ctx.history.slice(-16).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content })),
+    ...ctx.history.map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content })),
     { role: "user", content: ctx.userPrompt },
   ];
 
@@ -164,7 +166,7 @@ async function callGeminiApi(systemPrompt: string, ctx: TurnContext, onDelta: (c
   if (!key) return null;
   const apiModel = ctx.model.includes("flash") ? "gemini-2.5-flash" : "gemini-2.5-pro";
   const contents = [
-    ...ctx.history.slice(-12).map((m) => ({
+    ...ctx.history.map((m) => ({
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }],
     })),
@@ -202,14 +204,17 @@ function isQuotaOrBillingLimit(text: string): boolean {
 }
 
 export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise<TurnResult> {
-  const systemPrompt = buildSystemPrompt(ctx);
+  if (ctx.comparison && !isPinned(ctx.provider)) throw Error("Choose an explicit CLI to compare.");
+  if (ctx.comparison === "plain" && (ctx.projectId || ctx.production || ctx.attachments.length ||
+      ctx.history.length || ctx.cliSessionId || ctx.prevCliProvider)) throw Error("Plain chat must start empty.");
+  const systemPrompt = ctx.comparison === "plain" ? "" : buildSystemPrompt(ctx);
   const onDelta = (chunk: string) => {
     ctx.progress?.({delta:chunk});
-    broadcast("thread.message.delta", { threadId: ctx.threadId, messageId, delta: chunk });
+    if (!ctx.comparison) broadcast("thread.message.delta", { threadId: ctx.threadId, messageId, delta: chunk });
   };
   const onToolCall = (tool: { id: string; name: string; status: string; summary: string }) => {
     ctx.progress?.({tool});
-    broadcast("thread.tool.progress", { threadId: ctx.threadId, messageId, tool });
+    if (!ctx.comparison) broadcast("thread.tool.progress", { threadId: ctx.threadId, messageId, tool });
   };
 
   const runtimes = await detectCliRuntimes(false);
@@ -223,7 +228,8 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
   const autoHandoffOrder = getSetting<string[]>("autoHandoffOrder", ["claude", "codex", "gemini", "ollama"]);
   const m = (ctx.model || "").toLowerCase();
 
-  // Mid-chat provider switch check: only reuse cliSessionId if staying on the same CLI provider!
+  // Native IDs may be account-bound even when the provider and model are unchanged.
+  // Use the thread's local transcript for every route, including automatic handoffs.
   const pinned = isPinned(ctx.provider);
   const agyFamily = /^gemini-(?:4-(?:neon|carbon|hydrogen)|pro-orchestrator)(?:-|$)/.test(m);
   const targetFamily = pinned ? ctx.provider : agyFamily ? "antigravity-cli" : m.includes("claude")
@@ -235,19 +241,19 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
         : m.startsWith("ollama") || m.startsWith("local:")
           ? "ollama"
           : "auto";
-  const sameProvider = ctx.prevCliProvider === targetFamily;
 
-  const makeCliReq = (overridePrompt?: string) => ({
+  const makeCliReq = () => ({
     threadId: ctx.threadId,
     projectId: ctx.projectId,
+    promptOnly: ctx.comparison === "plain",
+    signal: ctx.signal,
     workspaceRoot: ctx.workspaceRoot,
     model: ctx.model,
     effort: ctx.effort || "medium",
     runtimeMode: ctx.runtimeMode || "full-access",
     systemPrompt,
-    userPrompt: overridePrompt || ctx.userPrompt,
+    userPrompt: ctx.userPrompt,
     history: ctx.history,
-    cliSessionId: sameProvider ? ctx.cliSessionId : null,
     onDelta,
     onToolCall,
   });
@@ -261,7 +267,7 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
         if (next === "codex" && codexCli?.installed && codexCli.authenticated) {
           broadcast("thread.handoff", { threadId: ctx.threadId, from: failedFrom, to: "codex-cli", reason });
           onDelta(handoffNotice);
-          const res = await runCodexCliTurn({ ...makeCliReq(), model: "", cliSessionId: null });
+          const res = await runCodexCliTurn({ ...makeCliReq(), model: "" });
           return {
             ...res,
             widgets: [],
@@ -273,7 +279,7 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
         if (next === "claude" && claudeCli?.installed && claudeCli.authenticated) {
           broadcast("thread.handoff", { threadId: ctx.threadId, from: failedFrom, to: "claude-cli", reason });
           onDelta(handoffNotice);
-          const res = await runClaudeCliTurn({ ...makeCliReq(), model: "sonnet", cliSessionId: null });
+          const res = await runClaudeCliTurn({ ...makeCliReq(), model: "sonnet" });
           if (isQuotaOrBillingLimit(res.content)) continue;
           return {
             ...res,
@@ -286,7 +292,7 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
         if (next === "gemini" && geminiCli?.installed) {
           broadcast("thread.handoff", { threadId: ctx.threadId, from: failedFrom, to: "gemini-cli", reason });
           onDelta(handoffNotice);
-          const res = await runGeminiCliTurn({ ...makeCliReq(), model: "gemini-2.5-pro", cliSessionId: null });
+          const res = await runGeminiCliTurn({ ...makeCliReq(), model: "gemini-2.5-pro" });
           return {
             ...res,
             widgets: [],
@@ -297,7 +303,7 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
         if (next === "ollama" && ollamaCli?.installed && ollamaCli.models.length > 0) {
           broadcast("thread.handoff", { threadId: ctx.threadId, from: failedFrom, to: "ollama", reason });
           onDelta(handoffNotice);
-          const res = await runOllamaStreamingTurn({ ...makeCliReq(), cliSessionId: null }, ollamaCli.models[0]);
+          const res = await runOllamaStreamingTurn({ ...makeCliReq() }, ollamaCli.models[0]);
           return {
             ...res,
             widgets: [],
@@ -450,6 +456,7 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
       outputTokens: 0,
     };
   } catch (err) {
+    if (ctx.comparison) throw err;
     const errMsg = err instanceof Error ? err.message : String(err);
     if (!pinned && !agyFamily && isQuotaOrBillingLimit(errMsg)) {
       const handed = await tryAutoHandoff(targetFamily, errMsg);

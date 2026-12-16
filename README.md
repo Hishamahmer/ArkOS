@@ -3,7 +3,7 @@
   <h1>ArkOS <sup><code>BETA</code></sup></h1>
   <p><strong>A Windows creative studio for making reels, ads and reusable brand assets.</strong></p>
   <p>
-    <a href="https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.2"><strong>Windows Beta 2</strong></a> ·
+    <a href="https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.3"><strong>Windows Beta 3</strong></a> ·
     <a href="#install-on-windows">Install from source</a> ·
     <a href="#beta-screenshots">Screenshots</a> ·
     <a href="#make-your-first-reel">Make a reel</a> ·
@@ -15,7 +15,7 @@
 Start with a style, a brief and your own footage or product screens. ArkOS keeps the instructions, reference material, editable files and exports together in your project. Reuse the same setup for your next video.
 
 > [!NOTE]
-> **ArkOS is in beta.** Use the [Beta 2 installer](https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.2) for the features shown here. Bundled drops are unlocked during testing. Connected services may require subscriptions, credits or compute time.
+> **ArkOS is in beta.** Use the [Beta 3 installer](https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.3) for the features shown here. Bundled drops are unlocked during testing. Connected services may require subscriptions, credits or compute time.
 
 ![Cut The Rest attached to a new brief with a full reference and 51 source files](docs/screenshots/12-production.png)
 
@@ -26,6 +26,8 @@ Start with a style, a brief and your own footage or product screens. ArkOS keeps
 | I want to… | Open | What I get |
 | --- | --- | --- |
 | Make a reel in a style I like | **Drops & Templates** | A full reference, a starter brief and the production files available for that style. |
+| Compare a production with a plain chat | **New chat → Compare** | Two independent replies to one brief, a searchable file list and optional window recording. |
+| Change models or CLI accounts | **The model picker** or **Apps & Models → MCP & CLI** | Continue an existing chat in the same local workspace. |
 | Adapt the pacing of a competitor ad | **Meta ads** | An editable shot plan, with an option to export a branded MP4 from my own clips. |
 | Make several versions of an idea | **Template Studio → Templates** | 37 templates across ads, game reels, explainers, editing, tutorials and more. Batch templates accept up to 100 entries. |
 | Reuse my brand or phone UI | **Template Studio → Brand kits** or **UI assets** | Saved messaging, colors, logos, screens and elements available across projects in my profile. |
@@ -123,6 +125,33 @@ When you send, ArkOS creates a separate folder under `Productions/` in the selec
 
 The agent builds the requested work using the available inputs and tools. ArkOS reports which expected files are present, missing or rejected. A file check cannot judge the quality of a cut. Watch the full result before using it.
 
+### Continue a chat with another model or account
+
+Change the model or CLI in the chat composer. To switch subscriptions, open **Apps & Models → MCP & CLI → Multi-Account CLI Profiles**. Choose **Set Active** on a configured profile, then reopen the same chat from Recents. Wait for a running reply to finish or stop it before sending the next request.
+
+ArkOS saves the transcript locally. The next provider receives the prior conversation and relevant file references from this chat. A production stays in its existing folder. For example, you can plan a reel in Claude Code, change to Codex and ask it to revise the opening without pasting the plan again.
+
+- Each account needs its own working CLI sign-in. Profile labels alone do not change a login.
+- **Context** under a reply shows how many earlier messages accompanied it. Long chats use selected excerpts from the original brief, recent exchanges and relevant earlier messages. The complete transcript remains local. More context can increase usage.
+- Check that you trust the selected provider with the chat and files before sending. This works within one local workspace. It does not sync different devices or share another ArkOS user's library.
+
+### Compare two sessions
+
+![Compare setup with one brief, the chosen workflow and a fresh text-only chat](docs/screenshots/20-compare.png)
+
+Choose **New chat → Compare**. To use an existing setup, first send a template to the composer with **Use in chat** or **Create with agent**, then choose **Compare** before sending the message.
+
+1. Select a named Claude Code, Codex or Antigravity CLI model and reasoning level. Write one shared brief.
+2. On the left, check the template, brand kit and approved UI. **Add files** accepts media and documents. **Project sources** lets you select supported files from the current project and preserves their relative paths. Review the list before sharing anything with a provider.
+3. For a recording, click **Record** and choose the ArkOS window if prompted. **Run both** starts two separate sessions. Each consumes provider usage. Stop either session independently.
+4. Expand the file count to see what ArkOS prepared. The template session can use these files, its skill and production tools. The other session gets the same user brief in an empty folder, with no ArkOS history, files, brand kit or tools. It can respond in text. Provider defaults still apply. A reported tool attempt invalidates the prompt-only result.
+5. **Stop recording** downloads a silent WebM. **History** reopens comparisons for the current profile and project. Closing the app interrupts active sessions. Stop the recording before closing.
+6. If the prompt-only session fails or stops, choose **Retry prompt only** from the result or reopen it in **History**. This starts one new request with the original brief, model and reasoning level. Its timer starts over and earlier attempts stay available. The ArkOS session and its output are unchanged.
+
+The comparison shows the two workflows, including the difference in tool access. It does not isolate the effect of a prompt or predict a quality gain. Output files still need review. Token counts appear when reported by the CLI.
+
+Every run gets a skill, production instructions, jobs, an assembly tool and a file inventory in `resources.json`. Of 37 templates, 17 include dedicated source files or a curated skill. The other 20 use recipe instructions and shared tools. The nine style choices include full reference videos. Check the inventory before assuming that a particular font, clip, script or other dependency is available.
+
 ## Make a Meta ad
 
 **Meta ads** in the sidebar opens **Reference ad remake**. Use the reference for timing and shot structure. Bring your own message, claims, visuals and sound.
@@ -176,7 +205,7 @@ You can leave **Tools** closed while the agent works. **Chats** switches convers
 
 ## Install on Windows
 
-**Windows Beta 2.** Download [ArkOS-Setup-1.1.0-beta.2.exe](https://github.com/Hishamahmer/ArkOS/releases/download/v1.1.0-beta.2/ArkOS-Setup-1.1.0-beta.2.exe) for Windows x64. Save your work, close ArkOS and run the installer. If you use Beta 1, run this installer once to get the new Template Studio files. The older updater skips that folder.
+**Windows Beta 3.** Download [ArkOS-Setup-1.1.0-beta.3.exe](https://github.com/Hishamahmer/ArkOS/releases/download/v1.1.0-beta.3/ArkOS-Setup-1.1.0-beta.3.exe) for Windows x64. Save your work, close ArkOS and run the installer. If you use Beta 1, run this installer once to get the new Template Studio files. The older updater skips that folder.
 
 **Latest beta source.** Use Git with Git LFS, Node.js 22 or later, Python 3.10 or later and the Microsoft Edge WebView2 Runtime. In PowerShell, run the following from the folder where you want ArkOS installed.
 
@@ -206,6 +235,8 @@ ArkOS stores working files in the project folder you choose. The source installa
 <summary><strong>Build and release notes for maintainers</strong></summary>
 
 Run `npm ci`, `npm run typecheck` and `npm run build` from the repository root. The build checks the media inventory and production file hashes. Missing full videos usually mean Git LFS has left pointers in the checkout.
+
+After compiling the server, run `node --test scripts/test-continuity.mjs` to check conversation history, attachment references and long chats offline.
 
 For an additional local check, provide one restricted term per line in `ARKOS_RESTRICTED_TERMS` before running `npm run audit:release`. Keep this list outside the repository. Without it the custom term search is skipped.
 

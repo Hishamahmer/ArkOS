@@ -1,3 +1,4 @@
+import {profilesChanged} from "../providers/cliRuntime.js";
 import fs from "node:fs";
 import path from "node:path";
 import { Router, type Request, type Response } from "express";
@@ -74,6 +75,7 @@ remoteAndOrchestratorRouter.post("/cli/profiles", (req, res) => {
     b.is_default ? 1 : 0,
     now
   );
+  profilesChanged();
   res.json({ profile: db.prepare(`SELECT * FROM cli_profiles WHERE id = ?`).get(id) });
 });
 
@@ -96,11 +98,13 @@ remoteAndOrchestratorRouter.patch("/cli/profiles/:id", (req, res) => {
     b.enabled !== undefined ? (b.enabled ? 1 : 0) : row.enabled,
     req.params.id
   );
+  profilesChanged();
   res.json({ profile: db.prepare(`SELECT * FROM cli_profiles WHERE id = ?`).get(req.params.id) });
 });
 
 remoteAndOrchestratorRouter.delete("/cli/profiles/:id", (req, res) => {
   db.prepare(`DELETE FROM cli_profiles WHERE id = ?`).run(req.params.id);
+  profilesChanged();
   res.json({ ok: true });
 });
 

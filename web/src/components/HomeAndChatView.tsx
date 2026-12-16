@@ -1,3 +1,4 @@
+import {CompareView} from "./CompareView";
 import {ProductionCard,type ProductionDraft} from "./ProductionCard";
 import { AgentPicker, levelLabel, providerLabel, type AgentModels, type AgentMessage } from "./AgentPicker";
 import { ReelPreview } from "./ReelPreview";
@@ -167,7 +168,7 @@ const MessageRow = memo(function MessageRow({
       ? "Antigravity used tools but returned no written reply for this turn."
       : "Antigravity returned no written reply for this turn.";
   }
-  const usageMeta: { provider?: string; effort?: string; input?: number; output?: number } = (() => {
+  const usageMeta: { context?: {messages:number;total:number;compacted:boolean}; provider?: string; effort?: string; input?: number; output?: number } = (() => {
     try { return JSON.parse(m.token_usage_json || "{}"); } catch { return {}; }
   })();
 
@@ -186,6 +187,15 @@ const MessageRow = memo(function MessageRow({
               <span className="inline-flex items-center gap-1 rounded-md border bg-[var(--surface)] px-2 py-0.5 font-mono-code text-[10.5px] font-medium text-[var(--text-muted)]">
                 <span className={`size-1.5 rounded-full ${usageMeta.provider === "error" || usageMeta.provider === "unconfigured" ? "bg-amber-500" : "bg-emerald-500"}`} />
                 {providerLabel(usageMeta.provider)}{usageMeta.effort && " · " + levelLabel(usageMeta.effort)}
+              </span>
+            )}
+            {usageMeta.context && usageMeta.context.messages>0 && usageMeta.provider!=="error" && usageMeta.provider!=="unconfigured" && (
+              <span className="text-xs text-[var(--desk-muted)]" title={usageMeta.context.compacted
+                ?"Selected excerpts were sent to fit this request. Your full conversation is saved locally."
+                :"Earlier messages in this chat accompanied this request."}>
+                {usageMeta.context.compacted
+                  ?"Context · excerpts from "+usageMeta.context.messages+" of "+usageMeta.context.total+" messages"
+                  :"Context · "+usageMeta.context.messages+(usageMeta.context.messages===1?" earlier message":" earlier messages")}
               </span>
             )}
             {m.reasoning && (
@@ -356,7 +366,7 @@ export function HomeAndChatView({
   onImplementPlan,
   onNotify,
 }: HomeAndChatViewProps) {
-  const [homeTab, setHomeTab] = useState<"agent" | "quick-create">("agent");
+  const [homeTab, setHomeTab] = useState<"agent" | "quick-create" | "compare">("agent");
   const [carouselIdx, setCarouselIdx] = useState(0);
   // Local isolated composer draft — eliminates whole-app re-renders on every keystroke!
   const [draft, setDraft] = useState(composerValue);
@@ -958,6 +968,13 @@ export function HomeAndChatView({
 
   // ==================== EXACT SCREENSHOT 8 HOME VIEW ====================
   if (mode === "home") {
+    if (homeTab === "compare") return <CompareView key={profileEmail+"-"+activeProjectId}
+      email={profileEmail} project={activeProjectId} runtimeMode={runtimeMode}
+      initial={production} draft={draft} change={setDraftValue} leave={()=>setHomeTab("agent")}
+      agent={agent} favorites={favoriteModelIds} favorite={toggleFavoriteModel}
+      browse={()=>onOpenAppsPage("models")} onOpen={()=>setOpenMenu(null)}
+      attachments={attachments} upload={handleUploadFiles}
+      remove={i=>setAttachments(prev=>prev.filter((_,index)=>index!==i))}/>;
     const visibleCount = 5;
     const maxOffset = Math.max(0, inspirations.length - visibleCount);
     const slice = inspirations.slice(carouselIdx, carouselIdx + visibleCount);
@@ -985,6 +1002,8 @@ export function HomeAndChatView({
               >
                 Quick create
               </button>
+              <button className="segmented-item" title="Run a template and a prompt-only session side by side"
+                onClick={() => setHomeTab("compare")}>Compare</button>
             </div>
           </div>
 

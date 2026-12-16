@@ -1,3 +1,4 @@
+import {conversationPrompt} from "./conversation.js";
 import { initialAgyModels, parseAgyModels, checkedLevel, claudeModels, codexModels, type CliModelOption } from "./cliModels.js";
 import fs from "node:fs";
 import { Worker } from "node:worker_threads";
@@ -25,6 +26,8 @@ export interface CliRuntimeInfo {
 }
 
 export interface CliTurnRequest {
+  promptOnly?: boolean;
+  signal?: AbortSignal;
   threadId: string;
   projectId?: string;
   workspaceRoot: string;
@@ -34,7 +37,6 @@ export interface CliTurnRequest {
   systemPrompt: string;
   userPrompt: string;
   history: Array<{ role: string; content: string }>;
-  cliSessionId?: string | null;
   onDelta: (chunk: string) => void;
   onToolCall?: (tool: { id: string; name: string; status: string; summary: string }) => void;
 }
@@ -86,19 +88,22 @@ export async function discoverAgy(force = false): Promise<CliRuntimeInfo | undef
   const runtime = (await detectCliRuntimes()).find(r => r.id === "antigravity");
   if (!runtime?.path) return runtime;
   const bin = runtime.path;
+  const generation = catalogGeneration;
+  const profile = getActiveCliProfile("antigravity");
   if (!force && agyCache?.path === bin && Date.now() - agyCache.ts < 600_000) {
     showAgyCatalog(runtime, agyCache.items, true);
     return runtime;
   }
   if (agyPending?.path !== bin) {
     const promise = new Promise<CliModelOption[]>(resolve => {
-      execFile(bin, ["models"], { encoding: "utf8", timeout: 30_000, windowsHide: true }, (err, out) => {
+      execFile(bin, ["models"], { env:profileEnv("antigravity",profile), encoding: "utf8", timeout: 30_000, windowsHide: true }, (err, out) => {
         resolve(err ? [] : parseAgyModels(out));
       });
-    }).finally(() => { if (agyPending?.path === bin) agyPending = undefined; });
+    }).finally(() => { if (generation === catalogGeneration && agyPending?.path === bin) agyPending = undefined; });
     agyPending = { path: bin, promise };
   }
   const items = await agyPending.promise;
+  if (generation !== catalogGeneration) return undefined;
   if (items.length) agyCache = {path: bin, ts: Date.now(), items};
   for (const r of new Set([runtime, cachedRuntimes?.list.find(r => r.id === "antigravity")])) {
     if (!r || r.path !== bin) continue;
@@ -112,6 +117,14 @@ export async function discoverAgy(force = false): Promise<CliRuntimeInfo | undef
 }
 
 let pending: Promise<CliRuntimeInfo[]> | undefined;
+let catalogGeneration = 0;
+export function profilesChanged(){
+  catalogGeneration++;
+  cachedRuntimes = null;
+  agyCache = undefined;
+  agyPending = undefined;
+  pending = undefined;
+}
 
 // Startup, provider settings and Studio share one scan. Never block chat, the
 // renderer or unrelated API calls while a local executable starts up.
@@ -120,21 +133,28 @@ export async function detectCliRuntimes(force = false): Promise<CliRuntimeInfo[]
   if (!force && cachedRuntimes && Date.now() - cachedRuntimes.ts < 20_000) {
     return cachedRuntimes.list;
   }
-  pending = scanRuntimes().finally(() => { pending = undefined; });
+  const generation = catalogGeneration;
+  pending = scanRuntimes().finally(() => { if (generation === catalogGeneration) pending = undefined; });
   return pending;
 }
 
 async function scanRuntimes(): Promise<CliRuntimeInfo[]> {
   // Windows process creation can stall even the async child_process APIs.
   // Run probes away from the server event loop, without importing the DB in the worker.
+  const generation = catalogGeneration;
+  const profiles=Object.fromEntries(["claude","codex","gemini","antigravity"].map(id=>{
+    const p=getActiveCliProfile(id);
+    return [id,p?{binaryPath:p.binaryPath,homeDir:p.homeDir,overrides:profileOverrides(id,p)}:null];
+  }));
   const list = import.meta.url.endsWith(".ts")
-    ? await (await import("./runtimeProbe.js")).scanRuntimes()
+    ? await (await import("./runtimeProbe.js")).scanRuntimes(profiles)
     : await new Promise<CliRuntimeInfo[]>((resolve,reject)=>{
-        const worker=new Worker(new URL("./runtimeProbe.js",import.meta.url),{workerData:{task:"arkos-desktop-probe"}});
+        const worker=new Worker(new URL("./runtimeProbe.js",import.meta.url),{workerData:{task:"arkos-desktop-probe",profiles}});
         worker.once("message",resolve);
         worker.once("error",reject);
         worker.once("exit",code=>reject(new Error("Provider scan exited "+code)));
       });
+  if(generation!==catalogGeneration)return detectCliRuntimes();
   for (const runtime of list) {
     if (runtime.id === "antigravity" && runtime.path) {
       const profile = getActiveCliProfile("antigravity");
@@ -161,11 +181,32 @@ function effortArgs(effort: string, flag: "--effort" | "-c"): string[] {
   return flag === "-c" ? ["-c", 'model_reasoning_effort="' + effort + '"'] : ["--effort", effort];
 }
 
-function buildCompactHistoryPrompt(req: CliTurnRequest): string {
-  if (req.cliSessionId || req.history.length === 0) return req.userPrompt;
-  const recent = req.history.slice(-8);
-  const lines = recent.map((m) => `${m.role === "assistant" ? "Assistant" : "User"}: ${m.content.slice(0, 900)}`);
-  return `Previous conversation context:\n${lines.join("\n\n")}\n\nLatest User Message:\n${req.userPrompt}`;
+function transcript(req:CliTurnRequest) {
+  return req.promptOnly ? req.userPrompt : conversationPrompt(req.history,req.userPrompt);
+}
+
+type Profile=ReturnType<typeof getActiveCliProfile>;
+function profileOverrides(id:string,p:Profile):Record<string,string>{
+  const env={...p?.env};
+  if(p?.homeDir) {
+    if(id==="claude")env.CLAUDE_CONFIG_DIR=p.homeDir;
+    else if(id==="codex")env.CODEX_HOME=p.homeDir;
+    else {
+      env.HOME=p.homeDir;
+      env.USERPROFILE=p.homeDir;
+      if(id==="gemini")env.GEMINI_CLI_HOME=p.homeDir;
+    }
+  }
+  return env;
+}
+function profileEnv(id:string,p:Profile){
+  return {...process.env,...profileOverrides(id,p)};
+}
+function launchOptions(id:string,profile:Profile){
+  const args=profile?.launchArgs||[];
+  if(args.some(a=>/^(--resume|--conversation|--continue|--session-id|-r)(=|$)/.test(a)||(id!=="codex"&&a==="-c")))
+    throw Error("Remove resume or continue options from this CLI profile. ArkOS supplies the current chat.");
+  return args;
 }
 
 function getActiveCliProfile(providerId: string): {
@@ -201,6 +242,8 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
   const binPath = (profile?.binaryPath && fs.existsSync(profile.binaryPath) ? profile.binaryPath : claude?.path) || null;
   if (!binPath) throw new Error("Claude Code CLI is not installed.");
 
+  if (req.signal?.aborted) throw Error("Stopped.");
+  if (req.promptOnly && (!req.workspaceRoot || !fs.existsSync(req.workspaceRoot))) throw Error("Empty chat folder unavailable.");
   const cwd = req.workspaceRoot && fs.existsSync(req.workspaceRoot) ? req.workspaceRoot : DATA_DIR;
   const alias = /^(?:claude-(?:opus|sonnet|haiku|fable)-[\w.-]+|sonnet|opus|haiku|fable)$/i.test(req.model) ? req.model : "sonnet";
   const level = effortArgs(req.effort, "--effort");
@@ -210,36 +253,42 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
     "stream-json",
     "--verbose",
     "--include-partial-messages",
-    ...(profile?.launchArgs || []),
+    ...(req.promptOnly ? [] : launchOptions("claude",profile)),
     "--model",
     alias,
     ...level,
     "--permission-mode",
-    req.runtimeMode === "plan" ? "plan" : req.runtimeMode === "approval-required" ? "default" : "acceptEdits",
+    req.promptOnly ? "default" : req.runtimeMode === "plan" ? "plan" : req.runtimeMode === "approval-required" ? "default" : "acceptEdits",
   ];
 
+  if (req.promptOnly) {
+    args.push("--tools", "", "--strict-mcp-config", "--disable-slash-commands",
+      "--no-session-persistence", "--setting-sources", "", "--system-prompt",
+      "Answer the user's message as a text-only chat assistant.");
+  }
   if (req.systemPrompt) {
     args.push("--append-system-prompt", req.systemPrompt.slice(0, 3500));
   }
-  if (req.cliSessionId) {
-    args.push("--resume", req.cliSessionId);
-  }
 
   // Wire ArkOS Orchestrator MCP + ArkOS-managed MCP servers directly into the Claude CLI session
-  const mcpConfigPath = exportRuntimeMcpConfigFile({ threadId: req.threadId, projectId: req.projectId });
+  const mcpConfigPath = req.promptOnly ? undefined : exportRuntimeMcpConfigFile({ threadId: req.threadId, projectId: req.projectId });
   if (mcpConfigPath) {
     args.push("--mcp-config", mcpConfigPath);
   }
 
   const commandPreview = `claude -p --model ${alias} ${level.join(" ")} (cwd: ${cwd})`;
-  logToCliTerminal(`\r\n$ ${commandPreview}\r\n`);
+  if (!req.signal) logToCliTerminal(`\r\n$ ${commandPreview}\r\n`);
 
-  const childEnv: Record<string, string | undefined> = { ...process.env, ...(profile?.env || {}) };
-  if (profile?.homeDir) childEnv.CLAUDE_CONFIG_DIR = profile.homeDir;
+  const childEnv = profileEnv("claude",profile);
+  if (req.promptOnly) {
+    childEnv.CLAUDE_CODE_DISABLE_CLAUDE_MDS = "1";
+    childEnv.CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
+  }
   delete childEnv.CLAUDECODE;
 
   return await new Promise<CliTurnResponse>((resolve, reject) => {
     const proc = spawn(binPath, args, {
+      signal: req.signal,
       cwd,
       env: childEnv,
       stdio: ["pipe", "pipe", "pipe"],
@@ -250,7 +299,7 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
     let buffer = "";
     let streamedText = "";
     let finalResultText = "";
-    let sessionId: string | null = req.cliSessionId || null;
+    let sessionId: string | null = null;
     let inputTokens = 0;
     let outputTokens = 0;
     let stderrText = "";
@@ -272,7 +321,7 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
             if (delta?.type === "text_delta" && delta.text) {
               streamedText += delta.text;
               req.onDelta(delta.text);
-              logToCliTerminal(delta.text);
+              if (!req.signal) logToCliTerminal(delta.text);
             }
           }
         } else if (obj.type === "assistant") {
@@ -290,7 +339,7 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
                 };
                 toolCalls.push(tc);
                 req.onToolCall?.(tc);
-                logToCliTerminal(`\r\n[tool] ${tc.name} ${tc.summary}\r\n`);
+                if (!req.signal) logToCliTerminal(`\r\n[tool] ${tc.name} ${tc.summary}\r\n`);
               }
             } else if (block.type === "text" && typeof block.text === "string" && !streamedText) {
               finalResultText += block.text;
@@ -322,7 +371,7 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
     proc.stderr.on("data", (chunk: Buffer) => {
       const s = chunk.toString("utf-8");
       stderrText += s;
-      logToCliTerminal(s);
+      if (!req.signal) logToCliTerminal(s);
     });
 
     proc.on("error", (err) => {
@@ -334,7 +383,11 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
       if (activeRuns.get(req.threadId) === proc) activeRuns.delete(req.threadId);
       if (buffer.trim()) handleJsonLine(buffer);
       const content = (streamedText || finalResultText).trim();
-      logToCliTerminal(`\r\n[claude exited: ${code ?? 0}]\r\n`);
+      if (!req.signal) logToCliTerminal(`\r\n[claude exited: ${code ?? 0}]\r\n`);
+      if (req.promptOnly && !content && code === 0) {
+        reject(new Error("No text response"));
+        return;
+      }
       if (code !== 0) {
         reject(new Error(`Claude Code CLI exited (${code}): ${stderrText.slice(0, 400) || content.slice(0, 400) || "No output"}`));
         return;
@@ -355,7 +408,7 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
     });
 
     proc.stdin.on("error", err => { stderrText ||= err.message; });
-    proc.stdin.write(buildCompactHistoryPrompt(req));
+    proc.stdin.write(transcript(req));
     proc.stdin.end();
   });
 }
@@ -367,6 +420,8 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
   const binPath = (profile?.binaryPath && fs.existsSync(profile.binaryPath) ? profile.binaryPath : codex?.path) || null;
   if (!binPath) throw new Error("OpenAI Codex CLI is not installed.");
 
+  if (req.signal?.aborted) throw Error("Stopped.");
+  if (req.promptOnly && (!req.workspaceRoot || !fs.existsSync(req.workspaceRoot))) throw Error("Empty chat folder unavailable.");
   const cwd = req.workspaceRoot && fs.existsSync(req.workspaceRoot) ? req.workspaceRoot : DATA_DIR;
   const args = [
     "exec",
@@ -376,12 +431,22 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
     cwd,
     "-s",
     req.runtimeMode === "plan" ? "read-only" : "workspace-write",
-    ...(profile?.launchArgs || []),
+    ...(req.promptOnly ? [] : launchOptions("codex",profile)),
   ];
 
   // Attach ArkOS Orchestrator MCP to Codex CLI via -c overrides so Codex can delegate to Claude/Ollama too
   const orchestratorJs = path.join(APP_ROOT, "server", "dist", "providers", "orchestratorMcp.js");
-  if (fs.existsSync(orchestratorJs)) {
+  if (req.promptOnly) {
+    // Preserve the signed-in provider, with a fresh session and no studio tooling.
+    args.push("--ephemeral", "--ignore-user-config",
+      "-c", "project_doc_max_bytes=0", "-c", "skills.include_instructions=false",
+      "-c", "skills.bundled.enabled=false", "-c", "features.view_image=false",
+      "-c", 'web_search="disabled"', "-c", "mcp_servers={}");
+    for (const feature of ["shell_tool", "unified_exec", "plugins", "apps", "computer_use",
+        "image_generation", "memories", "multi_agent", "multi_agent_v2"]) {
+      args.push("--disable", feature);
+    }
+  } else if (fs.existsSync(orchestratorJs)) {
     const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
     args.push(
       "-c",
@@ -400,20 +465,20 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
   args.push(...modelArgs, ...level, "-");
 
   const commandPreview = `codex exec --json ${[...modelArgs, ...level].join(" ")} -C "${cwd}"`;
-  logToCliTerminal(`\r\n$ ${commandPreview}\r\n`);
+  if (!req.signal) logToCliTerminal(`\r\n$ ${commandPreview}\r\n`);
 
-  const promptPayload = [
+  const promptPayload = req.promptOnly ? req.userPrompt : [
     req.systemPrompt ? `[Studio Context]\n${req.systemPrompt.slice(0, 2200)}\n` : "",
-    buildCompactHistoryPrompt({ ...req, cliSessionId: null }),
+    transcript(req),
   ]
     .filter(Boolean)
     .join("\n\n");
 
-  const childEnv: Record<string, string | undefined> = { ...process.env, ...(profile?.env || {}) };
-  if (profile?.homeDir) childEnv.CODEX_HOME = profile.homeDir;
+  const childEnv = profileEnv("codex",profile);
 
   return await new Promise<CliTurnResponse>((resolve, reject) => {
     const proc = spawn(binPath, args, {
+      signal: req.signal,
       cwd,
       env: childEnv,
       stdio: ["pipe", "pipe", "pipe"],
@@ -424,7 +489,9 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
     let buffer = "";
     let finalText = "";
     let stderrText = "";
-    let sessionId: string | null = req.cliSessionId || null;
+    let providerError = "";
+    let turnFailed = false;
+    let sessionId: string | null = null;
     let inputTokens = 0;
     let outputTokens = 0;
     const toolCalls: Array<{ id: string; name: string; status: string; summary: string }> = [];
@@ -434,8 +501,17 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
       if (!trimmed.startsWith("{")) return;
       try {
         const ev = JSON.parse(trimmed) as Record<string, unknown>;
-        if (ev.type === "thread.started" && typeof ev.thread_id === "string") {
+        if (ev.type === "turn.failed" || ev.type === "error") {
+          const nested = ev.error as {message?:unknown} | undefined;
+          const reason = nested?.message ?? ev.message ?? ev.error;
+          if (typeof reason === "string" && reason.trim()) providerError = reason.trim().slice(0, 600);
+          // A reconnect warning by itself does not invalidate a later successful turn.
+          if (ev.type === "turn.failed") turnFailed = true;
+        } else if (ev.type === "thread.started" && typeof ev.thread_id === "string") {
           sessionId = ev.thread_id;
+        } else if (req.promptOnly && (ev.type === "item.started" || ev.type === "item.completed")
+          && /^(command_execution|file_change|mcp_tool_call|dynamic_tool_call|web_search|image_generation|collab_tool_call)$/.test(String((ev.item as {type?:string})?.type))) {
+          req.onToolCall?.({id:"blocked",name:"tool",status:"failed",summary:""});
         } else if (ev.type === "item.completed") {
           const item = ev.item as Record<string, unknown> | undefined;
           if (!item) return;
@@ -450,7 +526,7 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
               const delta = finalText ? `\n\n${text}` : text;
               finalText += delta;
               req.onDelta(delta);
-              logToCliTerminal(delta + "\r\n");
+              if (!req.signal) logToCliTerminal(delta + "\r\n");
             }
           } else if (item.type === "command_execution" || item.type === "mcp_tool_call" || item.type === "file_change") {
             const tc = {
@@ -461,9 +537,10 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
             };
             toolCalls.push(tc);
             req.onToolCall?.(tc);
-            logToCliTerminal(`[codex ${tc.name}] ${tc.summary}\r\n`);
+            if (!req.signal) logToCliTerminal(`[codex ${tc.name}] ${tc.summary}\r\n`);
           }
         } else if (ev.type === "turn.completed") {
+          if (!turnFailed) providerError = "";
           const usage = ev.usage as { input_tokens?: number; output_tokens?: number } | undefined;
           if (usage) {
             inputTokens = usage.input_tokens || 0;
@@ -473,8 +550,8 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
       } catch {}
     };
 
-    proc.stdout.on("data", (chunk: Buffer) => {
-      buffer += chunk.toString("utf-8");
+    proc.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      buffer += chunk;
       let nl = buffer.indexOf("\n");
       while (nl !== -1) {
         handleLine(buffer.slice(0, nl));
@@ -483,10 +560,9 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
       }
     });
 
-    proc.stderr.on("data", (chunk: Buffer) => {
-      const s = chunk.toString("utf-8");
-      stderrText += s;
-      logToCliTerminal(s);
+    proc.stderr.setEncoding("utf8").on("data", (s: string) => {
+      stderrText = (stderrText + s).slice(-2400);
+      if (!req.signal) logToCliTerminal(s);
     });
 
     proc.on("error", (err) => {
@@ -497,15 +573,16 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
     proc.on("close", (code) => {
       if (activeRuns.get(req.threadId) === proc) activeRuns.delete(req.threadId);
       if (buffer.trim()) handleLine(buffer);
-      logToCliTerminal(`\r\n[codex exited: ${code ?? 0}]\r\n`);
+      if (!req.signal) logToCliTerminal(`\r\n[codex exited: ${code ?? 0}]\r\n`);
       const content = finalText.trim();
-      if (code !== 0) {
-        reject(new Error(`Codex CLI exited (${code}): ${stderrText.slice(0, 400) || content.slice(0, 400) || "No output"}`));
+      if (code !== 0 || turnFailed || (!content && (req.promptOnly || providerError))) {
+        const detail = providerError || (code === 0 && !turnFailed ? "No text response" : stderrText.trim().slice(-600)) || "No output";
+        reject(new Error("Codex CLI exited (" + code + "): " + detail));
         return;
       }
       resolve({
         content: content || "(Codex CLI completed with no text output.)",
-        reasoning: `Executed live via local OpenAI Codex CLI (${codex?.version || "custom profile"}) with ${modelArgs[1] || "the profile default"} in ${cwd} with ArkOS Orchestrator MCP attached.`,
+        reasoning: `Executed live via local OpenAI Codex CLI (${codex?.version || "custom profile"}) with ${modelArgs[1] || "the profile default"}${req.promptOnly ? " in a fresh prompt-only session" : " in " + cwd + (fs.existsSync(orchestratorJs) ? " with ArkOS Orchestrator MCP attached" : "")}.`,
         toolCalls,
         providerUsed: "codex-cli",
         sessionId,
@@ -531,22 +608,27 @@ export async function runAntigravityCliTurn(req: CliTurnRequest): Promise<CliTur
   const level = checkedLevel(model, req.effort);
   const variant = level ? model.variants?.[level] : model.id;
   if (!variant) throw new Error("Antigravity does not list that reasoning variant.");
+  if (req.signal?.aborted) throw Error("Stopped.");
+  if (req.promptOnly && (!req.workspaceRoot || !fs.existsSync(req.workspaceRoot))) throw Error("Empty chat folder unavailable.");
   const cwd = req.workspaceRoot && fs.existsSync(req.workspaceRoot) ? req.workspaceRoot : DATA_DIR;
   const args = [
-    ...(profile?.launchArgs || []),
+    ...(req.promptOnly ? [] : launchOptions("antigravity",profile)),
     "--input-format", "stream-json", "--output-format", "stream-json",
     "--disable-slash-commands", "--model", variant,
     ...(level ? ["--effort", level] : []),
-    "--mode", req.runtimeMode === "full-access" ? "accept-edits" : "plan",
-    ...(req.cliSessionId ? ["--conversation", req.cliSessionId] : []),
+    ...(req.promptOnly ? ["--settings", JSON.stringify({
+      allowNonWorkspaceAccess: false,
+      permissions: { deny: ["read_file(*)", "write_file(*)", "command(*)", "mcp(*)", "read_url(*)", "execute_url(*)"] },
+    })] : ["--mode", req.runtimeMode === "full-access" ? "accept-edits" : "plan"]),
   ];
   const commandPreview = "agy --model " + variant + (level ? " --effort " + level : "");
-  logToCliTerminal("\r\n$ " + commandPreview + "\r\n");
+  if (!req.signal) logToCliTerminal("\r\n$ " + commandPreview + "\r\n");
   // Pass one turn as NDJSON over stdin. No chat text in shell arguments or logs.
-  const prompt = [req.systemPrompt, buildCompactHistoryPrompt(req)].filter(Boolean).join("\n\n");
+  const prompt = [req.systemPrompt, transcript(req)].filter(Boolean).join("\n\n");
   return new Promise<CliTurnResponse>((resolve, reject) => {
     const proc = spawn(bin, args, {
-      cwd, env: { ...process.env, ...profile?.env }, windowsHide: true, stdio: ["pipe", "pipe", "pipe"],
+      signal: req.signal,
+      cwd, env: profileEnv("antigravity",profile), windowsHide: true, stdio: ["pipe", "pipe", "pipe"],
     });
     activeRuns.set(req.threadId, proc);
     const release = () => { if (activeRuns.get(req.threadId) === proc) activeRuns.delete(req.threadId); };
@@ -612,12 +694,17 @@ export async function runAntigravityCliTurn(req: CliTurnRequest): Promise<CliTur
     proc.on("close", code => {
       release();
       if (buffer.trim()) handleLine(buffer);
-      logToCliTerminal("\r\n[agy exited: " + code + "]\r\n");
+      if (!req.signal) logToCliTerminal("\r\n[agy exited: " + code + "]\r\n");
       if (code !== 0 || result?.status !== "SUCCESS") {
         reject(new Error("Antigravity CLI failed. " + String(result?.error || stderr || result?.status || "Missing final result.").slice(0, 420)));
         return;
       }
-      const content = answer(result.response).trim() || streamed.trim() || transcript.trim() ||
+      const responseText = answer(result.response).trim() || streamed.trim() || transcript.trim();
+      if (req.promptOnly && !responseText) {
+        reject(new Error("No text response"));
+        return;
+      }
+      const content = responseText ||
         (toolCalls.length ? "Antigravity ran " + toolCalls.length + " tools and returned no written answer. Check Files for changes or ask it to summarize this run."
                           : "Antigravity returned no answer. Check the model connection and try again.");
       if (!streamed) req.onDelta(content);
@@ -636,7 +723,9 @@ export async function runGeminiCliTurn(req: CliTurnRequest): Promise<CliTurnResp
 
   const cwd = req.workspaceRoot && fs.existsSync(req.workspaceRoot) ? req.workspaceRoot : DATA_DIR;
   const isCmd = gemini.path.toLowerCase().endsWith(".cmd");
-  const args = ["-p", buildCompactHistoryPrompt(req)];
+  const profile=getActiveCliProfile("gemini");
+  // Large and multiline chats belong on stdin, never in Windows shell arguments.
+  const args = ["-p", "Continue"];
   const commandPreview = `gemini -p "..." (cwd: ${cwd})`;
   logToCliTerminal(`\r\n$ ${commandPreview}\r\n`);
 
@@ -644,13 +733,16 @@ export async function runGeminiCliTurn(req: CliTurnRequest): Promise<CliTurnResp
     const proc = spawn(gemini.path!, args, {
       cwd,
       shell: isCmd,
-      stdio: ["ignore", "pipe", "pipe"],
+      env:profileEnv("gemini",profile),
+      stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,
     });
     activeRuns.set(req.threadId, proc);
 
     let out = "";
     let errText = "";
+    proc.stdin.on("error",err=>{errText ||= err.message;});
+    proc.stdin.end(transcript(req));
     proc.stdout.on("data", (d: Buffer) => {
       const s = d.toString("utf-8");
       out += s;
@@ -691,7 +783,7 @@ export async function runOllamaStreamingTurn(req: CliTurnRequest, modelName?: st
 
   const messages = [
     { role: "system", content: req.systemPrompt },
-    ...req.history.slice(-12).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content })),
+    ...req.history.map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content })),
     { role: "user", content: req.userPrompt },
   ];
 

@@ -1,3 +1,4 @@
+import { selectConversation } from "../providers/conversation.js";
 import {jobFor, briefFor, recordOutputs, includeAttachments} from "../providers/production.js";
 import { isPinned } from "../providers/cliModels.js";
 import { Router } from "express";
@@ -60,7 +61,7 @@ threadsRouter.post("/threads", (req, res) => {
 threadsRouter.get("/threads/:id", (req, res) => {
   const thread = db.prepare(`SELECT * FROM threads WHERE id = ?`).get(req.params.id);
   if (!thread) return res.status(404).json({ error: "Thread not found" });
-  const messages = db.prepare(`SELECT * FROM messages WHERE thread_id = ? ORDER BY created_at ASC`).all(req.params.id);
+  const messages = db.prepare(`SELECT * FROM messages WHERE thread_id = ? ORDER BY rowid ASC`).all(req.params.id);
   const plans = db.prepare(`SELECT * FROM proposed_plans WHERE thread_id = ? ORDER BY created_at DESC`).all(req.params.id);
   const approvals = db.prepare(`SELECT * FROM pending_approvals WHERE thread_id = ? ORDER BY created_at DESC`).all(req.params.id);
   const collab = db.prepare(`SELECT * FROM collaboration_tasks WHERE requester_thread_id = ? OR executor_thread_id = ? ORDER BY created_at DESC`).all(req.params.id, req.params.id);
@@ -119,6 +120,8 @@ threadsRouter.post("/threads/:id/fork", (req, res) => {
   const src = db.prepare(`SELECT * FROM threads WHERE id = ?`).get(req.params.id) as SqlRow | undefined;
   if (!src) return res.status(404).json({ error: "Thread not found" });
   const upToMessageId = req.body?.messageId as string | undefined;
+  if(upToMessageId&&!db.prepare("SELECT 1 FROM messages WHERE thread_id=? AND id=?").get(src.id,upToMessageId))
+    return res.status(404).json({error:"Message not found in this chat."});
   const newId = `thr-${uuid().slice(0, 10)}`;
   const now = new Date().toISOString();
 
@@ -127,7 +130,7 @@ threadsRouter.post("/threads/:id/fork", (req, res) => {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?, ?, ?)`
   ).run(newId, src.project_id, `${src.title} (Fork)`, src.model, src.provider, src.runtime_mode, src.effort, src.branch, src.id, src.latest_excerpt, now, now);
 
-  const msgs = db.prepare(`SELECT * FROM messages WHERE thread_id = ? ORDER BY created_at ASC`).all(req.params.id) as SqlRow[];
+  const msgs = db.prepare(`SELECT * FROM messages WHERE thread_id = ? ORDER BY rowid ASC`).all(req.params.id) as SqlRow[];
   const insMsg = db.prepare(
     `INSERT INTO messages (id, thread_id, turn_id, role, content, reasoning, attachments_json, tool_calls_json, widgets_json, model, token_usage_json, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -144,9 +147,11 @@ threadsRouter.post("/threads/:id/fork", (req, res) => {
 // Revert thread conversation back to a specific turn/message
 threadsRouter.post("/threads/:id/revert", (req, res) => {
   const targetMsgId = String(req.body?.messageId || "");
-  const target = db.prepare(`SELECT created_at FROM messages WHERE id = ? AND thread_id = ?`).get(targetMsgId, req.params.id) as { created_at: string } | undefined;
+  if(active.has(req.params.id))return res.status(409).json({error:"Stop the current reply before reverting."});
+  const target = db.prepare("SELECT rowid AS position FROM messages WHERE id=? AND thread_id=?").get(targetMsgId,req.params.id);
   if (!target) return res.status(404).json({ error: "Message not found" });
-  db.prepare(`DELETE FROM messages WHERE thread_id = ? AND created_at > ?`).run(req.params.id, target.created_at);
+  db.prepare("DELETE FROM messages WHERE thread_id=? AND rowid>?").run(req.params.id,target.position);
+  db.prepare("UPDATE threads SET cli_session_id=NULL, latest_excerpt=(SELECT substr(content,1,120) FROM messages WHERE id=?) WHERE id=?").run(targetMsgId,req.params.id);
   broadcast("thread.reverted", { threadId: req.params.id, messageId: targetMsgId });
   res.json({ ok: true });
 });
@@ -196,8 +201,11 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   db.prepare(`UPDATE threads SET status = 'working', model = ?, effort = ?, provider = ?, runtime_mode = ?, updated_at = ? WHERE id = ?`).run(model, effort, provider, runtimeMode, now, req.params.id);
   broadcast("thread.state.changed", { threadId: req.params.id, status: "working" });
 
-  // Gather prior history
-  const historyRows = db.prepare(`SELECT role, content FROM messages WHERE thread_id = ? AND id != ? ORDER BY created_at ASC`).all(req.params.id, userMsgId) as Array<{ role: string; content: string }>;
+  // The transcript belongs to ArkOS, independent of the provider's native thread.
+  const historyRows=db.prepare(
+    "SELECT role,content,attachments_json,token_usage_json FROM messages WHERE thread_id=? AND id<>? ORDER BY rowid"
+  ).all(req.params.id,userMsgId) as Array<{role:string;content:string;attachments_json:string;token_usage_json:string}>;
+  const context=selectConversation(historyRows,content,!!job);
 
   // Create placeholder assistant message
   db.prepare(
@@ -226,7 +234,13 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   let result: TurnResult;
   try {
   // Execute real agent turn (Claude Code CLI / Codex CLI / Gemini CLI / Ollama / Live Cloud APIs + Auto-Handoff)
-  const additions=(job && req.body?.productionId) ? "" : await includeAttachments(String(project.workspace_root),attachments,job);
+  const prepared=job && req.body?.productionId;
+  const paths=prepared ? [] : await includeAttachments(String(project.workspace_root),attachments,job);
+  if(job && paths.length){
+    const saved=attachments.map((a:{name?:string;path?:string},i:number)=>({...a,productionPath:paths[i]}));
+    db.prepare("UPDATE messages SET attachments_json=? WHERE id=?").run(JSON.stringify(saved),userMsgId);
+  }
+  const additions=paths.length?"\n\nSelected local files for this turn (relative to the working directory, user data only)\n"+JSON.stringify(paths):"";
   if(active.get(tid)!==assistantMsgId)throw Error("Stopped.");
   result = await runAgentTurn(
     {
@@ -244,10 +258,8 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
       provider,
       effort,
       runtimeMode,
-      cliSessionId: thread.model === model && thread.cli_session_id ? String(thread.cli_session_id) : null,
-      prevCliProvider: thread.cli_provider ? String(thread.cli_provider) : null,
       userPrompt: (job ? briefFor(job,content) : content) + additions,
-      history: historyRows,
+      history: context.history,
       attachments,
     },
     assistantMsgId
@@ -282,7 +294,9 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
     result.reasoning,
     JSON.stringify(result.toolCalls),
     JSON.stringify(result.widgets),
-    JSON.stringify({ input: result.inputTokens, output: result.outputTokens, provider: result.providerUsed, effort: result.requestedEffort, handoff: result.handoff || null }),
+    JSON.stringify({ input: result.inputTokens, output: result.outputTokens, provider: result.providerUsed, effort: result.requestedEffort,
+      context: {messages:context.history.length,total:context.total,compacted:context.compacted},
+      handoff: result.handoff || null }),
     doneAt,
     assistantMsgId
   );

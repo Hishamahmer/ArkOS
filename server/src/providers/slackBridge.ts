@@ -1,3 +1,4 @@
+import {selectConversation} from "./conversation.js";
 import fs from "node:fs";
 import path from "node:path";
 import WebSocket from "ws";
@@ -540,7 +541,7 @@ class SlackSocketBridge {
     }
 
     const historyRows = db
-      .prepare(`SELECT role, content FROM messages WHERE thread_id = ? ORDER BY created_at ASC LIMIT 20`)
+      .prepare(`SELECT role, content, token_usage_json FROM messages WHERE thread_id = ? ORDER BY rowid`)
       .all(threadId) as Array<{ role: "user" | "assistant"; content: string }>;
 
     const userMsgId = uuid();
@@ -564,7 +565,7 @@ class SlackSocketBridge {
         effort: "medium",
         runtimeMode: "full-access",
         userPrompt: formattedPrompt,
-        history: historyRows,
+        history: selectConversation(historyRows,opts.text).history,
         attachments: [],
       },
       assistantMsgId

@@ -1,3 +1,4 @@
+import {attachComparisons} from "./comparisons.js";
 import {attachProduction} from "../providers/production.js";
 import { attachWalkthroughAI } from "./walkthroughAI.js";
 import express, { Router, type Response } from "express";
@@ -221,6 +222,7 @@ router.post("/asmr/review",express.raw({type:"video/mp4",limit:"40mb"}),async(re
 });
 
 attachProduction(router);
+attachComparisons(router);
 
 router.use((err: {status?:number},_req:express.Request,res:Response,_next:express.NextFunction)=>{
   if(err.status===413) return fail(res,"This file is too large. Reduce the file size and retry.",413);

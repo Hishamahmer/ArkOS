@@ -8,31 +8,37 @@ import { findExecutable as whichBin } from "../findExecutable.js";
 import type { CliRuntimeInfo } from "./cliRuntime.js";
 
 const runProbe = promisify(execFile);
-async function runQuickCmd(bin: string, args: string[], timeout = 4000) {
+type Profiles=Record<string,{binaryPath:string;homeDir:string;overrides:Record<string,string>}|null>;
+async function runQuickCmd(bin: string, args: string[], timeout = 4000,profile?:Profiles[string]) {
   try {
-    const {stdout, stderr} = await runProbe(bin, args, { encoding: "utf8", timeout, windowsHide: true });
+    const {stdout, stderr} = await runProbe(bin, args, { env:{...process.env,...profile?.overrides}, encoding: "utf8", timeout, windowsHide: true });
     return { ok: true, out: [stdout,stderr].join("\n").trim() };
   } catch {
     return { ok: false, out: "" };
   }
 }
 
-export async function scanRuntimes(): Promise<CliRuntimeInfo[]> {
+export async function scanRuntimes(profiles:Profiles={}): Promise<CliRuntimeInfo[]> {
 
   const home = os.homedir();
   const localApp = process.env.LOCALAPPDATA || path.join(home, "AppData", "Local");
   const appData = process.env.APPDATA || path.join(home, "AppData", "Roaming");
 
+  const resolve=(id:string,bin:string,defaults:string[])=>{
+    const custom=profiles[id]?.binaryPath;
+    if(custom)return fs.existsSync(custom)?custom:null;
+    return whichBin(bin,defaults);
+  };
   const [claudeBin, codexBin, geminiBin, opencodeBin, agyBin, cursorBin, ollamaBin] = await Promise.all([
-    whichBin("claude", [
+    resolve("claude","claude", [
       path.join(home, ".local", "bin", "claude.exe"),
       path.join(appData, "npm", "claude.cmd"),
     ]),
-    whichBin("codex", [
+    resolve("codex","codex", [
       path.join(localApp, "Programs", "OpenAI", "Codex", "bin", "codex.exe"),
       path.join(appData, "npm", "codex.cmd"),
     ]),
-    whichBin("gemini", [
+    resolve("gemini","gemini", [
       path.join(appData, "npm", "gemini.cmd"),
       path.join(home, ".local", "bin", "gemini.exe"),
     ]),
@@ -41,7 +47,7 @@ export async function scanRuntimes(): Promise<CliRuntimeInfo[]> {
       path.join(home, ".local", "bin", "opencode.exe"),
       path.join(appData, "npm", "opencode.cmd"),
     ]),
-    whichBin("agy", [
+    resolve("antigravity","agy", [
       path.join(localApp, "agy", "bin", "agy.exe"),
       path.join(localApp, "Programs", "Antigravity", "bin", "agy.cmd"),
       path.join(home, ".local", "bin", "agy.exe"),
@@ -55,8 +61,8 @@ export async function scanRuntimes(): Promise<CliRuntimeInfo[]> {
   const [claudeVer,codexVer,geminiVer,opencodeVer,agyVer,cursorVer,ollamaVer,authRes,loginRes,ls] = await Promise.all([
     version(claudeBin),version(codexBin),version(geminiBin),version(opencodeBin),
     version(agyBin),version(cursorBin),version(ollamaBin),
-    claudeBin ? runQuickCmd(claudeBin, ["auth","status"], 5000) : null,
-    codexBin ? runQuickCmd(codexBin, ["login","status"]) : null,
+    claudeBin ? runQuickCmd(claudeBin, ["auth","status"], 5000,profiles.claude) : null,
+    codexBin ? runQuickCmd(codexBin, ["login","status"],4000,profiles.codex) : null,
     ollamaBin ? runQuickCmd(ollamaBin, ["list"], 3000) : null,
   ]);
 
@@ -90,7 +96,7 @@ export async function scanRuntimes(): Promise<CliRuntimeInfo[]> {
   let geminiAuth = false;
   let geminiSummary = "Not installed (install: npm i -g @google/gemini-cli)";
   if (geminiBin) {
-    geminiAuth = fs.existsSync(path.join(home, ".gemini", "oauth_creds.json")) || Boolean(process.env.GEMINI_API_KEY);
+    geminiAuth = fs.existsSync(path.join(profiles.gemini?.homeDir || home, ".gemini", "oauth_creds.json")) || Boolean(process.env.GEMINI_API_KEY);
     geminiSummary = geminiAuth ? "Ready via Gemini CLI" : "Installed — run `gemini` in Terminal to sign in";
   }
 
@@ -208,5 +214,5 @@ export async function scanRuntimes(): Promise<CliRuntimeInfo[]> {
 }
 
 if (workerData?.task === "arkos-desktop-probe") {
-  void scanRuntimes().then(list => parentPort?.postMessage(list));
+  void scanRuntimes(workerData.profiles).then(list => parentPort?.postMessage(list));
 }

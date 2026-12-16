@@ -388,7 +388,8 @@ export function McpAndCliHub({
           <div>
             <h2 className="text-[14px] font-semibold text-[var(--text)]">Multi-Account CLI Profiles ({profiles.length})</h2>
             <p className="text-[12.5px] text-[var(--text-muted)]">
-              Connect multiple subscriptions of the same CLI (e.g. Claude #1 + #2 or Codex Business + Personal) using custom config/shadow home directories (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`), binary paths, or launch flags.
+              Choose the signed-in profile for the next message. Your chats stay in this ArkOS workspace.
+              When you switch, the new provider receives the conversation context. A running reply finishes on its original account.
             </p>
           </div>
           <button
@@ -426,7 +427,7 @@ export function McpAndCliHub({
                     <button
                       onClick={async () => {
                         await api.patch(`/api/cli/profiles/${prof.id}`, { is_default: true });
-                        await loadProfiles();
+                        await Promise.all([loadProfiles(),onRefreshCatalog(true)]);
                         onNotify(`Switched active ${prof.provider_id} profile to "${prof.label}"`, "success");
                       }}
                       className="studio-btn studio-btn-outline !py-1 !px-2 !text-[11px]"
@@ -437,7 +438,7 @@ export function McpAndCliHub({
                   <button
                     onClick={async () => {
                       await api.del(`/api/cli/profiles/${prof.id}`);
-                      await loadProfiles();
+                      await Promise.all([loadProfiles(),onRefreshCatalog(true)]);
                     }}
                     className="rounded p-1 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600"
                   >
@@ -744,6 +745,7 @@ export function McpAndCliHub({
                   <option value="claude">Claude Code CLI</option>
                   <option value="codex">OpenAI Codex CLI</option>
                   <option value="gemini">Gemini CLI</option>
+                  <option value="antigravity">Antigravity CLI (agy)</option>
                 </select>
               </label>
               <label className="space-y-1">
@@ -753,7 +755,7 @@ export function McpAndCliHub({
             </div>
 
             <label className="block space-y-1">
-              <span className="font-medium text-[var(--text-muted)]">Shadow Home / Config Directory (optional)</span>
+              <span className="font-medium text-[var(--text-muted)]">CLI home or configuration folder (optional)</span>
               <div className="flex gap-1.5">
                 <input value={profHomeDir} onChange={(e) => setProfHomeDir(e.target.value)} placeholder="e.g. C:\Users\you\.codex-personal" className="studio-input flex-1 font-mono-code" />
                 {window.desktopBridge?.pickFolder && (
@@ -770,6 +772,12 @@ export function McpAndCliHub({
               </div>
             </label>
 
+            <p className="text-xs text-[var(--text-muted)]">
+              {profProvider==="codex"?"Choose the signed-in Codex config folder (CODEX_HOME).":
+                profProvider==="claude"?"Choose the signed-in Claude configuration folder (CLAUDE_CONFIG_DIR).":
+                "Choose a separate user home for this CLI. It must already be signed in."}
+              {" "}A label alone uses the current system login.
+            </p>
             <label className="block space-y-1">
               <span className="font-medium text-[var(--text-muted)]">Custom Binary Path (optional)</span>
               <input value={profBinary} onChange={(e) => setProfBinary(e.target.value)} placeholder="Leave blank to use auto-detected CLI" className="studio-input w-full font-mono-code" />
@@ -799,7 +807,7 @@ export function McpAndCliHub({
                     is_default: profDefault,
                   });
                   setProfileModalOpen(false);
-                  await loadProfiles();
+                  await Promise.all([loadProfiles(),onRefreshCatalog(true)]);
                   onNotify(`Added CLI profile "${profLabel.trim()}"`, "success");
                 }}
                 className="studio-btn studio-btn-primary"

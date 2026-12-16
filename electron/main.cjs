@@ -121,6 +121,23 @@ function createWindow() {
     return { action: "allow" };
   });
 
+  // Grant an explicit window recording only for our own top-level ArkOS page.
+  // Never offer the desktop, other applications or system audio.
+  const win = mainWindow;
+  win.webContents.session.setDisplayMediaRequestHandler(async (request, callback) => {
+    const allowed = () => !win.isDestroyed() && request.frame === win.webContents.mainFrame &&
+      request.securityOrigin.replace(/\/$/, "") === new URL(serverUrl).origin &&
+      request.userGesture && request.videoRequested && !request.audioRequested;
+    try {
+      if (!allowed()) return callback({});
+      const result = await dialog.showMessageBox(win, {
+        type: "question", title: "Record comparison", message: "Record the ArkOS window?",
+        detail: "Everything visible in this window will be recorded without audio. Stop recording to save a WebM on this device.",
+        buttons: ["Record window", "Cancel"], defaultId: 0, cancelId: 1,
+      });
+      callback(result.response === 0 && allowed() ? {video: request.frame} : {});
+    } catch { callback({}); }
+  });
   mainWindow.loadURL(serverUrl);
   mainWindow.on("closed", () => {
     mainWindow = null;
