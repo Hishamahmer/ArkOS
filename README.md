@@ -3,7 +3,7 @@
   <h1>ArkOS <sup><code>BETA</code></sup></h1>
   <p><strong>A Windows creative studio for making reels, ads and reusable brand assets.</strong></p>
   <p>
-    <a href="https://github.com/Hishamahmer/ArkOS/releases"><strong>Windows beta downloads</strong></a> ·
+    <a href="https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.2"><strong>Windows Beta 2</strong></a> ·
     <a href="#install-on-windows">Install from source</a> ·
     <a href="#beta-screenshots">Screenshots</a> ·
     <a href="#make-your-first-reel">Make a reel</a> ·
@@ -15,7 +15,7 @@
 Start with a style, a brief and your own footage or product screens. ArkOS keeps the instructions, reference material, editable files and exports together in your project. Reuse the same setup for your next video.
 
 > [!NOTE]
-> **ArkOS is in beta.** This guide covers the source on `main`. The Windows installer may be older. Bundled drops are unlocked during testing. Connected services may require subscriptions, credits or compute time.
+> **ArkOS is in beta.** Use the [Beta 2 installer](https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.2) for the features shown here. Bundled drops are unlocked during testing. Connected services may require subscriptions, credits or compute time.
 
 ![Cut The Rest attached to a new brief with a full reference and 51 source files](docs/screenshots/12-production.png)
 
@@ -176,7 +176,7 @@ You can leave **Tools** closed while the agent works. **Chats** switches convers
 
 ## Install on Windows
 
-**Windows beta installer.** Open [Releases](https://github.com/Hishamahmer/ArkOS/releases) and check the beta notes for included features. Download and run the Windows setup file from the build you want.
+**Windows Beta 2.** Download [ArkOS-Setup-1.1.0-beta.2.exe](https://github.com/Hishamahmer/ArkOS/releases/download/v1.1.0-beta.2/ArkOS-Setup-1.1.0-beta.2.exe) for Windows x64. Save your work, close ArkOS and run the installer. If you use Beta 1, run this installer once to get the new Template Studio files. The older updater skips that folder.
 
 **Latest beta source.** Use Git with Git LFS, Node.js 22 or later, Python 3.10 or later and the Microsoft Edge WebView2 Runtime. In PowerShell, run the following from the folder where you want ArkOS installed.
 
@@ -209,7 +209,7 @@ Run `npm ci`, `npm run typecheck` and `npm run build` from the repository root. 
 
 For an additional local check, provide one restricted term per line in `ARKOS_RESTRICTED_TERMS` before running `npm run audit:release`. Keep this list outside the repository. Without it the custom term search is skipped.
 
-The [release workflow](.github/workflows/release.yml) builds the Windows installer and update bundle for a version tag or a manual release run. A push to `main` updates the source only. See the [optional vault setup](vault-worker/README.md) for self-hosting.
+The [release workflow](.github/workflows/release.yml) builds the Windows installer and update bundle for a version tag or a manual release run. Match the tag to the version in both package files. Beta tags publish as GitHub pre-releases. A push to `main` updates the source only. See the [optional vault setup](vault-worker/README.md) for self-hosting.
 
 </details>
 

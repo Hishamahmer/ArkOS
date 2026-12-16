@@ -1,3 +1,4 @@
+import { version as appVersion } from "../../package.json";
 import {prepare,type ProductionDraft,type Prepared} from "./components/ProductionCard";
 import { useAgentModels, type AgentMessage } from "./components/AgentPicker";
 import { requestName } from "./components/requestName";
@@ -1356,7 +1357,7 @@ export function App() {
                 <img src="/arkos-logo.png" alt="ArkOS" className="size-7 rounded-lg border bg-white object-contain" />
                 <div>
                   <h3 className="text-base font-semibold">What&apos;s new in ArkOS (Beta)</h3>
-                  <p className="text-xs text-[var(--text-muted)]">v1.1.0-beta.1 · Public Beta Build</p>
+                  <p className="text-xs text-[var(--text-muted)]">v{appVersion} · Public Beta Build</p>
                 </div>
               </div>
               <button onClick={() => setWhatsNewOpen(false)} className="studio-btn studio-btn-ghost !p-1.5"><X className="size-4" /></button>

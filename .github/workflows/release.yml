@@ -9,7 +9,6 @@ on:
       tag:
         description: "Release tag to build & publish (e.g. v1.0.0)"
         required: true
-        default: "v1.0.0"
 
 permissions:
   contents: write
@@ -31,6 +30,24 @@ jobs:
           node-version: "22"
           cache: "npm"
 
+      - name: Resolve release version
+        id: meta
+        shell: pwsh
+        env:
+          MANUAL_TAG: ${{ inputs.tag }}
+        run: |
+          $tag = if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { $env:MANUAL_TAG } else { $env:GITHUB_REF_NAME }
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $locked = (Get-Content package-lock.json -Raw | ConvertFrom-Json -AsHashtable).version
+          if ($tag -cne "v$ver" -or $ver -cne $locked) { throw 'Release tag and package versions must match.' }
+          $title = if ($tag -match 'beta|alpha|rc') { "ArkOS $tag (Public Beta)" } else { "ArkOS $tag" }
+          Write-Output "tag=$tag" >> $env:GITHUB_OUTPUT
+          Write-Output "version=$ver" >> $env:GITHUB_OUTPUT
+          Write-Output "title=$title" >> $env:GITHUB_OUTPUT
+          if (Test-Path -LiteralPath "docs/releases/$tag.md") {
+            Write-Output "notes=docs/releases/$tag.md" >> $env:GITHUB_OUTPUT
+          }
+
       - name: Install dependencies
         run: npm ci
 
@@ -39,24 +56,6 @@ jobs:
 
       - name: Build server and desktop UI
         run: npm run build
-
-      - name: Resolve release version
-        id: meta
-        shell: pwsh
-        run: |
-          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
-          $ver = $tag.TrimStart("v")
-          $title = if ($tag -match 'beta|alpha|rc') { "ArkOS $tag (Public Beta)" } else { "ArkOS $tag" }
-          Write-Output "tag=$tag" >> $env:GITHUB_OUTPUT
-          Write-Output "version=$ver" >> $env:GITHUB_OUTPUT
-          Write-Output "title=$title" >> $env:GITHUB_OUTPUT
-
-      - name: Sync package.json version with tag
-        shell: pwsh
-        run: |
-          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
-          $pkg.version = "${{ steps.meta.outputs.version }}"
-          $pkg | ConvertTo-Json -Depth 20 | Set-Content package.json -Encoding UTF8
 
       - name: Build Windows NSIS Installer (.exe)
         run: npx electron-builder --win nsis --x64 --publish never
@@ -82,6 +81,22 @@ jobs:
           Copy-Item -Force "Install-ArkOS.ps1" (Join-Path $stage "Install-ArkOS.ps1")
 
           New-Item -ItemType Directory -Force -Path "release" | Out-Null
+          # Compare both payloads against the audited inputs before uploading.
+          $packed = Join-Path $PWD.Path "release/win-unpacked/resources/app"
+          $assets = @(Get-ChildItem -LiteralPath "resources/template-studio" -Recurse -File)
+          $assets += @(Get-ChildItem -LiteralPath "web/dist/showcase" -Filter "full.mp4" -Recurse -File)
+          foreach ($src in $assets) {
+            $relative = [IO.Path]::GetRelativePath($PWD.Path, $src.FullName)
+            $expected = (Get-FileHash -LiteralPath $src.FullName -Algorithm SHA256).Hash
+            foreach ($root in @($packed, $stage)) {
+              $copy = Join-Path $root $relative
+              if (!(Test-Path -LiteralPath $copy -PathType Leaf) -or (Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash -ne $expected) {
+                throw "Missing or changed file in $root - $relative"
+              }
+            }
+          }
+          Write-Output "Verified $($assets.Count) template files and full references in both packages."
+
           $otaZip = Join-Path "release" "ArkOS-OTA-Bundle-$ver.zip"
           Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $otaZip -Force
 
@@ -98,9 +113,10 @@ jobs:
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: ${{ steps.meta.outputs.title }}
+          body_path: ${{ steps.meta.outputs.notes }}
           generate_release_notes: true
           draft: false
-          prerelease: false
+          prerelease: ${{ contains(steps.meta.outputs.version, '-') }}
           files: |
             release/ArkOS-Setup-*.exe
             release/latest.yml

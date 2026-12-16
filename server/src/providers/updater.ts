@@ -111,6 +111,30 @@ function isAllowedGithubDownloadUrl(rawUrl: string): boolean {
   }
 }
 
+interface GitHubRelease {
+  tag_name?: string;
+  name?: string;
+  body?: string;
+  published_at?: string;
+  html_url?: string;
+  draft?: boolean;
+  prerelease?: boolean;
+  assets?: Array<{ name?: string; size?: number; browser_download_url?: string }>;
+}
+
+// GitHub's latest endpoint omits pre-releases. Only beta builds opt into the beta channel.
+function selectRelease(releases: GitHubRelease[], currentVersion: string): GitHubRelease | undefined {
+  const beta = /-beta\.\d+$/i.test(currentVersion);
+  return releases
+    .filter((release) => {
+      const tag = release.tag_name || "";
+      if (release.draft || compareSemver(tag, currentVersion) < 0) return false;
+      if (/^v?\d+\.\d+\.\d+$/i.test(tag)) return !release.prerelease;
+      return beta && /^v?\d+\.\d+\.\d+-beta\.\d+$/i.test(tag);
+    })
+    .sort((a, b) => compareSemver(b.tag_name!, a.tag_name!))[0];
+}
+
 export async function checkForUpdates(): Promise<UpdateCheckResult> {
   const repo = getConfiguredUpdateRepo();
   const currentVersion = getCurrentAppVersion();
@@ -118,12 +142,16 @@ export async function checkForUpdates(): Promise<UpdateCheckResult> {
   const fallbackReleaseUrl = `https://github.com/${repo}/releases`;
 
   try {
-    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+    const endpoint = /-beta\.\d+$/i.test(currentVersion) ? "releases?per_page=50" : "releases/latest";
+    const res = await fetch(`https://api.github.com/repos/${repo}/${endpoint}`, {
       headers: githubHeaders(currentVersion),
       signal: AbortSignal.timeout(12_000),
     });
 
-    if (res.status === 404) {
+    if (!res.ok && res.status !== 404) throw new Error(`GitHub API returned HTTP ${res.status}`);
+    const payload: GitHubRelease | GitHubRelease[] = res.status === 404 ? [] : await res.json();
+    const data = selectRelease(Array.isArray(payload) ? payload : [payload], currentVersion);
+    if (!data) {
       return {
         ok: true,
         repo,
@@ -132,7 +160,7 @@ export async function checkForUpdates(): Promise<UpdateCheckResult> {
         hasUpdate: false,
         status: "no-releases-yet",
         releaseName: `v${currentVersion}`,
-        releaseNotes: "No GitHub Release has been published yet. You are running the current build.",
+        releaseNotes: "No matching release is available for this build.",
         publishedAt: null,
         releaseUrl: fallbackReleaseUrl,
         otaAsset: null,
@@ -141,19 +169,6 @@ export async function checkForUpdates(): Promise<UpdateCheckResult> {
         checkedAt,
       };
     }
-
-    if (!res.ok) {
-      throw new Error(`GitHub API returned HTTP ${res.status}`);
-    }
-
-    const data = (await res.json()) as {
-      tag_name?: string;
-      name?: string;
-      body?: string;
-      published_at?: string;
-      html_url?: string;
-      assets?: Array<{ name?: string; size?: number; browser_download_url?: string }>;
-    };
 
     const latestVersion = String(data.tag_name || currentVersion).replace(/^v/i, "");
     const assets = Array.isArray(data.assets) ? data.assets : [];

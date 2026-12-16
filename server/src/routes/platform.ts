@@ -183,12 +183,12 @@ const HOME_SHOWCASE_INSPIRATIONS = [
 ];
 
 const WHATS_NEW_ITEMS = [
-  { id: "pro-drops-v11", title: "Drops & Templates", date: "Dec 2026", cover: "/showcase/claude-56-editors/poster.jpg", summary: "Install a style, template, skill or workflow and use it in your next project." },
-  { id: "cli-mcp-hub", title: "Real Local CLI Subscriptions & MCP Hub", date: "Dec 2026", cover: "/showcase/monetize-chaos/poster.jpg", summary: "Run Claude Code, OpenAI Codex, Gemini, and Ollama directly inside ArkOS with multi-account profiles, Auto-Handoff, and live JSON-RPC MCP tools." },
-  { id: "one-shot-styles", title: "One-Shot Reels Without Back-and-Forth", date: "Dec 2026", cover: "/showcase/marvel-vs-dc/poster.jpg", summary: "Turn a brief or script directly into motion-graphics, archive-collage, photo-doodle, and space-explainer reels with built-in style systems." },
-  { id: "built-in-studios", title: "Built-in Motion, Video, Design & DAW Engines", date: "Dec 2026", cover: "/showcase/sunday/poster.jpg", summary: "Edit timelines (.vvideo), design artboards (.vdesign), beats (.vdaw), and ARK MOTION titles natively inside ArkOS." },
-  { id: "lineage-steer-queue", title: "Agent Lineage, Steer/Queue & Prompt Stash", date: "Dec 2026", cover: "/showcase/artemis-ii/poster.jpg", summary: "Delegate parallel subtasks across your connected CLIs, steer mid-turn, stash prompts with Ctrl+S, and track real token analytics." },
-  { id: "auto-updates-remote", title: "One-Click Updates & Phone Remote", date: "Dec 2026", cover: "/showcase/ai-money-chain/poster.jpg", summary: "Stay updated automatically via GitHub Releases without touching your .env keys, and monitor or launch jobs from your phone over Wi-Fi." },
+  { id: "b2-templates", title: "Template Studio", date: "Dec 2026", cover: "/showcase/claude-56-editors/poster.jpg", summary: "Choose from 37 templates, preview your work and save a setup for your next project." },
+  { id: "b2-ads", title: "Meta ads", date: "Dec 2026", cover: "/showcase/ai-money-chain/poster.jpg", summary: "Scan the timing of a reference ad, rewrite each shot and export your own footage with your branding." },
+  { id: "b2-assets", title: "Brand kits and UI assets", date: "Dec 2026", cover: "/showcase/sunday/poster.jpg", summary: "Save your message, colors and logo. Upload a walkthrough and approve the screens you want to reuse." },
+  { id: "b2-resources", title: "See what a template includes", date: "Dec 2026", cover: "/showcase/cut-the-rest/poster.jpg", summary: "Watch the full reference and inspect the source files in Resources and brand before sending your brief." },
+  { id: "b2-models", title: "Model and reasoning controls", date: "Dec 2026", cover: "/showcase/monetize-chaos/poster.jpg", summary: "Choose Antigravity, Claude Code or Codex and set the reasoning effort when the model supports it." },
+  { id: "b2-review", title: "Review your edit", date: "Dec 2026", cover: "/showcase/marvel-vs-dc/poster.jpg", summary: "Open the video in Preview, pause on a frame and send a timed note back to your project chat." },
 ];
 
 // First paint does not need the slower probe for installed apps and runtimes.

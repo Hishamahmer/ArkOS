@@ -1,3 +1,4 @@
+import { version as appVersion } from "../../../package.json";
 import { useEffect, useRef, useState } from "react";
 import {
   Archive,
@@ -364,7 +365,7 @@ export function SettingsPage({
                           Public Beta
                         </span>
                         <span className="rounded-md bg-[var(--secondary)] px-2 py-0.5 font-mono-code text-[11px]">
-                          v{updateInfo?.currentVersion || "1.1.0-beta.1"}
+                          v{updateInfo?.currentVersion || appVersion}
                         </span>
                         {updateInfo?.hasUpdate ? (
                           <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
