@@ -1,6 +1,7 @@
 <div align="center">
   <img src="build/icon.png" alt="" width="76" height="76" />
-  <h1>ArkOS <sup><code>BETA</code></sup></h1>
+  <h1>ArkOS</h1>
+  <p><strong>Work in progress · Public beta</strong></p>
   <p><strong>A Windows creative studio for making reels, ads and reusable brand assets.</strong></p>
   <p>
     <a href="https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.3"><strong>Windows Beta 3</strong></a> ·
@@ -15,7 +16,9 @@
 Start with a style, a brief and your own footage or product screens. ArkOS keeps the instructions, reference material, editable files and exports together in your project. Reuse the same setup for your next video.
 
 > [!NOTE]
-> **ArkOS is in beta.** Use the [Beta 3 installer](https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.3) for the features shown here. Bundled drops are unlocked during testing. Connected services may require subscriptions, credits or compute time.
+> The [Windows Beta 3 installer](https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.3) is available for testing. The interface, workflows and output quality are still evolving. The `main` branch includes changes that haven't reached the installer yet.
+>
+> Bundled drops are unlocked during testing. Connected services may require subscriptions, credits or compute time.
 
 ![Cut The Rest attached to a new brief with a full reference and 51 source files](docs/screenshots/12-production.png)
 
