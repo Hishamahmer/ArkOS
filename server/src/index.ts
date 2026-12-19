@@ -13,9 +13,7 @@ import { templateStudioRouter } from "./routes/templateStudio.js";
 import { platformRouter } from "./routes/platform.js";
 import { remoteAndOrchestratorRouter } from "./routes/remote.js";
 import { proRouter } from "./routes/pro.js";
-import { slackRouter } from "./routes/slack.js";
 import { activationRouter, requireActivationMiddleware } from "./routes/activation.js";
-import { slackBridge } from "./providers/slackBridge.js";
 
 initDatabase();
 
@@ -40,7 +38,6 @@ app.use("/api", studioRouter);
 app.use("/api", platformRouter);
 app.use("/api", remoteAndOrchestratorRouter);
 app.use("/api", proRouter);
-app.use("/api", slackRouter);
 
 // Serve generated media, renders & uploads with range support
 app.use("/media", express.static(STORAGE_DIR));
@@ -62,11 +59,9 @@ attachWebSocketServer(server);
 server.listen(PORT, HOST, () => {
   recoverInterruptedTurns();
   console.log(`[ArkOS] Isolated server listening on http://${HOST}:${PORT}`);
-  slackBridge.autoConnectIfConfigured();
 });
 
 const shutdown = () => {
-  slackBridge.disconnect();
   shutdownTerminals();
   server.close(() => process.exit(0));
 };

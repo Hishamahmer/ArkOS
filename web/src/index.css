@@ -155,7 +155,7 @@ textarea:focus-visible {
   box-shadow:
     0 1px 2px rgba(17, 17, 19, 0.03),
     0 6px 22px -6px rgba(17, 17, 19, 0.055);
-  transition: border-color 180ms var(--ease-out-expo), box-shadow 220ms var(--ease-out-expo);
+  transition: border-color 180ms var(--ease-out-expo), box-shadow 130ms var(--ease-out-expo);
 }
 .voyager-composer:hover {
   border-color: color-mix(in srgb, var(--text) 16%, var(--border));
@@ -190,10 +190,10 @@ textarea:focus-visible {
   cursor: pointer;
   user-select: none;
   transition:
-    background-color 150ms var(--ease-out-expo),
-    border-color 150ms var(--ease-out-expo),
-    color 150ms var(--ease-out-expo),
-    box-shadow 150ms var(--ease-out-expo),
+    background-color 100ms var(--ease-out-expo),
+    border-color 100ms var(--ease-out-expo),
+    color 100ms var(--ease-out-expo),
+    box-shadow 100ms var(--ease-out-expo),
     transform 120ms var(--ease-out-expo),
     opacity 150ms ease;
 }
@@ -248,7 +248,7 @@ textarea:focus-visible {
   line-height: 1.35;
   outline: none;
   box-shadow: 0 1px 2px rgba(17, 17, 19, 0.02);
-  transition: border-color 150ms var(--ease-out-expo), box-shadow 180ms var(--ease-out-expo), background-color 150ms ease;
+  transition: border-color 100ms var(--ease-out-expo), box-shadow 180ms var(--ease-out-expo), background-color 150ms ease;
 }
 .studio-input:hover:not(:focus):not(:disabled) {
   border-color: color-mix(in srgb, var(--text) 20%, var(--border));
@@ -349,7 +349,7 @@ select.studio-input::-ms-expand {
   to { opacity: 1; }
 }
 .arkos-modal-backdrop {
-  animation: arkosBackdropIn 160ms ease-out both;
+  animation: arkosBackdropIn 110ms ease-out both;
 }
 
 @keyframes arkosModalIn {
@@ -363,7 +363,7 @@ select.studio-input::-ms-expand {
   }
 }
 .arkos-modal-panel {
-  animation: arkosModalIn 220ms var(--ease-out-expo) both;
+  animation: arkosModalIn 130ms var(--ease-out-expo) both;
 }
 
 @keyframes arkosPopoverIn {
@@ -377,7 +377,7 @@ select.studio-input::-ms-expand {
   }
 }
 .arkos-popover {
-  animation: arkosPopoverIn 150ms var(--ease-out-expo) both;
+  animation: arkosPopoverIn 100ms var(--ease-out-expo) both;
   box-shadow:
     0 4px 16px -2px rgba(17, 17, 19, 0.08),
     0 14px 36px -8px rgba(17, 17, 19, 0.14);
@@ -394,7 +394,7 @@ select.studio-input::-ms-expand {
   }
 }
 .arkos-dock-enter {
-  animation: arkosDockIn 220ms var(--ease-out-expo) both;
+  animation: arkosDockIn 130ms var(--ease-out-expo) both;
 }
 
 @keyframes arkosToastIn {
@@ -408,7 +408,7 @@ select.studio-input::-ms-expand {
   }
 }
 .arkos-toast-enter {
-  animation: arkosToastIn 220ms var(--ease-out-expo) both;
+  animation: arkosToastIn 130ms var(--ease-out-expo) both;
 }
 
 @keyframes petFloat {
@@ -431,3 +431,34 @@ select.studio-input::-ms-expand {
     transition: none !important;
   }
 }
+
+/* Desktop controls react on pointer-down. Do not fade entire workspaces on navigation. */
+.desktop-shell .desk-pane:not([hidden]),.desktop-shell .arkos-view-enter {animation:none}
+.desktop-shell .desk-sidebar {transition:transform 115ms cubic-bezier(.2,.8,.2,1)}
+.desktop-shell :is(.desk-rail .desk-nav,.studio-btn,.desk-tabs button,.segmented-item,.agent-trigger,.agent-level,.desk-title button,.desk-side button) {
+  transition-property:background-color,border-color,color;transition-duration:85ms;transition-timing-function:ease-out;
+}
+.desktop-shell :is(.desk-rail .desk-nav,.studio-btn,.agent-trigger,.agent-level,.desk-title button):active:not(:disabled) {transition-duration:0s}
+.desktop-shell .desk-rail :is(.desk-nav,.desk-nav.is-current) {box-shadow:none;border-radius:9px;letter-spacing:-.006em}
+.desktop-shell .desk-primary .desk-nav {font-weight:460;min-height:35px;gap:10px}
+.desktop-shell .desk-start .home-heading h1 {font-size:clamp(26px,3.25cqw,34px);font-weight:550;letter-spacing:-.035em}
+.desktop-shell .desk-start .home-heading {gap:18px}
+.desktop-shell .desk-start .home-agent {margin-top:20px}
+.desktop-shell .home-heading .segmented-track {border:0;background:transparent;gap:4px}
+.desktop-shell .home-heading .segmented-item {font-weight:490;border-radius:18px;font-size:13px;min-height:31px;padding-inline:13px;box-shadow:none}
+.desktop-shell .home-heading .segmented-item:is(.segmented-item-active,:hover) {background:var(--control-hover);color:var(--text)}
+.desktop-shell :is(.desk-home,.desk-main) .voyager-composer {border-radius:20px;box-shadow:0 2px 5px #191a2008,0 6px 18px #191a2005;transition:border-color 95ms ease-out}
+.desktop-shell .desk-main .voyager-composer:focus-within {border-color:var(--ring)}
+.desktop-shell .desk-main .voyager-composer .agent-level {background:transparent;border-color:transparent}
+.desktop-shell .desk-main .agent-level:hover {background:var(--control-hover)}
+.desktop-shell .chat-citation {font:inherit;color:inherit;text-decoration:underline;text-decoration-color:var(--desk-muted);text-underline-offset:3px;overflow-wrap:anywhere;text-align:left}
+.desktop-shell .chat-citation:hover {text-decoration-color:currentColor}
+.desktop-shell .desk-stream .chat-media-item>video {max-height:min(58vh,640px)}
+@media(prefers-reduced-motion:reduce){ .desktop-shell .desk-sidebar,.desktop-shell :is(button,a,summary){transition:none!important} }
+
+.desktop-shell .desk-stream .desk-retry {display:inline-flex;align-items:center;gap:6px;padding:6px 10px;min-height:30px;border-radius:16px;background:var(--faint);color:var(--text);font-size:12.5px;font-weight:510}
+.desktop-shell .desk-stream .desk-retry:hover {background:var(--control-hover)}
+.desktop-shell .desk-stream [class*="leading-relaxed"] {font-size:15px;line-height:1.6}
+.desktop-shell .desk-stream .group:has(>.desk-retry) {display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+.desktop-shell .desk-stream .group:has(>.desk-retry)>div:first-child {flex-basis:100%;max-width:100%}
+.desktop-shell .desk-stream .group:has(>.desk-retry)>div:last-child {margin-top:0}

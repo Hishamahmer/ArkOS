@@ -48,7 +48,7 @@ function highlights(frames:Frame[],fingerprints:Uint8ClampedArray[]){
   return chosen.sort((a,b)=>a-b).map(i=>frames[i]);
 }
 
-export async function sample(file:File,signal:AbortSignal,progress:(count:number)=>void):Promise<Walk>{
+export async function sample(file:File,signal:AbortSignal,progress:(count:number)=>void,times?:number[]):Promise<Walk>{
   if(!/\.(mp4|webm|mov|m4v)$/i.test(file.name)&&!/^video\/(mp4|webm|quicktime)$/.test(file.type))
     throw new Error("Choose an MP4, WebM or MOV recording.");
   const v=document.createElement("video"),url=URL.createObjectURL(file);
@@ -77,8 +77,8 @@ export async function sample(file:File,signal:AbortSignal,progress:(count:number
     const paint=thumb.getContext("2d")!,small=document.createElement("canvas");small.width=40;small.height=64;
     const sig=small.getContext("2d",{willReadFrequently:true})!;
     const frames:Frame[]=[],fingerprints:Uint8ClampedArray[]=[];
-    for(let index=0;index<sampleCount;index++){
-      const time=(duration-Math.min(.02,duration/120))*index/(sampleCount-1);
+    for(let index=0;index<(times?.length??sampleCount);index++){
+      const time=times?Math.min(times[index],Math.max(0,duration-.001)):(duration-Math.min(.02,duration/120))*index/(sampleCount-1);
       await seek(time);
       paint.drawImage(v,0,0,thumb.width,thumb.height);sig.drawImage(thumb,0,0,40,64);
       fingerprints.push(sig.getImageData(0,0,40,64).data);

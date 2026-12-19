@@ -41,7 +41,7 @@ function Tile({asset:a,lib,onPick,onRefresh,error}:{asset:Asset;lib:Library;onPi
     <div className="ts-tile-text"><strong title={a.name}>{a.name}</strong>
       <small>{[a.brand,a.kind,a.width+" × "+a.height].filter(Boolean).join(" · ")}</small></div>
     <div className="ts-row">
-      {!a.archived?<button className="ts-action" onClick={()=>onPick(a.id)}>Use asset</button>:null}
+      {!a.archived?<button className="ts-action" onClick={()=>onPick(a.id)}>Use image</button>:null}
       <button title="Download PNG" aria-label={"Download "+a.name} disabled={!blob} onClick={()=>blob&&saveFile(blob,slug(a.name)+".png")}><Download size={15}/></button>
       <button title={a.archived?"Restore":"Archive"} aria-label={(a.archived?"Restore ":"Archive ")+a.name} onClick={async()=>{
         try{await lib.archive(a.id,!a.archived);onRefresh();}catch(e){error(message(e));}
@@ -109,27 +109,29 @@ function Picker({src,lib,close,saved,assigned,initialName,suggestions}:EditorPro
       <div className="ts-row">{(["x","y","w","h"] as const).map(key=><label key={key}>{({x:"Left",y:"Top",w:"Width",h:"Height"})[key]}
         <input type="number" value={box[key]} min={key==="x"||key==="y"?0:1} max={{x:src.width-box.w,y:src.height-box.h,w:src.width-box.x,h:src.height-box.y}[key]}
           onChange={e=>{const a=e.target;setBox({...box,[key]:Math.round(Math.max(+a.min,Math.min(+a.max,Number(a.value))))});}}/></label>)}</div>
-      <label>Asset name<input maxLength={72} value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Rewards button"/></label>
+      <label>Image name<input maxLength={72} value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Rewards button"/></label>
       <div className="ts-row"><label>Brand (optional)<input value={brand} maxLength={60} onChange={e=>setBrand(e.target.value)} placeholder="My app"/></label>
       <label>Type<select value={kind} onChange={e=>setKind(e.target.value as AssetKind)}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label></div>
       <label>Corner radius · {radius} px<input type="range" min={0} max={Math.floor(Math.min(box.w,box.h)/2)} value={radius} onChange={e=>setRadius(Number(e.target.value))}/></label>
       <small>Only the selected pixels are saved. Check for private details before approving.</small>
       {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
-      <div className="ts-row ts-wrap"><button disabled={busy||!name.trim()} onClick={()=>save(false)}>Approve &amp; select more</button>
-      <button className="ts-action" disabled={busy||!name.trim()} onClick={()=>save(true)}>Approve &amp; use</button></div>
+      <div className="ts-row ts-wrap"><button disabled={busy||!name.trim()} onClick={()=>save(false)}>Save and select another</button>
+      <button className="ts-action" disabled={busy||!name.trim()} onClick={()=>save(true)}>Save and use</button></div>
     </section>
   </div>;
 }
 
-export function Assets({lib,assets,onPick,refresh,kits,active,manage}:{
+export function Assets({lib,assets,onPick,refresh,kits,active,manage,ads,view,afterSave,addScreen}:{
+  addScreen:()=>void;
+  view:"gallery"|"capture"|"picker";afterSave:(asset:Asset)=>void;
+  ads?:(ids:string[],brand?:CreativeBrand)=>void;
   lib:Library;assets:Asset[];onPick:(id:string)=>void;refresh:()=>void;kits:CreativeBrand[];active?:string;manage?:()=>void;
 }){
   const [error,setError]=useState(""),[search,setSearch]=useState(""),[archived,setArchived]=useState(false);
   const [filter,setFilter]=useState("");
   const visible=assets.filter(a=>!!a.archived===archived&&(!filter||filter===a.kind)&&
     [a.name,a.brand,a.kind].join(" ").toLowerCase().includes(search.toLowerCase().trim()));
-  return <Walkthrough lib={lib} kits={kits} active={active} manage={manage} Editor={Picker}
-    saved={(a,open)=>{refresh();if(open)onPick(a.id);else {setSearch("");setFilter("");setArchived(false);}}}>
+  const grid=<>
     {error&&<p role="alert">{error}</p>}
     <div className="ts-row wt-search">
       <input type="search" aria-label="Search assets" placeholder="Find an asset or brand" value={search} onChange={e=>setSearch(e.target.value)}/>
@@ -139,6 +141,20 @@ export function Assets({lib,assets,onPick,refresh,kits,active,manage}:{
       <button onClick={()=>setArchived(!archived)}>{archived?"Active assets":"Archived"}</button>
     </div>
     <div className="ts-grid">{visible.map(a=><Tile key={a.id} asset={a} onPick={onPick} onRefresh={refresh} error={setError} lib={lib}/>)}</div>
-    {!visible.length&&<small>{search||filter?"No matching assets.":archived?"No archived assets.":"Your approved assets will appear here across every project on this device."}</small>}
+    {!visible.length&&<small>{search||filter?"No matching assets.":archived?"No archived assets.":"Saved screens, logos and images will appear here. Add one to use it in any project."}</small>}
+  </>;
+  if(view==="gallery"&&!assets.length)return <button className="ts-drop" onClick={addScreen}>
+    <strong>Save your first image</strong>
+    <small>Add a logo or screenshot, or pick a screen from a recording.</small>
+  </button>;
+  if(view==="gallery")return grid;
+  return <Walkthrough lib={lib} kits={kits} active={active} manage={manage} Editor={Picker} ads={ads}
+    saved={(a,open)=>{
+      refresh();
+      if(open&&view==="capture")afterSave(a);
+      else if(open)onPick(a.id);
+      else {setSearch("");setFilter("");setArchived(false);}
+    }}>
+    {view==="picker"&&grid}
   </Walkthrough>;
 }

@@ -1,13 +1,14 @@
 import { memo, useEffect, useState } from "react";
 import {
   Activity,
+  FolderOpen,
   ChevronLeft,
   ChevronRight,
   Copy,
   Minus,
   PanelLeftClose,
   PanelLeftOpen,
-  Settings2,
+  Settings,
   Square,
   X,
 } from "lucide-react";
@@ -117,6 +118,9 @@ export const WindowTitlebar = memo(function WindowTitlebar({
       <header className="desk-title app-drag flex h-11 w-full shrink-0 items-center justify-between border-b border-[var(--toolbar-border)] bg-[var(--chrome)]/95 pl-2.5 pr-0 select-none">
         {/* Left Navigation Cluster */}
         <div className="app-no-drag flex items-center gap-0.5">
+          <div className="app-wordmark" data-mini={sidebarCollapsed}>
+            <img src="/arkos-logo.png" alt="" width={23} height={23}/>ArkOS<small>Beta</small>
+          </div>
           <button
             onClick={onToggleSidebar}
             aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl+B)"
@@ -124,7 +128,7 @@ export const WindowTitlebar = memo(function WindowTitlebar({
           >
             {sidebarCollapsed ? <PanelLeftOpen className="size-4" strokeWidth={1.65} /> : <PanelLeftClose className="size-4" strokeWidth={1.65} />}
           </button>
-          <button
+          {(canGoBack||canGoForward)&&<><button
             onClick={onBack}
             disabled={!canGoBack}
             aria-label="Back" title="Back (Alt+Left)"
@@ -139,16 +143,7 @@ export const WindowTitlebar = memo(function WindowTitlebar({
             className="flex size-7 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--sidebar-row-hover)] hover:text-[var(--text)] active:scale-95 disabled:pointer-events-none disabled:opacity-25"
           >
             <ChevronRight className="size-4" strokeWidth={1.75} />
-          </button>
-          {sidebarCollapsed && (
-            <div className="ml-2 flex items-center gap-1.5">
-              <img src="/arkos-logo.png" alt="ArkOS" className="size-5 rounded-md border border-[var(--border)] bg-white" />
-              <span className="text-[12.5px] font-semibold tracking-tight text-[var(--text)]">ArkOS</span>
-              <span className="rounded-md border border-[var(--border)] bg-[var(--secondary)] px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Beta
-              </span>
-            </div>
-          )}
+          </button></>}
         </div>
 
         {/* Native window drag region */}
@@ -169,14 +164,14 @@ export const WindowTitlebar = memo(function WindowTitlebar({
           {runningJobsCount > 0 && <button onClick={onOpenActivity} className="desk-action-label" title="View running jobs">
             <Activity size={15}/>{runningJobsCount} running
           </button>}
-          {onToggleRightPanel && <button onClick={onToggleRightPanel} className="desk-action-label" title="Show or hide project files">Files</button>}
-          <button
+          {onToggleRightPanel && <button onClick={onToggleRightPanel} className="desk-action-label" title="Show or hide project files"><FolderOpen size={18}/>Files</button>}
+          {sidebarCollapsed&&<button
             onClick={onOpenSettings}
             aria-label="Settings" title="Settings"
             className="flex size-7 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--sidebar-row-hover)] hover:text-[var(--text)] active:scale-95"
           >
-            <Settings2 className="size-3.5" strokeWidth={1.65} />
-          </button>
+            <Settings className="size-3.5" strokeWidth={1.65} />
+          </button>}
 
           {hasNativeControls ? (
             <div className="window-actions ml-2 flex h-full items-center border-l border-[var(--toolbar-border)]">

@@ -15,7 +15,6 @@ import {
 export interface TurnContext {
   threadId: string;
   production?: boolean;
-  comparison?: "kit" | "plain";
   signal?: AbortSignal;
   progress?: (update: { delta?: string; tool?: TurnResult["toolCalls"][number] }) => void;
   projectId: string;
@@ -204,17 +203,17 @@ function isQuotaOrBillingLimit(text: string): boolean {
 }
 
 export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise<TurnResult> {
-  if (ctx.comparison && !isPinned(ctx.provider)) throw Error("Choose an explicit CLI to compare.");
-  if (ctx.comparison === "plain" && (ctx.projectId || ctx.production || ctx.attachments.length ||
-      ctx.history.length || ctx.cliSessionId || ctx.prevCliProvider)) throw Error("Plain chat must start empty.");
-  const systemPrompt = ctx.comparison === "plain" ? "" : buildSystemPrompt(ctx);
+  const systemPrompt = buildSystemPrompt(ctx);
+  let streamedChars=0;
   const onDelta = (chunk: string) => {
+    const offset=streamedChars;
+    streamedChars+=chunk.length;
     ctx.progress?.({delta:chunk});
-    if (!ctx.comparison) broadcast("thread.message.delta", { threadId: ctx.threadId, messageId, delta: chunk });
+    broadcast("thread.message.delta", { threadId: ctx.threadId, messageId, offset, delta: chunk });
   };
   const onToolCall = (tool: { id: string; name: string; status: string; summary: string }) => {
     ctx.progress?.({tool});
-    if (!ctx.comparison) broadcast("thread.tool.progress", { threadId: ctx.threadId, messageId, tool });
+    broadcast("thread.tool.progress", { threadId: ctx.threadId, messageId, tool });
   };
 
   const runtimes = await detectCliRuntimes(false);
@@ -245,7 +244,6 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
   const makeCliReq = () => ({
     threadId: ctx.threadId,
     projectId: ctx.projectId,
-    promptOnly: ctx.comparison === "plain",
     signal: ctx.signal,
     workspaceRoot: ctx.workspaceRoot,
     model: ctx.model,
@@ -445,7 +443,6 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
       "",
       `Open **Apps & Models → MCP & CLI** (or **Providers**) to connect a real backend.`,
     ].join("\n");
-    onDelta(msg);
     return {
       content: msg,
       reasoning: "No authenticated CLI runtime or API key was available for this model.",
@@ -456,7 +453,6 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
       outputTokens: 0,
     };
   } catch (err) {
-    if (ctx.comparison) throw err;
     const errMsg = err instanceof Error ? err.message : String(err);
     if (!pinned && !agyFamily && isQuotaOrBillingLimit(errMsg)) {
       const handed = await tryAutoHandoff(targetFamily, errMsg);
@@ -468,7 +464,6 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
       "",
       `Open the **Terminal** (\`Ctrl+\`\`) → **Agent CLI Log** tab to inspect the exact CLI stdout/stderr, or check authentication under **Apps & Models → MCP & CLI**.`,
     ].join("\n");
-    onDelta(errorReply);
     return {
       content: errorReply,
       reasoning: `Live runtime returned an error: ${errMsg}`,

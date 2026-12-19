@@ -1,8 +1,12 @@
-import {CompareView} from "./CompareView";
+import { ConversationHeader } from "./ConversationHeader";
+import { ChatSurface } from "../open-webui/ChatSurface";
+import {AccountPicker} from "./AccountPicker";
+import {ChatMedia, messageFiles, type FileRef} from "./ChatMedia";
+import {MessageText} from "./MessageText";
 import {ProductionCard,type ProductionDraft} from "./ProductionCard";
 import { AgentPicker, levelLabel, providerLabel, type AgentModels, type AgentMessage } from "./AgentPicker";
-import { ReelPreview } from "./ReelPreview";
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ReelPreview, styleNames, styleKey } from "./ReelPreview";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRightLeft,
   AudioLines,
@@ -18,18 +22,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Cloud,
-  Code2,
-  Cpu,
+  Copy,
   Eye,
   FileText,
-  Film,
   Folder,
-  FolderOpen,
   GitBranch,
-  GitCompare,
-  Globe,
-  Layers,
-  MessageSquarePlus,
   Mic,
   MicOff,
   Music,
@@ -38,7 +35,6 @@ import {
   Play,
   Plus,
   RotateCcw,
-  Send,
   SlidersHorizontal,
   Sparkles,
   Star,
@@ -72,6 +68,8 @@ interface HomeAndChatViewProps {
   setProduction:(item?:ProductionDraft)=>void;
   profileEmail:string;
   mode: "home" | "thread";
+  media?:boolean;
+  exitMedia?:()=>void;
   thread: Thread | null;
   chats: Thread[];
   onSwitchChat: (id:string)=>void;
@@ -80,6 +78,9 @@ interface HomeAndChatViewProps {
   streamingMessageId: string | null;
   streamingText: string;
   composerValue: string;
+  externalValue:string;
+  openStudio:(kind:"ad"|"remake",brief?:string,files?:File[])=>void;
+  editSetup:()=>void;
   insertionRevision: number;
   onDraftChange: (value: string) => void;
   onComposerChange: (val: string) => void;
@@ -109,8 +110,7 @@ interface HomeAndChatViewProps {
   onReloadDeliverables: () => void;
   onOpenPanel: (kind: RightSurfaceKind) => void;
   onOpenBuiltInEngine: (kind: RightSurfaceKind, preset?: "vvideo" | "vdesign" | "vdaw") => void;
-  onOpenAppsPage: (tab?: "providers" | "apps" | "models") => void;
-  onOpenLibrary: () => void;
+  onOpenAppsPage: (tab?: "providers" | "apps" | "models" | "mcp") => void;
   onOpenTour: () => void;
   onToggleTerminal: () => void;
   onStopTurn?: () => void;
@@ -120,6 +120,16 @@ interface HomeAndChatViewProps {
   onNotify: (msg: string, type?: "info" | "success" | "warning" | "error") => void;
 }
 
+function LocalVideo({file}:{file:File}){
+  const [src,setSrc]=useState("");
+  useEffect(()=>{
+    const url=URL.createObjectURL(file);
+    setSrc(url);
+    return ()=>URL.revokeObjectURL(url);
+  },[file]);
+  return src?<video src={src} controls playsInline preload="metadata" aria-label={file.name}/>:null;
+}
+
 const InspirationVideoCard = memo(function InspirationVideoCard({
   item,
   onPick,
@@ -127,31 +137,32 @@ const InspirationVideoCard = memo(function InspirationVideoCard({
   item: InspirationItem;
   onPick: (item: InspirationItem) => void;
 }) {
-  return <button className="home-reel" onClick={()=>onPick(item)} title={"Use "+item.title+" as a starting point"}>
+  return <button className="home-reel" onClick={()=>onPick(item)} title={"Use "+(styleNames[styleKey(item)]||item.title)+" for my video"}>
     <ReelPreview poster={item.poster} video={item.preview}/>
-    <span className="reel-caption">{item.title}</span>
+    <span className="reel-caption">{styleNames[styleKey(item)]||item.title}</span>
   </button>;
 });
 
 type ReplyActions = Pick<HomeAndChatViewProps,
   "onOpenUrlInBrowser" | "onForkFromMessage" | "onRevertToMessage" | "onNotify"
-> & { sendPrompt: (prompt: string) => void };
+> & { sendPrompt: (prompt: string) => void; retryReply:(id:string)=>void };
 
 // Re-parse only the reply being streamed. Completed replies keep their
 // widgets, selection and expanded details when the composer changes.
 const MessageRow = memo(function MessageRow({
-  m, displayText, toolCallsMode, activeProjectId, actions,
+  m, displayText, toolCallsMode, activeProjectId, root, folder, actions, latest,
 }: {
   m: ChatMessage;
+  latest:boolean;
+  root?:string;folder?:string;
   displayText: string;
   toolCallsMode: "zen" | "detailed";
   activeProjectId: string | null;
   actions: { readonly current: ReplyActions };
 }) {
-  const [expanded, setExpanded] = useState(false);
   const isUser = m.role === "user";
-  const attached: {name:string;kind?:string}[] = (() => {
-    if (!isUser) return [];
+  const scope={project:activeProjectId,root,folder};
+  const attached:FileRef[] = (() => {
     try {
       const list=JSON.parse(m.attachments_json||"[]");
       return Array.isArray(list)?list.filter(a=>typeof a?.name==="string"):[];
@@ -168,12 +179,12 @@ const MessageRow = memo(function MessageRow({
       ? "Antigravity used tools but returned no written reply for this turn."
       : "Antigravity returned no written reply for this turn.";
   }
-  const usageMeta: { context?: {messages:number;total:number;compacted:boolean}; provider?: string; effort?: string; input?: number; output?: number } = (() => {
+  const usageMeta: { state?:string; progressLength?:number; context?: {messages:number;total:number;compacted:boolean}; provider?: string; effort?: string; input?: number; output?: number } = (() => {
     try { return JSON.parse(m.token_usage_json || "{}"); } catch { return {}; }
   })();
 
   return (
-    <div className={`group flex flex-col ${isUser ? "items-end" : "items-start"}`}>
+    <div data-message={isUser?"user":"assistant"} className={`group flex flex-col ${isUser ? "items-end" : "items-start"}`}>
       <div
         className={`max-w-[92%] rounded-2xl px-4 py-3 text-[14px] leading-relaxed ${
           isUser
@@ -181,103 +192,24 @@ const MessageRow = memo(function MessageRow({
             : "w-full bg-transparent px-0 text-[var(--text)]"
         }`}
       >
-        {!isUser && (m.reasoning || usageMeta.provider) && (
-          <div className="mb-2.5 flex flex-wrap items-center gap-2">
-            {usageMeta.provider && (
-              <span className="inline-flex items-center gap-1 rounded-md border bg-[var(--surface)] px-2 py-0.5 font-mono-code text-[10.5px] font-medium text-[var(--text-muted)]">
-                <span className={`size-1.5 rounded-full ${usageMeta.provider === "error" || usageMeta.provider === "unconfigured" ? "bg-amber-500" : "bg-emerald-500"}`} />
-                {providerLabel(usageMeta.provider)}{usageMeta.effort && " · " + levelLabel(usageMeta.effort)}
-              </span>
-            )}
-            {usageMeta.context && usageMeta.context.messages>0 && usageMeta.provider!=="error" && usageMeta.provider!=="unconfigured" && (
-              <span className="text-xs text-[var(--desk-muted)]" title={usageMeta.context.compacted
-                ?"Selected excerpts were sent to fit this request. Your full conversation is saved locally."
-                :"Earlier messages in this chat accompanied this request."}>
-                {usageMeta.context.compacted
-                  ?"Context · excerpts from "+usageMeta.context.messages+" of "+usageMeta.context.total+" messages"
-                  :"Context · "+usageMeta.context.messages+(usageMeta.context.messages===1?" earlier message":" earlier messages")}
-              </span>
-            )}
-            {m.reasoning && (
-              <button
-                onClick={() => setExpanded(open => !open)}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--surface-raised)] px-2 py-0.5 text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"
-              >
-                <Cpu className="size-3" />
-                <span>Execution details</span>
-                <ChevronDown className={`size-3 transition ${expanded ? "rotate-180" : ""}`} />
-              </button>
-            )}
-            {expanded && m.reasoning && (
-              <div className="mt-1 w-full rounded-xl border bg-[var(--surface-raised)] p-3 text-xs text-[var(--text-muted)] whitespace-pre-wrap">
-                {m.reasoning}
-              </div>
-            )}
-          </div>
+        {!isUser && (m.reasoning || usageMeta.provider || toolCalls.length>0) && (
+          <details className="reply-info" open={toolCallsMode==="detailed"&&toolCalls.length>0}>
+            <summary>Reply details</summary>
+            {usageMeta.provider&&<p>{providerLabel(usageMeta.provider)}{usageMeta.effort&&" · "+levelLabel(usageMeta.effort)}</p>}
+            {usageMeta.context&&usageMeta.context.messages>0&&
+              <p>{usageMeta.context.compacted
+                ? "Used excerpts from "+usageMeta.context.messages+" of "+usageMeta.context.total+" messages. The full chat is saved locally."
+                : "Used "+usageMeta.context.messages+(usageMeta.context.messages===1?" previous message.":" previous messages.")}</p>}
+            {toolCalls.length>0&&<p>{toolCalls.map(t=>t.name?.replaceAll("_"," ")).filter(Boolean).join(" · ")}</p>}
+            {m.reasoning&&<p className="whitespace-pre-wrap">{m.reasoning}</p>}
+          </details>
         )}
 
-        {!isUser && toolCalls.length > 0 && (
-          <div className="mb-2.5 flex flex-wrap gap-1.5">
-            {toolCallsMode === "zen" ? (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border bg-[var(--surface-raised)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
-                <Code2 className="size-3" />
-                <span>{toolCalls.length} tool {toolCalls.length===1?"step":"steps"} · {toolCalls.at(-1)?.name.replaceAll("_"," ")}</span>
-              </span>
-            ) : (
-              toolCalls.map((tc, i) => (
-                <span key={i} className="inline-flex items-center gap-1.5 rounded-lg border bg-[var(--surface-raised)] px-2 py-0.5 font-mono-code text-[11px] text-[var(--text-muted)]">
-                  <Code2 className="size-3" />
-                  <span>{tc.name}</span>
-                </span>
-              ))
-            )}
-          </div>
-        )}
+        {isUser&&<ChatMedia files={messageFiles(scope,attached,"")}/>}
+        <MessageText text={displayText} literal={isUser} scope={isUser?undefined:scope}
+          onOpen={actions.current.onOpenUrlInBrowser}/>
 
-        {attached.length>0 && <div className="mb-2 flex flex-wrap gap-1.5">
-          {attached.map((a,i)=><span key={i} className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg border bg-[var(--surface)] px-2 py-1 text-xs text-[var(--text-muted)]" title={a.name}>
-            {a.kind==="production"?<FolderOpen className="size-3.5 shrink-0"/>:<Paperclip className="size-3.5 shrink-0"/>}
-            <span className="truncate">{a.name}</span>
-          </span>)}
-        </div>}
-        <div className="space-y-1.5 [overflow-wrap:anywhere]">
-          {displayText.split("\n").map((line, lineIdx) => {
-            const trimmed = line.trim();
-            if (!trimmed) return <div key={lineIdx} className="h-1.5" />;
-            const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`|https?:\/\/[^\s)]+)/g);
-            return (
-              <p key={lineIdx} className="leading-relaxed">
-                {parts.map((seg, segIdx) => {
-                  if (seg.startsWith("**") && seg.endsWith("**")) {
-                    return <strong key={segIdx} className="font-semibold text-[var(--text)]">{seg.slice(2, -2)}</strong>;
-                  }
-                  if (seg.startsWith("`") && seg.endsWith("`")) {
-                    return (
-                      <code key={segIdx} className="rounded bg-[var(--code-bg)] px-1.5 py-0.5 font-mono-code text-[12px] text-[var(--code-fg)]">
-                        {seg.slice(1, -1)}
-                      </code>
-                    );
-                  }
-                  if (/^https?:\/\//i.test(seg)) {
-                    return (
-                      <span key={segIdx} className="inline-flex items-center gap-1">
-                        <button
-                          onClick={() => actions.current.onOpenUrlInBrowser(seg)}
-                          title="Open directly inside ArkOS Integrated Browser"
-                          className="inline-flex items-center gap-1 rounded bg-blue-50 px-1.5 py-0.5 text-[12px] font-medium text-blue-700 hover:underline"
-                        >
-                          <Globe className="size-3" /> {seg}
-                        </button>
-                      </span>
-                    );
-                  }
-                  return <span key={segIdx}>{seg}</span>;
-                })}
-              </p>
-            );
-          })}
-        </div>
-
+        {!isUser&&<ChatMedia files={messageFiles(scope,attached,displayText)}/>}
         {!isUser && widgets.map((w, idx) => (
           <InChatWidget
             key={idx}
@@ -287,46 +219,38 @@ const MessageRow = memo(function MessageRow({
         ))}
       </div>
 
+      {latest&&!isUser&&<div className="turn-controls">
+        {usageMeta.state&&<span role="status">{usageMeta.state==="stopped"?"Stopped":usageMeta.state==="incomplete"?"Outputs incomplete":
+          usageMeta.state==="interrupted"?"Interrupted":"Could not finish"}</span>}
+        <button className="desk-retry" title="Use this chat, its files and your current model and account"
+          onClick={()=>actions.current.retryReply(m.id)}><RotateCcw size={14}/>{usageMeta.state&&(
+            usageMeta.progressLength||folder)?"Resume":"Retry"}</button>
+      </div>}
       {/* Hover Thread Checkpoint Actions */}
-      <div className="mt-1 flex items-center gap-2.5 px-1 text-[11px] text-[var(--text-muted)] opacity-0 transition group-hover:opacity-100">
-        <button onClick={() => actions.current.onForkFromMessage(m.id)} className="inline-flex items-center gap-1 hover:text-[var(--text)]">
-          <GitBranch className="size-3" /> Fork from here
+      <div className="response-actions mt-1 flex items-center gap-1 px-1 text-[12px] text-[var(--desk-muted)] opacity-0 group-hover:opacity-100 focus-within:opacity-100">
+        <button title="Copy" aria-label="Copy" onClick={()=>void navigator.clipboard.writeText(displayText).then(()=>actions.current.onNotify("Copied","success"),()=>actions.current.onNotify("Select the text to copy it.","info"))}
+          className="inline-flex items-center gap-1 hover:text-[var(--text)]"><Copy size={15}/></button>
+        <button aria-label="Start a new chat from here" title="Start a new chat from here" onClick={() => actions.current.onForkFromMessage(m.id)} className="inline-flex items-center gap-1 hover:text-[var(--text)]">
+          <GitBranch size={15} />
         </button>
-        <button onClick={() => actions.current.onRevertToMessage(m.id)} className="inline-flex items-center gap-1 hover:text-[var(--text)]">
-          <RotateCcw className="size-3" /> Revert
+        <button aria-label="Revert to this message" title="Revert to this message" onClick={() => actions.current.onRevertToMessage(m.id)} className="inline-flex items-center gap-1 hover:text-[var(--text)]">
+          <RotateCcw size={15} />
         </button>
-        {!isUser && activeProjectId && (
-          <button
-            onClick={async () => {
-              try {
-                await api.post("/api/slack/send", {
-                  project_id: activeProjectId,
-                  text: displayText,
-                });
-                actions.current.onNotify("Posted reply straight to this project's Slack channel!", "success");
-              } catch (err) {
-                actions.current.onNotify(err instanceof Error ? err.message : "Connect Slack in Settings → Slack Channels first", "info");
-              }
-            }}
-            className="inline-flex items-center gap-1 hover:text-[var(--text)]"
-          >
-            <Send className="size-3" /> Post to Slack
-          </button>
-        )}
       </div>
     </div>
   );
 });
 
+
 export function HomeAndChatView({
   production,preparing,setProduction,profileEmail,
-  mode,
+  mode,media,exitMedia,
   thread, chats, onSwitchChat,
   messages,
   plans,
   streamingMessageId,
   streamingText,
-  composerValue,
+  composerValue, externalValue, openStudio, editSetup,
   insertionRevision,
   onDraftChange,
   onComposerChange,
@@ -357,7 +281,6 @@ export function HomeAndChatView({
   onOpenPanel,
   onOpenBuiltInEngine,
   onOpenAppsPage,
-  onOpenLibrary,
   onOpenTour,
   onToggleTerminal,
   onStopTurn,
@@ -366,18 +289,23 @@ export function HomeAndChatView({
   onImplementPlan,
   onNotify,
 }: HomeAndChatViewProps) {
-  const [homeTab, setHomeTab] = useState<"agent" | "quick-create" | "compare">("agent");
-  const [carouselIdx, setCarouselIdx] = useState(0);
+  const [homeTab, setHomeTab] = useState<"agent" | "quick-create">("agent");
+  const [examples,showExamples]=useState(false);
+  const [videos,setVideos]=useState<File[]>([]);
+  const [attaching,setAttaching]=useState(false);
   // Local isolated composer draft — eliminates whole-app re-renders on every keystroke!
   const [draft, setDraft] = useState(composerValue);
   const lastExternalRef = useRef(insertionRevision);
   useLayoutEffect(() => {
     if (insertionRevision !== lastExternalRef.current) {
       lastExternalRef.current = insertionRevision;
-      setDraft(composerValue);
-      if (composerValue) setHomeTab("agent");
+      setDraft(externalValue);
+      setHomeTab("agent");
+      showExamples(false);
+      setVideos([]);
+      if(!externalValue&&mode==="home")setAttachments([]);
     }
-  }, [composerValue, insertionRevision]);
+  }, [externalValue, insertionRevision]);
   useLayoutEffect(() => { onDraftChange(draft); }, [draft, onDraftChange]);
 
   const setDraftValue = (val: string) => {
@@ -392,14 +320,18 @@ export function HomeAndChatView({
   const [runtimeMode, setRuntimeMode] = useState(mode === "thread" && thread ? thread.runtime_mode : "full-access");
   const [privateChat, setPrivateChat] = useState(false);
   const [attachments, setAttachments] = useState<Array<{ name: string; path?: string; url?: string; mime?: string }>>([]);
+  useLayoutEffect(()=>{
+    if(production?.sources)setAttachments(production.sources);
+    else if(production?.fromStudio)setAttachments([]);
+  },[production?.sources,production?.fromStudio,insertionRevision]);
   const [openMenu, setOpenMenu] = useState<"project" | "options" | "stash" | null>(null);
   const [dictating, setDictating] = useState(false);
-  const composerRootRef = useRef<HTMLDivElement | null>(null);
+
 
   useEffect(() => {
     if (!openMenu) return;
     const onPointerDown = (e: MouseEvent) => {
-      if (composerRootRef.current && !composerRootRef.current.contains(e.target as Node)) {
+      if (!(e.target instanceof Element && e.target.closest(".ow-input .arkos-popover, .composer-meta button, [data-ark=banner] button"))) {
         setOpenMenu(null);
       }
     };
@@ -452,60 +384,26 @@ export function HomeAndChatView({
   const [qcResult, setQcResult] = useState<{ url: string; mime: string; providerUsed?: string } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const stream = useRef<HTMLDivElement>(null);
-  const messagesEl = useRef<HTMLDivElement>(null);
-  const followLatest = useRef(true);
-  const lastTop = useRef(0);
-  const [showLatest, setShowLatest] = useState(false);
-  const jumpToLatest = () => {
-    followLatest.current = true;
-    setShowLatest(false);
-    const view = stream.current;
-    if (view) {
-      view.scrollTop = view.scrollHeight;
-      lastTop.current = view.scrollTop;
-    }
-  };
+  const jump = useRef<(() => void) | null>(null);
+  const jumpToLatest = () => jump.current?.();
   const recRef = useRef<unknown>(null);
-
-  // Follow new lines, not individual tokens. Reading an earlier reply
-  // suspends following until the user scrolls back down or sends a message.
-  useLayoutEffect(() => {
-    const view = stream.current;
-    const content = messagesEl.current;
-    if (mode !== "thread" || !view || !content) return;
-    const follow = () => {
-      if (followLatest.current && view.clientHeight) {
-        view.scrollTop = view.scrollHeight;
-        lastTop.current = view.scrollTop;
-      }
-    };
-    const track = () => {
-      if (!view.clientHeight) return;
-      const atEnd = view.scrollHeight - view.scrollTop - view.clientHeight < 32;
-      // A delayed scroll event from our own jump can coincide with the
-      // next line arriving. Only upward motion should pause following.
-      const movedUp = view.scrollTop < lastTop.current;
-      lastTop.current = view.scrollTop;
-      if ((atEnd || movedUp) && atEnd !== followLatest.current) {
-        followLatest.current = atEnd;
-        setShowLatest(!atEnd);
-      }
-    };
-    follow();
-    const resize = new ResizeObserver(follow);
-    resize.observe(content, {box:"border-box"});
-    resize.observe(view);
-    view.addEventListener("scroll", track, {passive: true});
-    return () => {
-      resize.disconnect();
-      view.removeEventListener("scroll", track);
-    };
-  }, [mode]);
+  const visible = useMemo(()=>new Map(messages
+    .filter(m=>m.role==="user" || m.content || m.tool_calls_json!=="[]" || m.id===streamingMessageId)
+    .map(m=>[m.id,m])),[messages,streamingMessageId]);
+  const previous = useMemo(()=>messages.findLast(m=>m.role==="user")?.content,[messages]);
+  const messageIds = useMemo(()=>Array.from(visible.keys()),[visible]);
 
   // Event handlers always read the most recently committed model and project.
   const handlers: ReplyActions = {
     onOpenUrlInBrowser, onForkFromMessage, onRevertToMessage, onNotify,
+    retryReply:id=>{
+      if(sending||preparing||messages.at(-1)?.id!==id)return;
+      if(agent.current.unavailable){onNotify("Choose an available model to retry.","info");return;}
+      const last=[...messages].reverse().find(m=>m.role==="user");
+      if(!last)return;
+      jumpToLatest();
+      void onSend({retryOf:id,content:last.content,...agent.selection,runtimeMode,privateChat,attachments:[]});
+    },
     sendPrompt: content => {
       jumpToLatest();
       onSend({ content, ...agent.selection, runtimeMode, privateChat, attachments: [] });
@@ -532,6 +430,26 @@ export function HomeAndChatView({
     [projects, activeProjectId]
   );
 
+  const productionFolder=useMemo(()=>{
+    for(const m of messages){
+      if(m.role!=="user")continue;
+      try{
+        const files=JSON.parse(m.attachments_json||"[]");
+        const name=files.find((f:FileRef)=>f.kind==="production")?.name;
+        const folder=name?.match(/Productions\/[\w-]+$/)?.[0];
+        if(folder)return folder as string;
+      }catch{ /* Ignore malformed receipts in older chats. */ }
+    }
+  },[messages]);
+
+  const renderMessage = useCallback((id: string) => {
+    const m=visible.get(id);
+    if(!m)return null;
+    return <MessageRow key={m.id} m={m} latest={!sending&&messages.at(-1)?.id===m.id} activeProjectId={activeProjectId} root={activeProject?.workspace_root} folder={productionFolder} toolCallsMode={toolCallsMode}
+              actions={replyActions} displayText={streamingMessageId === m.id && streamingText.length >= m.content.length && streamingText.startsWith(m.content) ? streamingText : m.content} />;
+  }, [visible, sending, messages, activeProjectId, activeProject?.workspace_root,
+      productionFolder, toolCallsMode, streamingMessageId, streamingText]);
+
   // @ / $ / / autocomplete inside composer
   const mentionTrigger = useMemo(() => {
     const m = draft.match(/(?:^|\s)([@$/])([^\s]*)$/);
@@ -557,7 +475,7 @@ export function HomeAndChatView({
         { insert: "/video ", label: "/video", sub: "Generate a video clip" },
         { insert: "/voice ", label: "/voice", sub: "Generate narrated voiceover" },
       ];
-      return { prefix, items: cmds.filter((c) => c.label.includes(q)) };
+      return { prefix, items: cmds.filter((c) => c.label.startsWith("/"+q)) };
     }
     return null;
   }, [draft, skills, cast, filePaths]);
@@ -566,20 +484,30 @@ export function HomeAndChatView({
     setDraftValue(draft.replace(/([@$/][^\s]*)$/, insert));
   };
 
-  const handleUploadFiles = async (files: FileList | null) => {
+  const handleUploadFiles = async (files: FileList | File[] | null, attach=false) => {
     if (!files || !files.length) return;
     if (!activeProjectId) {
       onNotify("Select a project before attaching files.","info");
       return;
     }
+    const incoming=Array.from(files);
+    if (!attach && mode==="home" && !production && !attachments.length && incoming.every(f=>/\.(mp4|webm|mov|m4v)$/i.test(f.name)&&f.size<=512*1024*1024)) {
+      setVideos(prev=>[...prev,...incoming]);
+      return;
+    }
+    if(attach)setAttaching(true);
     const fd = new FormData();
     Array.from(files).forEach((f) => fd.append("files", f));
+    try{
     const res = await api.upload<{ uploaded: Array<{ name: string; path: string; url: string; mime: string }> }>(
       `/api/projects/${activeProjectId}/files/upload`,
       fd
     );
     setAttachments((p) => [...p, ...res.uploaded]);
+    if(attach)setVideos(prev=>prev.filter(f=>!incoming.includes(f)));
     onNotify(`Attached ${res.uploaded.length} file(s)`, "success");
+    }catch{onNotify("Could not attach the files. Check the project folder and try again.","error");}
+    finally {if(attach)setAttaching(false);}
   };
 
   const toggleDictation = () => {
@@ -607,7 +535,7 @@ export function HomeAndChatView({
   };
 
   const submitMessage = (forceBehavior?: "steer" | "queue") => {
-    if(preparing)return;
+    if(preparing || (mode==="home" && videos.length))return;
     if(production && agent.selection.provider==="auto"){
       onNotify("Select Antigravity, Claude Code or Codex to build with project files.","info");
       return;
@@ -684,204 +612,305 @@ export function HomeAndChatView({
     }
   };
 
-  const renderVoyagerComposer = (compact: boolean) => (
-    <div ref={composerRootRef} className="relative w-full">
-      {/* Queued Follow-Up Strip + Prompt Stash Pill (Above Composer — exact T3 Code UX!) */}
-      {(queuedPrompt || stashes.length > 0 || draft.trim().length > 0) && (
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11.5px]">
-          <div className="flex items-center gap-2 min-w-0">
-            {queuedPrompt && (
-              <div className="inline-flex max-w-[420px] items-center gap-2 rounded-full border bg-amber-50 px-3 py-0.5 text-amber-900">
-                <span className="font-semibold">Queued:</span>
-                <span className="truncate">{queuedPrompt}</span>
-                <button
+  const saveDraft = async () => {
+    if(!draft.trim() || preparing)return;
+    setOpenMenu(null);
+    await onStashPrompt(draft.trim());
+    setDraft(current => current===draft ? "" : current);
+    onComposerChange("");
+  };
+
+  if(mode==="home" && (media||homeTab==="quick-create")) {
+    return <div className="desk-home h-full overflow-y-auto bg-[var(--canvas)]">
+      <div className="desk-start">
+        <div className="home-heading">
+          <h1>Generate media</h1>
+          <button type="button" className="return-chat" onClick={()=>media?exitMedia?.():setHomeTab("agent")}>
+            <ChevronLeft size={15}/> {media?"Back":"Back to chat"}
+          </button>
+        </div>
+        <div key="tab-quick" className="quick-create arkos-view-enter">
+          <div className="voyager-composer quick-panel">
+            <div className="quick-modes" role="group" aria-label="What to generate">
+              {([
+                { id: "image", label: "Images", icon: ImageIcon },
+                { id: "video", label: "Video", icon: Video },
+                { id: "voice", label: "Voice", icon: AudioLines },
+                { id: "music", label: "Music", icon: Music2 },
+                { id: "model3d", label: "3D", icon: Box },
+              ] as const).map(({id, label, icon: Icon}) => (
+                <button key={id} aria-pressed={qcModality === id} disabled={qcRunning}
                   onClick={() => {
-                    setDraftValue(queuedPrompt);
-                    onQueuePrompt(null);
-                  }}
-                  className="text-amber-700 hover:underline shrink-0"
-                >
-                  Edit
+                    if (id === qcModality) return;
+                    setQcModality(id);
+                    setQcModelId("");
+                    setQcResult(null);
+                  }}>
+                  <Icon aria-hidden size={18} strokeWidth={1.8}/>{label}
                 </button>
-                <button onClick={() => onQueuePrompt(null)} className="text-amber-700 hover:text-rose-600">
-                  <X className="size-3" />
-                </button>
+              ))}
+            </div>
+            <textarea
+              rows={4}
+              aria-label="Creation prompt"
+              value={qcPrompt}
+              onChange={(e) => setQcPrompt(e.target.value)}
+              onKeyDown={event => {
+                if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  void runQuickCreate();
+                }
+              }}
+              placeholder={{
+                image: "Describe your image, the composition and the lighting…",
+                video: "Describe the scene, camera movement and action…",
+                voice: "Enter the words you want spoken…",
+                music: "Describe the mood, tempo and instruments…",
+                model3d: "Describe the shape, materials and details of your 3D object…",
+              }[qcModality]}
+              className="quick-prompt"
+            />
+            <div className="quick-footer">
+              <div className="quick-options">
+                <label className="quick-model">
+                  Model
+                  <select className="studio-input" aria-label="Generation model"
+                    disabled={qcRunning || !activeQcModel} value={activeQcModel?.id || ""}
+                    title={activeQcModel ? activeQcModel.name + " (" + activeQcModel.vendor + ")" : undefined}
+                    onChange={e => setQcModelId(e.target.value)}>
+                    {!activeQcModel && <option value="">{models.length ? "No model available" : "Loading models…"}</option>}
+                    {qcModelsForModality.map(m => <option key={m.id} value={m.id}>{m.name} ({m.vendor})</option>)}
+                  </select>
+                </label>
+                {(qcModality === "image" || qcModality === "video") &&
+                  <label>Aspect ratio
+                    <select value={qcAspect} onChange={e => setQcAspect(e.target.value)} className="studio-input">
+                      {["16:9", "9:16", "1:1", "3:4"].map(ratio => <option key={ratio}>{ratio}</option>)}
+                    </select>
+                  </label>}
+                {qcModality === "video" &&
+                  <label>Duration
+                    <select value={qcDuration} onChange={e => setQcDuration(e.target.value)} className="studio-input">
+                      {["4","5","8"].map(time => <option key={time} value={time}>{time}s</option>)}
+                    </select>
+                  </label>}
               </div>
-            )}
+              <button className="studio-btn studio-btn-primary" title="Generate (Ctrl+Enter)"
+                aria-keyshortcuts="Control+Enter" onClick={() => void runQuickCreate()}
+                disabled={qcRunning || !qcPrompt.trim() || !activeQcModel}>
+                <Sparkles aria-hidden size={16}/>{qcRunning ? "Generating…" : "Generate"}
+              </button>
+            </div>
           </div>
 
-          <div className="relative flex items-center gap-1.5 ml-auto">
-            {draft.trim().length > 0 && (
-              <button
-                onClick={async () => {
-                  await onStashPrompt(draft.trim());
-                  syncAndClearDraft();
-                }}
-                title="Save draft to Stash (Ctrl+S)"
-                className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
-              >
-                <Bookmark className="size-3" /> Stash draft
-              </button>
-            )}
-            {stashes.length > 0 && (
-              <button
-                onClick={() => setStashOpen((o) => !o)}
-                className="inline-flex items-center gap-1 rounded-md border bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
-              >
-                <Bookmark className="size-3" /> Stash ({stashes.length})
-              </button>
-            )}
-
-            {stashOpen && stashes.length > 0 && (
-              <div className="arkos-popover absolute bottom-7 right-0 z-50 w-80 rounded-xl border bg-[var(--surface-overlay)] p-2 space-y-1">
-                <div className="flex items-center justify-between px-2 py-1 text-[11px] font-semibold text-[var(--text-muted)]">
-                  <span>Prompt Stash ({stashes.length})</span>
-                  <button onClick={() => setStashOpen(false)}><X className="size-3.5" /></button>
-                </div>
-                <div className="max-h-56 overflow-y-auto space-y-1">
-                  {stashes.map((s) => (
-                    <div key={s.id} className="group flex items-start justify-between gap-2 rounded-lg p-2 hover:bg-[var(--surface-raised)]">
-                      <button
-                        onClick={() => {
-                          setDraftValue(s.content);
-                          setStashOpen(false);
-                        }}
-                        className="flex-1 text-left"
-                      >
-                        <div className="line-clamp-2 text-xs text-[var(--text)]">{s.content}</div>
-                      </button>
-                      <button
-                        onClick={() => void onDeleteStash(s.id)}
-                        className="opacity-0 group-hover:opacity-100 text-[var(--text-muted)] hover:text-rose-600 p-0.5"
-                      >
-                        <Trash2 className="size-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
+          {!activeQcModel&&models.length>0&&<div className="ow-connect">
+            <span>Connect a model to generate {qcModality==="model3d"?"3D objects":qcModality==="voice"?"speech":qcModality==="music"?"music":qcModality+"s"}.</span>
+            <button type="button" onClick={()=>onOpenAppsPage("providers")}>Open Apps &amp; Models</button>
+          </div>}
+          {qcResult && (
+            <div className="studio-card overflow-hidden p-4 space-y-2.5">
+              <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                <span>Generated by <strong className="text-[var(--text)]">{activeQcModel?.name}</strong> ({qcResult.providerUsed || "studio"})</span>
+                <a href={qcResult.url} download className="studio-btn studio-btn-outline !py-1 !text-[11px]">Download</a>
               </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Autocomplete Popup */}
-      {mentionTrigger && mentionTrigger.items.length > 0 && (
-        <div className="absolute bottom-full left-0 z-40 mb-2 w-80 overflow-hidden rounded-xl border bg-[var(--surface-overlay)] p-1 shadow-xl">
-          {mentionTrigger.items.map((it) => (
-            <button
-              key={it.label}
-              onClick={() => applyMention(it.insert)}
-              className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-[var(--surface-raised)]"
-            >
-              <span className="font-mono-code font-medium">{it.label}</span>
-              <span className="truncate text-[11px] text-[var(--text-muted)]">{it.sub}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="voyager-composer px-4 pb-3 pt-3.5">
-        {production&&<ProductionCard key={production.key} value={production} email={profileEmail} change={setProduction}/>}
-        {preparing&&<div role="status" className="pb-2 text-sm text-[var(--text-muted)]">Preparing your production files…</div>}
-        {attachments.length > 0 && (
-          <div className="mb-2 flex flex-wrap gap-1.5">
-            {attachments.map((a, idx) => (
-              <span key={idx} className="inline-flex items-center gap-1.5 rounded-full border bg-[var(--surface-raised)] px-2.5 py-0.5 text-[11px]">
-                <Paperclip className="size-3 text-[var(--text-muted)]" />
-                <span className="max-w-[140px] truncate">{a.name}</span>
-                <button onClick={() => setAttachments((p) => p.filter((_, i) => i !== idx))} className="text-[var(--text-muted)] hover:text-rose-600">
-                  <X className="size-3" />
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
-
-        <textarea
-          rows={compact ? 2 : 3}
-          value={draft}
-          readOnly={preparing} onChange={(e) => setDraftValue(e.target.value)}
-          onKeyDown={(e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-              e.preventDefault();
-              if (draft.trim()) {
-                void onStashPrompt(draft.trim()).then(() => syncAndClearDraft());
-              }
-              return;
-            }
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              submitMessage();
-            }
-          }}
-          placeholder={
-            sending && mode === "thread"
-              ? followupBehavior === "steer"
-                ? "Type to steer the running agent immediately (Enter) or switch to Queue…"
-                : "Type to queue your next prompt (Enter)…"
-              : compact
-                ? "Reply, switch model mid-chat, or press Ctrl+S to stash…"
-                : "Describe what you want to make"
-          }
-          className="w-full resize-none bg-transparent text-[14.5px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]/80 outline-none"
-        />
-
-        <div className="composer-tools mt-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1">
-            <input ref={fileInputRef} type="file" multiple className="hidden" onChange={(e) => void handleUploadFiles(e.target.files)} />
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              title="Attach files, images, videos, or audio"
-              className="flex size-8 items-center justify-center rounded-xl text-[var(--text-muted)] transition hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
-            >
-              <Paperclip className="size-4" strokeWidth={1.65} />
-            </button>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <AgentPicker agent={agent} favorites={favoriteModelIds} favorite={toggleFavoriteModel}
-              browse={()=>onOpenAppsPage("models")} onOpen={()=>setOpenMenu(null)} />
-
-            <button
-              onClick={toggleDictation}
-              title="Voice Dictation"
-              className={`flex size-8 items-center justify-center rounded-full transition ${
-                dictating ? "bg-rose-100 text-rose-600" : "text-[var(--text-muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
-              }`}
-            >
-              {dictating ? <MicOff className="size-4" /> : <Mic className="size-4" />}
-            </button>
-
-            <button
-              onClick={() => submitMessage()}
-              disabled={preparing || agent.current.unavailable || (!draft.trim() && attachments.length === 0)}
-              title={sending ? `${followupBehavior === "steer" ? "Steer live agent" : "Queue next message"} (Enter)` : "Send (Enter)"}
-              className={`flex size-8 items-center justify-center rounded-xl transition-[background-color,transform,box-shadow] duration-150 active:scale-95 ${
-                draft.trim() || attachments.length > 0
-                  ? "bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-90 shadow-xs"
-                  : "bg-[#d4d4d8] text-white cursor-not-allowed"
-              }`}
-            >
-              <ArrowUp className="size-4 stroke-[2]" />
-            </button>
-          </div>
+              {qcResult.mime.startsWith("video/") ? (
+                <video src={qcResult.url} controls autoPlay={!settings.reducedMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches} className="max-h-[380px] w-full rounded-xl bg-black" />
+              ) : qcResult.mime.startsWith("audio/") ? (
+                <audio src={qcResult.url} controls className="w-full" />
+              ) : (
+                <img src={qcResult.url} alt="Quick create output" className="max-h-[420px] w-full rounded-xl object-contain bg-[var(--surface-raised)]" />
+              )}
+            </div>
+          )}
         </div>
       </div>
+    </div>;
+  }
 
-      {/* Subtle Bottom Control Bar (Matches Screenshot 8: "No project ⌄  Add cloud computer" ... icons right) */}
-      <div className="composer-meta mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[12px] text-[var(--text-muted)]">
+  const home = mode === "home";
+  const selectedStyle=production&&!production.fromStudio&&inspirations.find(item=>styleKey(item)===production.key);
+  const choosing=home && videos.length>0;
+  const canRemake=videos.length===1&&["video/mp4","video/webm"].includes(videos[0].type)&&videos[0].size<=80*1024*1024;
+  const needsAgent=!!production && agent.selection.provider==="auto";
+  const available=agent.options.filter(o=>o.provider!=="auto"&&!o.unavailable);
+  const suggested=available.find(o=>o.id===agent.current.id) || available[0];
+  function startAd(kind:"ad"|"remake"){
+    openStudio(kind,draft,videos);
+    setVideos([]);
+  }
+  function selectStyle(item:InspirationItem){
+    const key=styleKey(item);
+    setProduction({key,title:styleNames[key]||item.title,project:activeProjectId});
+    requestAnimationFrame(()=>document.getElementById("chat-input")?.focus());
+  }
+  return <ChatSurface key={home?"start":thread?.id||"chat"} jump={jump} view={{
+    home, prompt:draft, title:choosing?(videos.length>1?"How should I use these recordings?":"How should I use this video?"):selectedStyle?"What is your video about?":production?.fromStudio?"Review your request":production?.title,
+    configured:Boolean(production)||choosing, preparing:Boolean(preparing),
+    placeholder: sending && !home
+      ? followupBehavior==="steer" ? "Send a change while ArkOS works" : "Write the next message"
+      : selectedStyle ? "Your topic, e.g. why the sky turns orange at sunset"
+      : production ? "Describe what you want to change"
+      : home ? "Describe your idea or drop a video here" : "Message ArkOS",
+    previous, ids:messageIds, commands:mentionTrigger?.items||[], input:setDraftValue,
+    upload:handleUploadFiles, save:saveDraft, submit:()=>submitMessage(), mention:applyMention,
+    quick:()=>{if(draft.trim())setQcPrompt(draft);setHomeTab("quick-create");},
+    openStudio:()=>startAd("ad"), remake:()=>startAd("remake"),
+  }} message={renderMessage} panels={{
+    header: !home && <ConversationHeader
+      thread={thread} chats={chats} onSwitchChat={onSwitchChat} onOpenPanel={onOpenPanel}
+      onOpenBuiltInEngine={onOpenBuiltInEngine} engineering={interfaceLayout==="engineering"}
+      lineage={threadDetails.lineage!==false} changes={Boolean(threadDetails.changes)}
+    />,
+    banner: <>
+        {choosing && <section className="ow-file-choice">
+          <LocalVideo file={videos[0]}/>
+          <div><strong>{videos.length===1?videos[0].name:videos.length+" recordings"}</strong>
+            <button type="button" aria-label="Remove video" disabled={attaching} onClick={()=>setVideos([])}><X size={16}/></button>
+          </div>
+          <div>
+            <button type="button" disabled={attaching} onClick={()=>startAd("ad")}>Make a product ad</button>
+            {canRemake&&<button type="button" disabled={attaching} onClick={()=>startAd("remake")}>Remake this ad</button>}
+            <button type="button" disabled={attaching} onClick={()=>void handleUploadFiles(videos,true)}>{attaching?"Attaching...":"Attach to chat"}</button>
+          </div>
+        </section>}
+        {home && !choosing && (needsAgent||agent.current.unavailable) &&
+          <div className="ow-connect">
+            <span>{needsAgent?"Choose an AI that can work with project files.":"Your selected model is unavailable."}</span>
+            {suggested?<button type="button" onClick={()=>agent.choose(suggested)}>Use {suggested.name}</button>:
+              <button type="button" onClick={()=>onOpenAppsPage("mcp")}>Open Apps &amp; Models</button>}
+          </div>}
+        {home && production?.fromStudio && <div className="ow-connect">
+          <button type="button" onClick={editSetup}><ChevronLeft size={15}/> Edit setup</button>
+          <span>Start sends this request to your AI.</span>
+        </div>}
+        {(queuedPrompt || stashes.length > 0) && (
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11.5px]">
+            <div className="flex items-center gap-2 min-w-0">
+              {queuedPrompt && (
+                <div className="inline-flex max-w-[420px] items-center gap-2 rounded-full border bg-amber-50 px-3 py-0.5 text-amber-900">
+                  <span className="font-semibold">Queued:</span>
+                  <span className="truncate">{queuedPrompt}</span>
+                  <button
+                    onClick={() => {
+                      setDraftValue(queuedPrompt);
+                      onQueuePrompt(null);
+                    }}
+                    className="text-amber-700 hover:underline shrink-0"
+                  >
+                    Edit
+                  </button>
+                  <button onClick={() => onQueuePrompt(null)} className="text-amber-700 hover:text-rose-600">
+                    <X className="size-3" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="relative flex items-center gap-1.5 ml-auto">
+              {stashes.length > 0 && (
+                <button
+                  onClick={() => setStashOpen((o) => !o)}
+                  className="inline-flex items-center gap-1 rounded-md border bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-raised)]"
+                >
+                  <Bookmark className="size-3" /> Saved drafts ({stashes.length})
+                </button>
+              )}
+
+              {stashOpen && stashes.length > 0 && (
+                <div className="arkos-popover absolute bottom-7 right-0 z-50 w-80 rounded-xl border bg-[var(--surface-overlay)] p-2 space-y-1">
+                  <div className="flex items-center justify-between px-2 py-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                    <span>Saved drafts ({stashes.length})</span>
+                    <button onClick={() => setStashOpen(false)}><X className="size-3.5" /></button>
+                  </div>
+                  <div className="max-h-56 overflow-y-auto space-y-1">
+                    {stashes.map((s) => (
+                      <div key={s.id} className="group flex items-start justify-between gap-2 rounded-lg p-2 hover:bg-[var(--surface-raised)]">
+                        <button
+                          onClick={() => {
+                            setDraftValue(s.content);
+                            document.getElementById("chat-input")?.focus();
+                            setStashOpen(false);
+                          }}
+                          className="flex-1 text-left"
+                        >
+                          <div className="line-clamp-2 text-xs text-[var(--text)]">{s.content}</div>
+                        </button>
+                        <button
+                          onClick={() => void onDeleteStash(s.id)}
+                          className="opacity-0 group-hover:opacity-100 text-[var(--text-muted)] hover:text-rose-600 p-0.5"
+                        >
+                          <Trash2 className="size-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+    </>,
+    attachments: <>
+        {production&&<ProductionCard key={production.key} value={production} email={profileEmail} change={setProduction}/>}
+        {preparing&&<div role="status" className="pb-2 text-sm text-[var(--text-muted)]">Preparing your production files…</div>}
+        <ChatMedia compact files={attachments.map(file=>messageFiles({project:activeProjectId},[file],"")[0])}
+          remove={idx=>setAttachments(items=>items.filter((_,i)=>i!==idx))}/>
+    </>,
+    toolbar: <>
+        <div className="flex items-center gap-1">
+          <input ref={fileInputRef} type="file" multiple className="hidden" disabled={attaching} onChange={(e) => {void handleUploadFiles(e.target.files);e.target.value="";}} />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            aria-label="Attach files" disabled={attaching} title="Attach files, images, videos or audio"
+            className="flex size-8 items-center justify-center rounded-xl text-[var(--text-muted)] transition hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
+          >
+            <Plus className="size-5" strokeWidth={1.8} />
+          </button>
+          <AccountPicker provider={agent.selection.provider}/>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <AgentPicker agent={agent} favorites={favoriteModelIds} favorite={toggleFavoriteModel}
+            browse={()=>onOpenAppsPage("models")} onOpen={()=>setOpenMenu(null)} />
+
+          <button
+            onClick={toggleDictation}
+            aria-label={dictating ? "Stop dictation" : "Dictate"} title={dictating ? "Stop dictation" : "Dictate"}
+            className={`flex size-8 items-center justify-center rounded-full transition ${
+              dictating ? "bg-rose-100 text-rose-600" : "text-[var(--text-muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
+            }`}
+          >
+            {dictating ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+          </button>
+
+          <button
+            onClick={() => submitMessage()}
+            data-create={production?"yes":undefined} data-pending={choosing||needsAgent||agent.current.unavailable?true:undefined}
+            disabled={choosing || needsAgent || preparing || agent.current.unavailable || (!draft.trim() && attachments.length === 0)}
+            aria-label={production ? "Start" : sending ? (followupBehavior==="steer"?"Send now":"Send next") : "Send"}
+            title={sending ? `${followupBehavior === "steer" ? "Steer live agent" : "Queue next message"} (Enter)` : "Send (Enter)"}
+            className={`flex size-8 items-center justify-center rounded-xl transition-[background-color,transform,box-shadow] duration-150 active:scale-95 ${
+              draft.trim() || attachments.length > 0
+                ? "bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-90 shadow-xs"
+                : "bg-[#d4d4d8] text-white cursor-not-allowed"
+            }`}
+          >
+            {production && <span>Start</span>}<ArrowUp className="size-4 stroke-[2]" />
+          </button>
+        </div>
+    </>,
+    meta: <>
         <div className="flex items-center gap-3">
           <div className="relative">
             <button
               onClick={() => setProjectMenuOpen((o) => !o)}
-              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
+              title="Choose where to save your files" aria-expanded={projectMenuOpen} className="ow-folder inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
             >
-              <span>{activeProject ? activeProject.title : "No project"}</span>
+              <Folder size={14}/><span>{activeProject ? activeProject.title : "No project"}</span>
               <ChevronDown className="size-3" />
             </button>
             {projectMenuOpen && (
-              <div className={`arkos-popover absolute left-0 z-40 w-60 rounded-xl border bg-[var(--surface-overlay)] p-1.5 text-xs ${compact ? "bottom-full mb-2" : "top-full mt-2"}`}>
+              <div className={`arkos-popover absolute left-0 z-40 w-60 rounded-xl border bg-[var(--surface-overlay)] p-1.5 text-xs bottom-full mb-2 max-h-[min(35vh,340px)] overflow-auto`}>
                 {projects.map((p) => (
                   <button
                     key={p.id}
@@ -911,46 +940,28 @@ export function HomeAndChatView({
             )}
           </div>
 
-          <button
-            onClick={() => onOpenAppsPage("providers")}
-            className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
-          >
-            <Cloud className="size-3.5" />
-            <span>Add cloud computer</span>
-          </button>
         </div>
-
         <div className="relative flex items-center gap-1">
-          <button
+          <button type="button" aria-expanded={optionsMenuOpen}
             onClick={() => setOptionsMenuOpen((o) => !o)}
-            title="Workspace access and privacy"
-            className="flex size-7 items-center justify-center rounded-md hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
-          >
-            <SlidersHorizontal className="size-3.5" />
+            className="ow-options-trigger">
+            <SlidersHorizontal size={14}/>{privateChat?"Private chat":"Chat options"}
           </button>
-          <button
-            onClick={onToggleTerminal}
-            title="Toggle Workspace Terminal (Ctrl+`)"
-            className="flex size-7 items-center justify-center rounded-md hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
-          >
-            <Terminal className="size-3.5" />
-          </button>
-
           {optionsMenuOpen && (
-            <div className="arkos-popover absolute bottom-8 right-0 z-40 w-60 rounded-xl border bg-[var(--surface-overlay)] p-3 text-xs space-y-2.5">
+            <div className="arkos-popover ow-options absolute bottom-8 right-0 z-40 rounded-xl border bg-[var(--surface-overlay)]">
               <label className="block space-y-1">
-                <span className="text-[11px] font-medium text-[var(--text-muted)]">Workspace Access</span>
+                <span className="text-[11px] font-medium text-[var(--text-muted)]">Allow the assistant to</span>
                 <select value={runtimeMode} onChange={(e) => setRuntimeMode(e.target.value)} className="studio-input w-full !py-1.5 !text-xs">
-                  <option value="full-access">Full Local Access</option>
-                  <option value="approval-required">{agent.selection.provider === "antigravity-cli" ? "Plan before edits" : "Ask Before Edits"}</option>
-                  <option value="plan">Plan Only</option>
+                  <option value="full-access">Read and edit local files</option>
+                  <option value="approval-required">{agent.selection.provider === "antigravity-cli" ? "Plan changes first" : "Ask before editing"}</option>
+                  <option value="plan">Plan only</option>
                 </select>
               </label>
               <div className="flex items-center justify-between pt-1">
                 <span>Private chat</span>
                 <button
                   type="button"
-                  role="switch"
+                  role="switch" aria-label="Private chat"
                   aria-checked={privateChat}
                   data-checked={privateChat}
                   onClick={() => setPrivateChat((v) => !v)}
@@ -959,387 +970,135 @@ export function HomeAndChatView({
                   <span className="arkos-switch-thumb" />
                 </button>
               </div>
+              <hr/>
+              {draft.trim()&&<button className="ow-link" onClick={saveDraft}><Bookmark size={15}/>Save draft<kbd>Ctrl+S</kbd></button>}
+              <button className="ow-link" onClick={()=>{setOpenMenu(null);onOpenAppsPage("providers");}}><Cloud size={15}/>Connect an AI provider</button>
+              {connectedApps.length>0&&<details>
+                <summary className="ow-link"><Box size={15}/>Use a connected app<ChevronDown size={14}/></summary>
+                {connectedApps.map(app=><button key={app.id} className="ow-link" onClick={()=>{
+                  setOpenMenu(null);
+                  if(app.skill){setDraftValue(`$${app.skill} ${draft}`.trim());document.getElementById("chat-input")?.focus();}
+                  else onOpenAppsPage("apps");
+                }}>{app.name}</button>)}
+              </details>}
+              <button className="ow-link" onClick={()=>{setOpenMenu(null);onToggleTerminal();}}><Terminal size={15}/>Open terminal</button>
             </div>
           )}
         </div>
-      </div>
-    </div>
-  );
-
-  // ==================== EXACT SCREENSHOT 8 HOME VIEW ====================
-  if (mode === "home") {
-    if (homeTab === "compare") return <CompareView key={profileEmail+"-"+activeProjectId}
-      email={profileEmail} project={activeProjectId} runtimeMode={runtimeMode}
-      initial={production} draft={draft} change={setDraftValue} leave={()=>setHomeTab("agent")}
-      agent={agent} favorites={favoriteModelIds} favorite={toggleFavoriteModel}
-      browse={()=>onOpenAppsPage("models")} onOpen={()=>setOpenMenu(null)}
-      attachments={attachments} upload={handleUploadFiles}
-      remove={i=>setAttachments(prev=>prev.filter((_,index)=>index!==i))}/>;
-    const visibleCount = 5;
-    const maxOffset = Math.max(0, inspirations.length - visibleCount);
-    const slice = inspirations.slice(carouselIdx, carouselIdx + visibleCount);
-
-    return (
-      <div className="desk-home h-full overflow-y-auto bg-[var(--canvas)]">
-        <div className="desk-start">
-          {/* Heading + Agent | Quick create Segmented Switch */}
-          <div className="home-heading">
-            <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
-              What would you like to create?
-            </h1>
-            <div className="segmented-track">
-              <button
-                aria-pressed={homeTab === "agent"}
-                onClick={() => setHomeTab("agent")}
-                className={`segmented-item ${homeTab === "agent" ? "segmented-item-active" : ""}`}
-              >
-                Agent
-              </button>
-              <button
-                aria-pressed={homeTab === "quick-create"}
-                onClick={() => setHomeTab("quick-create")}
-                className={`segmented-item ${homeTab === "quick-create" ? "segmented-item-active" : ""}`}
-              >
-                Quick create
-              </button>
-              <button className="segmented-item" title="Run a template and a prompt-only session side by side"
-                onClick={() => setHomeTab("compare")}>Compare</button>
+    </>,
+    progress: !home && <>
+        {sending && (
+          <div className="turn-progress flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-[var(--surface-raised)] px-3.5 py-2 text-xs text-[var(--text-muted)]">
+            <div className="flex items-center gap-2">
+              <span className="size-2 rounded-full bg-emerald-500" />
+              <span>{streamingText ? "Writing a reply…" : "Working on your request…"}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="segmented-track">
+                <button
+                  onClick={() => void onPatchSettings({ followupBehavior: "steer" })}
+                  className={`segmented-item !py-0.5 !px-2 !text-[10.5px] ${followupBehavior === "steer" ? "segmented-item-active" : ""}`}
+                >
+                  <ArrowRightLeft className="inline size-2.5 mr-0.5" /> Send now
+                </button>
+                <button
+                  onClick={() => void onPatchSettings({ followupBehavior: "queue" })}
+                  className={`segmented-item !py-0.5 !px-2 !text-[10.5px] ${followupBehavior === "queue" ? "segmented-item-active" : ""}`}
+                >
+                  Send next
+                </button>
+              </div>
+              {onStopTurn && (
+                <button onClick={onStopTurn} className="studio-btn studio-btn-outline !py-1 !px-2.5 !text-[11px] text-rose-600">
+                  Stop
+                </button>
+              )}
             </div>
           </div>
+        )}
 
-          {/* AGENT MODE */}
-          {homeTab === "agent" && (
-            <div key="tab-agent" className="home-agent arkos-view-enter">
-              <div className="mx-auto max-w-[680px]">{renderVoyagerComposer(false)}</div>
-
-              {/* Apps Quick Strip (Exact Screenshot 8) */}
-              <div className="mx-auto max-w-[680px] space-y-2.5">
-                <div className="text-[12.5px] font-medium text-[var(--text-muted)]">Apps</div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {!apps.length && Array.from({ length: 5 }, (_, i) =>
-                    <span key={i} aria-hidden className="home-placeholder size-10" />)}
-                  {connectedApps.map((app) => (
-                    <button
-                      key={app.id}
-                      title={`${app.name}${app.detectedPath ? " (Installed — click to use)" : ""}`}
-                      onClick={() => {
-                        if (app.skill) setDraftValue(`$${app.skill} ${draft}`.trim());
-                        else onOpenAppsPage("apps");
-                      }}
-                      className="group relative flex size-10 items-center justify-center rounded-xl border border-[var(--border)] bg-white p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-[transform,box-shadow,border-color] duration-150 hover:-translate-y-0.5 hover:border-black/15 hover:shadow-sm active:scale-95"
-                    >
-                      <img src={app.icon} alt={app.name} className="size-full object-contain" />
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => onOpenAppsPage("apps")}
-                    title="Connect more creative apps"
-                    className="flex size-10 items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition hover:border-[var(--text)]/40 hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
-                  >
-                    <Plus className="size-4" />
+        {/* Proposed Plans */}
+        {plans.map((pl) => {
+          const steps: Array<{ id: string; label: string; done: boolean }> = (() => {
+            try { return JSON.parse(pl.steps_json || "[]"); } catch { return []; }
+          })();
+          return (
+            <div key={pl.id} className="studio-card p-4 space-y-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-semibold text-sm">
+                  <FileText className="size-4" />
+                  <span>{pl.title}</span>
+                </div>
+                {pl.status !== "implemented" ? (
+                  <button onClick={() => onImplementPlan(pl)} className="studio-btn studio-btn-primary !py-1.5">
+                    <CheckCircle2 className="size-3.5" /> Approve &amp; Implement
                   </button>
-                </div>
-              </div>
-
-              {/* See what you can make — 5-Card Real Video Carousel (Exact Screenshot 8) */}
-              <section className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-[13px] font-medium text-[var(--text-muted)]">Explore styles</h2>
-                  <div className="flex items-center gap-1">
-                    <button
-                      aria-label="Previous examples" disabled={carouselIdx === 0}
-                      onClick={() => setCarouselIdx((i) => Math.max(0, i - 1))}
-                      className="flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)] disabled:opacity-30"
-                    >
-                      <ChevronLeft className="size-4" />
-                    </button>
-                    <button
-                      aria-label="Next examples" disabled={carouselIdx >= maxOffset}
-                      onClick={() => setCarouselIdx((i) => Math.min(maxOffset, i + 1))}
-                      className="flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)] disabled:opacity-30"
-                    >
-                      <ChevronRight className="size-4" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="home-reels" aria-busy={!inspirations.length}>
-                  {!inspirations.length && Array.from({ length: visibleCount }, (_, i) =>
-                    <span key={i} aria-hidden className="home-placeholder" />)}
-                  {slice.map((item) => (
-                    <InspirationVideoCard
-                      key={item.id}
-                      item={item}
-                      onPick={(picked) => {
-                        setHomeTab("agent");
-                        const key=picked.preview?.match(/\/showcase\/([\w-]+)\//)?.[1]||picked.id;
-                        setProduction({key,title:picked.title,project:activeProjectId});
-                        setDraftValue(key==="cut-the-rest"?"Create a Cut The Rest reel at 1080 × 1920, 30 fps. Topic or script — ":picked.prompt);
-                      }}
-                    />
-                  ))}
-                </div>
-              </section>
-
-              {deliverables.length > 0 && (
-              <section className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-[13px] font-medium text-[var(--text-muted)]">Recent</h2>
-                  <button
-                    onClick={onOpenLibrary}
-                    className="text-[12.5px] font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
-                  >
-                    See all
-                  </button>
-                </div>
-
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {deliverables.slice(0, 4).map((d) => (
-                      <a
-                        key={d.id}
-                        href={d.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="group overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-raised)]"
-                      >
-                        <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-100">
-                          {d.mime.startsWith("video/") ? (
-                            <video src={d.url} muted className="h-full w-full object-cover" />
-                          ) : d.mime.startsWith("image/") ? (
-                            <img src={d.url} alt={d.name} className="h-full w-full object-cover transition group-hover:scale-105" />
-                          ) : (
-                            <div className="flex h-full items-center justify-center text-[var(--text-muted)]">
-                              <Music className="size-6" />
-                            </div>
-                          )}
-                        </div>
-                        <div className="px-2.5 py-2">
-                          <div className="truncate text-[12px] font-medium text-[var(--text)]">{d.name}</div>
-                          <div className="text-[10.5px] text-[var(--text-muted)] capitalize">{d.kind} · v{d.version}</div>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-              </section>
-              )}
-            </div>
-          )}
-
-          {/* QUICK CREATE MODE (Real Working Multi-Model Studio Generator) */}
-          {homeTab === "quick-create" && (
-            <div key="tab-quick" className="quick-create arkos-view-enter">
-              <div className="voyager-composer quick-panel">
-                <div className="quick-modes" role="group" aria-label="What to generate">
-                  {([
-                    { id: "image", label: "Images", icon: ImageIcon },
-                    { id: "video", label: "Video", icon: Video },
-                    { id: "voice", label: "Voice", icon: AudioLines },
-                    { id: "music", label: "Music", icon: Music2 },
-                    { id: "model3d", label: "3D", icon: Box },
-                  ] as const).map(({id, label, icon: Icon}) => (
-                    <button key={id} aria-pressed={qcModality === id} disabled={qcRunning}
-                      onClick={() => {
-                        if (id === qcModality) return;
-                        setQcModality(id);
-                        setQcModelId("");
-                        setQcResult(null);
-                      }}>
-                      <Icon aria-hidden size={18} strokeWidth={1.8}/>{label}
-                    </button>
-                  ))}
-                </div>
-                <textarea
-                  rows={4}
-                  aria-label="Creation prompt"
-                  value={qcPrompt}
-                  onChange={(e) => setQcPrompt(e.target.value)}
-                  onKeyDown={event => {
-                    if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) {
-                      event.preventDefault();
-                      void runQuickCreate();
-                    }
-                  }}
-                  placeholder={{
-                    image: "Describe your image, the composition and the lighting…",
-                    video: "Describe the scene, camera movement and action…",
-                    voice: "Enter the words you want spoken…",
-                    music: "Describe the mood, tempo and instruments…",
-                    model3d: "Describe the shape, materials and details of your 3D object…",
-                  }[qcModality]}
-                  className="quick-prompt"
-                />
-                <div className="quick-footer">
-                  <div className="quick-options">
-                    <label className="quick-model">
-                      Model
-                      <select className="studio-input" aria-label="Generation model"
-                        disabled={qcRunning || !activeQcModel} value={activeQcModel?.id || ""}
-                        title={activeQcModel ? activeQcModel.name + " (" + activeQcModel.vendor + ")" : undefined}
-                        onChange={e => setQcModelId(e.target.value)}>
-                        {!activeQcModel && <option value="">{models.length ? "No model available" : "Loading models…"}</option>}
-                        {qcModelsForModality.map(m => <option key={m.id} value={m.id}>{m.name} ({m.vendor})</option>)}
-                      </select>
-                    </label>
-                    {(qcModality === "image" || qcModality === "video") &&
-                      <label>Aspect ratio
-                        <select value={qcAspect} onChange={e => setQcAspect(e.target.value)} className="studio-input">
-                          {["16:9", "9:16", "1:1", "3:4"].map(ratio => <option key={ratio}>{ratio}</option>)}
-                        </select>
-                      </label>}
-                    {qcModality === "video" &&
-                      <label>Duration
-                        <select value={qcDuration} onChange={e => setQcDuration(e.target.value)} className="studio-input">
-                          {["4","5","8"].map(time => <option key={time} value={time}>{time}s</option>)}
-                        </select>
-                      </label>}
-                  </div>
-                  <button className="studio-btn studio-btn-primary" title="Generate (Ctrl+Enter)"
-                    aria-keyshortcuts="Control+Enter" onClick={() => void runQuickCreate()}
-                    disabled={qcRunning || !qcPrompt.trim() || !activeQcModel}>
-                    <Sparkles aria-hidden size={16}/>{qcRunning ? "Generating…" : "Generate"}
-                  </button>
-                </div>
-              </div>
-
-              {qcResult && (
-                <div className="studio-card overflow-hidden p-4 space-y-2.5">
-                  <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                    <span>Generated by <strong className="text-[var(--text)]">{activeQcModel?.name}</strong> ({qcResult.providerUsed || "studio"})</span>
-                    <a href={qcResult.url} download className="studio-btn studio-btn-outline !py-1 !text-[11px]">Download</a>
-                  </div>
-                  {qcResult.mime.startsWith("video/") ? (
-                    <video src={qcResult.url} controls autoPlay={!settings.reducedMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches} className="max-h-[380px] w-full rounded-xl bg-black" />
-                  ) : qcResult.mime.startsWith("audio/") ? (
-                    <audio src={qcResult.url} controls className="w-full" />
-                  ) : (
-                    <img src={qcResult.url} alt="Quick create output" className="max-h-[420px] w-full rounded-xl object-contain bg-[var(--surface-raised)]" />
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // ==================== ACTIVE THREAD WORKSPACE ====================
-  return (
-    <div className="flex h-full flex-col overflow-hidden bg-[var(--canvas)]">
-      {/* Clean White Thread Sub-Header */}
-      <div className="thread-head flex items-center justify-between gap-2 border-b bg-[var(--surface)] px-3.5 py-2">
-        <label className="chat-picker" title={thread?.title}>
-          <span>Chats</span>
-          <select aria-label="Switch chat" value={thread?.id || ""} onChange={e=>onSwitchChat(e.target.value)}>
-            {!thread && <option value="">Choose a chat</option>}
-            {chats.filter(t=>t.id===thread?.id||!t.archived_at).map(t=>
-              <option key={t.id} value={t.id}>{t.title || "New chat"}{t.status==="working"?" · Working":""}</option>)}
-          </select>
-        </label>
-
-        <div className="chat-actions" role="group" aria-label="Chat tools">
-          <button type="button" onClick={()=>onOpenPanel("files")}><FolderOpen size={16}/> Files</button>
-          <select aria-label="Open a workspace tool" value="" onChange={e=>{
-            const kind=e.target.value;
-            if(kind==="vvideo"||kind==="vdesign"||kind==="vdaw")onOpenBuiltInEngine("files",kind);
-            else if(kind)onOpenPanel(kind as RightSurfaceKind);
-          }}>
-            <option value="" disabled>Tools</option>
-            <optgroup label="Create">
-              <option value="motion">Motion graphics</option><option value="vvideo">Video timeline</option>
-              <option value="vdesign">Design artboard</option><option value="vdaw">Music studio</option>
-              <option value="voice">Voice recording</option><option value="canvas">Canvas</option>
-            </optgroup>
-            <optgroup label="Project">
-              <option value="assets">Media library</option><option value="preview">Preview</option>
-              <option value="cast">Cast</option><option value="flows">Workflows</option>
-              {threadDetails.lineage!==false && <option value="lineage">Related chats</option>}
-              {(interfaceLayout==="engineering"||threadDetails.changes)&&<option value="diff">File changes</option>}
-            </optgroup>
-          </select>
-        </div>
-      </div>
-
-      {/* Scrollable Clean White Message Stream */}
-      <div ref={stream} role="log" aria-label="Conversation" className="desk-stream flex-1 overflow-y-auto px-6 py-6">
-        <div ref={messagesEl} className="mx-auto max-w-[740px] space-y-6">
-          {messages.filter(m=>m.role==="user"||m.content||m.tool_calls_json!=="[]"||m.id===streamingMessageId).map(m => (
-            <MessageRow key={m.id} m={m} activeProjectId={activeProjectId} toolCallsMode={toolCallsMode}
-              actions={replyActions} displayText={streamingMessageId === m.id && streamingText.length >= m.content.length && streamingText.startsWith(m.content) ? streamingText : m.content} />
-          ))}
-
-          {sending && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-[var(--surface-raised)] px-3.5 py-2 text-xs text-[var(--text-muted)]">
-              <div className="flex items-center gap-2">
-                <span className="size-2 rounded-full bg-emerald-500 animate-ping" />
-                <span>{streamingText ? "Writing a reply…" : "Working on your request…"}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="segmented-track">
-                  <button
-                    onClick={() => void onPatchSettings({ followupBehavior: "steer" })}
-                    className={`segmented-item !py-0.5 !px-2 !text-[10.5px] ${followupBehavior === "steer" ? "segmented-item-active" : ""}`}
-                  >
-                    <ArrowRightLeft className="inline size-2.5 mr-0.5" /> Steer
-                  </button>
-                  <button
-                    onClick={() => void onPatchSettings({ followupBehavior: "queue" })}
-                    className={`segmented-item !py-0.5 !px-2 !text-[10.5px] ${followupBehavior === "queue" ? "segmented-item-active" : ""}`}
-                  >
-                    Queue
-                  </button>
-                </div>
-                {onStopTurn && (
-                  <button onClick={onStopTurn} className="studio-btn studio-btn-outline !py-1 !px-2.5 !text-[11px] text-rose-600">
-                    Stop
-                  </button>
+                ) : (
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">Implemented</span>
                 )}
               </div>
-            </div>
-          )}
-
-          {/* Proposed Plans */}
-          {plans.map((pl) => {
-            const steps: Array<{ id: string; label: string; done: boolean }> = (() => {
-              try { return JSON.parse(pl.steps_json || "[]"); } catch { return []; }
-            })();
-            return (
-              <div key={pl.id} className="studio-card p-4 space-y-3 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-semibold text-sm">
-                    <FileText className="size-4" />
-                    <span>{pl.title}</span>
+              <div className="space-y-1.5">
+                {steps.map((s) => (
+                  <div key={s.id} className="flex items-center gap-2 text-[var(--text-muted)]">
+                    <Check className={`size-3.5 ${s.done ? "text-emerald-600" : "opacity-30"}`} />
+                    <span>{s.label}</span>
                   </div>
-                  {pl.status !== "implemented" ? (
-                    <button onClick={() => onImplementPlan(pl)} className="studio-btn studio-btn-primary !py-1.5">
-                      <CheckCircle2 className="size-3.5" /> Approve &amp; Implement
-                    </button>
-                  ) : (
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">Implemented</span>
-                  )}
-                </div>
-                <div className="space-y-1.5">
-                  {steps.map((s) => (
-                    <div key={s.id} className="flex items-center gap-2 text-[var(--text-muted)]">
-                      <Check className={`size-3.5 ${s.done ? "text-emerald-600" : "opacity-30"}`} />
-                      <span>{s.label}</span>
-                    </div>
-                  ))}
-                </div>
+                ))}
               </div>
-            );
-          })}
+            </div>
+          );
+        })}
+    </>,
+    library: home && !production && !choosing && <>
+        {inspirations.length>0&&<section className="ow-styles">
+          <button type="button" className="chat-styles" aria-expanded={examples} onClick={()=>showExamples(!examples)}>
+            {examples?"Hide styles":"Choose a video style"} <ChevronRight size={15}/>
+          </button>
+          {examples&&<div className="home-reels">
+            {inspirations.map(item=><InspirationVideoCard key={item.id} item={item} onPick={selectStyle}/>)}
+          </div>}
+        </section>}
+        {deliverables.length > 0 && (
+        <details className="recent-outputs">
+          <summary>Recent files</summary>
+          <div className="flex items-center justify-end">
+            <button
+              onClick={()=>onOpenPanel("files")}
+              className="text-[12.5px] font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+            >
+              Open project files
+            </button>
+          </div>
 
-        </div>
-      </div>
-
-      {/* Bottom Docked White Composer */}
-      <div className="relative border-t bg-[var(--canvas)] px-6 py-3">
-        {showLatest && <button className="desk-latest" onClick={jumpToLatest}>
-          <ChevronDown size={15}/> Jump to latest
-        </button>}
-        <div className="mx-auto max-w-[740px]">{renderVoyagerComposer(true)}</div>
-      </div>
-    </div>
-  );
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {deliverables.slice(0, 4).map((d) => (
+                <a
+                  key={d.id}
+                  href={d.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-raised)]"
+                >
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-100">
+                    {d.mime.startsWith("video/") ? (
+                      <video src={d.url} muted preload="none" className="h-full w-full object-cover" />
+                    ) : d.mime.startsWith("image/") ? (
+                      <img src={d.url} alt={d.name} className="h-full w-full object-cover transition group-hover:scale-105" />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-[var(--text-muted)]">
+                        <Music className="size-6" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="px-2.5 py-2">
+                    <div className="truncate text-[12px] font-medium text-[var(--text)]">{d.name}</div>
+                    <div className="text-[10.5px] text-[var(--text-muted)] capitalize">{d.kind} · v{d.version}</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+        </details>
+        )}
+    </>,
+  }}/>;
 }

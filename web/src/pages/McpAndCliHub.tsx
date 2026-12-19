@@ -1,3 +1,4 @@
+import {switchAccount} from "../components/AccountPicker";
 import { useEffect, useState } from "react";
 import {
   ArrowRightLeft,
@@ -76,6 +77,7 @@ export function McpAndCliHub({
 
   // Multi-Account CLI Profiles State
   const [profiles, setProfiles] = useState<CliProfileRecord[]>([]);
+  const [activating, setActivating] = useState<string>();
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [profProvider, setProfProvider] = useState("claude");
   const [profLabel, setProfLabel] = useState("");
@@ -241,13 +243,89 @@ export function McpAndCliHub({
 
   return (
     <div className="space-y-9 pt-1">
+      {/* 1B. MULTI-ACCOUNT CLI PROFILES (Claude #1/#2, Codex Business/Personal, Custom Shadow Home) */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[14px] font-semibold text-[var(--text)]">Chat accounts ({profiles.length})</h2>
+            <p className="text-[12.5px] text-[var(--text-muted)]">
+              Switching shares this chat’s context with the new provider. A reply already in progress stays on its original account.
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              setProfProvider("claude");
+              setProfLabel("");
+              setProfBinary("");
+              setProfHomeDir("");
+              setProfLaunchArgs("");
+              setProfDefault(true);
+              setProfileModalOpen(true);
+            }}
+            className="studio-btn studio-btn-outline !py-1.5 !text-[12px]"
+          >
+            <UserPlus className="size-3.5" /> Add account
+          </button>
+        </div>
+
+        {profiles.length > 0 && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {profiles.map((prof) => (
+              <div key={prof.id} className="studio-card flex items-start justify-between gap-3 p-3.5 text-xs">
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-[13.5px]">{prof.label}</span>
+                    <span className="rounded bg-[var(--secondary)] px-1.5 py-0.5 font-mono-code text-[10px] uppercase">{prof.provider_id}</span>
+                    {prof.is_default && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">Active</span>}
+                  </div>
+                  {prof.home_dir && <div className="truncate font-mono-code text-[11px] text-[var(--text-muted)]">Home: {prof.home_dir}</div>}
+                  {prof.binary_path && <div className="truncate font-mono-code text-[11px] text-[var(--text-muted)]">Bin: {prof.binary_path}</div>}
+                  {prof.launch_args && <div className="truncate font-mono-code text-[11px] text-[var(--text-muted)]">Args: {prof.launch_args}</div>}
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  {!prof.is_default && prof.enabled && (
+                    <button
+                      disabled={!!activating}
+                      onClick={async () => {
+                        setActivating(prof.id);
+                        try{
+                          await switchAccount(prof.id);
+                          await loadProfiles();
+                          onNotify("Active account: "+prof.label, "success");
+                        }catch{onNotify("Could not switch accounts. Check the saved profile.", "error");}
+                        finally{setActivating(undefined);}
+                      }}
+                      className="studio-btn studio-btn-outline !py-1 !px-2 !text-[11px]"
+                    >
+                      {activating===prof.id?"Switching…":"Use account"}
+                    </button>
+                  )}
+                  <button
+                    onClick={async () => {
+                      await api.del(`/api/cli/profiles/${prof.id}`);
+                      await loadProfiles();
+                      window.dispatchEvent(new Event("arkos:cli-profile"));
+                    }}
+                    className="rounded p-1 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <details className="settings-fold">
+        <summary>Installed assistants and fallback settings</summary>
       {/* 1. LOCAL CLI SUBSCRIPTIONS (CLAUDE CODE, CODEX, GEMINI, OLLAMA) */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-[14px] font-semibold text-[var(--text)]">Local CLI Subscriptions &amp; Terminal Agents</h2>
+            <h2 className="text-[14px] font-semibold text-[var(--text)]">Installed assistants</h2>
             <p className="text-[12.5px] text-[var(--text-muted)]">
-              ArkOS runs your real authenticated Claude Code, Codex, Gemini, and Ollama CLIs directly in your project folder — zero mock templates.
+              Check which command-line assistants can work in your project folder.
             </p>
           </div>
 
@@ -257,20 +335,20 @@ export function McpAndCliHub({
                 onClick={() => void onPatchSettings({ preferApiOverCli: false })}
                 className={`segmented-item !py-1 !text-[12px] ${!preferApiOverCli ? "segmented-item-active" : ""}`}
               >
-                CLI Subscription First
+                Use subscription first
               </button>
               <button
                 onClick={() => void onPatchSettings({ preferApiOverCli: true })}
                 className={`segmented-item !py-1 !text-[12px] ${preferApiOverCli ? "segmented-item-active" : ""}`}
               >
-                API Keys (.env) First
+                Use API key first
               </button>
             </div>
             <button
               onClick={() => void onRefreshCatalog(true)}
               className="studio-btn studio-btn-outline !py-1.5 !text-[12px]"
             >
-              <RefreshCw className="size-3.5" /> Re-detect CLIs
+              <RefreshCw className="size-3.5" /> Check again
             </button>
           </div>
         </div>
@@ -280,9 +358,9 @@ export function McpAndCliHub({
           <div className="flex items-center gap-2.5">
             <ArrowRightLeft className="size-4 shrink-0 text-[var(--text)]" />
             <div>
-              <div className="font-semibold text-[var(--text)]">Auto-Handoff on Usage / Rate Limits</div>
+              <div className="font-semibold text-[var(--text)]">Switch providers at usage limits</div>
               <div className="text-[11.5px] text-[var(--text-muted)]">
-                If Claude hits a billing or usage cap mid-task, ArkOS automatically hands off the thread to Codex → Gemini → Ollama so jobs never stall.
+                Let another available provider continue the task when your current provider reaches its limit.
               </div>
             </div>
           </div>
@@ -382,82 +460,16 @@ export function McpAndCliHub({
         </div>
       </section>
 
-      {/* 1B. MULTI-ACCOUNT CLI PROFILES (Claude #1/#2, Codex Business/Personal, Custom Shadow Home) */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-[14px] font-semibold text-[var(--text)]">Multi-Account CLI Profiles ({profiles.length})</h2>
-            <p className="text-[12.5px] text-[var(--text-muted)]">
-              Choose the signed-in profile for the next message. Your chats stay in this ArkOS workspace.
-              When you switch, the new provider receives the conversation context. A running reply finishes on its original account.
-            </p>
-          </div>
-          <button
-            onClick={() => {
-              setProfProvider("claude");
-              setProfLabel("");
-              setProfBinary("");
-              setProfHomeDir("");
-              setProfLaunchArgs("");
-              setProfDefault(true);
-              setProfileModalOpen(true);
-            }}
-            className="studio-btn studio-btn-outline !py-1.5 !text-[12px]"
-          >
-            <UserPlus className="size-3.5" /> Add CLI Account Profile
-          </button>
-        </div>
-
-        {profiles.length > 0 && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {profiles.map((prof) => (
-              <div key={prof.id} className="studio-card flex items-start justify-between gap-3 p-3.5 text-xs">
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-[13.5px]">{prof.label}</span>
-                    <span className="rounded bg-[var(--secondary)] px-1.5 py-0.5 font-mono-code text-[10px] uppercase">{prof.provider_id}</span>
-                    {prof.is_default && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">Active</span>}
-                  </div>
-                  {prof.home_dir && <div className="truncate font-mono-code text-[11px] text-[var(--text-muted)]">Home: {prof.home_dir}</div>}
-                  {prof.binary_path && <div className="truncate font-mono-code text-[11px] text-[var(--text-muted)]">Bin: {prof.binary_path}</div>}
-                  {prof.launch_args && <div className="truncate font-mono-code text-[11px] text-[var(--text-muted)]">Args: {prof.launch_args}</div>}
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  {!prof.is_default && (
-                    <button
-                      onClick={async () => {
-                        await api.patch(`/api/cli/profiles/${prof.id}`, { is_default: true });
-                        await Promise.all([loadProfiles(),onRefreshCatalog(true)]);
-                        onNotify(`Switched active ${prof.provider_id} profile to "${prof.label}"`, "success");
-                      }}
-                      className="studio-btn studio-btn-outline !py-1 !px-2 !text-[11px]"
-                    >
-                      Set Active
-                    </button>
-                  )}
-                  <button
-                    onClick={async () => {
-                      await api.del(`/api/cli/profiles/${prof.id}`);
-                      await Promise.all([loadProfiles(),onRefreshCatalog(true)]);
-                    }}
-                    className="rounded p-1 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
+      </details>
+      <details className="settings-fold">
+        <summary>External tools and MCP servers</summary>
       {/* 2. REAL MCP SERVERS (STDIO CLI + STREAMABLE HTTP JSON-RPC 2.0) */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-[14px] font-semibold text-[var(--text)]">Connected MCP Servers ({mcpServers.length})</h2>
             <p className="text-[12.5px] text-[var(--text-muted)]">
-              Connect stdio CLI tools (`npx`, `uvx`, `python`, `.exe`) and HTTP MCP endpoints, inspect real live tool schemas, execute tools directly, and auto-attach to Claude CLI runs.
+              Let assistants use tools from a local program or a remote MCP server.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -639,7 +651,7 @@ export function McpAndCliHub({
 
       {/* 3. 1-CLICK CLI MCP CONNECTOR PRESETS */}
       <section className="space-y-3">
-        <h2 className="text-[13px] font-medium text-[var(--text-muted)]">Quick Add CLI &amp; External MCP Connectors</h2>
+        <h2 className="text-[13px] font-medium text-[var(--text-muted)]">Add a connection</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {mcpPresets.map((preset) => (
             <button
@@ -663,6 +675,7 @@ export function McpAndCliHub({
         </div>
       </section>
 
+      </details>
       {/* ADD / EDIT MCP CONNECTOR MODAL */}
       {editorOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={() => setEditorOpen(false)}>
@@ -734,7 +747,7 @@ export function McpAndCliHub({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={() => setProfileModalOpen(false)}>
           <div className="w-full max-w-md rounded-2xl border bg-[var(--surface)] p-6 shadow-2xl space-y-4 text-xs" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold">Add CLI Account Profile</h3>
+              <h3 className="text-base font-semibold">Add account</h3>
               <button onClick={() => setProfileModalOpen(false)} className="studio-btn studio-btn-ghost !p-1"><X className="size-4" /></button>
             </div>
 
@@ -807,7 +820,8 @@ export function McpAndCliHub({
                     is_default: profDefault,
                   });
                   setProfileModalOpen(false);
-                  await Promise.all([loadProfiles(),onRefreshCatalog(true)]);
+                  await loadProfiles();
+                  window.dispatchEvent(new Event("arkos:cli-profile"));
                   onNotify(`Added CLI profile "${profLabel.trim()}"`, "success");
                 }}
                 className="studio-btn studio-btn-primary"

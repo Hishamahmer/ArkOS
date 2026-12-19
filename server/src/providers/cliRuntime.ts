@@ -26,7 +26,6 @@ export interface CliRuntimeInfo {
 }
 
 export interface CliTurnRequest {
-  promptOnly?: boolean;
   signal?: AbortSignal;
   threadId: string;
   projectId?: string;
@@ -182,7 +181,7 @@ function effortArgs(effort: string, flag: "--effort" | "-c"): string[] {
 }
 
 function transcript(req:CliTurnRequest) {
-  return req.promptOnly ? req.userPrompt : conversationPrompt(req.history,req.userPrompt);
+  return conversationPrompt(req.history,req.userPrompt);
 }
 
 type Profile=ReturnType<typeof getActiveCliProfile>;
@@ -243,7 +242,6 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
   if (!binPath) throw new Error("Claude Code CLI is not installed.");
 
   if (req.signal?.aborted) throw Error("Stopped.");
-  if (req.promptOnly && (!req.workspaceRoot || !fs.existsSync(req.workspaceRoot))) throw Error("Empty chat folder unavailable.");
   const cwd = req.workspaceRoot && fs.existsSync(req.workspaceRoot) ? req.workspaceRoot : DATA_DIR;
   const alias = /^(?:claude-(?:opus|sonnet|haiku|fable)-[\w.-]+|sonnet|opus|haiku|fable)$/i.test(req.model) ? req.model : "sonnet";
   const level = effortArgs(req.effort, "--effort");
@@ -253,25 +251,20 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
     "stream-json",
     "--verbose",
     "--include-partial-messages",
-    ...(req.promptOnly ? [] : launchOptions("claude",profile)),
+    ...launchOptions("claude",profile),
     "--model",
     alias,
     ...level,
     "--permission-mode",
-    req.promptOnly ? "default" : req.runtimeMode === "plan" ? "plan" : req.runtimeMode === "approval-required" ? "default" : "acceptEdits",
+    req.runtimeMode === "plan" ? "plan" : req.runtimeMode === "approval-required" ? "default" : "acceptEdits",
   ];
 
-  if (req.promptOnly) {
-    args.push("--tools", "", "--strict-mcp-config", "--disable-slash-commands",
-      "--no-session-persistence", "--setting-sources", "", "--system-prompt",
-      "Answer the user's message as a text-only chat assistant.");
-  }
   if (req.systemPrompt) {
     args.push("--append-system-prompt", req.systemPrompt.slice(0, 3500));
   }
 
   // Wire ArkOS Orchestrator MCP + ArkOS-managed MCP servers directly into the Claude CLI session
-  const mcpConfigPath = req.promptOnly ? undefined : exportRuntimeMcpConfigFile({ threadId: req.threadId, projectId: req.projectId });
+  const mcpConfigPath = exportRuntimeMcpConfigFile({ threadId: req.threadId, projectId: req.projectId });
   if (mcpConfigPath) {
     args.push("--mcp-config", mcpConfigPath);
   }
@@ -280,10 +273,6 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
   if (!req.signal) logToCliTerminal(`\r\n$ ${commandPreview}\r\n`);
 
   const childEnv = profileEnv("claude",profile);
-  if (req.promptOnly) {
-    childEnv.CLAUDE_CODE_DISABLE_CLAUDE_MDS = "1";
-    childEnv.CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
-  }
   delete childEnv.CLAUDECODE;
 
   return await new Promise<CliTurnResponse>((resolve, reject) => {
@@ -384,10 +373,6 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
       if (buffer.trim()) handleJsonLine(buffer);
       const content = (streamedText || finalResultText).trim();
       if (!req.signal) logToCliTerminal(`\r\n[claude exited: ${code ?? 0}]\r\n`);
-      if (req.promptOnly && !content && code === 0) {
-        reject(new Error("No text response"));
-        return;
-      }
       if (code !== 0) {
         reject(new Error(`Claude Code CLI exited (${code}): ${stderrText.slice(0, 400) || content.slice(0, 400) || "No output"}`));
         return;
@@ -421,7 +406,6 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
   if (!binPath) throw new Error("OpenAI Codex CLI is not installed.");
 
   if (req.signal?.aborted) throw Error("Stopped.");
-  if (req.promptOnly && (!req.workspaceRoot || !fs.existsSync(req.workspaceRoot))) throw Error("Empty chat folder unavailable.");
   const cwd = req.workspaceRoot && fs.existsSync(req.workspaceRoot) ? req.workspaceRoot : DATA_DIR;
   const args = [
     "exec",
@@ -431,22 +415,12 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
     cwd,
     "-s",
     req.runtimeMode === "plan" ? "read-only" : "workspace-write",
-    ...(req.promptOnly ? [] : launchOptions("codex",profile)),
+    ...launchOptions("codex",profile),
   ];
 
   // Attach ArkOS Orchestrator MCP to Codex CLI via -c overrides so Codex can delegate to Claude/Ollama too
   const orchestratorJs = path.join(APP_ROOT, "server", "dist", "providers", "orchestratorMcp.js");
-  if (req.promptOnly) {
-    // Preserve the signed-in provider, with a fresh session and no studio tooling.
-    args.push("--ephemeral", "--ignore-user-config",
-      "-c", "project_doc_max_bytes=0", "-c", "skills.include_instructions=false",
-      "-c", "skills.bundled.enabled=false", "-c", "features.view_image=false",
-      "-c", 'web_search="disabled"', "-c", "mcp_servers={}");
-    for (const feature of ["shell_tool", "unified_exec", "plugins", "apps", "computer_use",
-        "image_generation", "memories", "multi_agent", "multi_agent_v2"]) {
-      args.push("--disable", feature);
-    }
-  } else if (fs.existsSync(orchestratorJs)) {
+  if (fs.existsSync(orchestratorJs)) {
     const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
     args.push(
       "-c",
@@ -467,7 +441,7 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
   const commandPreview = `codex exec --json ${[...modelArgs, ...level].join(" ")} -C "${cwd}"`;
   if (!req.signal) logToCliTerminal(`\r\n$ ${commandPreview}\r\n`);
 
-  const promptPayload = req.promptOnly ? req.userPrompt : [
+  const promptPayload = [
     req.systemPrompt ? `[Studio Context]\n${req.systemPrompt.slice(0, 2200)}\n` : "",
     transcript(req),
   ]
@@ -509,9 +483,6 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
           if (ev.type === "turn.failed") turnFailed = true;
         } else if (ev.type === "thread.started" && typeof ev.thread_id === "string") {
           sessionId = ev.thread_id;
-        } else if (req.promptOnly && (ev.type === "item.started" || ev.type === "item.completed")
-          && /^(command_execution|file_change|mcp_tool_call|dynamic_tool_call|web_search|image_generation|collab_tool_call)$/.test(String((ev.item as {type?:string})?.type))) {
-          req.onToolCall?.({id:"blocked",name:"tool",status:"failed",summary:""});
         } else if (ev.type === "item.completed") {
           const item = ev.item as Record<string, unknown> | undefined;
           if (!item) return;
@@ -575,14 +546,14 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
       if (buffer.trim()) handleLine(buffer);
       if (!req.signal) logToCliTerminal(`\r\n[codex exited: ${code ?? 0}]\r\n`);
       const content = finalText.trim();
-      if (code !== 0 || turnFailed || (!content && (req.promptOnly || providerError))) {
+      if (code !== 0 || turnFailed || (!content && providerError)) {
         const detail = providerError || (code === 0 && !turnFailed ? "No text response" : stderrText.trim().slice(-600)) || "No output";
         reject(new Error("Codex CLI exited (" + code + "): " + detail));
         return;
       }
       resolve({
         content: content || "(Codex CLI completed with no text output.)",
-        reasoning: `Executed live via local OpenAI Codex CLI (${codex?.version || "custom profile"}) with ${modelArgs[1] || "the profile default"}${req.promptOnly ? " in a fresh prompt-only session" : " in " + cwd + (fs.existsSync(orchestratorJs) ? " with ArkOS Orchestrator MCP attached" : "")}.`,
+        reasoning: `Executed live via local OpenAI Codex CLI (${codex?.version || "custom profile"}) with ${modelArgs[1] || "the profile default"}${" in " + cwd + (fs.existsSync(orchestratorJs) ? " with ArkOS Orchestrator MCP attached" : "")}.`,
         toolCalls,
         providerUsed: "codex-cli",
         sessionId,
@@ -609,17 +580,13 @@ export async function runAntigravityCliTurn(req: CliTurnRequest): Promise<CliTur
   const variant = level ? model.variants?.[level] : model.id;
   if (!variant) throw new Error("Antigravity does not list that reasoning variant.");
   if (req.signal?.aborted) throw Error("Stopped.");
-  if (req.promptOnly && (!req.workspaceRoot || !fs.existsSync(req.workspaceRoot))) throw Error("Empty chat folder unavailable.");
   const cwd = req.workspaceRoot && fs.existsSync(req.workspaceRoot) ? req.workspaceRoot : DATA_DIR;
   const args = [
-    ...(req.promptOnly ? [] : launchOptions("antigravity",profile)),
+    ...launchOptions("antigravity",profile),
     "--input-format", "stream-json", "--output-format", "stream-json",
     "--disable-slash-commands", "--model", variant,
     ...(level ? ["--effort", level] : []),
-    ...(req.promptOnly ? ["--settings", JSON.stringify({
-      allowNonWorkspaceAccess: false,
-      permissions: { deny: ["read_file(*)", "write_file(*)", "command(*)", "mcp(*)", "read_url(*)", "execute_url(*)"] },
-    })] : ["--mode", req.runtimeMode === "full-access" ? "accept-edits" : "plan"]),
+    "--mode", req.runtimeMode === "full-access" ? "accept-edits" : "plan",
   ];
   const commandPreview = "agy --model " + variant + (level ? " --effort " + level : "");
   if (!req.signal) logToCliTerminal("\r\n$ " + commandPreview + "\r\n");
@@ -651,7 +618,11 @@ export async function runAntigravityCliTurn(req: CliTurnRequest): Promise<CliTur
       if (!line.trim()) return;
       try {
         const event = JSON.parse(line);
-        if (event.event === "result") result = event.result;
+        if (event.event === "result") {
+          result = event.result;
+          // End the single-turn input stream on completion. EOF mid-turn can end a tool sequence early.
+          if(!proc.stdin.writableEnded)proc.stdin.end();
+        }
         if (event.event === "assistant" && event.message?.role !== "user") {
           const text = answer(event.message?.content);
           if (text) transcript += (transcript ? "\n" : "") + text;
@@ -700,19 +671,16 @@ export async function runAntigravityCliTurn(req: CliTurnRequest): Promise<CliTur
         return;
       }
       const responseText = answer(result.response).trim() || streamed.trim() || transcript.trim();
-      if (req.promptOnly && !responseText) {
-        reject(new Error("No text response"));
-        return;
-      }
       const content = responseText ||
         (toolCalls.length ? "Antigravity ran " + toolCalls.length + " tools and returned no written answer. Check Files for changes or ask it to summarize this run."
                           : "Antigravity returned no answer. Check the model connection and try again.");
-      if (!streamed) req.onDelta(content);
+      if (!streamed && content) req.onDelta(content);
       resolve({content, reasoning: "Antigravity CLI (agy) · " + variant, providerUsed: "antigravity-cli",
         commandPreview, sessionId: result.conversation_id, toolCalls,
         inputTokens: result.usage?.input_tokens || 0, outputTokens: result.usage?.output_tokens || 0});
     });
-    proc.stdin.end(JSON.stringify({ event: "user", message: { content: prompt } }) + "\n");
+    const input=JSON.stringify({event:"user",message:{content:prompt}})+"\n";
+    proc.stdin.end(input);
   });
 }
 

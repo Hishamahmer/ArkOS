@@ -1,6 +1,6 @@
 import type { Beat, Settings } from "./library";
 
-export type Mode = "art" | "edit" | "asmr" | "presenter" | "reference" | "brief";
+export type Mode = "art" | "edit" | "asmr" | "presenter" | "reference" | "brief" | "saas";
 export interface Recipe {
   id:string; name:string; family:string; output:string; mode:Mode;
   label:string; example:string; detail:string; steps:string[]; review:string[];

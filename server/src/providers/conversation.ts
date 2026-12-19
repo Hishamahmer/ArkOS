@@ -38,7 +38,12 @@ export function selectConversation(rows:SavedMessage[],prompt:string,production=
   for(const row of rows){
     if(!["user","assistant"].includes(row.role)||!row.content?.trim())continue;
     if(row.role==="assistant"){
-      const provider=parse(row.token_usage_json)?.provider;
+      const metadata=parse(row.token_usage_json);
+      const provider=metadata?.provider;
+      if(metadata?.state&&Number.isSafeInteger(metadata.progressLength)){
+        if(metadata.progressLength>0)messages.push({role:"assistant",content:row.content.slice(0,metadata.progressLength)});
+        continue;
+      }
       if(provider==="error"||provider==="unconfigured"||row.content==="Stopped."||
         row.content==="ArkOS was closed during this reply. Send a follow-up to continue.")continue;
     }

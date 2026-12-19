@@ -54,6 +54,27 @@
     ]
   },
   {
+    "id": "saas",
+    "name": "SaaS Ad Engine",
+    "family": "SaaS ads",
+    "mode": "saas",
+    "output": "Video ads",
+    "label": "Features to demonstrate",
+    "example": "Schedule a campaign",
+    "detail": "Describe your app",
+    "steps": [
+      "Read the brief and inspect the selected screens. Map each feature to a visible action and result.",
+      "Write a story for each feature. Match the voice and camera to the actual interface.",
+      "Build the first ad, lock the demo and call to action, then vary only the opening shot and line.",
+      "Assemble the numbered MP4s with saas_batch.py and verify the shared footage."
+    ],
+    "review": [
+      "Check UI labels, layout and outcomes against the supplied screens. Remove personal details.",
+      "Watch each hook join with sound. Verify the same body, CTA and audio follow every opening.",
+      "Confirm every expected file is playable, legible at phone size and free of unapproved claims."
+    ]
+  },
+  {
     "id": "asmr",
     "name": "ASMR game opening",
     "family": "Game reels",

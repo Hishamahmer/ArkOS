@@ -20,6 +20,7 @@ type Choice = {
 };
 type Selection = { model: string; provider: string; effort: string };
 export type AgentMessage = Selection & {
+  retryOf?:string;
   production?: import("./ProductionCard").ProductionDraft;
   content: string; privateChat: boolean; runtimeMode: string; steer?: boolean;
   attachments: Array<{ name: string; path?: string; url?: string; mime?: string }>;
@@ -103,9 +104,8 @@ export function AgentPicker({agent, favorites, favorite, browse, onOpen}:{
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const model = useRef<HTMLButtonElement>(null);
-  const level = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
-  const active = panel === "effort" ? level : model;
+  const active = model;
   function toggle(target:"model"|"effort") {
     setFilter("all"); setQuery("");
     onOpen();
@@ -130,7 +130,7 @@ export function AgentPicker({agent, favorites, favorite, browse, onOpen}:{
     (box.querySelector<HTMLElement>('input,button[aria-pressed="true"]') || box).focus({preventScroll:true});
     const dismiss = (event:Event) => {
       const el=event.target as Node;
-      if (!box.contains(el) && !model.current?.contains(el) && !level.current?.contains(el)) setPanel(null);
+      if (!box.contains(el) && !model.current?.contains(el)) setPanel(null);
     };
     const escape = (e:KeyboardEvent) => {
       if(e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setPanel(null); anchor.focus({preventScroll:true}); }
@@ -150,7 +150,7 @@ export function AgentPicker({agent, favorites, favorite, browse, onOpen}:{
     };
   }, [panel,active]);
 
-  const trigger = current.unavailable ? (options.length ? "Choose model" : "Loading models…") : current.name;
+  const trigger = current.unavailable ? (options.length ? "Choose model" : "Connect a model") : current.name;
   const levelText = levelLabel(selection.effort);
   const adjustable = !!current.levels.length;
   const route = providerLabel(current.provider);
@@ -162,13 +162,13 @@ export function AgentPicker({agent, favorites, favorite, browse, onOpen}:{
         || Number(favorites.includes(b.id))-Number(favorites.includes(a.id)));
     return <>
       <label className="agent-find">
-        <Search size={15} /><input value={query} placeholder="Find a model or CLI" aria-label="Find a model or CLI"
+        <Search size={15} /><input value={query} placeholder="Find a model" aria-label="Find a model"
           onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{
             if(e.key==="Enter" && rows[0]){e.preventDefault();choose(rows[0]);close();}
             if(e.key==="ArrowDown"){e.preventDefault();popup.current?.querySelector<HTMLButtonElement>(".agent-pick")?.focus();}
           }}/>
       </label>
-      <div className="agent-tabs" role="group" aria-label="Filter by CLI">
+      <div className="agent-tabs" role="group" aria-label="Filter by connection">
         {Object.entries(tabs).map(([id,label])=>
           <button key={id} aria-pressed={filter===id} title={providerLabel(id)} onClick={()=>setFilter(id)}>{label}</button>)}
       </div>
@@ -181,7 +181,7 @@ export function AgentPicker({agent, favorites, favorite, browse, onOpen}:{
         if(next<0) popup.current?.querySelector("input")?.focus();
         else choices[next]?.focus();
       }}>
-        {!rows.length && <p>{query ? "No matching models" : "No models found for this CLI. Check Apps & Models."}</p>}
+        {!rows.length && <p>{query ? "No matching models" : "No models here yet. Connect an account in Apps & Models."}</p>}
         {rows.map(o=>{
           const selected=key(o)===key(current);
           const fav=favorites.includes(o.id);
@@ -198,6 +198,10 @@ export function AgentPicker({agent, favorites, favorite, browse, onOpen}:{
           </div>;
         })}
       </div>
+      {adjustable && <button type="button" className="agent-more" onClick={()=>toggle("effort")}>
+        <span className="inline-flex items-center gap-2"><Gauge size={15}/>Thinking effort</span>
+        <span className="inline-flex items-center gap-1">{levelText}<ChevronRight size={14}/></span>
+      </button>}
       <button className="agent-more" onClick={()=>{close();browse();}}>Apps &amp; Models <ChevronRight size={14}/></button>
     </>;
   };
@@ -205,18 +209,14 @@ export function AgentPicker({agent, favorites, favorite, browse, onOpen}:{
     <button className="agent-trigger" ref={model} aria-label={"Choose model, "+trigger+", "+route}
         aria-expanded={panel==="model"} aria-haspopup="dialog" title={trigger+" · "+route} onClick={()=>toggle("model")}>
       {current.icon && <img src={current.icon} alt=""/>}
-      <span><strong>{trigger}</strong><small>{route}</small></span>
+      <span><strong>{trigger}</strong></span>
       <ChevronDown size={14}/>
-    </button>
-    <button className="agent-level" ref={level} aria-label={"Reasoning effort, "+levelText} aria-expanded={panel==="effort"}
-        aria-haspopup="dialog" disabled={!adjustable} onClick={()=>toggle("effort")}
-        title={adjustable ? "Reasoning effort" : "The provider controls reasoning for this selection"}>
-      <Gauge size={16}/><span>{levelText}</span>{adjustable && <ChevronDown size={13}/>}
     </button>
     {panel && createPortal(<div className={"agent-flyout agent-"+panel} tabIndex={-1} ref={popup}
       role="dialog" aria-label={panel==="model"?"Choose a model":"Reasoning effort"}>
       {panel==="model" ? picker() : <>
-        <div className="agent-caption"><strong>Reasoning effort</strong><small>{current.name} · {route}</small></div>
+        <button className="agent-more" onClick={()=>toggle("model")}>Back to models</button>
+        <div className="agent-caption"><strong>Thinking effort</strong><small>{current.name} · {route}</small></div>
         <div className="agent-list">
           {current.levels.map(e=><button key={e} aria-pressed={e===selection.effort} aria-label={levelLabel(e)}
             className="agent-pick" onClick={()=>{choose(current,e);close();}}>

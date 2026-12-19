@@ -180,9 +180,14 @@ workspaceRouter.get("/projects/:id/raw", (req, res) => {
   if (!project) return res.status(404).end();
   const rel = String(req.query.path || "");
   try {
-    const full = safeResolveInside(String(project.workspace_root), rel);
-    if (!fs.existsSync(full)) return res.status(404).end();
-    res.sendFile(full);
+    // Desktop projects live under .arkos-data. Only check for hidden files
+    // inside the project, without disabling Express's dotfile protection.
+    const root = fs.realpathSync(String(project.workspace_root));
+    const full = safeResolveInside(root, rel);
+    if (path.relative(root, full).split(path.sep).some(part => part.startsWith(".")) ||
+        !fs.statSync(full, { throwIfNoEntry: false })?.isFile()) return res.status(404).end();
+    const file = safeResolveInside(root, fs.realpathSync(full));
+    res.sendFile(path.relative(root, file), { root, dotfiles: "ignore" });
   } catch {
     res.status(400).end();
   }

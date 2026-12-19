@@ -422,26 +422,6 @@ export function initDatabase(): void {
     `UPDATE projects SET title = 'ArkOS Demo' WHERE title = 'ArkOS Studio Demo'`,
     `UPDATE threads SET title = 'Welcome to ArkOS' WHERE title = 'Welcome to ArkOS Studio'`,
     `UPDATE brand_kits SET name = 'ArkOS' WHERE name = 'ArkOS Studio'`,
-    `CREATE TABLE IF NOT EXISTS slack_channels (
-      channel_id TEXT PRIMARY KEY,
-      channel_name TEXT NOT NULL DEFAULT '',
-      project_id TEXT NOT NULL,
-      role_persona TEXT NOT NULL DEFAULT 'creative-team',
-      trigger_mode TEXT NOT NULL DEFAULT 'mention',
-      auto_post_deliverables INTEGER NOT NULL DEFAULT 1,
-      enabled INTEGER NOT NULL DEFAULT 1,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    )`,
-    `CREATE TABLE IF NOT EXISTS slack_thread_links (
-      slack_key TEXT PRIMARY KEY,
-      channel_id TEXT NOT NULL,
-      thread_ts TEXT NOT NULL,
-      arkos_thread_id TEXT NOT NULL,
-      project_id TEXT NOT NULL,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    )`,
   ];
   for (const sql of safeMigrations) {
     try { db.exec(sql); } catch {}

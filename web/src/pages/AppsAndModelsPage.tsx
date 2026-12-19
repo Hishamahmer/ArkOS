@@ -302,24 +302,28 @@ export function AppsAndModelsPage({
   return (
     <div className="desk-page apps-page">
       <div className="desk-content space-y-6">
-        {/* Exact Voyager Page Heading */}
         <div>
           <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">Apps & Models</h1>
+          <p className="mt-1.5 text-sm text-[var(--text-muted)]">
+            {tab==="mcp"?"Choose which signed-in account ArkOS uses for your next message.":
+             tab==="apps"?"Open a creative tool or connect an app you already use.":
+             tab==="models"?"Find a model by name or by what it can create.":
+             "Connect a service with an API key. To use a desktop subscription, open Accounts."}
+          </p>
         </div>
 
-        {/* Exact Top Bar: Providers | Apps | Models + Search + Right Action */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="segmented-track">
               {([
-                { id: "providers", label: "Providers" },
+                { id: "mcp", label: "Accounts" },
+                { id: "providers", label: "API keys" },
                 { id: "apps", label: "Apps" },
                 { id: "models", label: "Models" },
-                { id: "mcp", label: "MCP & CLI" },
               ] as const).map((t) => (
                 <button
                   key={t.id}
-                  onClick={() => setTab(t.id)}
+                  aria-pressed={tab===t.id} onClick={() => {setQuery("");setTab(t.id);}}
                   className={`segmented-item ${tab === t.id ? "segmented-item-active" : ""}`}
                 >
                   {t.label}
@@ -327,12 +331,12 @@ export function AppsAndModelsPage({
               ))}
             </div>
 
-            <div className="relative w-64">
+            {tab!=="mcp" && <div className="relative w-64">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={tab === "providers" ? "Search everything" : tab === "apps" ? "Search apps" : "Search models"}
+                placeholder={tab === "providers" ? "Search services" : tab === "apps" ? "Search apps" : "Search models"}
                 className="studio-input w-full !pl-8 !py-1.5 !text-[13px]"
               />
               {query && (
@@ -343,7 +347,7 @@ export function AppsAndModelsPage({
                   <X className="size-3.5" />
                 </button>
               )}
-            </div>
+            </div>}
           </div>
 
           <div className="flex items-center gap-2">
@@ -385,11 +389,12 @@ export function AppsAndModelsPage({
                   }}
                   className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12.5px] font-medium text-[var(--text)] hover:bg-[var(--surface-raised)]"
                 >
-                  <ArrowUpDown className="size-3.5 text-[var(--text-muted)]" /> Generation order
+                  <ArrowUpDown className="size-3.5 text-[var(--text-muted)]" /> Provider priority
                 </button>
               </div>
 
               <div className="divide-y divide-[var(--border)]/50">
+                {!connectedProviders.length&&<p className="py-2 text-sm text-[var(--text-muted)]">{q?"No connected services match your search.":"No API keys connected."}</p>}
                 {connectedProviders.map((p) => (
                   <div
                     key={p.id}
@@ -430,7 +435,7 @@ export function AppsAndModelsPage({
 
             {/* More Providers 3-Column Open Grid (Exact Screenshot 1) */}
             <section className="space-y-4">
-              <h2 className="text-[13px] font-medium text-[var(--text-muted)]">More providers</h2>
+              <h2 className="text-[13px] font-medium text-[var(--text-muted)]">Available services</h2>
               <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
                 {moreProviders.map((p) => (
                   <button
@@ -815,7 +820,7 @@ export function AppsAndModelsPage({
                 {filterOpen && (
                   <div className="absolute right-0 top-10 z-30 w-48 rounded-xl border bg-[var(--surface-overlay)] p-1.5 text-xs shadow-xl">
                     {[
-                      { id: "all", label: "All providers (264)" },
+                      { id: "all", label: "All providers" },
                       { id: "anthropic", label: "Anthropic / Claude" },
                       { id: "openai", label: "OpenAI / GPT" },
                       { id: "google", label: "Google / Gemini / Veo" },
@@ -862,7 +867,7 @@ export function AppsAndModelsPage({
               </section>
             )}
 
-            {/* Grouped Modality Sections across ALL 264 Models */}
+            {/* Group models by output type */}
             {groupedModels.map((sec) => {
               const isExpanded = Boolean(expandedGroups[sec.key]) || Boolean(q) || modelModality !== "All";
               const visible = isExpanded ? sec.items : sec.items.slice(0, 8);

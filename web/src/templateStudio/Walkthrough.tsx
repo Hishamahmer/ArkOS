@@ -11,13 +11,14 @@ export interface EditorProps {
   initialName:string;assigned:string;suggestions?:Suggestions;
 }
 interface Props {
+  ads?:(ids:string[],brand?:CreativeBrand)=>void;
   lib:Library;kits:CreativeBrand[];active?:string;manage?:()=>void;
   Editor:ComponentType<EditorProps>;saved:EditorProps["saved"];children:ReactNode;
 }
 const names:Record<string,string>={codex:"Codex CLI",gemini:"Gemini CLI",openai:"OpenAI · GPT Image",fal:"fal · FLUX",huggingface:"Hugging Face · FLUX"};
 const full=(src:ImageBitmap):Box=>({x:0,y:0,w:src.width,h:src.height});
 
-export function Walkthrough({lib,kits,active,manage,Editor,saved,children}:Props){
+export function Walkthrough({lib,kits,active,manage,Editor,saved,children,ads}:Props){
   const video=useRef<HTMLInputElement>(null),image=useRef<HTMLInputElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const [walk,setWalk]=useState<Walk>(),[frame,setFrame]=useState<Frame>(),[current,setCurrent]=useState<ImageBitmap>();
   const [busy,setBusy]=useState(""),[count,setCount]=useState(0),[error,setError]=useState(""),[notice,setNotice]=useState("");
@@ -91,11 +92,12 @@ export function Walkthrough({lib,kits,active,manage,Editor,saved,children}:Props
     if(!walk||!frame||!current||!label.trim()||!canvas.current)return;
     const data=await png(canvas.current);
     const a=await lib.save(label.trim(),brand,present?"Other":"Screen",data);
-    saved(a,false);setNotice("Saved "+a.name+" to UI assets.");
+    saved(a,false);setNotice("Saved "+a.name+" to My library.");
     setChecked(ids=>ids.filter(id=>id!==frame.index));
   }
-  async function approveBatch(){
+  async function approveBatch(useForAds=false){
     if(!walk)return;
+    if(useForAds&&checked.length>24)throw Error("Choose up to 24 screens for one campaign.");
     const done:string[]=[];
     for(const id of [...checked].sort((a,b)=>a-b)){
       if(controller.current?.signal.aborted)return;
@@ -105,11 +107,12 @@ export function Walkthrough({lib,kits,active,manage,Editor,saved,children}:Props
         const data=await png(crop(src,full(src)));
         if(controller.current?.signal.aborted)return;
         const a=await lib.save("Screen "+String(id+1).padStart(2,"0"),brand,"Screen",data);
-        done.push(a.name);saved(a,false);
+        done.push(a.id);saved(a,false);
         setChecked(ids=>ids.filter(i=>i!==id));
       }finally{src.close();}
     }
-    setNotice("Saved "+done.length+" original "+(done.length===1?"screen":"screens")+" to UI assets.");
+    if(useForAds)ads?.(done,kit);
+    else setNotice("Saved "+done.length+" original "+(done.length===1?"screen":"screens")+" to My library.");
   }
 
   if(picker&&current)return <Editor src={current} lib={lib} assigned={brand} suggestions={suggestions} initialName={suggestions?.screen||label}
@@ -131,14 +134,14 @@ export function Walkthrough({lib,kits,active,manage,Editor,saved,children}:Props
       {busy?<div className="wt-progress">
         <strong role="status">{busy}…</strong><progress value={count} max={sampleCount}/><button onClick={reset}>Cancel</button>
       </div>:<>
-        <div><h2>Turn a walkthrough into UI assets</h2>
-          <p>Drop a recording here. Review the screens, pick out elements and save only what you approve.</p>
+        <div><h2>Extract screens from a recording</h2>
+          <p>Drop a recording here to pick out screens, buttons or icons.</p>
           <small>MP4, MOV or WebM · Your recording stays on this device.</small></div>
-        <div className="wt-actions"><button className="ts-action" onClick={()=>video.current?.click()}><Film size={16}/>Upload a walkthrough</button>
-          <button onClick={()=>image.current?.click()}><ImagePlus size={15}/>Add an image</button></div>
+        <div className="wt-actions"><button className="ts-action" onClick={()=>video.current?.click()}><Film size={16}/>Choose recording</button>
+          <button onClick={()=>image.current?.click()}><ImagePlus size={15}/>Add an image</button>
+        </div>
       </>}
     </section>
-    {!busy&&connectionRow}
     {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
     {children}
   </div>;
@@ -152,7 +155,8 @@ export function Walkthrough({lib,kits,active,manage,Editor,saved,children}:Props
         <button aria-pressed={!all} onClick={()=>setAll(false)}>Suggested ({walk.picks.length})</button>
         <button aria-pressed={all} onClick={()=>setAll(true)}>All frames ({walk.frames.length})</button>
         {checked.length>0&&<><button className="ts-right" onClick={()=>setChecked([])}>Clear selection</button>
-          <button onClick={()=>task("Saving originals",approveBatch)}>Approve {checked.length} original{checked.length===1?"":"s"}</button></>}
+          <button onClick={()=>task("Saving originals",approveBatch)}>Approve {checked.length} original{checked.length===1?"":"s"}</button>
+          {ads&&<button className="ts-action" onClick={()=>task("Saving originals",()=>approveBatch(true))}>Use in product ad</button>}</>}
       </div>
       <div className="wt-strip" aria-label="Walkthrough frames">
         {list.map(f=><div key={f.index}>
@@ -169,10 +173,10 @@ export function Walkthrough({lib,kits,active,manage,Editor,saved,children}:Props
             <button aria-pressed={present} onClick={()=>setPresent(true)}>Studio backdrop</button></div>
           <label>Brand kit<select aria-label="Brand kit" value={kitId} onChange={e=>{setKitId(e.target.value);setBackground(undefined);}}>
             <option value="">No brand</option>{kits.map(k=><option key={k.id} value={k.id}>{k.name}</option>)}</select></label>
-          <label>Asset name<input value={label} maxLength={72} onChange={e=>setLabel(e.target.value)}/></label>
+          <label>Image name<input value={label} maxLength={72} onChange={e=>setLabel(e.target.value)}/></label>
           <small>{present?"The full screen sits above the backdrop. Switch to Original to save at native size.":"Check for private details. Select thumbnails to approve several original screens together."}</small>
           <div className="ts-row ts-wrap">
-            <button className="ts-action" disabled={!label.trim()} onClick={()=>task("Saving preview",approve)}><Check size={15}/>Approve &amp; save</button>
+            <button className="ts-action" disabled={!label.trim()} onClick={()=>task("Saving preview",approve)}><Check size={15}/>Save image</button>
             <button onClick={()=>setPicker(true)}><Scan size={15}/>Extract elements</button>
           </div>
           <details className="wt-ai"><summary>AI suggestions &amp; backgrounds</summary>

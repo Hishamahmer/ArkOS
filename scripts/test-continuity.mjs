@@ -31,6 +31,18 @@ test("only conversation text is sent across providers",()=>{
   ]);
 });
 
+test("a switched account receives visible progress but no failure diagnostics",()=>{
+  const rows=[
+    {role:"user",content:"Next scene"},
+    {role:"assistant",content:"Done\nCLI DIAGNOSTIC",reasoning:"hidden",
+      token_usage_json:JSON.stringify({state:"failed",provider:"error",progressLength:4})},
+    {role:"assistant",content:"Stopped by you",token_usage_json:'{"state":"stopped","progressLength":0}'},
+  ];
+  assert.deepEqual(selectConversation(rows,"Continue").history,[
+    {role:"user",content:"Next scene"},{role:"assistant",content:"Done"}
+  ]);
+});
+
 test("attachment paths stay relative to the current workspace or production",()=>{
   const row={role:"user",content:"Brief",attachments_json:JSON.stringify([
     {path:"uploads/swatch.png",productionPath:"inputs/copy.png"},

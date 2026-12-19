@@ -107,24 +107,24 @@ export function DropsPage({activeProjectId,onRefreshProStatus,onReloadSkills,onU
   return <div className="desk-page drops-page">
     <div className="desk-content">
       <header className="desk-heading">
-        <div><h1>Drops &amp; Templates</h1>
+        <div><h1>Style library</h1>
           <p>Preview a style or workflow, then add it to your workspace.</p></div>
-        <button className="desk-icon" title="Refresh drops" aria-label="Refresh drops" disabled={loading||!!busy} onClick={()=>void refresh()}>
+        <button className="desk-icon" title="Refresh styles" aria-label="Refresh styles" disabled={loading||!!busy} onClick={()=>void refresh()}>
           <RefreshCw size={16} className={loading?"animate-spin":""}/>
         </button>
       </header>
       <div className="drops-toolbar">
-        <nav className="desk-tabs" aria-label="Filter drops">
+        <nav className="desk-tabs" aria-label="Filter styles">
           {(Object.keys(kinds) as Filter[]).map(k=><button key={k} aria-pressed={k===filter} onClick={()=>setFilter(k)}>
             {kinds[k]}{k==="installed"&&<span aria-hidden>{drops.filter(d=>d.installed).length}</span>}</button>)}
         </nav>
-        <label className="desk-search"><Search size={15}/><input type="search" aria-label="Search drops" value={query}
-          placeholder="Search drops" onChange={e=>setQuery(e.target.value)}/></label>
+        <label className="desk-search"><Search size={15}/><input type="search" aria-label="Search styles" value={query}
+          placeholder="Search styles" onChange={e=>setQuery(e.target.value)}/></label>
       </div>
       {error&&<div role="alert" className="desk-empty">{error}<button className="studio-btn studio-btn-outline" onClick={refresh}>Retry</button></div>}
-      {loading&&!drops.length?<div className="desk-empty" role="status">Loading drops…</div>:
-        !visible.length&&!error?<div className="desk-empty"><strong>{filter==="installed"&&!query?"Your installed drops will appear here.":"No matching drops"}</strong>
-          <button className="studio-btn studio-btn-outline" onClick={()=>{setFilter("all");setQuery("");}}>Show all drops</button></div>:
+      {loading&&!drops.length?<div className="desk-empty" role="status">Loading styles…</div>:
+        !visible.length&&!error?<div className="desk-empty"><strong>{filter==="installed"&&!query?"Your installed styles will appear here.":"No matching styles"}</strong>
+          <button className="studio-btn studio-btn-outline" onClick={()=>{setFilter("all");setQuery("");}}>Show all styles</button></div>:
         <div className="drops-grid">{visible.map((d,index)=><article className="drop-item" key={d.id}>
           <button className="drop-preview" onClick={()=>setDetail(d.id)}
             title={d.previewVideo ? "Play video " + runtime(d.durationSeconds) : d.title}

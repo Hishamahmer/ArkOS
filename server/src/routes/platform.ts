@@ -183,7 +183,7 @@ const HOME_SHOWCASE_INSPIRATIONS = [
 ];
 
 const WHATS_NEW_ITEMS = [
-  { id: "b2-templates", title: "Template Studio", date: "Dec 2026", cover: "/showcase/claude-56-editors/poster.jpg", summary: "Choose from 37 templates, preview your work and save a setup for your next project." },
+  { id: "b2-templates", title: "Template Studio", date: "Dec 2026", cover: "/showcase/claude-56-editors/poster.jpg", summary: "Choose from 38 templates, preview your work and save a setup for your next project." },
   { id: "b2-ads", title: "Meta ads", date: "Dec 2026", cover: "/showcase/ai-money-chain/poster.jpg", summary: "Scan the timing of a reference ad, rewrite each shot and export your own footage with your branding." },
   { id: "b2-assets", title: "Brand kits and UI assets", date: "Dec 2026", cover: "/showcase/sunday/poster.jpg", summary: "Save your message, colors and logo. Upload a walkthrough and approve the screens you want to reuse." },
   { id: "b2-resources", title: "See what a template includes", date: "Dec 2026", cover: "/showcase/cut-the-rest/poster.jpg", summary: "Watch the full reference and inspect the source files in Resources and brand before sending your brief." },

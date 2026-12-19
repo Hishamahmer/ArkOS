@@ -1,0 +1,180 @@
+.ow-root,.ow-chat{height:100%;min-height:0;min-width:0}
+.ow-chat{display:flex;flex-direction:column;position:relative;color:var(--text);background:var(--canvas)}
+.ow-chat :is(button,summary){cursor:pointer}
+.ow-chat button:disabled{cursor:default}
+.ow-chat [data-ark=header],.ow-dock{flex:none}
+.ow-chat .desk-stream{min-height:0;overflow-anchor:none}
+.ow-chat .ow-dock{background:var(--canvas);padding:10px 24px}
+.ow-chat :is(.ow-dock>div,.desk-stream>div){max-width:var(--measure)}
+.ow-chat .ow-input{text-align:left}
+.ow-chat .ow-input .voyager-composer>textarea{width:100%;background:transparent;color:var(--text);outline:0;resize:none;border:0}
+.ow-chat .ow-input .voyager-composer>textarea::placeholder{color:var(--ink-muted);opacity:.9}
+.desktop-shell .ow-chat .desk-start{padding-top:clamp(40px,calc(40vh - 156px),330px)}
+.desktop-shell .ow-chat .desk-start.ow-expanded{padding-top:clamp(26px,9vh,94px)}
+.ow-chat .ow-dock .composer-meta{margin-bottom:2px}
+.ow-chat .ow-commands{position:absolute;bottom:calc(100% + 5px);z-index:41;left:0;max-height:32vh;overflow:auto;width:min(390px,100%);padding:6px;border:1px solid var(--hairline);border-radius:14px;background:var(--surface-overlay)}
+.ow-commands button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:14px;border-radius:8px;width:100%;padding:9px;font-size:13px}
+.ow-commands button:is(:hover,[aria-selected=true]){background:var(--soft)}
+.ow-commands button strong{font-weight:550}
+.ow-commands button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink-muted)}
+.ow-input .composer-meta .ow-folder span{display:block;max-width:min(36cqw,285px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ow-options-trigger,.ow-link{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:8px}
+.ow-options-trigger:is(:hover,[aria-expanded=true]),.ow-link:hover{background:var(--soft);color:var(--text)}
+.ow-chat .ow-options{width:min(265px,82cqw);max-height:min(calc(100vh - 140px),340px);overflow:auto;padding:12px;font-size:13px;line-height:1.4;color:var(--text);background:var(--surface-overlay);text-align:left}
+.ow-options hr{margin:10px 0;border-color:var(--hairline)}
+.ow-options .ow-link{width:100%;font-weight:450;padding:8px 6px;gap:10px}
+.ow-options label span{font-size:12.5px}
+.ow-options .ow-link :is(kbd,svg:nth-child(2)){margin-left:auto;font-size:11px;color:var(--ink-muted)}
+.ow-options details[open]{padding-bottom:6px}
+.ow-options details>button.ow-link{padding-left:31px}
+.ow-chat .ow-suggestions{display:flex;flex-direction:column;gap:1px;max-width:600px;margin:24px auto 0}
+.ow-chat .ow-suggestions button{display:flex;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:12px;gap:15px;padding:10px 15px;color:var(--ink-muted);transition:background-color .12s ease}
+.ow-suggestions button>svg{flex:none;color:var(--text)}
+.ow-chat .ow-suggestions button:hover,.ow-suggestions button:focus-visible{background:var(--soft)}
+.ow-suggestions button :is(small,strong){display:block;line-height:1.45}
+.ow-suggestions button strong{font-weight:550;color:var(--text);font-size:15px;letter-spacing:-.017em}
+.ow-suggestions button small{font-size:13px;letter-spacing:-.008em}
+.ow-next{opacity:0;margin-left:auto;transform:translateX(-3px);transition:opacity 100ms,transform 100ms ease-out}
+.ow-suggestions button:is(:hover,:focus-visible) .ow-next{opacity:1;transform:none}
+.ow-chat .return-chat{margin:16px auto}
+.ow-group{font-size:12px;font-weight:550;line-height:1.8;color:var(--ink-muted);padding-left:9px}
+.ow-group:not(:first-child){padding-top:12px}
+.desk-primary button:not(:hover,:focus-visible) kbd{visibility:hidden}
+.ow-older{display:block;margin:0 auto 18px;color:var(--ink-muted);font-size:13px;padding:7px 12px;border-radius:18px;background:var(--soft)}
+.ow-chat .ow-latest{margin:-38px auto 4px;position:relative;z-index:2;flex:none;border-radius:50%;border:1px solid var(--hairline);background:var(--surface);padding:7px;box-shadow:0 2px 6px #0001}
+.ow-drop{position:absolute;inset:10px;z-index:80;display:grid;place-items:center;background:color-mix(in srgb,var(--canvas) 92%,transparent);border:1.5px dashed var(--ink-muted);border-radius:18px;pointer-events:none;font-size:16px;font-weight:520}
+.ow-chat .ow-message [data-message=assistant]>.response-actions{margin-top:0}
+.ow-chat .ow-message [data-message=assistant]:has(.turn-controls){display:flow-root}
+.ow-chat .ow-message [data-message=assistant] .turn-controls{float:left;margin-right:10px}
+.ow-chat .ow-message [data-message=assistant]::after{content:"";display:block;clear:both}
+.ow-chat .ow-message [data-message=user] .response-actions{margin-bottom:-8px}
+@container (max-width:570px){
+  .desktop-shell .ow-chat .desk-start{padding:clamp(28px,15vh,150px) 15px 28px}
+  .ow-chat .ow-suggestions{margin-top:15px}
+  .ow-chat .ow-suggestions button{padding:10px 8px;gap:11px}
+  .ow-chat .ow-suggestions button small{font-size:12.5px}
+  .ow-chat .ow-next{display:none}
+  .ow-chat .ow-dock{padding-inline:10px}
+  .ow-chat .ow-input .composer-meta{font-size:12px}
+}
+@media (max-height:660px) {
+  .desktop-shell .ow-chat .desk-start{padding-top:28px}
+  .desk-home .ow-options{max-height:220px}
+}
+
+.desktop-shell .ow-chat .agent-trigger{height:34px}
+.desktop-shell .ow-chat .ow-folder,.desktop-shell .ow-options-trigger{font-size:12.5px}
+
+.ow-message .reply-info{margin:0 0 8px;font-size:12.5px;line-height:1.55;color:var(--ink-muted);overflow-wrap:anywhere}
+.ow-message .reply-info summary{cursor:pointer;width:fit-content}
+.ow-message .reply-info p{padding:3px 12px;border-left:1px solid var(--hairline)}
+.ow-message .reply-info[open] summary{margin-bottom:6px}
+.ow-message .reply-info[open]{margin-bottom:14px}
+
+/* The menus stay within the chat pane even when an editor is docked. */
+.conversation-bar {
+  display:flex;align-items:center;position:relative;z-index:8;
+  padding:4px 17px 8px;gap:6px;font-size:14px;line-height:1.4;
+}
+.conversation-bar svg{flex:none;width:18px;height:18px;stroke-width:1.8}
+.conversation-bar button {
+  display:flex;align-items:center;gap:8px;padding:7px 10px;min-height:35px;
+  border-radius:10px;text-align:left;transition:background-color 85ms ease-out;
+}
+.conversation-bar button:is(:hover,:focus-visible,[aria-expanded=true]){background:var(--soft)}
+.conversation-bar button:active{background:var(--control-hover);transition-duration:0s}
+.conversation-bar>button:not(.conversation-title){flex:none;font-weight:490;font-size:13.5px}
+.conversation-bar .conversation-title {
+  min-width:0;margin-right:auto;font-size:16px;letter-spacing:-.025em;font-weight:560;
+}
+.conversation-bar button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conversation-bar button>svg.lucide-chevron-down {width:15px;height:15px;color:var(--ink-muted);transition:transform 110ms ease-out}
+.conversation-bar button[aria-expanded=true]>svg.lucide-chevron-down {transform:rotate(180deg)}
+.conversation-popup {
+  position:absolute;top:calc(100% - 4px);padding:6px;display:flex;flex-direction:column;
+  max-height:min(65vh,560px);max-width:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--hairline);border-radius:16px;background:var(--surface-overlay);
+  box-shadow:0 4px 24px #00000012,0 1px 4px #0000000a;scrollbar-width:thin;
+}
+.conversation-popup.chats{width:350px;left:17px}
+.conversation-popup.tools{width:266px;right:17px}
+.conversation-popup h3,.conversation-popup p {font:500 12px/1.4 var(--font-sans);color:var(--ink-muted);padding:7px 11px 5px}
+.conversation-popup p {font-size:14px;padding-block:15px;text-align:center}
+.conversation-popup section+section{border-top:1px solid var(--hairline);margin-top:5px;padding-top:5px}
+.conversation-popup button{width:100%;gap:12px;font-size:13.5px;font-weight:440;min-height:37px}
+.conversation-popup button[aria-current=true]{font-weight:550;background:var(--soft)}
+.conversation-popup button .lucide-check{margin-left:auto;width:16px}
+.conversation-popup label{display:flex;align-items:center;gap:10px;margin:1px 2px 5px;padding:9px 8px 12px;border-bottom:1px solid var(--hairline)}
+.conversation-popup input[type=search]{border:0;outline:none;box-shadow:none;padding:0;min-width:0;width:100%;background:transparent;color:var(--text)}
+.conversation-results{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+@media(prefers-reduced-motion:no-preference) {
+  .conversation-popup{animation:open-conversation-actions 105ms cubic-bezier(.25,.8,.25,1)}
+}
+@keyframes open-conversation-actions{from{opacity:.4;transform:translateY(-3px)}}
+@container(max-width:535px) {
+  .conversation-bar{padding:3px 10px 6px;gap:2px}
+  .conversation-bar .conversation-title{font-size:14.5px}
+  .conversation-bar .conversation-tools .lucide-chevron-down,.conversation-bar .conversation-files span{display:none}
+  .conversation-popup.chats{left:12px}
+  .conversation-popup.tools{right:12px}
+}
+@container(max-width:340px){.conversation-tools span{display:none}}
+
+/* The composer, shortcuts and examples share one reading width. */
+.desktop-shell .ow-chat .desk-start.ow-create:not(.ow-expanded){padding-top:clamp(28px,calc(28vh - 136px),216px)}
+.ow-create .home-agent>[data-ark=library]{display:block;max-width:var(--measure);width:100%;margin:0 auto;text-align:left}
+.ow-create .home-agent .ow-suggestions{max-width:var(--measure);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:17px}
+.ow-create .ow-suggestions button{border:1px solid var(--hairline);padding:13px 14px;gap:12px;border-radius:15px}
+.ow-create .ow-suggestions button strong{font-size:14px;font-weight:570}
+.ow-create .ow-suggestions button small{font-size:12px;letter-spacing:0}
+.ow-create .ow-suggestions .ow-next{display:none}
+.ow-create .ow-styles{margin:30px 0 16px}
+.ow-styles>div:first-child,.ow-connect,.ow-file-choice>div{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ow-styles>div:first-child{margin-bottom:12px}
+.ow-styles h2{font-size:15px;font-weight:570;letter-spacing:-.018em}
+.ow-styles>div:first-child button,.ow-connect button,.ow-file-choice button{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--ink-muted);border-radius:8px;padding:5px 8px}
+.ow-styles>div:first-child button:hover,.ow-connect button:hover,.ow-file-choice button:hover{background:var(--soft);color:var(--text)}
+.ow-styles button[aria-expanded=true] svg{transform:rotate(90deg)}
+.ow-styles .home-reel{aspect-ratio:9/11;min-width:0}
+.ow-styles .home-reel:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.ow-styles .home-reels{gap:12px}
+.ow-connect{margin:0 0 10px;color:var(--ink-muted);font-size:13px}
+.ow-connect button,.ow-file-choice button{font-weight:550;color:var(--text);border:1px solid var(--hairline)}
+.ow-file-choice{padding:12px 16px;border:1px solid var(--hairline);border-radius:17px;margin-bottom:13px}
+.ow-file-choice strong{font-size:14px;overflow-wrap:anywhere;max-width:80%;font-weight:550}
+.ow-file-choice>div+div{margin-top:12px;justify-content:flex-start}
+.ow-file-choice button{padding:8px 12px}
+.ow-file-choice button[aria-label]{border:0;padding:5px}
+.desktop-shell .ow-chat .composer-tools>div:last-child>button[data-create=yes]{border-radius:20px;width:auto;gap:5px;padding:0 12px;font-size:14px;font-weight:550}
+.ow-input .composer-tools button[data-create]:disabled{opacity:.55}
+@container (max-width:720px){
+  .ow-create .ow-suggestions button{gap:8px;padding:10px}
+  .ow-create .ow-suggestions button small{font-size:11.5px}
+  .ow-styles .home-reels{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+  .ow-styles:has(button[aria-expanded=false]) .home-reel:nth-child(n+4){display:none}
+}
+@container (max-width:630px){
+  .ow-create .home-agent .ow-suggestions{grid-template-columns:1fr;gap:2px}
+  .ow-create .ow-suggestions button{border:0;gap:16px;padding:9px}
+  .ow-create .ow-suggestions button small{font-size:12.5px}
+  .ow-create .ow-suggestions .ow-next{display:block;margin-left:auto}
+  .ow-create .ow-styles{margin-top:16px}
+  .ow-styles .home-reels{gap:8px}
+}
+@container (max-width:420px){
+  .ow-styles .reel-caption{font-size:11px;inset:auto 6px 7px}
+  .ow-create .ow-styles h2{font-size:14px}
+  .ow-chat .ow-connect{justify-content:flex-start}
+}
+
+.ow-chat button[data-pending=true]{opacity:.38}
+.ow-file-choice{display:grid;grid-template-columns:116px minmax(0,1fr);column-gap:17px;align-items:center}
+.ow-file-choice video{width:116px;height:90px;object-fit:contain;border-radius:10px;background:#141414;grid-row:1/3}
+.ow-file-choice>div{grid-column:2}
+.ow-file-choice>div+div{margin-top:7px;gap:6px}
+.ow-file-choice button:disabled{opacity:.55}
+@container (max-width:670px){
+ .ow-file-choice{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ .ow-file-choice video{width:100%;max-height:22vh;height:142px}
+ .ow-file-choice>div+div{margin-top:0}
+}

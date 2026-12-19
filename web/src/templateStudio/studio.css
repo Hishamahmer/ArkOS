@@ -45,7 +45,6 @@
 .ts-root [role=alert],.ts-root [role=status]{display:flex;align-items:center;gap:8px;color:var(--text);padding:11px 14px;border-radius:9px;background:color-mix(in srgb,var(--success) 10%,var(--surface))}
 .ts-root [role=alert]{background:color-mix(in srgb,var(--error) 10%,var(--surface))}
 .ts-chooser{gap:18px}
-.ts-chooser label:first-child{flex:.6}
 .ts-layout{display:grid;grid-template-columns:1.08fr 1fr;align-items:start;gap:20px}
 .ts-panel,.ts-preview{border:1px solid var(--border);border-radius:16px;padding:clamp(16px,2.2cqw,26px);min-width:0;background:var(--surface)}
 .ts-panel{gap:14px}
@@ -110,3 +109,16 @@
 .ts-root .ts-preview .ts-take{max-height:480px}
 .ts-root nav{flex-wrap:wrap;row-gap:3px}
 @container (max-width:520px){.ts-root .ts-row.ts-bottom{flex-wrap:wrap}.ts-root .ts-row.ts-bottom label{min-width:125px}}
+
+.desktop-shell .ts-root .saas-track{grid-template-columns:1fr 1.7fr minmax(110px,1fr)}
+.desktop-shell .ts-root .saas-brief details>summary{cursor:pointer;padding:8px 0}
+.desktop-shell .ts-root .saas-work .ts-row button{border-radius:10px}
+.desktop-shell .ts-root .saas-work :is(textarea,input:not([type=checkbox]),select){border-radius:10px}
+.desktop-shell .ts-root nav button,.desktop-shell .ts-root .saas-work button{transition:background-color 85ms ease-out}
+@container(max-width:540px) {
+  .desktop-shell .ts-root .saas-track{grid-template-columns:1fr 1fr 1.45fr}
+  .desktop-shell .ts-root .saas-track span{height:auto;min-height:32px;text-align:center;line-height:1.3}
+  .desktop-shell .ts-root nav.ts-row{flex-wrap:wrap;gap:3px;overflow:visible}
+  .desktop-shell .ts-root nav.ts-row button{font-size:12.5px;padding-inline:9px}
+  .desktop-shell .ts-root nav.ts-row .ts-right{margin-left:0}
+}

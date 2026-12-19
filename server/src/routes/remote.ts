@@ -39,6 +39,31 @@ remoteAndOrchestratorRouter.delete("/stashes/:id", (req, res) => {
 });
 
 // ==================== 2. MULTI-ACCOUNT CLI PROFILES ====================
+// The account picker needs labels, never credentials, executable paths or environments.
+remoteAndOrchestratorRouter.use("/cli/accounts", (req,res,next)=>{
+  res.set("Cache-Control","private, no-store");
+  res.removeHeader("Access-Control-Allow-Origin");
+  const local=["127.0.0.1","::1","::ffff:127.0.0.1"].includes(req.socket.remoteAddress||"");
+  const origin=req.get("origin");
+  if(!local || !["127.0.0.1","localhost","[::1]"].includes(req.hostname) ||
+     (origin && origin!==req.protocol+"://"+req.get("host")) ||
+     ["cross-site","same-site"].includes(req.get("sec-fetch-site")||"")){
+    return res.status(403).json({error:"Switch accounts in the local ArkOS app."});
+  }
+  next();
+});
+remoteAndOrchestratorRouter.get("/cli/accounts", (_req, res) => {
+  res.json({accounts:db.prepare("SELECT id,label,provider_id,is_default FROM cli_profiles WHERE enabled=1 ORDER BY provider_id,is_default DESC,created_at ASC").all()});
+});
+remoteAndOrchestratorRouter.post("/cli/accounts/:id/activate", (req,res)=>{
+  const profile=db.prepare("SELECT provider_id FROM cli_profiles WHERE enabled=1 AND id=?").get(req.params.id);
+  if(!profile)return res.status(404).json({error:"Account unavailable. Check Apps & Models."});
+  db.prepare("UPDATE cli_profiles SET is_default=CASE WHEN id=? THEN 1 ELSE 0 END WHERE provider_id=?")
+    .run(req.params.id,String(profile.provider_id));
+  profilesChanged();
+  res.json({id:req.params.id});
+});
+
 remoteAndOrchestratorRouter.get("/cli/profiles", (_req, res) => {
   const rows = db.prepare(`SELECT * FROM cli_profiles ORDER BY provider_id ASC, is_default DESC, created_at ASC`).all() as SqlRow[];
   res.json({

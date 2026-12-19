@@ -1,5 +1,6 @@
-import {attachComparisons} from "./comparisons.js";
 import {attachProduction} from "../providers/production.js";
+import {attachSaaSScan} from "./saasScan.js";
+import {checkSaaS} from "../saas.js";
 import { attachWalkthroughAI } from "./walkthroughAI.js";
 import express, { Router, type Response } from "express";
 import { createHash, randomUUID } from "node:crypto";
@@ -116,6 +117,13 @@ router.post("/presets/:project",(req,res)=>{
   if(!name||!settings||typeof settings!=="object"||JSON.stringify(settings).length>60000||settings.version!==1)
     return fail(res,"Check the preset name and settings.");
   if(!db.prepare("SELECT 1 FROM projects WHERE id=? AND hidden=0").get(req.params.project)) return fail(res,"Choose an available project.",404);
+  if(settings.recipe==="saas"){
+    try{checkSaaS(settings.saas,settings.lines,settings.detail);}catch(e){return fail(res,(e as Error).message);}
+    for(const screen of settings.saas.screens){
+      if(!db.prepare("SELECT 1 FROM template_assets WHERE id=? AND owner=? AND archived=0").get(screen.id,res.locals.owner))
+        return fail(res,"Replace unavailable screens before saving the preset.");
+    }
+  }
   if(settings.assetId&&!db.prepare("SELECT 1 FROM template_assets WHERE id=? AND owner=? AND archived=0").get(String(settings.assetId),res.locals.owner))
     return fail(res,"Select an active asset from your library.");
   if(settings.kit?.logoId&&!db.prepare("SELECT 1 FROM template_assets WHERE id=? AND owner=? AND archived=0").get(String(settings.kit.logoId),res.locals.owner))
@@ -221,8 +229,8 @@ router.post("/asmr/review",express.raw({type:"video/mp4",limit:"40mb"}),async(re
   }
 });
 
+attachSaaSScan(router,()=>profileId(getActivationState().email||""));
 attachProduction(router);
-attachComparisons(router);
 
 router.use((err: {status?:number},_req:express.Request,res:Response,_next:express.NextFunction)=>{
   if(err.status===413) return fail(res,"This file is too large. Reduce the file size and retry.",413);

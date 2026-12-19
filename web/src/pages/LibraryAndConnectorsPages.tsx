@@ -70,7 +70,7 @@ export function LibraryPage({
   })();
 
   const tabs: Array<{ route: PageRoute; label: string; Icon: typeof Palette }> = [
-    { route: "library-brand-kits", label: "Brand Kits", Icon: Palette },
+    { route: "library-brand-kits", label: "Brand guidelines", Icon: Palette },
     { route: "library-canvases", label: "Canvases", Icon: LayoutGrid },
     { route: "library-elements", label: "Elements", Icon: Boxes },
     { route: "library-voices", label: "Voices", Icon: Mic },
@@ -80,11 +80,12 @@ export function LibraryPage({
   return (
     <div className="desk-page library-page" aria-busy={busy}>
       <div className="desk-content space-y-6">
+        <button type="button" className="studio-btn studio-btn-ghost" onClick={()=>onNavigate("screens")}>&larr; My library</button>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">Library</h1>
+            <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">Project resources</h1>
             <p className="text-[13px] text-[var(--text-muted)]">
-              Manage the brand guidelines, canvases and elements you share across projects.
+              Manage shared guidelines, canvases, voices and design elements.
             </p>
           </div>
           <div className="desk-tabs w-full">

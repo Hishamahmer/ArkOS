@@ -1,62 +1,12 @@
+/// <reference types="vite/client" />
 import { blankBrand, crop, imageFrom, png, slug, type Settings } from "./library";
+import {checkSaaS,saasCampaign,screenPath,type SaaSOptions} from "../../../server/src/saas";
+import {artwork,heights} from "./artwork";
+export {artwork, heights} from "./artwork";
+import saasSkill from "../../../resources/template-studio/production/saas/SKILL.md?raw";
+import saasAssembler from "../../../resources/template-studio/production/saas/saas_batch.py?raw";
+import {demoStage} from "../../../server/src/saasStage";
 import { documentFor, initial, portableBrand, recipes, type Recipe, type Analysis } from "./recipes";
-
-export const heights={"9:16":1920,"4:5":1350,"1:1":1080};
-export async function artwork(settings:Settings,line:string,selection:Blob,logo?:Blob){
-  const image=await imageFrom(selection);
-  try{
-    const family=settings.kit?.font.trim();
-    const font=family&&/^[\p{L}\p{N} ._-]{1,80}$/u.test(family)
-      ? ' "'+family+'", Inter, Arial, sans-serif' : " Inter, Arial, sans-serif";
-    await document.fonts.load("700 72px"+font).catch(()=>[]);
-    const out=document.createElement("canvas"),w=out.width=1080,h=out.height=heights[settings.ratio];
-    const ctx=out.getContext("2d")!,mid=w/2, phone=settings.recipe==="phone";
-    ctx.imageSmoothingQuality="high";
-    const bg=ctx.createLinearGradient(0,0,w*.8,h);
-    bg.addColorStop(0,"#0e1018");bg.addColorStop(.63,settings.color);bg.addColorStop(1,"#11121b");
-    ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle="rgba(4,5,15,.35)";ctx.fillRect(0,0,w,h);
-    const cy=h*.55;
-    for(let i=0;i<5;i++){
-      ctx.strokeStyle="rgba(255,255,255,"+(.24-i*.04)+")";ctx.lineWidth=2;
-      ctx.beginPath();ctx.ellipse(mid,cy,420+i*80,h*.255+i*32,-.28,0,Math.PI*2);ctx.stroke();
-    }
-    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";ctx.font="600 31px"+font;
-    if(logo){
-      const mark=await imageFrom(logo);
-      try{
-        const k=Math.min(400/mark.width,h*.058/mark.height);
-        ctx.drawImage(mark,mid-mark.width*k/2,h*.066-mark.height*k/2,mark.width*k,mark.height*k);
-      }finally{mark.close();}
-    }else if(settings.brand)ctx.fillText(settings.brand,mid,h*.066,880);
-    // Balance the headline around its nearest word boundary and reserve a clear safe area.
-    const title=line.trim(), center=title.length/2;
-    const split=Array.from(title.matchAll(/\s+/g),m=>m.index!).sort((a,b)=>Math.abs(a-center)-Math.abs(b-center))[0];
-    ctx.font="700 "+Math.round(Math.min(94,h*.076))+"px"+font;
-    const lines=ctx.measureText(title).width>922&&split?[title.slice(0,split),title.slice(split+1)]:[title];
-    const y=h*(settings.brand?.155:.125);
-    lines.forEach((t,i)=>ctx.fillText(t,mid,y+(i-(lines.length-1)/2)*Math.min(99,h*.082),938));
-    const k=Math.min((phone?756:888)/image.width,h*(phone?.56:.45)/image.height);
-    const iw=Math.round(image.width*k),ih=Math.round(image.height*k),x=Math.round(mid-iw/2),top=Math.round(cy-ih/2);
-    ctx.save();ctx.shadowColor="rgba(2,4,12,.5)";ctx.shadowBlur=76;ctx.shadowOffsetY=34;
-    if(phone){
-      ctx.fillStyle="#101117";ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=3;
-      ctx.beginPath();ctx.roundRect(x-17,top-17,iw+34,ih+34,26);ctx.fill();ctx.stroke();ctx.restore();
-    }
-    ctx.drawImage(image,x,top,iw,ih);if(!phone)ctx.restore();
-    if(settings.detail.trim()){
-      ctx.font="700 36px"+font;
-      const width=Math.min(896,Math.max(240,ctx.measureText(settings.detail).width+104));
-      const pos=h*.919;
-      ctx.beginPath();ctx.roundRect(mid-width/2,pos-48,width,96,48);const accent=settings.kit?.accent||"#ffffff";
-      ctx.fillStyle=accent;ctx.fill();
-      const [r,g,b]=[1,3,5].map(i=>parseInt(accent.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
-      ctx.fillStyle=settings.kit?(.2126*r+.7152*g+.0722*b>.179?"#000000":"#ffffff"):"#161620";
-      ctx.fillText(settings.detail.trim(),mid,pos,width-82);
-    }
-    return await png(out);
-  }finally{image.close();}
-}
 
 // Quarter-second samples are review markers, never an assertion of exact cut timing.
 export async function scan(file:File,progress:(t:string)=>void):Promise<Analysis>{
@@ -131,6 +81,30 @@ export class Archive {
   }
 }
 export const json=(value:unknown)=>new Blob([JSON.stringify(value,null,2)+"\n"],{type:"application/json"});
+export async function saasBundle(s:Settings,asset:(id:string)=>Promise<Blob>,logo?:Blob){
+  const pack=new Archive(),options=s.saas!;
+  const {plans,screens}=saasCampaign(options,s.lines,s.detail);
+  const kit=portableBrand(s);
+  if(kit)kit.logo=logo?"inputs/logo.png":null;
+  const portable={...s,assetId:undefined,kit,saas:{...options,screens:options.screens.map(({recording,tick,model,focus},i)=>({file:screenPath(i),recording,tick,model,focus}))}};
+  let bytes=0;
+  for(const [i,item] of options.screens.entries()){
+    const image=await asset(item.id);
+    bytes+=image.size;
+    if(bytes>180*1024*1024)throw Error("Reduce the screen selection to 180 MB or less.");
+    await pack.add(screenPath(i),image);
+  }
+  await pack.add("ui-demo.html",new Blob([demoStage(screens,s.ratio,options.seconds,s.color)]));
+  if(logo)await pack.add("inputs/logo.png",logo);
+  const outputs=plans.map(plan=>plan.output);
+  await pack.add("manifest.json",json({template:s.recipe,name:"SaaS Ad Engine",version:1,outputs}));
+  await pack.add("settings.json",json(portable));
+  await pack.add("production.json",json({recipe:s.recipe,version:1,settings:portable,screens,plans,outputs}));
+  await pack.add("SKILL.md",new Blob([saasSkill]));
+  await pack.add("saas_batch.py",new Blob([saasAssembler]));
+  await pack.add("README.md",new Blob(["# SaaS Ad Engine\n\nOpen this ZIP in Template Studio to reuse the brief and approved screens. The original recordings stay separate. For production follow SKILL.md and the numbered output paths in production.json. The ZIP contains inputs and assembly tools. It contains no finished video.\n"]));
+  return pack.finish();
+}
 export async function bundle(r:Recipe,s:Settings,rows:string[],element:Blob|undefined,analysis:Analysis|undefined,progress:(label:string)=>void,checker?:Blob,logo?:Blob){
   const pack=new Archive(),outputs:string[]=[];
   for(const [i,line] of rows.entries()){
@@ -183,7 +157,7 @@ export async function readPack(file:File){
     const key=new TextDecoder().decode(await bytes(at+30,n));
     at+=30+n+header.getUint16(28,true);
     if(at+size>file.size)throw invalid();
-    if(["settings.json","manifest.json","assets/element.png","assets/logo.png"].includes(key)){
+    if(["settings.json","manifest.json","assets/element.png","assets/logo.png","inputs/logo.png"].includes(key)||/^inputs\/screen-\d{3}\.png$/.test(key)){
       if(entries.has(key)||size>(key.endsWith(".png")?12*1024*1024:220000))throw invalid();
       const data=await bytes(at,size);
       let crc=-1;
@@ -226,7 +200,7 @@ export async function readPack(file:File){
     }
     if(!/^#[a-f0-9]{6}$/i.test(kit.accent))throw invalid();
     kit.primary=s.color;s.kit=kit;
-    const logoEntry=entries.get("assets/logo.png");
+    const logoEntry=entries.get(recipe.mode==="saas"?"inputs/logo.png":"assets/logo.png");
     if(logoEntry){
       const im=await imageFrom(logoEntry);
       try{logo=await png(crop(im,{x:0,y:0,w:im.width,h:im.height}));}finally{im.close();}
@@ -251,5 +225,22 @@ export async function readPack(file:File){
     }
     s.beats=beats;
   }
-  return {settings:s,asset,logo,title:recipe.name};
+  const screens:Blob[]=[];
+  if(recipe.mode==="saas"){
+    if(asset||!Array.isArray(raw.saas?.screens))throw invalid();
+    const {style,hooks,seconds,cta}=raw.saas;
+    const options:SaaSOptions={style,hooks,seconds,cta,screens:raw.saas.screens.map((v:any,i:number)=>{
+      if(v?.file!==screenPath(i))throw invalid();
+      return {id:screenPath(i),recording:v.recording,tick:v.tick,model:v.model,focus:v.focus};
+    })};
+    checkSaaS(options,s.lines,s.detail);
+    for(const item of options.screens){
+      const blob=entries.get(item.id);
+      if(!blob)throw invalid();
+      const image=await imageFrom(blob);
+      try{screens.push(await png(crop(image,{x:0,y:0,w:image.width,h:image.height})));}finally{image.close();}
+    }
+    s.saas=options;
+  }
+  return {settings:s,asset,logo,screens,title:recipe.name};
 }

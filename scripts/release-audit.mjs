@@ -23,7 +23,7 @@ function check(relative){
  const data=fs.readFileSync(p);count++;
  if(data.subarray(0,42).toString("utf8").startsWith("version https://git-lfs.github.com/spec/"))
    throw Error("Missing full media. Fetch Git LFS objects before building.");
- const source=[".env.example","LICENSE",".gitignore",".gitattributes"].includes(relative)||/\.(?:toml|tsx?|[mc]?js|html|css|md|py|json|yml|txt|ps1)$/i.test(relative);
+ const source=[".env.example","LICENSE",".gitignore",".gitattributes"].includes(relative)||/\.(?:toml|tsx?|svelte|[mc]?js|html|css|md|py|json|yml|txt|ps1)$/i.test(relative);
  if(source || /\.(?:svg|glsl)$/i.test(relative)){
    if(blocked(data.toString("utf8")))throw Error("Unapproved project reference in "+relative);
  }

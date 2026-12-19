@@ -1,9 +1,10 @@
+import {accountReady} from "./components/AccountPicker";
 import { version as appVersion } from "../../package.json";
 import {prepare,type ProductionDraft,type Prepared} from "./components/ProductionCard";
 import { useAgentModels, type AgentMessage } from "./components/AgentPicker";
 import { requestName } from "./components/requestName";
 import "./desktop.css";
-import { Activity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, Activity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Sparkles, X } from "lucide-react";
 import type {
   ActivationSummary,
@@ -41,26 +42,27 @@ import { WindowTitlebar } from "./components/WindowTitlebar";
 import { ActivationGate } from "./components/ActivationGate";
 import { Sidebar } from "./components/Sidebar";
 import { HomeAndChatView } from "./components/HomeAndChatView";
-import { RightPanelDock } from "./components/RightPanelDock";
 import { TerminalDrawer } from "./components/TerminalDrawer";
 import { CommandPalette, ShortcutsModal } from "./components/CommandPalette";
-import { ThemeEditorModal } from "./components/ThemeEditorModal";
-import { AppsAndModelsPage } from "./pages/AppsAndModelsPage";
-import { DropsPage } from "./pages/DropsPage";
-import { TemplateStudio } from "./pages/TemplateStudio";
-import { UsageAnalyticsPage } from "./pages/UsageAnalyticsPage";
-import { MobileRemoteView } from "./components/MobileRemoteView";
-import {
-  ActivityPage,
-  ExplorePage,
-  ProjectsPage,
-  PullRequestsPage,
-  RoutinesPage,
-  SkillsPage,
-  TechniquesPage,
-} from "./pages/StudioPages";
-import { LibraryPage } from "./pages/LibraryAndConnectorsPages";
-import { SettingsPage } from "./pages/SettingsPage";
+const RightPanelDock=lazy(()=>import("./components/RightPanelDock").then(m=>({default:m.RightPanelDock})));
+const AppsAndModelsPage=lazy(()=>import("./pages/AppsAndModelsPage").then(m=>({default:m.AppsAndModelsPage})));
+const SettingsPage=lazy(()=>import("./pages/SettingsPage").then(m=>({default:m.SettingsPage})));
+import { styleNames, styleKey } from "./components/ReelPreview";
+import { CreatePage } from "./pages/CreatePage";
+const inStudio=(page:PageRoute)=>page.startsWith("work:")||["capture","screens","brands","saved"].includes(page);
+const TemplateStudio=lazy(()=>import("./pages/TemplateStudio").then(m=>({default:m.TemplateStudio})));
+const LibraryPage=lazy(()=>import("./pages/LibraryAndConnectorsPages").then(m=>({default:m.LibraryPage})));
+const DropsPage=lazy(()=>import("./pages/DropsPage").then(m=>({default:m.DropsPage})));
+const UsageAnalyticsPage=lazy(()=>import("./pages/UsageAnalyticsPage").then(m=>({default:m.UsageAnalyticsPage})));
+const MobileRemoteView=lazy(()=>import("./components/MobileRemoteView").then(m=>({default:m.MobileRemoteView})));
+const ThemeEditorModal=lazy(()=>import("./components/ThemeEditorModal").then(m=>({default:m.ThemeEditorModal})));
+const ActivityPage=lazy(()=>import("./pages/StudioPages").then(m=>({default:m.ActivityPage})));
+const ExplorePage=lazy(()=>import("./pages/StudioPages").then(m=>({default:m.ExplorePage})));
+const ProjectsPage=lazy(()=>import("./pages/StudioPages").then(m=>({default:m.ProjectsPage})));
+const PullRequestsPage=lazy(()=>import("./pages/StudioPages").then(m=>({default:m.PullRequestsPage})));
+const RoutinesPage=lazy(()=>import("./pages/StudioPages").then(m=>({default:m.RoutinesPage})));
+const SkillsPage=lazy(()=>import("./pages/StudioPages").then(m=>({default:m.SkillsPage})));
+const TechniquesPage=lazy(()=>import("./pages/StudioPages").then(m=>({default:m.TechniquesPage})));
 
 function flattenFilePaths(nodes: FileTreeNode[]): string[] {
   const out: string[] = [];
@@ -76,12 +78,12 @@ function flattenFilePaths(nodes: FileTreeNode[]): string[] {
 
 export function App() {
   const [{history:navHistory,index:navIdx,studioOpened},setNavigation]=useState({
-    history:["home"] as PageRoute[],index:0,studioOpened:false,
+    history:["create"] as PageRoute[],index:0,studioOpened:false,
   });
   const route=navHistory[navIdx];
-  const chatRoute=route==="home"||route==="thread";
-  const chatMode=navHistory.slice(0,navIdx+1).reverse().find(p=>p==="home"||p==="thread") || "home";
-  const studioVisible=route==="template-studio";
+  const chatRoute=route==="media"||route==="home"||route==="thread";
+  const chatMode=route==="media"?"home":navHistory.slice(0,navIdx+1).reverse().find(p=>p==="home"||p==="thread") || "home";
+  const studioVisible=inStudio(route);
   const studioPane=useRef<HTMLDivElement>(null);
   const chatPane=useRef<HTMLDivElement>(null);
   useEffect(()=>{
@@ -89,28 +91,31 @@ export function App() {
       if(view?.hidden)view.querySelectorAll<HTMLMediaElement>("video,audio").forEach(el=>el.pause());
     }
   },[route]);
-  const [connectorsTab, setConnectorsTab] = useState<"providers" | "apps" | "models" | "mcp">("providers");
+  const [connectorsTab, setConnectorsTab] = useState<"providers" | "apps" | "models" | "mcp">("mcp");
   const [settingsSection, setSettingsSection] = useState("appearance");
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const workspace = useRef<HTMLElement>(null);
-  const previousRail = useRef(sidebarCollapsed);
-  useLayoutEffect(() => {
-    if (previousRail.current === sidebarCollapsed) return;
-    previousRail.current = sidebarCollapsed;
-    if (!workspace.current || document.documentElement.hasAttribute("data-reduce-motion") ||
-        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const motion = workspace.current.animate(
-      [{ transform: sidebarCollapsed ? "translateX(18px)" : "translateX(-18px)", opacity: .84 },
-       { transform: "translateX(0)", opacity: 1 }],
-      { duration: 165, easing: "cubic-bezier(.2,.76,.24,1)" }
-    );
-    return () => motion.cancel();
-  }, [sidebarCollapsed]);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(()=>window.innerWidth<860);
+  useEffect(()=>{
+    const narrow=matchMedia("(max-width:859px)");
+    const adjust=()=>setSidebarCollapsed(narrow.matches);
+    narrow.addEventListener("change",adjust);
+    return ()=>narrow.removeEventListener("change",adjust);
+  },[]);
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [production,setProduction]=useState<ProductionDraft>();
   const [metaRequest,setMetaRequest]=useState(0);
+  const [saasRequest,openSaaS]=useState(0);
+  const [studioBrief, setStudioBrief] = useState("");
+  const [recordings, setRecordings] = useState<File[]>([]);
+  useEffect(()=>{if(window.innerWidth<860)setSidebarCollapsed(true);},[route]);
+  const openWorkflow=(kind:"ad"|"remake", brief="", files:File[]=[])=>{
+    setStudioBrief(brief);
+    setRecordings(files);
+    if (kind==="ad") openSaaS(n=>n+1);
+    else setMetaRequest(n=>n+1);
+    setRoute(kind==="ad"?"work:saas":"work:reference");
+  };
   const [preparing,setPreparing]=useState(false);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
@@ -125,12 +130,27 @@ export function App() {
   const [activationLoaded, setActivationLoaded] = useState(false);
   const [mobileMode, setMobileMode] = useState(() => new URLSearchParams(window.location.search).get("mobile") === "1");
   const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
-  const [streamingText, setStreamingText] = useState("");
+  const [streamTail, setStreamingText] = useState("");
+  const [streamBase,setStreamBase]=useState(0);
+  // After a reconnect the first event may start midway through the reply.
+  // Splice at that exact offset even if the snapshot overlaps the live tail.
+  const prefix=streamBase&&streamingMessageId?messages.find(m=>m.id===streamingMessageId)?.content||"":"";
+  const missingPrefix=!!streamingMessageId&&prefix.length<streamBase;
+  const streamingText=missingPrefix?"":prefix.slice(0,streamBase)+streamTail;
   // A local keystroke must not re-render the shell. A deliberate re-insert of
   // the same prompt still has to replace the last edited text.
   const draftText = useRef("");
   const [{ value: composerValue, revision }, setInsertion] = useState({ value: "", revision: 0 });
-  const rememberDraft = useCallback((value: string) => { draftText.current = value; }, []);
+  // Unsent thread drafts stay in this window. Switching providers never moves text between chats.
+  const draftCache=useRef(new Map<string,string>());
+  const draftId=chatMode==="thread"&&activeThreadId ? activation?.email+"|"+activeThreadId : "";
+  const rememberDraft = useCallback((value:string)=>{
+    draftText.current=value;
+    if(draftId){
+      if(value)draftCache.current.set(draftId,value);
+      else draftCache.current.delete(draftId);
+    }
+  },[draftId]);
   const setComposerValue = useCallback((next: string | ((prev: string) => string)) => {
     const value = typeof next === "function" ? next(draftText.current) : next;
     draftText.current = value;
@@ -201,7 +221,7 @@ export function App() {
     setNavigation(prev=>{
       if(prev.history[prev.index]===next)return prev;
       const history=[...prev.history.slice(0,prev.index+1),next].slice(-40);
-      return {history,index:history.length-1,studioOpened:prev.studioOpened||next==="template-studio"};
+      return {history,index:history.length-1,studioOpened:prev.studioOpened||inStudio(next)};
     });
   },[]);
   const step = useCallback((delta:number)=>{
@@ -245,7 +265,9 @@ export function App() {
     setActiveThreadId((curr) => res.threads.some(t => t.id === curr) ? curr : res.threads[0]?.id || null);
   }, []);
 
+  const catalogRequest=useRef(0);
   const loadCatalog = useCallback(async (forceProbe = false) => {
+    const request=++catalogRequest.current;
     const res = await api.get<{
       models: ModelItem[];
       providers: ProviderItem[];
@@ -258,6 +280,7 @@ export function App() {
       envStatus: typeof envStatus;
       mcpServers: McpServerRecord[];
     }>(`/api/catalog${forceProbe ? "?refresh=1" : ""}`);
+    if(request!==catalogRequest.current)return;
     setModels(res.models);
     setProviders(res.providers);
     setApps(res.apps);
@@ -266,7 +289,7 @@ export function App() {
     if (agy?.installed) {
       void api.get<{runtime?:CliRuntimeInfo}>("/api/cli/antigravity/models" + (forceProbe ? "?refresh=1" : ""))
         .then(({runtime}) => {
-          if (runtime) setCliRuntimes(list => list.map(r => r === agy ? runtime : r));
+          if (request===catalogRequest.current&&runtime) setCliRuntimes(list => list.map(r => r === agy ? runtime : r));
         }).catch(() => { /* Offline users can still use the initial choices. */ });
     }
     setMcpPresets(res.mcpPresets || []);
@@ -322,6 +345,12 @@ export function App() {
     }
   }, []);
 
+  useEffect(()=>{
+    const refresh=()=>{void loadCatalog(true).catch(()=>notify("Account switched. Could not refresh models.","warning"));};
+    window.addEventListener("arkos:cli-profile",refresh);
+    return ()=>window.removeEventListener("arkos:cli-profile",refresh);
+  },[loadCatalog,notify]);
+  const lastProgress=useRef({id:"",at:0});
   const projectLoad=useRef(0),threadLoad=useRef(0);
   const loadProjectContext = useCallback(async (pid: string | null) => {
     const request=++projectLoad.current;
@@ -343,7 +372,17 @@ export function App() {
     const res = await api.get<{ thread: Thread; messages: ChatMessage[]; plans: ProposedPlan[]; childThreads?: LineageThreadSummary[] }>(`/api/threads/${tid}`);
     if(request!==threadLoad.current || activeThreadIdRef.current!==tid)return;
     setThreads(old => old.map(t => t.id===tid ? res.thread : t));
-    setMessages(res.messages);
+    setMessages(old=>{
+      const prior=new Map(old.map(row=>[row.id,row]));
+      const rows=res.messages.map(row=>{
+        const prev=prior.get(row.id);
+        return prev&&prev.updated_at===row.updated_at&&prev.content===row.content&&
+          prev.tool_calls_json===row.tool_calls_json&&prev.token_usage_json===row.token_usage_json&&
+          prev.attachments_json===row.attachments_json&&prev.turn_id===row.turn_id&&
+          prev.widgets_json===row.widgets_json&&prev.reasoning===row.reasoning?prev:row;
+      });
+      return rows.length===old.length&&rows.every((r,i)=>r===old[i])?old:rows;
+    });
     setPlans(res.plans);
     setChildThreads(res.childThreads || []);
     if(routeRef.current==="thread")setActiveProjectId(res.thread.project_id);
@@ -402,10 +441,15 @@ export function App() {
   useEffect(()=>{
     if(!activeThreadId||route!=="thread")return;
     const refresh=()=>{void loadThreadDetail(activeThreadId).catch(()=>{});};
-    const timer=sending ? window.setInterval(refresh,2500) : undefined;
+    const timer=sending ? window.setInterval(()=>{
+      if(document.hidden)return;
+      const ws=lastProgress.current;
+      if(!missingPrefix && ws.id===activeThreadId&&Date.now()-ws.at<8000&&wsRef.current?.readyState===WebSocket.OPEN)return;
+      refresh();
+    },2500) : undefined;
     window.addEventListener("focus",refresh);
     return ()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);};
-  },[activeThreadId,route,sending,loadThreadDetail]);
+  },[activeThreadId,route,sending,loadThreadDetail,missingPrefix]);
 
   // Apply Voyager Theme (Pure Crisp White by default!)
   useEffect(() => {
@@ -427,9 +471,11 @@ export function App() {
 
   // Live WebSocket subscription (single persistent socket + 60fps rAF streaming batch)
   useEffect(() => {
+    let filesTimer:number|undefined;
     let pendingDelta = "";
     let pendingThread = "";
     let fullText = "";
+    let baseOffset = 0;
     let pendingMsgId: string | null = null;
     let rafId = 0;
 
@@ -441,6 +487,7 @@ export function App() {
         const chunk = pendingDelta;
         pendingDelta = "";
         setStreamingMessageId(msgId);
+        setStreamBase(baseOffset);
         fullText += chunk;
         setStreamingText(fullText);
       }
@@ -450,17 +497,22 @@ export function App() {
       const p = payload as Record<string, unknown>;
       const tid=String(p.threadId||"");
       const current=tid===activeThreadIdRef.current;
+      if(current&&(event==="thread.message.delta"||event==="thread.tool.progress"))
+        lastProgress.current={id:tid,at:Date.now()};
       if(event==="thread.message.started"){
         void loadThreads();
         if (!current) return;
         ++threadLoad.current;
-        const pair = [p.user,p.assistant] as ChatMessage[];
+        const pair = (p.retry?[p.assistant]:[p.user,p.assistant]) as ChatMessage[];
         const ids = new Set(pair.map(m=>m.id));
         setMessages(old=>[...old.filter(m=>m.thread_id===tid&&!ids.has(m.id)),...pair]);
         setStreamingText("");setStreamingMessageId(null);
       } else if(event==="thread.state.changed"){
         setThreads(old=>old.map(t=>t.id===tid?{...t,status:String(p.status) as Thread["status"]}:t));
-        if(current && p.status==="ready")void loadThreadDetail(tid);
+        if(p.status==="ready"){
+          markSending(tid,false);
+          if(current)void loadThreadDetail(tid).catch(()=>{});
+        }
       } else if(event==="thread.tool.progress"){
         if(!current)return;
         const tool=p.tool as {id:string;name:string;status:string};
@@ -471,7 +523,12 @@ export function App() {
         }));
       } else if (event === "thread.message.delta") {
         if(!current)return;
-        if(pendingMsgId!==p.messageId) {pendingDelta="";fullText="";}
+        const next=baseOffset+fullText.length+pendingDelta.length;
+        const offset=typeof p.offset==="number"?p.offset:pendingMsgId===p.messageId?next:0;
+        if(pendingMsgId!==p.messageId||offset!==next) {
+          pendingDelta=""; fullText=""; baseOffset=offset;
+          if(offset>0)void loadThreadDetail(tid).catch(()=>{lastProgress.current={id:"",at:0};});
+        }
         pendingThread=tid;
         pendingMsgId = String(p.messageId || "");
         pendingDelta += String(p.delta || "");
@@ -497,7 +554,9 @@ export function App() {
         const chunk = String(p.data || "");
         setTerminalOutputs((prev) => ({ ...prev, [termId]: ((prev[termId] || "") + chunk).slice(-32000) }));
       } else if (event === "files.changed") {
-        void loadProjectContext(activeProjectIdRef.current);
+        if(p.projectId&&p.projectId!==activeProjectIdRef.current)return;
+        window.clearTimeout(filesTimer);
+        filesTimer=window.setTimeout(()=>void loadProjectContext(activeProjectIdRef.current),140);
       } else if (event === "thread.deleted") {
         if (activeThreadIdRef.current === p.id) {
           setMessages([]);
@@ -535,6 +594,7 @@ export function App() {
     };
     connect();
     return () => {
+      window.clearTimeout(filesTimer);
       disposed=true;
       window.clearTimeout(timer);
       if (rafId) window.cancelAnimationFrame(rafId);
@@ -608,7 +668,7 @@ export function App() {
     setRightTabs(prev => prev.some(t=>t.id===id) ? prev :
       [...prev.filter(t=>t.kind==="file"||kind==="file"), {id,kind,title,filePath:extra?.filePath}]);
     setActiveRightTabId(id);
-    if (route !== "home" && route !== "thread") setRoute("thread");
+    if (route !== "home" && route !== "thread") setRoute(chatMode);
   };
 
   // Native Electron Folder Picker for "+ Add project"
@@ -708,11 +768,13 @@ export function App() {
   };
 
   const handleSend = async (opts: AgentMessage) => {
+    if(opts.retryOf&&(route!=="thread"||!activeThreadId))return false;
     let targetThreadId = route === "thread" ? activeThreadId : null;
     let seq=0;
     const messageId=globalThis.crypto.randomUUID?.() || "pending-"+Date.now();
     let prepared:Prepared|undefined;
     try {
+      await accountReady();
       if(opts.production){
         if(!activeProjectId||!activation?.email)throw Error("Select a project first.");
         setPreparing(true);
@@ -745,7 +807,8 @@ export function App() {
       seq=(turns.current.get(targetThreadId)||0)+1;
       turns.current.set(targetThreadId,seq);
       markSending(targetThreadId,true);
-      setComposerValue("");
+      if(!opts.retryOf&&!draftText.current)setComposerValue("");
+      if(prepared)setComposerValue("");
       setStreamingText("");
       const now=new Date().toISOString();
       const optimistic:ChatMessage={
@@ -754,10 +817,10 @@ export function App() {
         tool_calls_json:"[]",attachments_json:JSON.stringify(opts.attachments),widgets_json:"[]",token_usage_json:"{}"
       };
       ++threadLoad.current;
-      setMessages(old=>[...old.filter(m=>m.thread_id===targetThreadId&&m.id!==messageId),optimistic]);
+      if(!opts.retryOf)setMessages(old=>[...old.filter(m=>m.thread_id===targetThreadId&&m.id!==messageId),optimistic]);
       await api.post(`/api/threads/${targetThreadId}/messages`, {
         content: opts.content,
-        messageId,productionId:prepared?.id,
+        messageId,productionId:prepared?.id,retryOf:opts.retryOf,
         model: opts.model,
         provider: opts.provider,
         effort: opts.effort,
@@ -770,7 +833,7 @@ export function App() {
     } catch (err) {
       setMessages(old=>old.filter(m=>m.id!==messageId||m.turn_id!==null));
       if(!targetThreadId||targetThreadId===activeThreadIdRef.current){
-        if(!draftText.current)setComposerValue(opts.content);
+        if(!opts.retryOf&&!draftText.current)setComposerValue(opts.content);
         if(targetThreadId)void loadThreadDetail(targetThreadId).catch(()=>{});
       }
       notify("Failed to send message", "error", err instanceof Error ? err.message : undefined);
@@ -835,6 +898,7 @@ export function App() {
 
   const activeProject = useMemo(() => projects.find((p) => p.id === activeProjectId) || projects[0] || null, [projects, activeProjectId]);
   const activeThread = useMemo(() => threads.find((t) => t.id === activeThreadId) || null, [threads, activeThreadId]);
+  const activeMessages=useMemo(()=>messages.filter(m=>m.thread_id===activeThreadId),[messages,activeThreadId]);
   const agent = useAgentModels(models, cliRuntimes, settings, chatMode === "thread" ? activeThread : null);
   const flatFiles = useMemo(() => flattenFilePaths(fileTree), [fileTree]);
   const runningJobs = jobs.filter((j) => j.status === "running");
@@ -919,10 +983,10 @@ export function App() {
         ? activeThread?.title || activeProject?.title || ""
         : route === "connectors"
           ? "Apps & Models"
-          : route === "template-studio"
-            ? "Template Studio"
+          : route.startsWith("create")||studioVisible
+            ? "Create"
           : route === "drops"
-            ? "Drops & Templates"
+            ? "Style library"
             : route === "settings"
               ? "Settings"
               : route === "projects"
@@ -932,7 +996,7 @@ export function App() {
                   : route === "skills"
                     ? "Skills"
                     : route === "routines"
-                      ? "Routines"
+                      ? "Saved tasks"
                       : route === "usage"
                         ? "Usage"
                         : route === "activity"
@@ -966,7 +1030,7 @@ export function App() {
           }
         }}
         runningJobsCount={runningJobs.length}
-        pageTitle={routeTitle}
+        pageTitle={route==="thread"?activeProject?.title:undefined}
       />
 
       {/* Main Desktop Shell Body */}
@@ -975,7 +1039,6 @@ export function App() {
           collapsed={sidebarCollapsed}
           route={route}
           onNavigate={setRoute}
-          onMetaAds={()=>{setMetaRequest(n=>n+1);setRoute("template-studio");}}
           projects={projects}
           activeProjectId={activeProjectId}
           onSelectProject={setActiveProjectId}
@@ -989,7 +1052,6 @@ export function App() {
           onAddProjectFolder={() => void handleAddProjectFolder()}
           onThreadAction={(tid, act) => void handleThreadAction(tid, act)}
           onOpenCommandPalette={() => setCmdOpen(true)}
-          onOpenWhatsNew={() => setWhatsNewOpen(true)}
           onOpenHelp={() => setShortcutsOpen(true)}
           jobs={jobs}
           pet={pet}
@@ -1005,7 +1067,7 @@ export function App() {
 
         <div className="flex flex-1 flex-col overflow-hidden">
           <div className="flex flex-1 overflow-hidden">
-              <main ref={workspace} className="desk-main" data-view={route} hidden={rightMaximized&&chatRoute}>
+              <main className="desk-main" data-view={route} hidden={rightMaximized&&chatRoute}>
                 {proStatus && proStatus.openTesting === undefined && (
                   <div role="status" className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-2 text-[13px]">
                     <span>Save your work, then reopen ArkOS to finish updating the desktop app.</span>
@@ -1016,8 +1078,8 @@ export function App() {
                 <div className="desk-pane desk-chat" hidden={!chatRoute} ref={chatPane}>
                   <Activity mode={chatRoute?"visible":"hidden"}>
                   <HomeAndChatView
-                    key={chatMode==="thread"?activeThreadId:"home"}
-                    mode={chatMode}
+                    key={draftId||"home-"+activation.email}
+                    mode={chatMode} media={route==="media"} exitMedia={()=>navIdx>0?step(-1):setRoute("create")}
                     production={chatMode==="home"?production:undefined}
                     preparing={preparing}
                     setProduction={setProduction}
@@ -1025,11 +1087,12 @@ export function App() {
                     thread={activeThread}
                     chats={threads}
                     onSwitchChat={setActiveThreadId}
-                    messages={messages.filter(m=>m.thread_id===activeThreadId)}
+                    messages={activeMessages}
                     plans={plans}
                     streamingMessageId={streamingMessageId}
                     streamingText={streamingText}
-                    composerValue={composerValue}
+                    composerValue={draftId?(draftCache.current.get(draftId)??""):composerValue}
+                    externalValue={composerValue}
                     insertionRevision={revision}
                     onDraftChange={rememberDraft}
                     onComposerChange={setComposerValue}
@@ -1041,7 +1104,7 @@ export function App() {
                     onStashPrompt={async (content) => {
                       const res = await api.post<{ stashes: PromptStash[] }>("/api/stashes", { content, project_id: activeProjectId });
                       setStashes(res.stashes || []);
-                      notify("Saved prompt to Stash (Ctrl+S)", "success");
+                      notify("Draft saved", "success");
                     }}
                     onDeleteStash={async (id) => {
                       const res = await api.del<{ stashes: PromptStash[] }>(`/api/stashes/${id}`);
@@ -1070,7 +1133,8 @@ export function App() {
                       if (t) setConnectorsTab(t);
                       setRoute("connectors");
                     }}
-                    onOpenLibrary={() => setRoute("library-brand-kits")}
+                    openStudio={openWorkflow}
+                    editSetup={()=>setRoute(production?.key ? ("work:"+production.key) as PageRoute : "create")}
                     onOpenTour={() => setTourOpen(true)}
                     onToggleTerminal={() => setTerminalOpen((o) => !o)}
                     onStopTurn={() => void handleStopTurn()}
@@ -1104,9 +1168,12 @@ export function App() {
                 </div>
 
                 {studioOpened&&<div className="desk-pane" ref={studioPane} hidden={!studioVisible}>
+                  <Suspense fallback={<div className="desk-empty" role="status">Opening studio...</div>}>
                   <TemplateStudio
-                    metaRequest={metaRequest}
-                    onProduce={(job,content)=>{setProduction(job);setComposerValue(content.trim());setRoute("home");}}
+                    metaRequest={metaRequest} saasRequest={saasRequest}
+                    page={route} navigate={setRoute} brief={studioBrief} recordings={recordings}
+                    consumed={()=>setRecordings([])} closeStudio={()=>navIdx>0?step(-1):setRoute("create")}
+                    onProduce={(job,content)=>{setProduction({...job,fromStudio:true});setComposerValue(content.trim());setRoute("home");}}
                     manageConnections={() => { setConnectorsTab("providers"); setRoute("connectors"); }}
                     key={activation.email}
                     brandKits={brandKits}
@@ -1114,11 +1181,19 @@ export function App() {
                     projects={projects}
                     selectProject={setActiveProjectId}
                     email={activation.email}
-                  />
+                  /></Suspense>
                 </div>}
 
                 <div className="desk-pane desk-route" hidden={chatRoute||studioVisible}
                   key={route.startsWith("library-")?"library":route}>
+                <Suspense fallback={<div className="desk-empty" role="status">Opening {routeTitle}...</div>}>
+                {route.startsWith("create")&&<CreatePage page={route} go={setRoute} inspirations={inspirations}
+                  style={item=>{
+                    const key=styleKey(item);
+                    setProduction({key,title:styleNames[key]||item.title,project:activeProjectId});
+                    setComposerValue(chatMode==="home"?draftText.current:"");
+                    setRoute("home");
+                  }}/>}
                 {route === "connectors" && (
                   <AppsAndModelsPage
                     models={models}
@@ -1182,15 +1257,21 @@ export function App() {
                 {route === "explore" && (
                   <ExplorePage
                     inspirations={inspirations}
-                    onUsePrompt={(prompt,item) => {
+                    onUsePrompt={(_prompt,item) => {
                       const key=item.preview?.match(/\/showcase\/([\w-]+)\//)?.[1] || item.id;
                       setProduction({key,title:item.title,project:activeProjectId});
-                      setComposerValue(key==="cut-the-rest"?"Create a Cut The Rest reel at 1080 × 1920, 30 fps. Topic or script — ":prompt);
+                      setComposerValue(chatMode==="home"?draftText.current:"");
                       setRoute("home");
                     }}
                   />
                 )}
 
+                {(route==="activity"||route==="routines")&&<div className="task-head">
+                  <h1>Tasks</h1><nav aria-label="Tasks">
+                    <button aria-pressed={route==="activity"} onClick={()=>setRoute("activity")}>Activity</button>
+                    <button aria-pressed={route==="routines"} onClick={()=>setRoute("routines")}>Saved tasks</button>
+                  </nav>
+                </div>}
                 {route === "activity" && <ActivityPage jobs={jobs} onRefresh={() => void loadActivity()} />}
 
                 {(route === "library-brand-kits" ||
@@ -1208,7 +1289,11 @@ export function App() {
                   />
                 )}
 
-                {route === "routines" && <RoutinesPage projects={projects} onNotify={(m) => notify(m, "success")} />}
+                {route === "routines" && <RoutinesPage projects={projects} activeId={activeProjectId}
+                  onReview={(project,prompt)=>{
+                    setProduction(undefined);setActiveProjectId(project);
+                    setComposerValue(prompt);setRoute("home");
+                  }}/>}
 
                 {route === "skills" && (
                   <SkillsPage
@@ -1247,6 +1332,7 @@ export function App() {
                       setConnectorsTab("mcp");
                       setRoute("connectors");
                     }}
+                    onUsage={()=>setRoute("usage")} onWhatsNew={()=>setWhatsNewOpen(true)}
                     onOpenSkills={() => setRoute("skills")}
                     onReloadThreads={() => void loadThreads()}
                     onReloadPet={() => void loadPet()}
@@ -1258,18 +1344,14 @@ export function App() {
                       await api.post("/api/activation/deactivate", {});
                       await loadActivation();
                     }}
-                    projects={projects}
-                    onOpenThread={(tid) => {
-                      setActiveThreadId(tid);
-                      setRoute("thread");
-                    }}
                     onNotify={(m) => notify(m, "success")}
                   />
                 )}
+                </Suspense>
                 </div>
               </main>
 
-            {(route === "home" || route === "thread") && (
+            {chatRoute&&rightTabs.length>0&&<Suspense fallback={null}>
               <RightPanelDock
                 tabs={rightTabs}
                 activeTabId={activeRightTabId}
@@ -1306,7 +1388,7 @@ export function App() {
                 onInsertIntoComposer={(txt) => setComposerValue((p) => `${p}${p ? " " : ""}${txt}`)}
                 onNotify={(m) => notify(m, "success")}
               />
-            )}
+            </Suspense>}
           </div>
 
           <TerminalDrawer
@@ -1387,29 +1469,29 @@ export function App() {
                 <img src="/arkos-logo.png" alt="ArkOS" className="size-8 rounded-lg border bg-white object-contain" />
                 <div>
                   <h3 className="text-base font-semibold">Welcome to ArkOS</h3>
-                  <p className="text-xs text-[var(--text-muted)]">Your local-first desktop AI operating system — ready for your custom workflows.</p>
+                  <p className="text-xs text-[var(--text-muted)]">Start with a message, a file or a template.</p>
                 </div>
               </div>
-              <button onClick={() => setTourOpen(false)} className="studio-btn studio-btn-ghost !p-1.5"><X className="size-4" /></button>
+              <button aria-label="Close guide" onClick={() => setTourOpen(false)} className="studio-btn studio-btn-ghost !p-1.5"><X className="size-4" /></button>
             </div>
             <div className="grid gap-2.5 text-xs">
               {[
-                { title: "1. Connect Providers & 264 Models", desc: "Open Apps & Models to connect OpenAI, Claude, Google, xAI, Hugging Face, fal, ElevenLabs, Runway, ComfyUI, or Colab GPU in your isolated .env." },
-                { title: "2. Built-in Sub-Apps & Windows Bridges", desc: "Launch Motion Graphics, .vvideo Timeline, .vdesign Artboards, and .vdaw Music inside ArkOS — or detect & launch After Effects, Blender, Premiere, Resolve, and Figma directly." },
-                { title: "3. Local Project Folders & Skills", desc: "Click + Add project to bind any folder on your Windows PC, use $skills and @cast mentions in chat, and run multi-step Mini-Flows." },
+                { title: "Write a brief", desc: "In New chat, describe the result you want. Drop in a video, image or document to give the assistant a reference." },
+                { title: "Make a product ad", desc: "Choose Make a product ad and add a screen recording. Pick the screens to show and try different openings for the same ad." },
+                { title: "Find your work", desc: "Open a recent chat to keep editing. Choose Files to see what was saved in the project folder." },
               ].map((s) => (
                 <div key={s.title} className="rounded-xl border bg-[var(--surface-raised)] p-3.5">
-                  <div className="font-semibold flex items-center gap-1.5"><Sparkles className="size-3.5" /> {s.title}</div>
+                  <div className="font-semibold">{s.title}</div>
                   <p className="mt-1 text-[var(--text-muted)] leading-relaxed">{s.desc}</p>
                 </div>
               ))}
             </div>
             <div className="flex justify-end gap-2">
-              <button onClick={() => { setTourOpen(false); setConnectorsTab("providers"); setRoute("connectors"); }} className="studio-btn studio-btn-outline">
+              <button onClick={() => { setTourOpen(false); setConnectorsTab("mcp"); setRoute("connectors"); }} className="studio-btn studio-btn-outline">
                 Open Apps &amp; Models
               </button>
               <button onClick={() => setTourOpen(false)} className="studio-btn studio-btn-primary">
-                Start creating
+                Got it
               </button>
             </div>
           </div>
@@ -1444,14 +1526,14 @@ export function App() {
         keybindings={(settings.keybindings as Array<{ command: string; keys: string; category: string; label: string }>) || []}
       />
 
-      <ThemeEditorModal
+      {themeEditorOpen&&<Suspense fallback={null}><ThemeEditorModal
         open={themeEditorOpen}
         onClose={() => setThemeEditorOpen(false)}
         themeId={String(settings.themeId || "default-white")}
         appearance={(settings.appearance as "light" | "dark" | "system") || "light"}
         onSelectTheme={(tid, app) => void patchSettings({ themeId: tid, appearance: app })}
         onNotify={(m) => notify(m, "success")}
-      />
+      /></Suspense>}
     </div>
   );
 }

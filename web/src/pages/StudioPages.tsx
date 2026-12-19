@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import {
-  Activity,
   ArrowUpRight,
   BarChart3,
-  Clock,
   Compass,
   Download,
   FolderKanban,
@@ -237,22 +235,19 @@ export function ActivityPage({ jobs, onRefresh }: { jobs: ActivityJob[]; onRefre
     <div className="h-full overflow-y-auto p-6">
       <div className="mx-auto max-w-4xl space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-serif-display text-3xl flex items-center gap-2"><Activity className="size-7 text-[var(--accent)]" /> Activity & Render Queue</h1>
-            <p className="text-xs text-[var(--text-muted)]">Live monitor for Mini-Flow executions, FFmpeg timeline renders, Canvas generators, and scheduled routines.</p>
-          </div>
-          <div className="flex items-center gap-2">
+          <h2 className="text-lg font-medium">Background tasks</h2>
+          <div className="flex flex-wrap items-center gap-2">
             {(["all", "running", "completed", "failed"] as const).map((f) => (
               <button key={f} onClick={() => setFilter(f)} className={`studio-btn capitalize !py-1 !text-xs ${filter === f ? "studio-btn-primary" : "studio-btn-outline"}`}>{f}</button>
             ))}
             <button onClick={async () => { await api.post("/api/activity/clear-finished", {}); onRefresh(); }} className="studio-btn studio-btn-ghost !text-xs">
-              Clear Finished
+              Clear finished
             </button>
           </div>
         </div>
 
         <div className="space-y-2.5">
-          {filtered.length === 0 && <div className="studio-card p-10 text-center text-xs text-[var(--text-muted)]">No background jobs recorded yet. Run a Mini-Flow, Canvas Generator, or Video Export to track it live here.</div>}
+          {filtered.length === 0 && <div className="studio-card p-10 text-center text-xs text-[var(--text-muted)]">{jobs.length?"No tasks match this filter.":"Video exports and other background jobs will appear here."}</div>}
           {filtered.map((j) => (
             <div key={j.id} className="studio-card p-3.5 text-xs space-y-2">
               <div className="flex items-center justify-between">
@@ -277,95 +272,66 @@ export function ActivityPage({ jobs, onRefresh }: { jobs: ActivityJob[]; onRefre
   );
 }
 
-export function RoutinesPage({ projects, onNotify }: { projects: Project[]; onNotify: (msg: string) => void }) {
-  const [routines, setRoutines] = useState<RoutineRecord[]>([]);
-  const [creating, setCreating] = useState(false);
-  const [title, setTitle] = useState("");
-  const [prompt, setPrompt] = useState("");
-  const [scheduleLabel, setScheduleLabel] = useState("Every day at 9:00 AM");
-  const [cronExpr, setCronExpr] = useState("0 9 * * *");
-
-  const load = async () => {
-    const res = await api.get<{ routines: RoutineRecord[] }>("/api/routines");
-    setRoutines(res.routines);
+// This service stores prompts and schedule metadata. It has no automated runner.
+// Keep existing records accessible. Hand off explicitly to a real chat for execution.
+export function RoutinesPage({projects,activeId,onReview}:{
+  projects:Project[];activeId:string|null;onReview:(project:string,prompt:string)=>void;
+}){
+  const [routines,setRoutines]=useState<RoutineRecord[]>([]);
+  const [creating,setCreating]=useState(false),[working,setWorking]=useState(false);
+  const [title,setTitle]=useState(""),[prompt,setPrompt]=useState("");
+  const [project,setProject]=useState(activeId||"");
+  const [error,setError]=useState("");
+  const [removing,setRemoving]=useState("");
+  const load=async()=>{
+    try{setRoutines((await api.get<{routines:RoutineRecord[]}>("/api/routines")).routines);}
+    catch{setError("Could not load saved tasks. Reopen Tasks to try again.");}
   };
-  useEffect(() => { void load(); }, []);
-
-  return (
-    <div className="h-full overflow-y-auto p-6">
-      <div className="mx-auto max-w-4xl space-y-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="font-serif-display text-3xl flex items-center gap-2"><Clock className="size-7 text-[var(--accent)]" /> Routines</h1>
-            <p className="text-xs text-[var(--text-muted)]">Recurring scheduled AI agent runs for audits, daily content batches, and asset monitoring.</p>
-          </div>
-          <button onClick={() => setCreating((c) => !c)} className="studio-btn studio-btn-primary"><Plus className="size-4" /> New Routine</button>
-        </div>
-
-        {creating && (
-          <div className="studio-card p-4 space-y-3 text-xs">
-            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Routine Title" className="studio-input w-full" />
-            <textarea rows={2} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Prompt instructions to run automatically…" className="studio-input w-full" />
-            <div className="grid gap-2 sm:grid-cols-2">
-              <input value={scheduleLabel} onChange={(e) => setScheduleLabel(e.target.value)} placeholder="Schedule description" className="studio-input" />
-              <input value={cronExpr} onChange={(e) => setCronExpr(e.target.value)} placeholder="Cron (e.g. 0 9 * * *)" className="studio-input font-mono-code" />
-            </div>
-            <button
-              onClick={async () => {
-                if (!title.trim()) return;
-                await api.post("/api/routines", { project_id: projects[0]?.id, title, prompt, schedule_label: scheduleLabel, cron_expr: cronExpr });
-                setTitle(""); setPrompt(""); setCreating(false);
-                onNotify("Scheduled routine created");
-                void load();
-              }}
-              className="studio-btn studio-btn-primary"
-            >
-              Save Routine
-            </button>
-          </div>
-        )}
-
-        <div className="space-y-3">
-          {routines.map((r) => {
-            const runs = (() => { try { return JSON.parse(r.runs_json || "[]") as Array<{ id: string; ran_at: string; summary: string }>; } catch { return []; } })();
-            return (
-              <div key={r.id} className="studio-card p-4 text-xs space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="text-sm font-semibold">{r.title}</div>
-                    <div className="text-[11px] text-[var(--text-muted)]">{r.schedule_label} · <code className="font-mono-code">{r.cron_expr}</code> · {r.model}</div>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={async () => { await api.patch(`/api/routines/${r.id}`, { enabled: !r.enabled }); void load(); }}
-                      className={`studio-btn !py-1 !text-[11px] ${r.enabled ? "studio-btn-primary" : "studio-btn-outline"}`}
-                    >
-                      {r.enabled ? "Enabled" : "Paused"}
-                    </button>
-                    <button
-                      onClick={async () => { await api.post(`/api/routines/${r.id}/run`, {}); onNotify(`Ran routine "${r.title}"`); void load(); }}
-                      className="studio-btn studio-btn-outline !py-1 !text-[11px]"
-                    >
-                      <Play className="size-3" /> Run Now
-                    </button>
-                    <button onClick={async () => { await api.del(`/api/routines/${r.id}`); void load(); }} className="studio-btn studio-btn-ghost !p-1 text-rose-400">
-                      <Trash2 className="size-3.5" />
-                    </button>
-                  </div>
-                </div>
-                <p className="text-[var(--text-muted)]">{r.prompt}</p>
-                {runs.length > 0 && (
-                  <div className="rounded-lg bg-[var(--surface-raised)] p-2 text-[11px] text-[var(--text-muted)]">
-                    Last run: <span className="text-emerald-400 font-medium">{runs[0].summary}</span>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+  useEffect(()=>{void load();},[]);
+  async function change(action:()=>Promise<unknown>){
+    setWorking(true);setError("");
+    try{await action();await load();setTitle("");setPrompt("");setCreating(false);setRemoving("");}
+    catch{setError("Could not save that change. Try again.");}
+    finally{setWorking(false);}
+  }
+  return <div className="h-full overflow-y-auto p-6"><div className="mx-auto max-w-4xl space-y-5">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="text-lg font-medium">Saved tasks</h2>
+      <p className="text-sm text-[var(--text-muted)]">Review instructions in chat and send when ready. Tasks run manually.</p></div>
+      <button onClick={()=>{setCreating(!creating);setRemoving("");}} disabled={working} className="studio-btn studio-btn-outline">
+        {creating?"Cancel":<><Plus size={15}/>Save a task</>}
+      </button>
     </div>
-  );
+    {error&&<p role="alert">{error}</p>}
+    {creating&&<form className="task-write" onSubmit={e=>{
+      e.preventDefault();
+      if(!project||!title.trim()||!prompt.trim()||working)return;
+      void change(()=>api.post("/api/routines",{project_id:project,title:title.trim(),prompt:prompt.trim(),enabled:false,schedule_label:"Manual"}));
+    }}>
+      <label>Task name<input required value={title} onChange={e=>setTitle(e.target.value)} placeholder="Weekly project recap" className="studio-input"/></label>
+      <label>Project<select required value={project} onChange={e=>setProject(e.target.value)} className="studio-input">
+        <option disabled value="">Choose a project</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}
+      </select></label>
+      <label>Instructions<textarea rows={4} required value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Summarize the latest changes and list any open questions." className="studio-input"/></label>
+      <button type="submit" disabled={working||!title.trim()||!prompt.trim()||!project} className="studio-btn studio-btn-primary">Save task</button>
+    </form>}
+    {routines.map(r=>{
+      const target=projects.find(p=>p.id===r.project_id);
+      return <section key={r.id} className="task-line">
+        <div><strong>{r.title}</strong>
+          <small>{target?.title||"Project unavailable"}{r.schedule_label&&r.schedule_label!=="Manual"?" / Previous schedule (inactive) "+r.schedule_label:""}</small>
+          <p>{r.prompt}</p>
+        </div>
+        <div className="flex gap-2 items-center">
+        {removing===r.id?<><button disabled={working} className="studio-btn studio-btn-outline" onClick={()=>setRemoving("")}>Cancel</button>
+          <button disabled={working} className="studio-btn studio-btn-primary" onClick={()=>void change(()=>api.del("/api/routines/"+r.id))}>Delete task</button></>:<>
+          <button className="studio-btn studio-btn-outline" disabled={!target||!r.prompt} onClick={()=>onReview(r.project_id,r.prompt)}>Review in chat</button>
+          <button aria-label={"Delete "+r.title} disabled={working||creating} className="studio-btn studio-btn-ghost" onClick={()=>setRemoving(r.id)}><Trash2 size={15}/></button>
+        </>}
+        </div>
+      </section>;
+    })}
+  </div></div>;
 }
 
 export function SkillsPage({

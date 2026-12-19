@@ -13,6 +13,7 @@ export const blankBrand=():CreativeBrand=>({id:"",name:"",website:"",message:"",
   cta:"",tone:"",motion:"",font:"Inter",primary:"#4f46e5",accent:"#bef264",logoId:"",productId:""});
 export interface Beat {role:string;caption:string;visual:string;camera:string;showProduct:boolean}
 export interface Settings {
+  saas?:import("../../../server/src/saas").SaaSOptions;
   kit?:CreativeBrand; beats?:Record<string,Partial<Beat>>;
   timeline?:{duration:number;candidates:number[];width:number;height:number};
   version:1; recipe:string; brand:string; assetId:string; lines:string; detail:string;
@@ -40,7 +41,6 @@ export function libraryFor(email:string){
   }
   const json=(method:string,data:unknown)=>({method,headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
   return {
-    compare:<T>(suffix:string,data?:unknown)=>call<T>("compare"+suffix,data===undefined?{}:json("POST",data)),
     production:(key:string)=>call<{title:string;style:string;files:string[];checks:string[];recipe:string}>("production/"+encodeURIComponent(key)),
     prepare:(body:FormData)=>call<{id:string;folder:string;title:string;count:number;format:string}>("production",{method:"POST",body}),
     connections:(refresh=false)=>call<{readers:string[];images:string[]}>("walkthrough/connections"+(refresh?"?refresh=1":"")),
@@ -54,6 +54,8 @@ export function libraryFor(email:string){
     checker:()=>call<Blob>("asmr/checker",{},true),
     review:(body:File)=>call<TakeReview>("asmr/review",{method:"POST",body,headers:{"Content-Type":"video/mp4"}}),
     assets:()=>call<Asset[]>("assets"),
+    scanApp:(file:File,signal:AbortSignal)=>call<{frames:number;fps:number;ticks:number[];focus:({x:number;y:number}|null)[]}>("saas/scan",{
+      method:"POST",body:file,signal,headers:{"Content-Type":/\.webm$/i.test(file.name)?"video/webm":/\.mov$/i.test(file.name)?"video/quicktime":"video/mp4"}}),
     asset:(id:string)=>call<Blob>("assets/"+encodeURIComponent(id),{},true),
     save:(name:string,brand:string,kind:AssetKind,body:Blob)=>call<Asset>("assets?"+new URLSearchParams({name,brand,kind}),{method:"POST",body}),
     archive:(id:string,archived:boolean)=>call("assets/"+encodeURIComponent(id),json("PATCH",{archived})),

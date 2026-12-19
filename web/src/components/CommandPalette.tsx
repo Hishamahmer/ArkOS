@@ -1,3 +1,4 @@
+import { tasks, matches, workRoute } from "../templateStudio/WorkflowPicker";
 import { useEffect, useMemo, useState } from "react";
 import { Command, Palette, Search, Sparkles, Terminal, X, Keyboard } from "lucide-react";
 import type { PageRoute, RightSurfaceKind, SkillRecord, Thread } from "../types";
@@ -37,6 +38,7 @@ export function CommandPalette({
 
   useEffect(() => {
     setSelectedIdx(0);
+    if(!open)setQuery("");
   }, [query, open]);
 
   useEffect(() => {
@@ -50,8 +52,24 @@ export function CommandPalette({
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list: Array<{ id: string; group: string; label: string; hint?: string; run: () => void }> = [
-      { id: "new-chat", group: "Actions", label: "Start New Chat", hint: "Ctrl+N", run: () => onNewChat() },
+    const list: Array<{ id: string; group: string; label: string; terms?:string; hint?: string; run: () => void }> = [
+      { id:"r-create", group:"Pages",label:"Create",terms:"templates workflows new video design ad",run:()=>onNavigate("create") },
+      { id:"r-chat",group:"Actions",label:"New chat",hint:"Ctrl+N",run:onNewChat },
+      { id:"r-screens",group:"My library",label:"Screens & images",terms:"ui assets library",run:()=>onNavigate("screens") },
+      { id:"r-capture",group:"Create",label:"Capture app screens",terms:"extract screenshot recording assets",run:()=>onNavigate("capture") },
+      { id:"r-media",group:"Create",label:"Generate media",terms:"quick create image video music voice 3d",run:()=>onNavigate("media") },
+      { id:"r-ad",group:"Create",label:"Make an ad",terms:"meta ads",run:()=>onNavigate("create-ads") },
+      { id:"r-video",group:"Create",label:"Make a video",run:()=>onNavigate("create-video") },
+      { id:"r-edit",group:"Create",label:"Edit footage",run:()=>onNavigate("create-edit") },
+      { id:"r-graphic",group:"Create",label:"Design a graphic",run:()=>onNavigate("create-graphics") },
+      { id:"r-tasks",group:"Tasks",label:"Activity",terms:"background tasks",run:()=>onNavigate("activity") },
+      { id:"r-routines",group:"Tasks",label:"Saved tasks",terms:"scheduled routines",run:()=>onNavigate("routines") },
+      { id:"r-brands",group:"My library",label:"Brand kits",run:()=>onNavigate("brands") },
+      { id:"r-presets",group:"My library",label:"Saved setups",terms:"presets",run:()=>onNavigate("saved") },
+      { id:"r-styles",group:"Create",label:"Video styles",terms:"style library drops",run:()=>onNavigate("drops") },
+      { id:"r-techniques",group:"Create",label:"Editing techniques",run:()=>onNavigate("techniques") },
+      { id:"r-usage",group:"Settings",label:"Model usage",run:()=>onNavigate("usage") },
+      ...(q?tasks.map(t=>({id:"work-"+t.id,group:"Create",label:t.label,terms:t.words,run:()=>onNavigate(workRoute(t.id))})):[]),
       { id: "theme-editor", group: "Actions", label: "Open Live Theme Editor", hint: "Ctrl+Shift+T", run: () => onOpenThemeEditor() },
       { id: "toggle-term", group: "Actions", label: "Toggle Workspace Terminal", hint: "Ctrl+`", run: () => onToggleTerminal() },
       { id: "p-files", group: "Studio Panels", label: "Open Files Explorer", run: () => onOpenPanel("files") },
@@ -62,13 +80,12 @@ export function CommandPalette({
       { id: "p-preview", group: "Studio Panels", label: "Open Live Preview + Element Picker", run: () => onOpenPanel("preview") },
       { id: "p-diff", group: "Studio Panels", label: "Open Git Changes / Diff", run: () => onOpenPanel("diff") },
       { id: "p-assets", group: "Studio Panels", label: "Open Deliverables / Assets", run: () => onOpenPanel("assets") },
-      { id: "r-projects", group: "Pages", label: "Go to Projects", run: () => onNavigate("projects") },
+      { id: "r-projects", group: "Pages", label: "Projects", run: () => onNavigate("projects") },
       { id: "r-explore", group: "Pages", label: "Go to Explore Inspirations", run: () => onNavigate("explore") },
-      { id: "r-connectors", group: "Pages", label: "Go to Connectors & Model Playground", run: () => onNavigate("connectors") },
-      { id: "r-brand", group: "Pages", label: "Go to Library -> Brand Kits", run: () => onNavigate("library-brand-kits") },
-      { id: "r-routines", group: "Pages", label: "Go to Routines (Scheduled Tasks)", run: () => onNavigate("routines") },
-      { id: "r-skills", group: "Pages", label: "Go to Skills Catalog (66)", run: () => onNavigate("skills") },
-      { id: "r-settings", group: "Pages", label: "Go to Settings", run: () => onNavigate("settings") },
+      { id: "r-connectors", group: "Pages", label: "Apps & Models", run: () => onNavigate("connectors") },
+      { id: "r-brand", group: "Pages", label: "Project resources", run: () => onNavigate("library-brand-kits") },
+      { id: "r-skills", group: "Pages", label: "Skills", run: () => onNavigate("skills") },
+      { id: "r-settings", group: "Pages", label: "Settings", run: () => onNavigate("settings") },
       ...BUILTIN_THEME_LIST.map((t) => ({
         id: `theme-${t.id}`,
         group: "Themes",
@@ -76,14 +93,14 @@ export function CommandPalette({
         hint: t.id,
         run: () => onApplyTheme(t.id),
       })),
-      ...threads.slice(0, 12).map((t) => ({
+      ...(q?threads:threads.slice(0,12)).map((t) => ({
         id: `thr-${t.id}`,
         group: "Chats",
         label: t.title,
         hint: t.model,
         run: () => onSelectThread(t.id),
       })),
-      ...skills.slice(0, 20).map((s) => ({
+      ...(q?skills:skills.slice(0,20)).map((s) => ({
         id: `sk-${s.id}`,
         group: "Skills",
         label: `$${s.name}`,
@@ -91,10 +108,14 @@ export function CommandPalette({
         run: () => onInsertSkill(s.name),
       })),
     ];
-    if (!q) return list.slice(0, 24);
-    return list.filter((it) => it.label.toLowerCase().includes(q) || it.group.toLowerCase().includes(q) || (it.hint || "").toLowerCase().includes(q)).slice(0, 24);
+    if (!q) return [...list.slice(0,5),...list.filter(i=>i.id.startsWith("thr-")).slice(0,5)];
+    return list.filter(it=>matches(q,[it.label,it.terms,it.group,it.hint].join(" ").toLowerCase()))
+      .sort((a,b)=>Number(b.label.toLowerCase().startsWith(q))-Number(a.label.toLowerCase().startsWith(q))).slice(0,24);
   }, [query, threads, skills, onNewChat, onOpenThemeEditor, onToggleTerminal, onOpenPanel, onNavigate, onApplyTheme, onSelectThread, onInsertSkill]);
 
+  useEffect(()=>{
+    if(open)document.querySelector('.arkos-modal-panel button[aria-current="true"]')?.scrollIntoView({block:"nearest"});
+  },[open,selectedIdx]);
   if (!open) return null;
 
   return (
@@ -109,7 +130,7 @@ export function CommandPalette({
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") {
                 e.preventDefault();
-                setSelectedIdx((i) => Math.min(items.length - 1, i + 1));
+                setSelectedIdx((i) => Math.max(0, Math.min(items.length - 1, i + 1)));
               } else if (e.key === "ArrowUp") {
                 e.preventDefault();
                 setSelectedIdx((i) => Math.max(0, i - 1));
@@ -119,7 +140,7 @@ export function CommandPalette({
                 onClose();
               }
             }}
-            placeholder="Search commands, pages, chats, 9 themes, or 66 skills…"
+            placeholder="Search chats, tools and settings"
             className="flex-1 bg-transparent text-sm text-[var(--text)] outline-none"
           />
           <button onClick={onClose} className="studio-btn studio-btn-ghost !p-1">
@@ -131,6 +152,7 @@ export function CommandPalette({
           {items.map((it, idx) => (
             <button
               key={it.id}
+              aria-current={idx===selectedIdx?"true":undefined}
               onMouseEnter={() => setSelectedIdx(idx)}
               onClick={() => {
                 it.run();
@@ -156,7 +178,7 @@ export function CommandPalette({
               {it.hint && <span className="font-mono-code text-[11px] text-[var(--text-muted)]">{it.hint}</span>}
             </button>
           ))}
-          {items.length === 0 && <div className="py-10 text-center text-xs text-[var(--text-muted)]">No matching commands.</div>}
+          {items.length === 0 && <div className="py-10 text-center text-xs text-[var(--text-muted)]">No results. Try a different word.</div>}
         </div>
       </div>
     </div>

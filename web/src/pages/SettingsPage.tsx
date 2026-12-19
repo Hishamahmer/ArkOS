@@ -1,3 +1,4 @@
+import openWebUILicense from "../open-webui/LICENSE.txt?raw";
 import { version as appVersion } from "../../../package.json";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -10,7 +11,6 @@ import {
   FlaskConical,
   FolderKanban,
   GitBranch,
-  Hash,
   KeyRound,
   Keyboard,
   Lock,
@@ -28,10 +28,9 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import type { ActivationSummary, PetRecord, Project, ProStatusSummary, Thread } from "../types";
+import type { ActivationSummary, PetRecord, ProStatusSummary, Thread } from "../types";
 import { BUILTIN_THEME_LIST, resolveThemeColors } from "../themes";
 import { api } from "../api";
-import { SlackSettingsPanel } from "../components/SlackSettingsPanel";
 
 const SETTINGS_GROUPS = [
   {
@@ -39,27 +38,25 @@ const SETTINGS_GROUPS = [
     items: [
       { id: "general", label: "General", Icon: Settings },
       { id: "appearance", label: "Appearance", Icon: Palette },
-      { id: "chats", label: "Chats & Engine", Icon: MessageSquare },
+      { id: "chats", label: "Chat", Icon: MessageSquare },
       { id: "projects", label: "Projects", Icon: FolderKanban },
-      { id: "keybindings", label: "Keybindings", Icon: Keyboard },
+      { id: "keybindings", label: "Keyboard shortcuts", Icon: Keyboard },
     ],
   },
   {
-    title: "AI & Studio",
+    title: "Creative tools",
     items: [
       { id: "connections", label: "Connections", Icon: Plug },
-      { id: "creative", label: "Creative Defaults", Icon: Sliders },
+      { id: "creative", label: "Media defaults", Icon: Sliders },
       { id: "skills", label: "Skills", Icon: Zap },
       { id: "permissions", label: "Permissions", Icon: Shield },
-      { id: "source-control", label: "Source Control", Icon: GitBranch },
     ],
   },
   {
-    title: "Channels & Devices",
+    title: "Devices & extras",
     items: [
-      { id: "slack", label: "Slack Channels", Icon: Hash },
       { id: "phone", label: "Phone Remote", Icon: Smartphone },
-      { id: "pets", label: "Studio Spark", Icon: Sparkles },
+      { id: "pets", label: "Desktop pets", Icon: Sparkles },
     ],
   },
   {
@@ -69,10 +66,16 @@ const SETTINGS_GROUPS = [
       { id: "updates", label: "Updates", Icon: DownloadCloud },
       { id: "privacy", label: "Privacy", Icon: Lock },
       { id: "archived", label: "Archived Chats", Icon: Archive },
+      { id: "open-source-licenses", label: "Licenses", Icon: Scale },
+    ],
+  },
+  {
+    title: "Advanced",
+    items: [
+      { id: "source-control", label: "Source control", Icon: GitBranch },
       { id: "labs", label: "Labs", Icon: FlaskConical },
       { id: "diagnostics", label: "Diagnostics", Icon: Cpu },
       { id: "troubleshooting", label: "Troubleshooting", Icon: Wrench },
-      { id: "open-source-licenses", label: "Licenses", Icon: Scale },
     ],
   },
 ];
@@ -83,14 +86,12 @@ export function SettingsPage({
   onPatchSettings,
   onOpenThemeEditor,
   onOpenConnectors,
-  onOpenSkills,
+  onOpenSkills,onUsage,onWhatsNew,
   onReloadThreads,
   onReloadPet,
   onReloadProStatus,
   activation,
   onLockArkOS,
-  projects = [],
-  onOpenThread,
   onNotify,
 }: {
   initialSection?: string;
@@ -99,13 +100,12 @@ export function SettingsPage({
   onOpenThemeEditor: () => void;
   onOpenConnectors: () => void;
   onOpenSkills: () => void;
+  onUsage:()=>void;onWhatsNew:()=>void;
   onReloadThreads: () => void;
   onReloadPet: () => void;
   onReloadProStatus?: () => Promise<void>;
   activation?: ActivationSummary | null;
   onLockArkOS?: () => Promise<void>;
-  projects?: Project[];
-  onOpenThread?: (threadId: string) => void;
   onNotify: (msg: string) => void;
 }) {
   const [section, setSection] = useState(initialSection);
@@ -210,10 +210,8 @@ export function SettingsPage({
       {/* Grouped Native Settings Rail */}
       <div className="w-56 shrink-0 overflow-y-auto border-r bg-[var(--sidebar)]/60 p-3 space-y-4">
         {SETTINGS_GROUPS.map((group) => (
-          <div key={group.title} className="space-y-0.5">
-            <div className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]/85">
-              {group.title}
-            </div>
+          <details key={group.title} className="settings-fold" open={group.title==="Workspace" || group.items.some(s=>s.id===section)}>
+            <summary>{group.title}</summary>
             {group.items.map((s) => {
               const active = section === s.id;
               return (
@@ -232,7 +230,7 @@ export function SettingsPage({
                 </button>
               );
             })}
-          </div>
+          </details>
         ))}
       </div>
 
@@ -252,6 +250,8 @@ export function SettingsPage({
                   <button key={a} aria-pressed={appearance === a} onClick={() => void onPatchSettings({ appearance: a })} className={`studio-btn capitalize ${appearance === a ? "studio-btn-primary" : "studio-btn-outline"}`}>{a}</button>
                 ))}
               </div>
+              <details className="settings-fold">
+                <summary>Color themes</summary>
               <div className="desk-colors">
                 {BUILTIN_THEME_LIST.map((t) => {
                   const sw = resolveThemeColors(t.id, appearance).colors;
@@ -272,15 +272,16 @@ export function SettingsPage({
                   );
                 })}
               </div>
+              </details>
               {toggleRow("reducedMotion", "Reduced Motion", "Turn off transitions and automatic previews. You can still play videos.")}
 
-              {/* UI Simplification Controls (Exact T3 Code Simplification Panel!) */}
+              <details className="settings-fold"><summary>Workspace layout and chat tools</summary>
               <div className="space-y-3 border-t pt-4">
-                <div className="text-sm font-semibold">Workspace layout</div>
+
                 <div className="grid gap-2.5 sm:grid-cols-2 text-xs">
                   {([
-                    { id: "creative", label: "Creative", desc: "Clean studio canvas focused on video, design, research, and writing — hides Git/code clutter." },
-                    { id: "engineering", label: "Software Engineering", desc: "Full developer dock with Git Diff, Pull Requests, Worktrees, and code diagnostics." },
+                    { id: "creative", label: "Creative", desc: "Keep editing tools and conversations in view." },
+                    { id: "engineering", label: "Software Engineering", desc: "Show developer tools and file changes." },
                   ] as const).map((mode) => (
                     <button
                       key={mode.id}
@@ -324,6 +325,7 @@ export function SettingsPage({
                   </div>
                 </div>
               </div>
+              </details>
             </>
           )}
 
@@ -339,10 +341,11 @@ export function SettingsPage({
             <div className="space-y-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-serif-display text-2xl">Software Updates</h2>
+                  <h2 className="font-serif-display text-2xl">Software updates</h2>
                   <p className="text-[var(--text-muted)]">
-                    ArkOS checks GitHub Releases automatically so everyone who installs ArkOS gets new features in one click — without losing keys, projects, or chats.
+                    Check for a newer desktop version.
                   </p>
+                  <button className="studio-btn studio-btn-outline mt-3" onClick={onWhatsNew}>What's new</button>
                 </div>
                 <button
                   onClick={() => void runUpdateCheck()}
@@ -486,11 +489,11 @@ export function SettingsPage({
 
           {section === "chats" && (
             <div className="space-y-4">
-              <h2 className="font-serif-display text-2xl">Chats &amp; Engine</h2>
+              <h2 className="font-serif-display text-2xl">Chat</h2>
               <div className="rounded-xl border bg-[var(--surface)] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div>
-                  <div className="font-semibold">Follow-Up Behavior While Agent Runs</div>
-                  <div className="text-[11px] text-[var(--text-muted)]">Steer interrupts and redirects immediately; Queue waits for the current turn to finish.</div>
+                  <div className="font-semibold">Messages sent during a reply</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">Send now redirects the current reply. Send next waits until it finishes.</div>
                 </div>
                 <div className="segmented-track">
                   {(["steer", "queue"] as const).map((b) => (
@@ -499,7 +502,7 @@ export function SettingsPage({
                       onClick={() => void onPatchSettings({ followupBehavior: b })}
                       className={`segmented-item capitalize ${((settings.followupBehavior as string) || "steer") === b ? "segmented-item-active" : ""}`}
                     >
-                      {b}
+                      {b==="steer"?"Send now":"Send next"}
                     </button>
                   ))}
                 </div>
@@ -549,17 +552,6 @@ export function SettingsPage({
               </div>
               {toggleRow("voiceFixDenoise", "Voice-Fix Broadcast Mastering", "Apply automatic -16 LUFS loudness normalization and denoise on rendered voice takes.")}
             </div>
-          )}
-
-          {section === "slack" && (
-            <SlackSettingsPanel
-              projects={projects}
-              onOpenThread={(tid) => {
-                if (onOpenThread) onOpenThread(tid);
-              }}
-              onReloadThreads={onReloadThreads}
-              onNotify={onNotify}
-            />
           )}
 
           {section === "phone" && (
@@ -787,11 +779,11 @@ export function SettingsPage({
               {section === "connections" && (
                 <>
                   <p className="text-[var(--text-muted)]">
-                    Connect real local CLI subscriptions (Claude Code, OpenAI Codex, Gemini CLI, Ollama), manage stdio &amp; HTTP MCP tool servers, or configure isolated API keys in <code>.env</code>.
+                    Manage chat accounts, connect an AI service with an API key or add tools for your assistant.
                   </p>
-                  {toggleRow("preferApiOverCli", "Prefer API Keys (.env) Over Local CLI Subscriptions", "When unchecked (default), Claude and ChatGPT/Codex models execute live through your authenticated local Claude Code & Codex CLIs.")}
+                  {toggleRow("preferApiOverCli", "Use API keys first", "When available, prefer API billing over a signed-in subscription. API charges may apply.")}
                   <div className="flex flex-wrap gap-2 pt-1">
-                    <button onClick={onOpenConnectors} className="studio-btn studio-btn-primary">Open MCP &amp; CLI Connector Hub →</button>
+                    <button onClick={onOpenConnectors} className="studio-btn studio-btn-primary">Open Apps &amp; Models</button>
                   </div>
                 </>
               )}
@@ -808,6 +800,7 @@ export function SettingsPage({
                       <div><h2>Signed in</h2><p>{activation?.email}</p></div>
                       {onLockArkOS && <button className="studio-btn studio-btn-outline" onClick={()=>void onLockArkOS()}>Sign out</button>}
                     </div>
+                    <button onClick={onUsage} className="studio-btn studio-btn-outline">View model usage</button>
                     <p>All ArkOS features are available during testing. External providers may charge for generation.</p>
                     <details>
                       <summary>Custom drops catalog</summary>
@@ -841,9 +834,13 @@ export function SettingsPage({
                   </div>
                 </div>
               )}
-              {section === "projects" && <p className="text-[var(--text-muted)]">Default workspace root: <code className="font-mono-code">.arkos-data/workspaces</code>. Manage individual project briefs and Brand Kits on the Projects page.</p>}
-              {section === "troubleshooting" && <p className="text-[var(--text-muted)]">ArkOS runs cleanly on port 4780 with its own SQLite WAL database and zero shared state with other tools or repos. Use Diagnostics to inspect memory and table counts.</p>}
-              {section === "open-source-licenses" && <p className="text-[var(--text-muted)]">ArkOS is a clean-room TypeScript implementation built on React, Vite, Tailwind CSS, Express, Lucide Icons, and Node.js SQLite.</p>}
+              {section === "projects" && <p>Choose a folder under Projects in the sidebar to keep its chats and files together. Use the folder below the message box to switch projects.</p>}
+              {section === "troubleshooting" && <p>If a reply stops, reopen the chat and choose Resume or Retry. For connection issues, check your account in Apps &amp; Models.</p>}
+              {section === "open-source-licenses" && <>
+                <h3 className="text-base font-semibold">Open WebUI</h3>
+                <p>Chat interface adapted from Open WebUI v0.6.5.</p>
+                <pre className="whitespace-pre-wrap break-words font-sans leading-relaxed">{openWebUILicense}</pre>
+              </>}
             </div>
           )}
         </div>

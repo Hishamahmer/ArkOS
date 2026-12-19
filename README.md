@@ -25,14 +25,13 @@ Start with a style, a brief and your own footage or product screens. ArkOS keeps
 
 | I want to… | Open | What I get |
 | --- | --- | --- |
-| Make a reel in a style I like | **Drops & Templates** | A full reference, a starter brief and the production files available for that style. |
-| Compare a production with a plain chat | **New chat → Compare** | Two independent replies to one brief, a searchable file list and optional window recording. |
-| Change models or CLI accounts | **The model picker** or **Apps & Models → MCP & CLI** | Continue an existing chat in the same local workspace. |
-| Adapt the pacing of a competitor ad | **Meta ads** | An editable shot plan, with an option to export a branded MP4 from my own clips. |
-| Make several versions of an idea | **Template Studio → Templates** | 37 templates across ads, game reels, explainers, editing, tutorials and more. Batch templates accept up to 100 entries. |
-| Reuse my brand or phone UI | **Template Studio → Brand kits** or **UI assets** | Saved messaging, colors, logos, screens and elements available across projects in my profile. |
-| Generate a single asset | **New chat → Quick create** | Image, video, voice, music and 3D options, depending on the connected provider. |
-| Find a file or review a cut | **Files** or **Tools → Preview** | Project files, video playback and timestamped notes I can send back to chat. |
+| Make a reel in a style I like | **More → Style library** | A full reference, a starter brief and the production files available for that style. |
+| Change models or CLI accounts | **The model picker** or **Apps & Models → Accounts** | Continue an existing chat in the same local workspace. |
+| Adapt the pacing of a competitor ad | **More → Meta ads** | An editable shot plan, with an option to export a branded MP4 from my own clips. |
+| Make several versions of an idea | **Templates** | 38 templates across ads, game reels, explainers, editing, tutorials and more. Batch templates accept up to 100 entries. |
+| Reuse my brand or phone UI | **Templates → Brand kits** or **UI assets** | Saved messaging, colors, logos, screens and elements available across projects in my profile. |
+| Generate a single asset | **New chat → Generate media** | Image, video, voice, music and 3D options, depending on the connected provider. |
+| Find a file or review a cut | **Files** or **More tools → Preview the result** | Project files, video playback and timestamped notes I can send back to chat. |
 
 ## Beta screenshots
 
@@ -51,7 +50,7 @@ These are captures of the Windows beta interface. North is a fictional planning 
 | ![Save your message, claims, logo and colors](docs/screenshots/11-brand-kit.png) | ![Upload a walkthrough and reuse approved UI](docs/screenshots/18-ui-assets.png) |
 
 <details>
-<summary><strong>Template Studio, production files and Quick create</strong></summary>
+<summary><strong>Template Studio, production files and Generate media</strong></summary>
 
 | Preview a static creative | Plan a batch of ASMR openings |
 | :---: | :---: |
@@ -59,7 +58,7 @@ These are captures of the Windows beta interface. North is a fictional planning 
 
 | Inspect a template’s resources | Generate a single asset |
 | :---: | :---: |
-| ![Inspect source files and choose approved assets](docs/screenshots/13-resources.png) | ![Set the format for an image in Quick create](docs/screenshots/16-quick-create.png) |
+| ![Inspect source files and choose approved assets](docs/screenshots/13-resources.png) | ![Set the format for an image in Generate media](docs/screenshots/16-quick-create.png) |
 
 </details>
 
@@ -96,18 +95,18 @@ These are captures of the Windows beta interface. North is a fictional planning 
 | :---: | :---: | :---: | :---: |
 | [![Cobalt editorial reel](docs/showcase/claude-56-editors_preview.gif)](web/public-arkos/showcase/claude-56-editors/full.mp4) | [![Studio motion reel](docs/showcase/monetize-chaos_preview.gif)](web/public-arkos/showcase/monetize-chaos/full.mp4) | [![Archive collage reel](docs/showcase/marvel-vs-dc_preview.gif)](web/public-arkos/showcase/marvel-vs-dc/full.mp4) | [![Photo doodle reel](docs/showcase/sunday_preview.gif)](web/public-arkos/showcase/sunday/full.mp4) |
 
-Select a loop to open the full reference video. Open **Drops & Templates** in ArkOS to watch all nine styles with sound.
+Select a loop to open the full reference video. Open **More → Style library** in ArkOS to watch all nine styles with sound.
 
 </details>
 
 ## Make your first reel
 
 1. Choose **Add project folder** and select a folder for your work. In **Apps & Models**, check which providers are available.
-2. Open **Drops & Templates**, find **Cut The Rest — Kinetic Type Pack**, then choose **Install** and **Use in chat**.
+2. Open **More → Style library**, find **Cut The Rest — Kinetic Type Pack**, then choose **Install** and **Use in chat**.
 3. Look for the **template card** above the message. Open **Resources and brand** to inspect the source files, pick a brand kit and choose an approved UI asset. Click the thumbnail to watch the reference.
 4. Replace the starter text with your brief. For example, *“Make a 20-second vertical reel about planning a weekend trip. Use three short headlines, then close with ‘Plan my trip’.”*
 5. Select **Antigravity CLI (agy)**, **Claude Code CLI** or **Codex CLI**, choose a model and set its reasoning effort if available. Send the message. Choose the agent directly for template work. Auto cannot start a file-based production.
-6. Follow progress in chat. Open **Files → Productions** to inspect the work, then **Tools → Preview** to review a rendered video. Pause on a frame, add an edit note and send it back to the agent.
+6. Follow progress in chat. Open **Files → Productions** to inspect the work, then **More tools → Preview the result** to review a rendered video. Pause on a frame, add an edit note and send it back to the agent.
 
 ### What the template adds
 
@@ -127,34 +126,21 @@ The agent builds the requested work using the available inputs and tools. ArkOS 
 
 ### Continue a chat with another model or account
 
-Change the model or CLI in the chat composer. To switch subscriptions, open **Apps & Models → MCP & CLI → Multi-Account CLI Profiles**. Choose **Set Active** on a configured profile, then reopen the same chat from Recents. Wait for a running reply to finish or stop it before sending the next request.
+Choose the model and configured CLI account in the composer. To add profiles, open **Apps & Models → Accounts → Multi-Account CLI Profiles**. Switching accounts affects new requests. An active reply keeps its original account.
+
+After a stop or interruption, reopen the same chat and use **Resume** or **Retry**. ArkOS sends the original brief, its file references and saved partial progress to the selected provider. This is a new request and may consume usage. The provider can continue from saved work. An unfinished generation step may need to run again.
 
 ArkOS saves the transcript locally. The next provider receives the prior conversation and relevant file references from this chat. A production stays in its existing folder. For example, you can plan a reel in Claude Code, change to Codex and ask it to revise the opening without pasting the plan again.
 
 - Each account needs its own working CLI sign-in. Profile labels alone do not change a login.
-- **Context** under a reply shows how many earlier messages accompanied it. Long chats use selected excerpts from the original brief, recent exchanges and relevant earlier messages. The complete transcript remains local. More context can increase usage.
+- **Reply details** above an answer shows how many earlier messages accompanied it. Long chats use selected excerpts from the original brief, recent exchanges and relevant earlier messages. The complete transcript remains local. More context can increase usage.
 - Check that you trust the selected provider with the chat and files before sending. This works within one local workspace. It does not sync different devices or share another ArkOS user's library.
 
-### Compare two sessions
-
-![Compare setup with one brief, the chosen workflow and a fresh text-only chat](docs/screenshots/20-compare.png)
-
-Choose **New chat → Compare**. To use an existing setup, first send a template to the composer with **Use in chat** or **Create with agent**, then choose **Compare** before sending the message.
-
-1. Select a named Claude Code, Codex or Antigravity CLI model and reasoning level. Write one shared brief.
-2. On the left, check the template, brand kit and approved UI. **Add files** accepts media and documents. **Project sources** lets you select supported files from the current project and preserves their relative paths. Review the list before sharing anything with a provider.
-3. For a recording, click **Record** and choose the ArkOS window if prompted. **Run both** starts two separate sessions. Each consumes provider usage. Stop either session independently.
-4. Expand the file count to see what ArkOS prepared. The template session can use these files, its skill and production tools. The other session gets the same user brief in an empty folder, with no ArkOS history, files, brand kit or tools. It can respond in text. Provider defaults still apply. A reported tool attempt invalidates the prompt-only result.
-5. **Stop recording** downloads a silent WebM. **History** reopens comparisons for the current profile and project. Closing the app interrupts active sessions. Stop the recording before closing.
-6. If the prompt-only session fails or stops, choose **Retry prompt only** from the result or reopen it in **History**. This starts one new request with the original brief, model and reasoning level. Its timer starts over and earlier attempts stay available. The ArkOS session and its output are unchanged.
-
-The comparison shows the two workflows, including the difference in tool access. It does not isolate the effect of a prompt or predict a quality gain. Output files still need review. Token counts appear when reported by the CLI.
-
-Every run gets a skill, production instructions, jobs, an assembly tool and a file inventory in `resources.json`. Of 37 templates, 17 include dedicated source files or a curated skill. The other 20 use recipe instructions and shared tools. The nine style choices include full reference videos. Check the inventory before assuming that a particular font, clip, script or other dependency is available.
+Every run gets a skill, production instructions, jobs, an assembly tool and a file inventory in `resources.json`. Of 38 templates, 18 include dedicated source files or a curated skill. The other 20 use recipe instructions and shared tools. The nine style choices include full reference videos. Check the inventory before assuming that a particular font, clip, script or other dependency is available.
 
 ## Make a Meta ad
 
-**Meta ads** in the sidebar opens **Reference ad remake**. Use the reference for timing and shot structure. Bring your own message, claims, visuals and sound.
+**More → Meta ads** in the sidebar opens **Reference ad remake**. Use the reference for timing and shot structure. Bring your own message, claims, visuals and sound.
 
 1. Choose a **Brand kit** and an approved product screen. Enter a product angle and the claims you can support.
 2. Click **Choose competitor ad**, select an MP4 or WebM up to 60 seconds and 80 MB, then click **Scan cuts**.
@@ -166,6 +152,15 @@ Every run gets a skill, production instructions, jobs, an assembly tool and a fi
 | **Export ZIP** | Save the plan, settings and selected assets. Keep the original videos separately. Use **Open ZIP** to resume. |
 | **Add your footage → Export branded MP4** | Assign your own clips to the shots and check the framing. This route edits the first angle, up to 20 shots, using FFmpeg. |
 | **Create with agent** | Send the plan and selected inputs to a connected agent for further production. New footage requires a source or an authorized generation service. |
+
+## Make SaaS ads from screen recordings
+
+Open **Templates → SaaS ads**. Drop in one or more app recordings and describe what the app does. The default creates a plan for **one 20-second vertical ad and ten alternative openings**. To demonstrate several features, expand **Features, story and CTA** and put each feature on its own line. Each feature gets a separate base. Set **Extra hooks** to zero for a single cut per feature. A batch can contain up to 100 ads.
+
+1. ArkOS uses FFmpeg locally to scan the entire recording at 60 frames per second. Lower-rate footage repeats frames during analysis. It suggests up to 12 distinct moments per recording and accepts up to 24 screens per campaign. Recordings must be playable MP4, MOV or WebM files under 20 minutes and 512 MB each.
+2. Review the screens, remove private details and reorder the shots. Click a control to set the camera focus, or clear it. Use **Save PNG** and **Import edited screen** to replace a capture with a redrawn version. **Preview demo** plays the screen sequence without narration. **Save preset** stores the selected screens and settings in your local profile.
+3. **Create with agent** opens a chat draft. Check your brief, brand and selected screens before sending them to the connected agent. **Export ZIP** saves a reusable production kit with the selected PNGs, an editable motion preview, instructions, job plan and assembly script. The original recordings stay out of the kit.
+4. The agent makes the opening, demonstration and call to action for each feature. The bundled Python 3 script uses FFmpeg and FFprobe to join each new hook to the same demo and CTA. It checks the shared audio and video and saves a receipt per MP4. Review the joins and the on-screen text before publishing.
 
 ## Save your brand and UI
 
@@ -187,13 +182,13 @@ Every run gets a skill, production instructions, jobs, an assembly tool and a fi
 ### Manage a project
 
 - **Apps & Models** brings together installed creative apps, model providers, command-line tools and MCP servers. Use the model playground to try a single request.
-- **Stash draft** saves an idea for later. During a run, **Steer** sends a change to the active agent and **Queue** holds the next request until the current turn finishes.
-- **Library** organizes reusable brand kits, canvases, elements and voices. To use an existing Library kit in Template Studio, open **Brand kits** and choose **Copy from ArkOS Library**.
-- **Settings** contains appearance and layout options, Phone Remote, Slack Channels and software updates.
+- Open **Chat options** to save a draft, choose file permissions or open a terminal. During a reply, **Send now** updates the task immediately. **Send next** waits for it to finish.
+- **Brand assets** organizes reusable brand kits, canvases, elements and voices. To reuse a kit in Templates, open **Brand kits** and choose **Copy from ArkOS Library**.
+- **Settings** contains appearance and layout options, Phone Remote and software updates.
 
 ### Optional chat tools
 
-You can leave **Tools** closed while the agent works. **Chats** switches conversations. **Files** opens the full project folder.
+Choose a chat in the sidebar to switch conversations. **More tools** opens the editors. **Files** opens the full project folder.
 
 | Tool | Use it for |
 | --- | --- |
@@ -201,7 +196,7 @@ You can leave **Tools** closed while the agent works. **Chats** switches convers
 | **Cast**, **Canvas** and **Related chats** | Save a recurring character, arrange ideas visually or follow a conversation delegated to another agent. |
 | **Motion graphics**, **Video timeline** and **Design artboard** | Design a title, adjust a cut or lay out a static graphic. The timeline and artboard open or create project files. |
 | **Music studio** and **Voice recording** | Sequence a beat or generate narration from a written script. |
-| **Workflows** | Run a sequence of model tasks. This experimental panel is separate from Template Studio. Its Review step passes automatically, and Prompt and FFmpeg steps can report completion without doing the work. |
+| **Workflows (experimental)** | In the developer layout, run a sequence of model tasks. This experimental panel is separate from Template Studio. Its Review step passes automatically, and Prompt and FFmpeg steps can report completion without doing the work. |
 
 ## Install on Windows
 
@@ -245,3 +240,7 @@ The [release workflow](.github/workflows/release.yml) builds the Windows install
 </details>
 
 [MIT license](LICENSE) · [Issues](https://github.com/Hishamahmer/ArkOS/issues) · [Beta downloads](https://github.com/Hishamahmer/ArkOS/releases)
+
+### Chat interface
+
+ArkOS adapts [Open WebUI v0.6.5](https://github.com/open-webui/open-webui/tree/v0.6.5/src/lib/components/chat) for the chat screen, composer, suggestions and history. The Svelte components use the [BSD 3-Clause license](web/src/open-webui/LICENSE.txt). The same notice is available under **Settings → Account & System → Licenses**. ArkOS continues to use its local backend for project files, accounts and video workflows.

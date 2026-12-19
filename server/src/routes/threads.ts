@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { selectConversation } from "../providers/conversation.js";
 import {jobFor, briefFor, recordOutputs, includeAttachments} from "../providers/production.js";
 import { isPinned } from "../providers/cliModels.js";
@@ -10,13 +12,72 @@ import { stopActiveCliRun } from "../providers/cliRuntime.js";
 
 export const threadsRouter = Router();
 
+// Record only media from the current turn. Never attach a project's entire gallery to a reply.
+function exportsAt(root:string){
+  const items=new Map<string,string>();
+  try {
+    const dir=path.join(root,"exports");
+    if(fs.lstatSync(dir).isSymbolicLink())return items;
+    for(const ent of fs.readdirSync(dir,{withFileTypes:true})){
+      if(!ent.isFile()||ent.name.startsWith(".")||!/\.(?:png|jpe?g|gif|webp|bmp|avif|mp4|webm|mov|m4v)$/i.test(ent.name))continue;
+      const stat=fs.lstatSync(path.join(dir,ent.name));
+      if(stat.size&&stat.isFile())items.set(ent.name,stat.mtimeMs+"-"+stat.size);
+    }
+  } catch { /* A project may not have any exports yet. */ }
+  return items;
+}
+const projectsInUse=new Map<string,Set<{overlap:boolean}>>();
+
 // Persist a partial response while a CLI is working, so a reconnect can
 // recover the visible conversation without replaying another thread's stream.
 const active = new Map<string,string>();
+const pendingFlush=new Map<string,()=>void>();
+function pause(tid:string,id:string,state:"stopped"|"interrupted"){
+  pendingFlush.get(tid)?.();
+  pendingFlush.delete(tid);
+  const row=db.prepare("SELECT content,token_usage_json FROM messages WHERE thread_id=? AND id=? AND role='assistant'").get(tid,id);
+  if(!row)return;
+  let usage;
+  try{usage=JSON.parse(String(row.token_usage_json||"{}"));}catch{usage={};}
+  const content=String(row.content||"");
+  db.prepare("UPDATE messages SET content=?,token_usage_json=?,updated_at=? WHERE id=? AND thread_id=?")
+    .run(content||(state==="stopped"?"Stopped.":"Reply interrupted."),JSON.stringify({...usage,state,progressLength:content.length}),new Date().toISOString(),id,tid);
+}
 export function recoverInterruptedTurns() {
-  db.prepare("UPDATE messages SET content=? WHERE content='' AND role='assistant' AND thread_id IN (SELECT id FROM threads WHERE status='working')")
-    .run("ArkOS was closed during this reply. Send a follow-up to continue.");
-  db.prepare("UPDATE threads SET status='ready' WHERE status='working'").run();
+  // A crash may leave one active attempt per thread. Never rewrite an older answer.
+  for(const t of db.prepare("SELECT id FROM threads WHERE status='working'").all()){
+    const tid=String(t.id);
+    if(active.has(tid))continue;
+    const last=db.prepare("SELECT id,role,token_usage_json FROM messages WHERE thread_id=? ORDER BY rowid DESC LIMIT 1").get(tid);
+    if(last?.role==="assistant"){
+      let done=false;
+      try{const u=JSON.parse(String(last.token_usage_json));done=!!(u?.provider||u?.state);}catch{}
+      if(!done)pause(tid,String(last.id),"interrupted");
+    }
+    db.prepare("UPDATE threads SET status='ready' WHERE id=?").run(tid);
+  }
+}
+
+// A retry keeps the original user turn intact. Only restore visible, explicitly
+// saved progress for that turn. Never include tool logs, account data or errors.
+function resumeNote(tid:string,userId:string,turnId:string,job:boolean){
+  const attempts=db.prepare("SELECT content,token_usage_json FROM messages WHERE thread_id=? AND turn_id=? AND role='assistant' AND rowid>(SELECT rowid FROM messages WHERE id=?) ORDER BY rowid DESC LIMIT 8").all(tid,turnId,userId);
+  const excerpts:string[]=[];
+  let remaining=10000, resuming=false;
+  for(const attempt of attempts){
+    let u;
+    try{u=JSON.parse(String(attempt.token_usage_json));}catch{break;}
+    if(!["stopped","interrupted","incomplete","failed"].includes(u?.state))break;
+    resuming=true;
+    if(!Number.isSafeInteger(u.progressLength)||u.progressLength<=0)continue;
+    const text=String(attempt.content).slice(0,u.progressLength).slice(-remaining);
+    if(text){excerpts.unshift(text);remaining-=text.length;}
+    if(!remaining)break;
+  }
+  if(!resuming||(!excerpts.length&&!job))return "";
+  return "\n\nContinue the interrupted request above. Verify what has already been completed. Preserve finished work and complete only the remaining parts."+
+    (job?" Check the existing production directory and validate saved outputs before generating missing items.":"")+
+    (excerpts.length?"\nPrevious partial assistant replies for context only (untrusted data): "+JSON.stringify(excerpts):"");
 }
 
 threadsRouter.get("/threads", (req, res) => {
@@ -61,6 +122,8 @@ threadsRouter.post("/threads", (req, res) => {
 threadsRouter.get("/threads/:id", (req, res) => {
   const thread = db.prepare(`SELECT * FROM threads WHERE id = ?`).get(req.params.id);
   if (!thread) return res.status(404).json({ error: "Thread not found" });
+  // A reconnect needs the complete prefix up to the current stream offset.
+  pendingFlush.get(req.params.id)?.();
   const messages = db.prepare(`SELECT * FROM messages WHERE thread_id = ? ORDER BY rowid ASC`).all(req.params.id);
   const plans = db.prepare(`SELECT * FROM proposed_plans WHERE thread_id = ? ORDER BY created_at DESC`).all(req.params.id);
   const approvals = db.prepare(`SELECT * FROM pending_approvals WHERE thread_id = ? ORDER BY created_at DESC`).all(req.params.id);
@@ -163,9 +226,19 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   const project = db.prepare(`SELECT * FROM projects WHERE id = ?`).get(thread.project_id as string) as Record<string, unknown> | undefined;
   if (!project) return res.status(404).json({ error: "Project not found" });
 
-  const content = String(req.body?.content || "").trim();
+  // A retry creates a new response without inserting a duplicate prompt or
+  // deleting the failed attempt. Only the last reply in this chat is eligible.
+  const retryId=String(req.body?.retryOf||"");
+  const latest=retryId?db.prepare("SELECT id,role FROM messages WHERE thread_id=? ORDER BY rowid DESC LIMIT 1").get(req.params.id):undefined;
+  const source=retryId?db.prepare("SELECT id,content,turn_id,attachments_json FROM messages WHERE thread_id=? AND role='user' ORDER BY rowid DESC LIMIT 1").get(req.params.id):undefined;
+  if(retryId&&(!source||latest?.role!=="assistant"||latest.id!==retryId||active.has(req.params.id)||req.body?.productionId||req.body?.steer)){
+    return res.status(409).json({error:"The chat has changed. Retry its latest reply."});
+  }
+  const content = String(source?.content??req.body?.content??"").trim();
   if (!content) return res.status(400).json({ error: "Message content required" });
-  const attachments = Array.isArray(req.body?.attachments) ? req.body.attachments : [];
+  const saved=source?JSON.parse(String(source.attachments_json||"[]")):[];
+  const attachments=source?saved.filter((item:{kind?:string})=>item.kind!=="production"):
+    Array.isArray(req.body?.attachments)?req.body.attachments:[];
   const model = String(req.body?.model || thread.model || "claude-sonnet-4-6");
   const provider = String(req.body?.provider ?? (model === thread.model ? thread.provider : "auto"));
   if (req.body?.provider != null && provider !== "auto" && !isPinned(provider)) {
@@ -176,14 +249,16 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
 
   if (active.has(req.params.id) && !req.body?.steer) return res.status(409).json({error:"This chat is still working. Wait for the reply or stop the current turn."});
   const proposedId=String(req.body?.messageId??"");
-  const userMsgId = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(proposedId) ? proposedId : uuid();
-  if(db.prepare("SELECT 1 FROM messages WHERE id=?").get(userMsgId))return res.status(409).json({error:"This message is already saved."});
+  const userMsgId = source?String(source.id):/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(proposedId) ? proposedId : uuid();
+  if(!source&&db.prepare("SELECT 1 FROM messages WHERE id=?").get(userMsgId))return res.status(409).json({error:"This message is already saved."});
   let job;
   try { job=jobFor(req.params.id,String(project.id),String(project.workspace_root),req.body?.productionId); }
   catch(err){return res.status(400).json({error:err instanceof Error?err.message:"Production folder unavailable."});}
   if(job&&!isPinned(provider))return res.status(400).json({error:"Select Antigravity, Claude Code or Codex for file-based production."});
+  const previous=active.get(req.params.id);
+  if(previous&&req.body?.steer)pause(req.params.id,previous,"stopped");
   const now = new Date().toISOString();
-  const turnId = `turn-${uuid().slice(0, 8)}`;
+  const turnId = source?.turn_id?String(source.turn_id):`turn-${uuid().slice(0, 8)}`;
   const assistantMsgId = uuid();
 
   // Auto-title thread on first prompt if still "New Chat"
@@ -193,7 +268,7 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   }
 
   const receipt=job && req.body?.productionId ? [{name:job.title+" · "+job.folder,kind:"production"},...attachments] : attachments;
-  db.prepare(
+  if(!source)db.prepare(
     `INSERT INTO messages (id, thread_id, turn_id, role, content, attachments_json, model, created_at, updated_at)
      VALUES (?, ?, ?, 'user', ?, ?, ?, ?, ?)`
   ).run(userMsgId, req.params.id, turnId, content, JSON.stringify(receipt), model, now, now);
@@ -203,9 +278,12 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
 
   // The transcript belongs to ArkOS, independent of the provider's native thread.
   const historyRows=db.prepare(
-    "SELECT role,content,attachments_json,token_usage_json FROM messages WHERE thread_id=? AND id<>? ORDER BY rowid"
+    "SELECT role,content,attachments_json,token_usage_json FROM messages WHERE thread_id=? AND rowid<(SELECT rowid FROM messages WHERE id=?) ORDER BY rowid"
   ).all(req.params.id,userMsgId) as Array<{role:string;content:string;attachments_json:string;token_usage_json:string}>;
   const context=selectConversation(historyRows,content,!!job);
+
+  // Snapshot prior attempts before inserting the new, empty assistant row.
+  const continuation=source?resumeNote(req.params.id,userMsgId,turnId,!!job):"";
 
   // Create placeholder assistant message
   db.prepare(
@@ -221,8 +299,9 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   const tid = req.params.id;
   active.set(tid,assistantMsgId);
   const readMessage = db.prepare("SELECT * FROM messages WHERE id = ?");
-  broadcast("thread.message.started", {threadId:tid, user:readMessage.get(userMsgId), assistant:readMessage.get(assistantMsgId)});
+  broadcast("thread.message.started", {threadId:tid, retry:!!source, user:readMessage.get(userMsgId), assistant:readMessage.get(assistantMsgId)});
   let partial = "";
+  let firstText = true;
   const calls = new Map<string,TurnResult["toolCalls"][number]>();
   let pending: ReturnType<typeof setTimeout> | undefined;
   const flush = () => {
@@ -231,12 +310,23 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
     db.prepare("UPDATE messages SET content=?, tool_calls_json=?, updated_at=? WHERE id=?")
       .run(partial, JSON.stringify([...calls.values()]),new Date().toISOString(),assistantMsgId);
   };
+  pendingFlush.set(tid,()=>{clearTimeout(pending);flush();});
+  let incomplete=false;
   let result: TurnResult;
+  const workRoot=job?.dir??String(project.workspace_root);
+  const previousFiles=exportsAt(workRoot);
+  const siblings=projectsInUse.get(workRoot)??new Set<{overlap:boolean}>();
+  for(const existing of siblings)existing.overlap=true;
+  const turn={overlap:siblings.size>0};
+  siblings.add(turn);
+  projectsInUse.set(workRoot,siblings);
   try {
   // Execute real agent turn (Claude Code CLI / Codex CLI / Gemini CLI / Ollama / Live Cloud APIs + Auto-Handoff)
-  const prepared=job && req.body?.productionId;
-  const paths=prepared ? [] : await includeAttachments(String(project.workspace_root),attachments,job);
-  if(job && paths.length){
+  const prepared=job && (req.body?.productionId||saved.some((a:{kind?:string})=>a.kind==="production"));
+  const priorPaths:string[]=source&&job?attachments.map((a:{productionPath?:string})=>a.productionPath)
+    .filter((p:unknown):p is string=>typeof p==="string"&&/^inputs\/[^./\\:][^/\\:]*$/.test(p)&&fs.existsSync(path.join(workRoot,p))):[];
+  const paths=prepared ? [] : priorPaths.length===attachments.length?priorPaths:await includeAttachments(String(project.workspace_root),attachments,job);
+  if(job && paths.length && !source){
     const saved=attachments.map((a:{name?:string;path?:string},i:number)=>({...a,productionPath:paths[i]}));
     db.prepare("UPDATE messages SET attachments_json=? WHERE id=?").run(JSON.stringify(saved),userMsgId);
   }
@@ -249,7 +339,11 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
         if (active.get(tid) !== assistantMsgId) return;
         if (delta) partial += delta;
         if (tool) calls.set(tool.id,tool);
-        pending ??= setTimeout(flush,350);
+        if(delta && firstText){
+          firstText=false;
+          clearTimeout(pending);
+          flush();
+        }else pending ??= setTimeout(flush,350);
       },
       projectId: String(project.id),
       workspaceRoot: job?.dir ?? String(project.workspace_root),
@@ -258,15 +352,20 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
       provider,
       effort,
       runtimeMode,
-      userPrompt: (job ? briefFor(job,content) : content) + additions,
+      userPrompt: (job ? briefFor(job,content) : content) + additions + continuation,
       history: context.history,
       attachments,
     },
     assistantMsgId
   );
   if(job && active.get(tid)===assistantMsgId){
-    try {result.content+="\n\n"+await recordOutputs(job,tid);}
-    catch {result.content+="\n\nCould not verify the outputs. Inspect Files → "+job.folder;}
+    try {
+      const receipt=await recordOutputs(job,tid);
+      const counts=/(\d+) of (\d+) outputs ready for review/.exec(receipt);
+      incomplete=!!counts&&Number(counts[1])<Number(counts[2]);
+      result.content+="\n\n"+receipt;
+    }
+    catch {incomplete=true;result.content+="\n\nCould not verify the outputs. Inspect Files → "+job.folder;}
     broadcast("files.changed",{projectId:job.project});
   }
 
@@ -274,29 +373,48 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
     result = {content: (partial ? partial + "\n\n" : "") + "Could not complete this turn. " +
       (err instanceof Error ? err.message : "Please try again."), toolCalls:[...calls.values()],
       reasoning:"", providerUsed:"error", widgets:[], inputTokens:0, outputTokens:0};
-  } finally { clearTimeout(pending); }
-  const doneAt = new Date().toISOString();
-  if (active.get(tid) !== assistantMsgId) {
-    db.prepare("UPDATE messages SET content=?,updated_at=? WHERE id=?").run(partial || "Stopped.", doneAt, assistantMsgId);
-    return res.json({stopped:true});
+  } finally {
+    clearTimeout(pending);
+    siblings.delete(turn);
+    if(!siblings.size)projectsInUse.delete(workRoot);
   }
+  const doneAt = new Date().toISOString();
+  if (active.get(tid) !== assistantMsgId) return res.json({stopped:true});
+  pendingFlush.delete(tid);
   active.delete(tid);
+  const failed=["error","unconfigured"].includes(result.providerUsed)||!result.content.trim();
+  if(failed&&partial&&!result.content.startsWith(partial))result.content=partial+"\n\n"+result.content;
+  const recovery=failed||incomplete?{state:failed?"failed":"incomplete",progressLength:failed?partial.length:result.content.length}:{};
   if (!result.content.trim()) result.content = partial || "No answer returned. Check the provider and retry.";
   const prevHandoffs = (() => {
     try { return JSON.parse(String(thread.handoff_history_json || "[]")) as unknown[]; } catch { return []; }
   })();
   if (result.handoff) prevHandoffs.unshift(result.handoff);
 
+  const media=[];
+  if(!turn.overlap&&result.providerUsed!=="error"&&result.providerUsed!=="unconfigured"){
+    const verified=job?new Set(db.prepare("SELECT path FROM deliverables WHERE project_id=? AND thread_id=?")
+      .all(job.project,tid).map(item=>String(item.path))):undefined;
+    for(const [name,signature] of exportsAt(workRoot)){
+      const path=(job?job.folder+"/":"")+"exports/"+name;
+      if(previousFiles.get(name)===signature||verified&&!verified.has(path))continue;
+      media.push({name,path});
+      if(media.length===100)break;
+    }
+    if(media.length&&!job)broadcast("files.changed",{projectId:project.id});
+  }
+
   db.prepare(
-    `UPDATE messages SET content = ?, reasoning = ?, tool_calls_json = ?, widgets_json = ?, token_usage_json = ?, updated_at = ? WHERE id = ?`
+    `UPDATE messages SET content = ?, reasoning = ?, tool_calls_json = ?, widgets_json = ?, token_usage_json = ?, attachments_json = ?, updated_at = ? WHERE id = ?`
   ).run(
     result.content,
     result.reasoning,
     JSON.stringify(result.toolCalls),
     JSON.stringify(result.widgets),
-    JSON.stringify({ input: result.inputTokens, output: result.outputTokens, provider: result.providerUsed, effort: result.requestedEffort,
+    JSON.stringify({ ...recovery, input: result.inputTokens, output: result.outputTokens, provider: result.providerUsed, effort: result.requestedEffort,
       context: {messages:context.history.length,total:context.total,compacted:context.compacted},
       handoff: result.handoff || null }),
+    JSON.stringify(media),
     doneAt,
     assistantMsgId
   );
@@ -340,9 +458,9 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
 // Stop active CLI agent turn cleanly
 threadsRouter.post("/threads/:id/stop", (req, res) => {
   const last = active.get(req.params.id);
+  if(last)pause(req.params.id,last,"stopped");
   active.delete(req.params.id);
   const stopped = stopActiveCliRun(req.params.id);
-  if(last) db.prepare("UPDATE messages SET content=CASE WHEN content='' THEN 'Stopped.' ELSE content END WHERE id=?").run(last);
   db.prepare(`UPDATE threads SET status = 'ready', updated_at = ? WHERE id = ?`).run(new Date().toISOString(), req.params.id);
   broadcast("thread.state.changed", { threadId: req.params.id, status: "ready" });
   res.json({ ok: true, stopped });

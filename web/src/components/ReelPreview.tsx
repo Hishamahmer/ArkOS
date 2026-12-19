@@ -1,3 +1,4 @@
+import type { InspirationItem } from "../types";
 import { useEffect, useRef } from "react";
 
 // Keep the still until a decoded frame is on screen. Passing over a shelf
@@ -51,3 +52,10 @@ export function ReelPreview({poster,video,deferPoster=false}:{poster?:string;vid
     {poster&&<img src={poster} loading={deferPoster?"lazy":"eager"} decoding="async" alt=""/>}
   </span>;
 }
+
+export const styleNames:Record<string,string>={
+  "claude-56-editors":"Editorial type", "monetize-chaos":"Studio motion", "marvel-vs-dc":"Archive collage",
+  "crazy-for-you":"Photo doodles", "artemis-ii":"Space", "sunday":"Illustrated city",
+  "cut-the-rest":"Kinetic type", "thor-mythology":"Paper diorama", "ai-money-chain":"Financial charts",
+};
+export const styleKey=(item:InspirationItem)=>item.preview?.match(/\/showcase\/([\w-]+)\//)?.[1]||item.id;
