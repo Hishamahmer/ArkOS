@@ -42,9 +42,9 @@ export function CreatePage({page,go,inspirations,style}:Props){
     {group.kind==="graphics"&&<button className="make-link" onClick={()=>go("capture")}><ScanLine size={16}/>Capture app screens</button>}
   </div>;
   const searching=!!query.trim();
-  return <div className="make-page">
+  return <div className="make-page make-below">
     <div className="make-heading">
-      <h1>What can I make with ArkOS?</h1>
+      <h2>Or start from an example</h2>
       <div className="make-search"><Search size={16}/>
         <input type="search" aria-label="Find a task" placeholder="Find a task, e.g. podcast" value={query}
           onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{

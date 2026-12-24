@@ -37,6 +37,9 @@ export function ActivationGate({
 
   // Subtle collapsible Vault Worker URL setup for self-hosters / maintainer
   const [showVaultConfig, setShowVaultConfig] = useState(false);
+  // Licence keys come by e-mail from a vault server. Without one there is nothing to wait for: a name and an address are enough, and stay on this PC.
+  const [byKey, setByKey] = useState(false);
+  const simple = !activation.vaultConfigured && !byKey;
   const [vaultDraft, setVaultDraft] = useState(activation.vaultUrl || "");
   const [savingVault, setSavingVault] = useState(false);
 
@@ -111,6 +114,27 @@ export function ActivationGate({
     }
   };
 
+  const start = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const who = { email: email.trim(), name: name.trim() };
+      const { previewKey } = await api.post<{ previewKey?: string }>("/api/activation/request-key", { ...who, marketingOptIn: false });
+      const res = await api.post<{ activation: ActivationSummary }>("/api/activation/activate", { ...who, licenseKey: previewKey });
+      await onActivated(res.activation);
+      // Announced on this card. By the time the AI is connected, most of it is there.
+      void api.get<{ ready: boolean }>("/api/video-tools").then((t) => t.ready ? undefined : api.post("/api/video-tools/setup", {})).catch(() => {});
+    } catch (err) {
+      const text = err instanceof Error ? err.message : "";
+      let plain = text;
+      try { plain = String(JSON.parse(text).error || text); } catch { /* Not every answer is JSON. */ }
+      setError(plain || "ArkOS could not open. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleSaveVaultUrl = async () => {
     setSavingVault(true);
     setError(null);
@@ -124,6 +148,40 @@ export function ActivationGate({
       setSavingVault(false);
     }
   };
+
+  if (simple) return (
+    <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto bg-[var(--canvas)] px-4 py-10">
+      <form onSubmit={(e) => void start(e)} className="w-full max-w-[400px] space-y-6">
+        <div className="flex flex-col items-center space-y-3 text-center">
+          <img src="/arkos-logo.png" alt="" className="size-14 rounded-2xl border border-[var(--border)] bg-white object-contain p-1.5 shadow-sm" />
+          <h1 className="text-[26px] font-semibold tracking-tight text-[var(--text)]">Welcome to ArkOS</h1>
+          <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">
+            Give it a rough idea. It writes the film, makes the pictures and the sound, and checks its own work.
+          </p>
+        </div>
+        <div className="space-y-3.5 text-[13px]">
+          <label className="block space-y-1.5">
+            <span className="font-medium text-[var(--text)]">Your name</span>
+            <input type="text" autoFocus autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Alex" className="studio-input w-full" />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="font-medium text-[var(--text)]">Email</span>
+            <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="studio-input w-full" />
+          </label>
+          <button type="submit" disabled={busy || !email.trim()} className="studio-btn studio-btn-primary w-full !py-2.5 !text-[14px]">
+            {busy ? "Opening ArkOS" : "Start"}
+          </button>
+          {error && <p role="alert" className="text-[13px] leading-relaxed text-[var(--error)]">{error}</p>}
+          <p className="text-center text-[12.5px] leading-relaxed text-[var(--text-muted)]">
+            ArkOS is free. Your name and email stay on this PC. It then gets the video tools this PC doesn't have: up to 2 GB, once.
+            <button type="button" onClick={() => { setError(null); setStep("enter-key"); setByKey(true); }} className="ml-1.5 underline underline-offset-2 hover:text-[var(--text)]">
+              I have a licence key
+            </button>
+          </p>
+        </div>
+      </form>
+    </div>
+  );
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto bg-[var(--canvas)] px-4 py-10">
@@ -324,6 +382,9 @@ export function ActivationGate({
 
               {/* Account settings */}
         <div className="space-y-3 text-center text-[12px] text-[var(--text-muted)]">
+          {byKey && !activation.vaultConfigured && <button type="button" onClick={() => { setError(null); setByKey(false); }} className="underline underline-offset-2 hover:text-[var(--text)]">
+            Start without a key
+          </button>}
           <div>
             <button
               type="button"

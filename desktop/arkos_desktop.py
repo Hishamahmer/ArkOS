@@ -98,6 +98,7 @@ def start_backend(port: int) -> subprocess.Popen[bytes]:
             "ARKOS_DATA_DIR": str(DATA_DIR),
             "ARKOS_ENV_PATH": str(ENV_PATH),
             "ARKOS_WEB_DIST": str(WEB_DIST_DIR),
+            "ARKOS_WINDOW": "1",
         }
     )
 
@@ -109,6 +110,7 @@ def start_backend(port: int) -> subprocess.Popen[bytes]:
         [find_node_executable(), str(SERVER_ENTRY)],
         cwd=str(APP_DIR),
         env=env,
+        stdin=subprocess.PIPE,
         stdout=log_file,
         stderr=log_file,
         creationflags=creationflags,
@@ -484,8 +486,9 @@ def main() -> None:
     def cleanup() -> None:
         if server_proc and server_proc.poll() is None:
             try:
-                server_proc.terminate()
-                server_proc.wait(timeout=3)
+                # Closing the pipe tells the server to stop what it started: assistants, renders, terminals. Killing it would leave those running.
+                server_proc.stdin.close()
+                server_proc.wait(timeout=4)
             except Exception:
                 try:
                     server_proc.kill()

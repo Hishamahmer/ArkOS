@@ -1,11 +1,12 @@
 import {conversationPrompt} from "./conversation.js";
 import { initialAgyModels, parseAgyModels, checkedLevel, claudeModels, codexModels, type CliModelOption } from "./cliModels.js";
 import fs from "node:fs";
+import os from "node:os";
 import { Worker } from "node:worker_threads";
 import path from "node:path";
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { v4 as uuid } from "uuid";
-import { APP_ROOT, DATA_DIR, PORT } from "../config.js";
+import { APP_ROOT, AS_NODE, DATA_DIR, PORT } from "../config.js";
 import { db, type SqlRow } from "../db.js";
 import { broadcast } from "../wsHub.js";
 import { exportRuntimeMcpConfigFile } from "./mcpManager.js";
@@ -49,6 +50,8 @@ export interface CliTurnRequest {
 
 export interface CliTurnResponse {
   content: string;
+  /** The last message alone, without what was said on the way there. */
+  closing?: string;
   reasoning: string;
   toolCalls: Array<{ id: string; name: string; status: string; summary: string }>;
   providerUsed: string;
@@ -77,6 +80,10 @@ export function stopActiveCliRun(threadId: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function stopAllCliRuns(): void {
+  for (const id of [...activeRuns.keys()]) stopActiveCliRun(id);
 }
 
 function logToCliTerminal(text: string): void {
@@ -226,6 +233,28 @@ function launchOptions(id:string,profile:Profile){
   return args;
 }
 
+/**
+ * On Windows, Codex refuses every command in "workspace-write" until one of its two sandboxes has been chosen, and nobody has chosen one after a fresh
+ * installation: a production would come to nothing. "unelevated" needs no administrator. Whoever has chosen one keeps it.
+ */
+function codexSandbox(profile: Profile): string[] {
+  if (process.platform !== "win32") return [];
+  if (!profile?.launchArgs.includes("--ignore-user-config")) {
+    try {
+      const own = fs.readFileSync(path.join(profile?.homeDir || process.env.CODEX_HOME || path.join(os.homedir(), ".codex"), "config.toml"), "utf8");
+      if (/^[ \t]*windows\.sandbox[ \t]*=/m.test(own) || /^[ \t]*\[windows\][^[]*?^[ \t]*sandbox[ \t]*=/m.test(own)) return [];
+    } catch { /* A fresh installation has no settings file yet. */ }
+  }
+  return ["-c", 'windows.sandbox="unelevated"'];
+}
+/** Codex can take notes on its earlier runs and read them in later ones. A production is made from its own folder: what went wrong in
+ *  somebody's film last week, or was tried out in another project, has no say in it. */
+export const CODEX_FRESH = ["-c", "memories.use_memories=false", "-c", "memories.generate_memories=false"];
+/** What every run of Codex starts with: the account's own launch options and a sandbox that works. The picture tool uses the same. */
+export function codexFlags(profile = getActiveCliProfile("codex")): string[] {
+  return [...launchOptions("codex", profile), ...codexSandbox(profile)];
+}
+
 function getActiveCliProfile(providerId: string): {
   binaryPath: string;
   homeDir: string;
@@ -321,6 +350,9 @@ export async function runClaudeCliTurn(req: CliTurnRequest, lean = Boolean(req.a
     let inputTokens = 0;
     let outputTokens = 0;
     let stderrText = "";
+    // Why it broke off, in its own last sentence. That one comes after everything it said on the way there.
+    let failure = "";
+    let resetsAt: number | undefined;
     const toolCalls: Array<{ id: string; name: string; status: string; summary: string }> = [];
     const seenToolIds = new Set<string>();
 
@@ -342,8 +374,15 @@ export async function runClaudeCliTurn(req: CliTurnRequest, lean = Boolean(req.a
               if (!req.signal) logToCliTerminal(delta.text);
             }
           }
+        } else if (obj.type === "rate_limit_event") {
+          const info = obj.rate_limit_info as { status?: string; resetsAt?: number } | undefined;
+          if (info?.status === "rejected" && info.resetsAt) resetsAt = info.resetsAt * 1000;
         } else if (obj.type === "assistant") {
           const msg = obj.message as { content?: Array<Record<string, unknown>> } | undefined;
+          if (obj.error) {
+            failure = (msg?.content || []).map((b) => (typeof b.text === "string" ? b.text : "")).join(" ").trim() || String(obj.error);
+            return;
+          }
           for (const block of msg?.content || []) {
             if (block.type === "tool_use") {
               const id = String(block.id || `tc-${uuid().slice(0, 6)}`);
@@ -365,7 +404,8 @@ export async function runClaudeCliTurn(req: CliTurnRequest, lean = Boolean(req.a
           }
         } else if (obj.type === "result") {
           if (typeof obj.result === "string" && obj.result) {
-            finalResultText = obj.result;
+            if (obj.is_error) failure = obj.result;
+            else finalResultText = obj.result;
           }
           const usage = obj.usage as { input_tokens?: number; cache_creation_input_tokens?: number; cache_read_input_tokens?: number; output_tokens?: number } | undefined;
           if (usage) {
@@ -404,12 +444,12 @@ export async function runClaudeCliTurn(req: CliTurnRequest, lean = Boolean(req.a
       const content = (streamedText || finalResultText).trim();
       if (!req.signal) logToCliTerminal(`\r\n[claude exited: ${code ?? 0}]\r\n`);
       // Some people sign in through their own settings file (a key helper, a gateway). Leaving that file out must not lock them out.
-      if (code !== 0 && lean && !toolCalls.length && /log ?in|api key|authenticat|credential|\b40[13]\b/i.test(stderrText + content)) {
+      if (code !== 0 && lean && !toolCalls.length && /log ?in|api key|authenticat|credential|\b40[13]\b/i.test(stderrText + failure + content)) {
         runClaudeCliTurn(req, false).then(resolve, reject);
         return;
       }
       if (code !== 0) {
-        reject(new Error(`Claude Code CLI exited (${code}): ${stderrText.slice(0, 400) || content.slice(0, 400) || "No output"}`));
+        reject(Object.assign(new Error(`Claude Code CLI exited (${code}): ${(failure || stderrText.trim() || content || "No output").slice(-400)}`), { sessionId, resetsAt }));
         return;
       }
       if (!streamedText && content) {
@@ -417,6 +457,7 @@ export async function runClaudeCliTurn(req: CliTurnRequest, lean = Boolean(req.a
       }
       resolve({
         content: content || "(Claude Code completed with no text output.)",
+        closing: finalResultText.trim() || undefined,
         reasoning: `Executed live via local Claude Code CLI (${claude?.version || "custom profile"}) with ${alias} in ${cwd}${mcpConfigPath ? " with ArkOS Orchestrator MCP attached" : ""}.`,
         toolCalls,
         providerUsed: "claude-cli",
@@ -451,7 +492,8 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
     req.runtimeMode === "plan" || req.access === "look" ? "read-only" : "workspace-write",
     // A film may only state facts whose source was opened. Codex otherwise searches a stored copy of the web.
     ...(req.access === "make" ? ["-c", 'web_search="live"'] : []),
-    ...launchOptions("codex",profile),
+    ...(req.access ? CODEX_FRESH : []),
+    ...codexFlags(profile),
   ];
 
   // Attach ArkOS Orchestrator MCP to Codex CLI via -c overrides so Codex can delegate to Claude/Ollama too
@@ -464,7 +506,8 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
       "-c",
       `mcp_servers.arkos_orchestrator.args=["${esc(orchestratorJs)}"]`,
       "-c",
-      `mcp_servers.arkos_orchestrator.env.ARKOS_API_BASE="http://127.0.0.1:${PORT}"`
+      `mcp_servers.arkos_orchestrator.env.ARKOS_API_BASE="http://127.0.0.1:${PORT}"`,
+      ...Object.entries(AS_NODE).flatMap(([k, v]) => ["-c", `mcp_servers.arkos_orchestrator.env.${k}="${v}"`])
     );
     if (req.threadId) args.push("-c", `mcp_servers.arkos_orchestrator.env.ARKOS_PARENT_THREAD_ID="${esc(req.threadId)}"`);
     if (req.projectId) args.push("-c", `mcp_servers.arkos_orchestrator.env.ARKOS_PROJECT_ID="${esc(req.projectId)}"`);
@@ -501,6 +544,7 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
 
     let buffer = "";
     let finalText = "";
+    let lastText = "";
     let stderrText = "";
     let providerError = "";
     let turnFailed = false;
@@ -535,6 +579,7 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
             if (text) {
               const delta = finalText ? `\n\n${text}` : text;
               finalText += delta;
+              lastText = text;
               req.onDelta(delta);
               if (!req.signal) logToCliTerminal(delta + "\r\n");
             }
@@ -587,11 +632,12 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
       const content = finalText.trim();
       if (code !== 0 || turnFailed || (!content && providerError)) {
         const detail = providerError || (code === 0 && !turnFailed ? "No text response" : stderrText.trim().slice(-600)) || "No output";
-        reject(new Error("Codex CLI exited (" + code + "): " + detail));
+        reject(Object.assign(new Error("Codex CLI exited (" + code + "): " + detail), { sessionId }));
         return;
       }
       resolve({
         content: content || "(Codex CLI completed with no text output.)",
+        closing: lastText.trim() || undefined,
         reasoning: `Executed live via local OpenAI Codex CLI (${codex?.version || "custom profile"}) with ${modelArgs[1] || "the profile default"}${" in " + cwd + (fs.existsSync(orchestratorJs) ? " with ArkOS Orchestrator MCP attached" : "")}.`,
         toolCalls,
         providerUsed: "codex-cli",

@@ -46,7 +46,9 @@ A narrator tells a true story in short sentences. Full-frame photographs and she
 - `"cut_by_edge": true` for an arm or a pole that runs out of the picture. `"gaps": true` for a lattice, a net, spokes or loose hair, so that the ground between the parts goes too; `"gaps": false` if a small bright green detail disappears.
 - For a minute plan 25 to 30 pictures: five to eight photographs, at least one figure that walks, at least two hands at work, the rest things and papers. For half a minute, half of that.
 - **People are seen from behind, from far off, or only as hands.** No made-up face of a real person, no company's logo, no costume or figure that somebody owns. Say who it is in type.
-- Nothing readable inside a picture. All words are set in the page.
+- Nothing readable inside a picture. All words are set in the page. A front page or a cover that you made up never carries the name of a real paper.
+- Say how a thing lies, or it becomes something else: "a thick bundle of banknotes held by a paper band", because loose notes in a hand look like playing cards.
+- A person in dark clothes needs a bright place behind them: a lit doorway, a window, mist, a pale wall. Ask for it in the photograph's prompt. Dark on dark can't be read on a phone.
 - Open `film/art/board.jpg`. Six fingers, a walker who changes clothes between moments, a coloured rim, a thing that is cropped: change the prompt, then `art --again walker`.
 
 ## 3. The page → `film/src/film.html`, then `build`
@@ -144,13 +146,19 @@ A hand that rings a word: the line and the hand lie in the same layer, both plac
 5. **The first thing is in the picture on the first frame after the cut**, already moving.
 6. **Paper with depth:** a ground, a pencil drawing or a sheet on it, the thing, and something out of focus near the lens (`b/…` or `k-near`).
 7. **Each device once, or for a reason twice:** the counting year, the window in black, the sheet that comes up, two piles that meet, cards that are dealt, a cover struck out, a line of figures that argue, a map with a string from pin to pin, a letter that is crushed and thrown, a row of front pages running past, the red box for the last words.
-8. Words stay out of the top 230 px, the lowest 320 px and 70 px at the sides. Dark on anything light, white on photographs, never light on light.
+8. Words stay out of the top 230 px, the lowest 320 px and 70 px at the sides. Dark on anything light, white on photographs, never light on light. They don't lie across walking legs, and no edge of a thing runs behind them.
+9. **Whoever and whatever is named is seen, on that word.** "He invites scrap dealers" shows the dealers arriving, not an envelope. A question is asked with the thing it is about: "Did he sell it twice?" needs the tower and two receipts, not two blank sheets.
+10. **New pictures to the end.** No picture carries more than two scenes, and what lies near the lens is another thing each time, one that can be recognised although it is soft: the brim of a hat, a lamp, a shoulder.
+11. **Nobody stands still for longer than a second.** Change the moment, let a hand in, or let something pass.
+12. **A thing is whole, or cut by one edge.** Cropped on both sides it looks like a mistake.
+
+Yellow words on red with a pale rim are the reference's own sign for one of its two companies: don't use them for yours. A counting year stops on a year that belongs to the story and starts at most twenty years from it.
 
 For a story of today use `<film lead="3" over="edge halftone" flicker="0.016" dust="0.12" />`, `k-draft`, `k-cond` with `k-cap`, `k-now` boxes, and photographs in full colour.
 
 **Filmed footage** makes a photograph walk by itself, and only counts if the creator supplied it or named a connection for AI video. Put the clip, silent, in 1080 × 1920 and at least as long as its scene, into `film/src/assets/live/`, and write `data-live="name.mp4"` on the scene. Then leave out the photograph and the ground, because the clip lies under everything.
 
-**The end card** arrives and stands still: the last two or three words in `k-type` or a red box, or the creator's name and call to action, on a ground with `data-move="0 0 0 end none"`, no `data-out`.
+**The end card** comes within a second of the last word, arrives and stands still: the last two or three words in `k-type` or a red box, or the creator's name and call to action, on a ground with `data-move="0 0 0 end none"`, no `data-out`.
 
 `build` prints the scenes with their frames, and what is wrong with the page. Then `look` for a still of each scene and `look --scene 3` for eight moments of one. Build and look scene by scene; don't write the whole film blind.
 

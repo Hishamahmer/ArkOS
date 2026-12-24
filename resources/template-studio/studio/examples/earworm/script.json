@@ -1,0 +1,14 @@
+{"voice": "bf_emma", "speed": 0.83, "pause": 0.36,
+ "lines": [
+  {"id": "song", "text": "There's a song in your head."},
+  {"id": "play", "text": "You didn't press play."},
+  {"id": "same", "text": "Same line. Over and over."},
+  {"id": "three", "text": "At three in the morning."},
+  {"id": "why", "text": "So why won't it stop?"},
+  {"id": "theory", "text": "One theory: your brain holds on to what isn't finished."},
+  {"id": "finish", "text": "So finish it. Play the song right to the end."},
+  {"id": "gum", "text": "Or chew gum."},
+  {"id": "tested", "text": "Really. Somebody tested it."},
+  {"id": "busy", "text": "A busy mouth is bad at humming."},
+  {"id": "now", "text": "You're humming it now, aren't you?"}
+ ]}

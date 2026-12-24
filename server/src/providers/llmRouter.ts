@@ -4,6 +4,7 @@ import path from "node:path";
 import { DEFAULT_MODEL } from "../config.js";
 import { db, getSetting } from "../db.js";
 import { broadcast } from "../wsHub.js";
+import { ASSISTANTS, isEmpty, isLimit, limitEnds, whenText } from "./limits.js";
 import {
   detectCliRuntimes,
   runAntigravityCliTurn,
@@ -42,12 +43,16 @@ export interface TurnContext {
 
 export interface TurnResult {
   content: string;
+  /** The last message alone, without what was said on the way there. */
+  closing?: string;
   reasoning: string;
   toolCalls: Array<{ id: string; name: string; status: string; summary: string }>;
   widgets: Array<Record<string, unknown>>;
   providerUsed: string;
   requestedEffort?: string;
   cliSessionId?: string | null;
+  /** The assistant's plan is used up for now. `until`: when it goes on, if it said so. */
+  limit?: { until?: number };
   handoff?: { from: string; to: string; reason: string; at: string } | null;
   inputTokens: number;
   outputTokens: number;
@@ -225,17 +230,14 @@ async function callGeminiApi(systemPrompt: string, ctx: TurnContext, onDelta: (c
   };
 }
 
-function isQuotaOrBillingLimit(text: string): boolean {
-  return /(can't use your claude subscription|payment is past due|rate limit|usage limit|session limit|weekly limit|hit your limit|quota exceeded|insufficient_quota|out of credits|credit balance|\b429\b|limit reached|too many requests)/i.test(text);
-}
-const ASSISTANTS: Record<string,string> = {"codex-cli":"Codex","claude-cli":"Claude Code","agy-cli":"Antigravity","antigravity-cli":"Antigravity","gemini-cli":"Gemini CLI"};
+const isQuotaOrBillingLimit = isLimit;
 /** Why a turn failed, in words that say what to do next. */
-export function failureText(message:string,provider:string,model:string):string {
+export function failureText(message:string,provider:string,model:string,until=limitEnds(message)):string {
   const who=ASSISTANTS[provider]??model, said=message.replace(/^[\w .-]*CLI exited \([^)]*\):\s*/i,"").replace(/\s+/g," ").trim().slice(0,300);
-  if(/out of credits|credit balance|insufficient_quota|payment is past due/i.test(message))
+  if(isEmpty(message))
     return `**${who} has no credits left.**\n\nIt says: ${said}\n\nEverything made so far is saved. Choose another assistant next to the message box and press the button below, or refill it and come back.`;
   if(isQuotaOrBillingLimit(message))
-    return `**${who} has reached its usage limit.**\n\nIt says: ${said}\n\nEverything made so far is saved. Choose another assistant next to the message box and press the button below, or go on when the limit has reset.`;
+    return `**${who} has reached its usage limit${until?`. It resets ${whenText(until)}`:""}.**\n\n${until?"":`It says: ${said}\n\n`}Everything made so far is saved. Press the button below ${until?"then":"when the limit has reset"}, or choose another assistant next to the message box and press it now.`;
   if(/not logged in|log ?in again|please (?:run|log)|unauthori[sz]ed|authentication|invalid api key|401\b/i.test(message))
     return `**${who} isn't signed in any more.**\n\nIt says: ${said}\n\nSign in again under **Apps & Models → MCP & CLI**, then press the button below. Everything made so far is saved.`;
   return `**${who} stopped with an error.**\n\n\`${said.replace(/`/g,"'")}\`\n\nEverything made so far is saved. Press the button below to go on. The full log is in **Terminal** (\`Ctrl+\`\`) → **Agent CLI Log**.`;
@@ -483,9 +485,9 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
     }
 
     const msg = [
-      `**No active CLI subscription or API key connected for \`${ctx.model}\`.**`,
+      "**No AI is connected yet, so nobody can do the work.**",
       "",
-      `Open **Apps & Models → MCP & CLI** (or **Providers**) to connect a real backend.`,
+      "Open **Create** and connect ChatGPT or Claude there. Your own plan is enough, and it is needed only once. Then send this message again.",
     ].join("\n");
     return {
       content: msg,
@@ -502,8 +504,12 @@ export async function runAgentTurn(ctx: TurnContext, messageId: string): Promise
       const handed = await tryAutoHandoff(targetFamily, errMsg);
       if (handed) return handed;
     }
+    const { sessionId, resetsAt } = err as { sessionId?: string | null; resetsAt?: number };
+    const until = resetsAt ?? limitEnds(errMsg);
     return {
-      content: failureText(errMsg, ctx.provider ?? "", ctx.model),
+      content: failureText(errMsg, ctx.provider ?? "", ctx.model, until),
+      cliSessionId: sessionId ?? null,
+      limit: isLimit(errMsg) && !isEmpty(errMsg) ? { until } : undefined,
       reasoning: `Live runtime returned an error: ${errMsg}`,
       toolCalls: [],
       widgets: [],

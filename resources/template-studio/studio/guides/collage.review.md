@@ -9,4 +9,7 @@ In this style, look also for:
 - the time: aged photographs and cream paper for an old story, full colour and clean paper for one of today. Sepia on the present is a fault;
 - people: no made-up face of a real person, no company's logo or costume. Report every face you can recognise or that looks at the camera;
 - the story: does the last line answer the first? Is each name, date and number in `film/sources.md` with a link?
+- naming: is each person, place and thing on the page at the word that names it? A question over blank paper is a fault;
+- reading it on a phone: a dark figure in a dark place, words across moving legs, a ring that runs through its line;
+- repeats: the same picture in more than two scenes, the same thing near the lens again and again, two seconds of one view at the end;
 - cuts: on the first frame after each one the next subject is already in the picture.

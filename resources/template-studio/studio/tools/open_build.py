@@ -75,11 +75,153 @@ def light(colour):
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 
 
+def painted(style):
+    """How light a box's own background is (0 to 1), when its style gives it in plain colours; None when it doesn't."""
+    m = re.search(r"(?<![\w-])background(?:-color|-image)?\s*:\s*([^;]+)", style or "")
+    c = re.findall(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])", m.group(1)) if m and "url(" not in m.group(1) else []
+    return sum(map(light, c)) / len(c) if c else None
+
+
+SPAN = {"move": (2, 3), "count": (2, 3), "zoom": (2, 3), "tilt": (4, 5)}             # where a timed attribute names its first and its last frame
+
+
 def begins(name, value):
     """The frame of its scene on which a timed attribute starts to do something."""
+    if value.split()[:1] == ["every"]:
+        return 0.0
     n = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", value)]
     k = 2 if name in ("move", "count") else 1 if name in ("follow", "scroll") else 4 if name in ("tilt", "turn") else 0
     return n[k] if len(n) > k else n[0] if n and k == 0 else 0.0
+
+
+
+def moves(t, frames):
+    """What each move of an element changes: [(size, place, turn, light or focus; from this frame; to that one; the value before; the value after; the move)]."""
+    out = []
+
+    def n(name, *usual):
+        bits, v = (attr(t, "data-" + name) or "").split(), []
+        for k, u in enumerate(usual):
+            try:
+                v.append(float(bits[k]))
+            except (IndexError, ValueError):
+                v.append(u)
+        return v
+
+    def has(name):
+        return attr(t, "data-" + name) is not None
+
+    def add(kind, a, b, before, after, move):
+        out.append((kind, a, b, before, after, move))
+    if has("enter"):
+        f, k, dx, dy, s, r, blur = n("enter", 0, 20, 0, 0, 1, 0, 0)
+        add("place", f, f + k, (dx, dy), (0, 0), "enter")
+        add("size", f, f + k, s, 1, "enter")
+        add("turn", f, f + k, r, 0, "enter")
+        if f > 0:
+            add("light", f, f + min(6, k), 0, 1, "enter")
+        if blur:
+            add("focus", f, f + k * 0.6, blur, 0, "enter")
+    if has("leave"):
+        f, k, dx, dy, s, r = n("leave", 0, 9, 0, 0, 1, 0)
+        add("place", f, f + k, (0, 0), (dx, dy), "leave")
+        add("size", f, f + k, 1, s, "leave")
+        add("turn", f, f + k, 0, r, "leave")
+        add("light", f + k - 4, f + k, 1, 0, "leave")
+    if has("drop"):
+        f, k, px = n("drop", 0, 8, 900)
+        add("place", f, f + k, (0, -px), (0, 0), "drop")
+        add("size", f + k, f + k + 20, 1, 1, "drop")
+        if f > 0:
+            add("light", f, f, 0, 1, "drop")
+    if has("slam"):
+        f, s, k, r = n("slam", 0, 2.2, 5, 0)
+        add("size", f, f + k + 7, s, 1, "slam")
+        add("turn", f, f + k, r, 0, "slam")
+        add("light", f, f, 0, 1, "slam")
+    if has("stick"):
+        f, r = n("stick", 0, -6)
+        add("size", f, f + 8, 1.22, 1, "stick")
+        add("turn", f, f + 8, r, 0, "stick")
+        add("light", f, f, 0, 1, "stick")
+    if has("spring"):
+        f, dx, dy, k = n("spring", 0, 0, 0, 16)
+        add("place", f, f + k, (dx, dy), (0, 0), "spring")
+        if f > 0:
+            add("light", f, f + 3, 0, 1, "spring")
+    if has("toss"):
+        f, k, dx, dy, _, r = n("toss", 0, 14, 0, 0, 0, 0)
+        add("place", f, f + k, (0, 0), (dx, dy), "toss")
+        if r:
+            add("turn", f, f + k, 0, r, "toss")
+    if has("pop"):
+        f, k = n("pop", 0, 12)
+        add("size", f, f + k, 0.92, 1, "pop")
+        add("light", f, f + min(k, 7), 0, 1, "pop")
+    if has("fade"):
+        f, k = n("fade", 0, 7)
+        add("light", f, f + k, 0, 1, "fade")
+    if has("show"):
+        f = n("show", 0)[0]
+        add("light", f, f, 0, 1, "show")
+    if has("dim"):
+        f, k, o = n("dim", 0, 10, 0.3)
+        add("light", f, f + k, 1, o, "dim")
+    if has("focus"):
+        f, k, p0, p1 = n("focus", 0, 14, 0, 0)
+        add("focus", f, f + k, p0, p1, "focus")
+    if has("grow"):
+        f, k = n("grow", 0, 14)
+        add("size", f, f + k, 0, 1, "grow")
+    if has("path"):
+        points = [[float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", one)][:3] for one in attr(t, "data-path").split("|")]
+        points = [p for p in points if len(p) == 3]
+        if points:
+            add("place", points[0][0], points[-1][0], tuple(points[0][1:]), tuple(points[-1][1:]), "path")
+    if has("follow"):
+        add("place", 0, frames, None, None, "follow")
+    if has("move"):
+        dx, dy, f0, f1 = n("move", 0, 0, 0, frames)
+        add("place", f0, f1, (0, 0), (dx, dy), "move")
+    if has("turn"):
+        bits = attr(t, "data-turn").split()
+        r0, r1, k = n("turn", 0, 0, 40)
+        f = float(bits[4]) if len(bits) > 4 and re.fullmatch(r"-?[\d.]+", bits[4]) else 0
+        add("turn", f, f + k, r0, r1, "turn")
+    if has("scroll"):
+        flicks = [[float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", one)] for one in attr(t, "data-scroll").split(";")]
+        flicks = [x for x in flicks if len(x) >= 3]
+        if flicks:
+            add("place", flicks[0][1], flicks[-1][2], (0, 0), (0, -sum(x[0] for x in flicks)), "scroll")
+    if has("press"):
+        f = n("press", 0)[0]
+        add("size", f, f + 12, 1, 1, "press")
+    if has("shake"):
+        f, k = n("shake", 0, 14)
+        add("place", f, f + k, (0, 0), (0, 0), "shake")
+    if has("zoom"):
+        s0, s1, f0, f1 = n("zoom", 1, 1, 0, frames)
+        add("size", f0, f1, s0, s1, "zoom")
+    if has("boil"):
+        add("place", 0, frames, None, None, "boil")
+        add("turn", 0, frames, None, None, "boil")
+    if has("breathe"):
+        late = max([m[2] for m in out if m[0] == "size" and m[5] in ("enter", "pop", "stick", "drop", "slam")] or [0])      # the kit lets it land first
+        add("size", late, frames, 1, 1, "breathe")
+    return out
+
+
+def fight(a, b):
+    """Do two moves want the same thing at once, or does the second start from somewhere else than where the first one left it?"""
+    if a[1] > b[1]:
+        a, b = b, a
+    if min(a[2], b[2]) - max(a[1], b[1]) > 0.01:
+        return True
+    if a[4] is None or b[3] is None:
+        return True
+    was, now = (a[4], b[3]) if isinstance(a[4], tuple) else ((a[4],), (b[3],))
+    room = {"size": 0.012, "place": 2.5, "turn": 0.6, "light": 0.06, "focus": 0.6}[a[0]]
+    return any(abs(x - y) > room for x, y in zip(was, now))
 
 
 def shared_out(words, most, room):
@@ -106,21 +248,31 @@ class Placed(HTMLParser):
 
     def __init__(self, inner):
         super().__init__(convert_charrefs=True)
-        self.above, self.pictures = [], []
+        self.above, self.moves, self.pictures = [], [], []
         self.feed(inner)
+
+    @staticmethod
+    def moved(d):
+        try:
+            return tuple(float(v) for v in d.get("data-move", "").split()[:2]) or (0.0, 0.0)
+        except ValueError:
+            return 0.0, 0.0
 
     def handle_starttag(self, tag, attrs):
         d = {k: v or "" for k, v in attrs}
         cls = set(d.get("class", "").split())
         if tag == "img" and cls & {"o-thing", "o-photo"} and not any(self.above):
-            self.pictures.append((d.get("src", ""), cls, d.get("style", "")))
+            far = [m for m in self.moves + [self.moved(d)] if len(m) == 2]
+            self.pictures.append((d.get("src", ""), cls, d.get("style", ""), (sum(m[0] for m in far), sum(m[1] for m in far))))
         if tag not in self.VOID:
             held = not cls & {"sz-layer", "layer"} or re.search(r"(?<![\w-])(?:left|top|width|scale|rotate)\s*:", d.get("style", ""))      # a frame, a phone, a card: the picture's place is counted from that
             self.above.append(bool(held and (cls or d.get("style"))))
+            self.moves.append(self.moved(d))
 
     def handle_endtag(self, tag):
         if self.above and tag not in self.VOID:
             self.above.pop()
+            self.moves.pop()
 
 
 class Film:
@@ -291,6 +443,41 @@ class Film:
             Image.fromarray(cv2.remap(px, xs + field[0], ys + field[1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT), "RGBa").convert("RGBA").save(q)
         return out
 
+    def lit(self, t):
+        """data-lit="assets/art/p/wall.jpg [0.6]": the light and the shadows in that photograph go on over the thing that lies on it or hangs in it.
+        Only the light is taken: the photograph's own grain and pattern are smoothed away, its brightest places leave the thing as it is."""
+        import cv2
+        import numpy as np
+        from PIL import Image
+        bits = attr(t, "data-lit").split()
+        if not bits or re.match(r"<img\b", t):
+            stop('data-lit="assets/art/p/wall.jpg" goes on the box of a thing (a poster, a phone, a sheet of paper), and names the photograph that fills the frame behind it.\n  ' + t[:140])
+        name, deep = self.file(bits[0]), min(0.95, max(0.05, float(bits[1]) if len(bits) > 1 else 0.6))
+        path = self.copied.get(name) or os.path.join(self.folder, "src", *name.split("/"))
+        to = f"assets/small/lit-{re.sub(r'[^A-Za-z0-9_-]+', '-', os.path.splitext(os.path.basename(name))[0])}-{round(deep * 100)}.jpg"
+        q = os.path.join(self.hf, *to.split("/"))
+        if not os.path.exists(q) or os.path.getmtime(q) < os.path.getmtime(path):
+            with Image.open(path) as im:
+                px = np.asarray(im.convert("RGB").resize((720, max(1, round(im.height * 720 / im.width))), Image.BOX))
+            soft = cv2.GaussianBlur(cv2.medianBlur(px, 15).astype(np.float32) / 255, (0, 0), 2.2)
+            see = soft @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+            # two kinds of places, lit and shaded: what lies between them is the light's edge, what varies inside each is the photograph's own pattern (wood, plaster)
+            line = cv2.threshold((np.clip(see, 0, 1) * 255).astype(np.uint8), 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[0] / 255
+            low, high = see[see <= line], see[see > line]
+            lo, hi = (float(np.median(low)), float(np.median(high))) if len(low) and len(high) else (0.0, 0.0)
+            lo, hi = lo + 0.12 * (hi - lo), hi - 0.36 * (hi - lo)
+            if hi - lo < 0.08:
+                self.notes.append(f"data-lit: {bits[0]} has no clear light and shadow to pass on (its bright and dark places are too alike). Take data-lit away, or lay the thing on a photograph with sunlight in it.")
+                lo, hi = -1.0, 0.0
+            k = np.clip((see - lo) / (hi - lo), 0, 1)[..., None]
+            k = k * k * (3 - 2 * k)
+            warm = (soft[..., 0] + 0.02) / (soft[..., 2] + 0.02)
+            sun = 0.0 if lo < 0 else min(1.0, max(0.0, float(np.log2(warm[k[..., 0] > 0.8].mean() / max(1e-3, warm[k[..., 0] < 0.2].mean()))) / 2))
+            tone = (1 - k) * (1 - sun * np.array([0.10, 0.03, 0.0])) + k * (1 - sun * np.array([0.0, 0.035, 0.13]))
+            os.makedirs(os.path.dirname(q), exist_ok=True)
+            Image.fromarray((np.clip((1 - deep * (1 - k)) * tone, 0, 1) * 255 + 0.5).astype(np.uint8)).save(q, quality=93)
+        return f'<i class="o-lit" data-layout-ignore><img src="{to}" alt="" data-layout-ignore></i>'
+
     def doodle(self, m):
         """<i class="doo sun">: the drawing of that name, from kit/doodles."""
         folder = os.path.join(KIT, "doodles")
@@ -332,8 +519,9 @@ class Film:
             t, style = m.group(0), attr(m.group(0), "style") or ""
             if "o-photo" not in (attr(t, "class") or "").split() or "pan" in attr(t, "class").split() or re.search(r"(?<![\w-])(?:left|top|width|height|scale|translate|rotate|transform)\s*:", style) or re.search(rf"\sdata-(?:{TIMED}|float|breathe|sway)=", t):
                 return t
-            return t + "".join(put(drop(t, "id"), "style", f"{style.rstrip('; ')};{place[s]}".lstrip("; ")) for s in dict.fromkeys(sides))
-        inner = re.sub(r"<img\b[^>]*>", more, inner)
+            return "".join(put(drop(t, "id"), "style", f"{style.rstrip('; ')};{place[s]}".lstrip("; ")) for s in dict.fromkeys(sides)) + t      # under it: a photograph that travels reaches over them
+        inner = "".join(p if k % 3 == 1 else "" if k % 3 == 2 else re.sub(r"<img\b[^>]*>", more, p)                        # pictures that take turns stay as many as they are
+                        for k, p in enumerate(re.split(r"(<(\w+)\b[^>]*\sdata-swap=.*?</\2>)", inner, flags=re.S)))
         return re.sub(r'(class="[^"]*(?<![\w-])g)(?![\w-])(?! far)', r"\1 far", inner)                 # and a plain ground reaches as far
 
     def cut_sides(self, name, dark):
@@ -362,11 +550,12 @@ class Film:
         """A picture that is cut off straight must be cut off by the frame: its own edge may never be seen, not even while the scene grows in."""
         come = (attr(tag, "data-in") or "none").split()
         s = float(come[2]) if len(come) > 2 else 1.0
-        for src, cls, style in Placed(inner).pictures:
+        for src, cls, style, (dx, dy) in Placed(inner).pictures:
             if cls & {"plate", "melt"} or re.search(r"mask|rotate|transform|scale", style) or "data-layout" in style:
                 continue
             at = {k: float(v) for k, v in re.findall(r"(?<![\w-])(left|top|width)\s*:\s*(-?[\d.]+)px", style)}
-            if "o-photo" in cls and not at and not cls & {"pan"}:
+            whole = "o-photo" in cls and not at and not cls & {"pan"}
+            if whole:
                 at = {"left": -0.06 * self.w, "top": -0.06 * self.h, "width": 1.12 * self.w}
                 tall, sides = 1.12 * self.h, {"left", "right", "top", "bottom"}
             else:
@@ -378,7 +567,11 @@ class Film:
             ends = {"left": at["left"], "right": self.w - at["left"] - at["width"], "top": at["top"], "bottom": self.h - at["top"] - tall}      # above 0: that many px inside the frame
             name = src.split("/")[-1]
             seen = [k for k in ("left", "right", "top", "bottom") if k in sides and 6 < ends[k] < (self.w if k in ("left", "right") else self.h)]
-            if seen:
+            goes = {"left": dx, "right": -dx, "top": dy, "bottom": -dy}
+            comes = [] if whole or seen else [k for k in goes if k in sides and ends[k] > -0.5 * self.h and 6 < ends[k] + goes[k] < (self.w if k in ("left", "right") else self.h)]
+            if comes:
+                self.notes.append(f"Scene {i + 1}: {name} is cut off straight at its {' and '.join(comes)} side, and data-move brings that edge {round(ends[comes[0]] + goes[comes[0]])} px into the frame. Move it less, place it further out, or hide the edge behind something.")
+            elif seen:
                 self.notes.append(f"Scene {i + 1}: {name} is cut off straight at its {' and '.join(seen)} side, and that edge lies {round(ends[seen[0]])} px inside the frame. Move or enlarge it until the frame cuts it there, or hide the edge behind something.")
             elif s < 0.99:
                 late = [k for k in ("left", "right", "top", "bottom") if k in sides and ends[k] * s + (1 - s) / 2 * (self.w if k in ("left", "right") else self.h) > 6]
@@ -402,6 +595,20 @@ class Film:
         if late:
             stop(f'Scene {i + 1}: {bits[1]} has to be there on the first frame, where the cut matches it: take data-{late[0]} away from it.')
         return "camera" in bits
+
+    def together(self, i, t, frames):
+        """A thing may come in, be zoomed, breathe and boil at once. Where two of its moves want the same size, place or turn at the same time, the kit adds them up (data-adds)."""
+        kept, adds = {}, False
+        for m in sorted(moves(t, frames), key=lambda m: m[1]):
+            others = kept.setdefault(m[0], [])
+            clash = next((x for x in others if fight(x, m)), None)
+            others.append(m)
+            if clash is None:
+                continue
+            if m[0] in ("light", "focus"):
+                stop(f"Scene {i + 1}: data-{clash[5]} and data-{m[5]} of one thing both change {'how strongly it shows' if m[0] == 'light' else 'how sharp it is'}, and it would jump: put one of them on an element around it.\n  {t[:160]}")
+            adds = True
+        return put(t, "data-adds", "1") if adds else t
 
     # ---- scenes
     def plan(self):
@@ -480,7 +687,10 @@ class Film:
         """The colour of a scene's lettering: what reads on its own ground, not on the film's."""
         own = self.opts.get("ink")
         g = re.search(r'<[^>]*class="[^"]*(?<![\w-])g-(' + "|".join(["night", "ink", "soft", "paper", "white", "flat", "studio", *map(re.escape, self.tones)]) + r')(?![\w-])[^"]*"[^>]*>', inner)
-        if g and g.group(1) in self.tones:
+        plain = painted(attr(g.group(0), "style") if g else attr(tag, "style"))
+        if plain is not None:
+            dark = plain < 0.34                                                    # the ground was given a colour of its own
+        elif g and g.group(1) in self.tones:
             dark = self.tones[g.group(1)] == "dark"
         elif g:
             tone = re.search(r"--tone:\s*(#[0-9a-fA-F]{3,6})", g.group(0) + tag)
@@ -494,7 +704,12 @@ class Film:
         return put(tag, "style", f"--ink:{colour};color:{colour};" + (attr(tag, "style") or ""))
 
     def push(self, value, frames, i):
-        """"1.08" (to that size over the whole scene), "1.1 1" or "1.1 1 0.5 0.4" (from, to, and the point it aims at), or "size f0 f1 [ox oy ease]"."""
+        """"1.08" (to that size over the whole scene), "1.1 1" or "1.1 1 0.5 0.4" (from, to, and the point it aims at), or "size f0 f1 [ox oy ease]".
+        After a ";" the same push goes on: "1~1.6 26 46 0.5 0.4 power3.inOut; 1.68 46 end" (size, from, to, ease), about the same point."""
+        value, *more = [v.strip() for v in value.split(";") if v.strip()]
+        for v in more:
+            if not re.fullmatch(r"[\d.]+ -?[\d.]+ -?[\d.]+( [\w.()]+)?", v) or not 0.3 <= float(v.split()[0]) <= 9 or float(v.split()[2]) <= float(v.split()[1]):
+                stop(f'Scene {i + 1}: data-push="…; {v}" is not understood. After the ";" come the size it goes on to, and from which frame to which: "1~1.6 26 46 0.5 0.4 power3.inOut; 1.68 46 end".')
         bits = value.split()
         try:
             n = [float(x) for x in bits[:5] if re.fullmatch(r"-?[\d.]+", x)]
@@ -505,11 +720,11 @@ class Film:
             elif "~" in bits[0] and len(bits) == 1:
                 bits += ["0", str(frames)]
             sizes = [float(x) for x in bits[0].split("~")]
-            if not all(0.3 <= s <= 4 for s in sizes) or float(bits[2]) <= float(bits[1]):
+            if not all(0.3 <= s <= 9 for s in sizes) or float(bits[2]) <= float(bits[1]):
                 raise ValueError
         except (ValueError, IndexError):
             stop(f'Scene {i + 1}: data-push="{value}" is not understood. Write the size it grows to, for example "1.08"; from, to and the point it aims at: "1 1.08 0.5 0.4"; or size and frames: "1.08 0 end 0.5 0.4".')
-        return " ".join(bits)
+        return "; ".join([" ".join(bits), *more])
 
     def scene(self, i):
         m, (a, b) = self.found[i], self.scenes[i]
@@ -550,7 +765,7 @@ class Film:
         def element(e):
             t, after = e.group(0), ""
             name = re.match(r"<([\w-]+)", t).group(1).lower()
-            strange = [n for n in re.findall(r"\s(data-[a-z0-9-]+)", t) if n not in self.known and not n.startswith("data-hf-")]
+            strange = [n for n in re.findall(r"\s(data-[a-z0-9-]+)", t) if n not in self.known and not n.startswith(("data-hf-", "data-layout-allow-"))]
             if strange:
                 near = difflib.get_close_matches(strange[0], sorted(self.known), 3, 0.5)
                 stop(f"{strange[0]} does nothing: the kit has no such attribute." + (f" Did you mean {' or '.join(near)}?" if near else "") + f"\n  {t[:140]}")
@@ -562,6 +777,14 @@ class Film:
                     stop(f'data-words="{attr(t, "data-words")}": words can come as {", ".join(KINDS)}.')
                 t = put(t, "data-words", w)
             t = re.sub(rf'(\sdata-(?:{TIMED})=")([^"]*)(")', lambda x: x.group(1) + (self.resolve(x.group(2), a, b) if re.search(r"[@#]|end", x.group(2)) else x.group(2)) + x.group(3), t)
+            for n, (x, y) in SPAN.items():
+                v = (attr(t, f"data-{n}") or "").split()
+                if len(v) > y and all(re.fullmatch(r"-?[\d.]+", v[k]) for k in (x, y)) and float(v[y]) <= float(v[x]):
+                    stop(f'Scene {i + 1}: data-{n}="{attr(t, f"data-{n}")}" would run from frame {v[x]} to frame {v[y]}. These two numbers are its first and its last frame, not a start and a length.')
+            if name == "u" and ".lyrics" in (self.look or ""):
+                t = t[:-1].rstrip("/ ") + " data-layout-ignore>"                       # a song's line, dim under its lit copy
+            if "o-screen" in (attr(t, "class") or "").split() and painted(attr(t, "style")) is not None and not re.search(r"(?<![\w-])color\s*:", attr(t, "style")):
+                t = put(t, "style", f"color:{LIGHT if painted(attr(t, 'style')) < 0.34 else DARK};" + attr(t, "style"))
             clip = attr(t, "data-clip")
             if name == "video":
                 clip = clip or attr(t, "src")
@@ -604,6 +827,9 @@ class Film:
                     t = put(put("<div" + t[4:], "class", ((attr(t, "class") or "") + " o-wob").strip()), "data-cycle", "0 4") if attr(t, "class") else "<div class=\"o-wob\" data-cycle=\"0 4\"" + t[4:]
                     t = re.sub(r"\s*/>$", ">", t)
                     after = "".join(f'<img src="{x}">' for x in three) + "</div>"
+            t = self.together(i, t, b - a)
+            if attr(t, "data-lit") is not None:
+                after = self.lit(t)
             style = attr(t, "style")
             if style and "url(" in style:
                 t = put(t, "style", re.sub(r"url\(\s*(['\"]?)([^)'\"]+)\1\s*\)", lambda u: f"url({self.file(u.group(2))})", style.replace("&quot;", "'")))

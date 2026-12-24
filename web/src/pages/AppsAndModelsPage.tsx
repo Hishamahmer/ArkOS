@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import type { AppConnectorItem, CliRuntimeInfo, McpPreset, McpServerRecord, ModelItem, ProviderItem, RightSurfaceKind } from "../types";
 import { api } from "../api";
+import { allConnected, ConnectAI } from "../components/ConnectAI";
 import { McpAndCliHub } from "./McpAndCliHub";
 
 interface AppsAndModelsPageProps {
@@ -898,6 +899,12 @@ export function AppsAndModelsPage({
         )}
 
         {/* ==================== TAB 4: MCP & CLI CONNECTOR HUB ==================== */}
+        {tab === "mcp" && cliRuntimes.length > 0 && !allConnected(cliRuntimes) && (
+          <div className="mb-6 max-w-[720px]"><ConnectAI runtimes={cliRuntimes} onReady={async (name) => {
+            await onRefreshCatalog(true);
+            onNotify(`${name} is connected.`, "success");
+          }} /></div>
+        )}
         {tab === "mcp" && (
           <McpAndCliHub
             cliRuntimes={cliRuntimes}

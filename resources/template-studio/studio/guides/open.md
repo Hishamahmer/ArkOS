@@ -89,10 +89,10 @@ One `<film>` tag, one `<style>` for your own looks, one `<section>` a scene. A w
 | Attribute | Example | What it does |
 |---|---|---|
 | `data-in` | `left 0.3 1.08 26 18` | arrives: direction, distance (1 = a whole frame), size it starts at, frames, blur. `none 0 1.35 16 1` arrives from close |
-| `data-push` | `1.0>1.08 0 end 0.6 0.4` | the camera moves on or back during the scene, towards a point |
+| `data-push` | `1.0>1.08 0 end 0.6 0.4` | the camera moves on or back during the scene, towards a point. Several moves with ";": `1.0>1.6 24 46 0.48 0.48; 1.7 46 end`. Up to 9 times as near dives into a thing |
 | `data-out` | `left 0.2 1.0 7 1.5` | leaves, faster and faster (the last number, 1.3 to 1.5; a sixth one blurs it). `none 0 1.7 9 1.3` flies through the middle into the next scene |
 | `data-join` | `dissolve 10` · `wipe-left 12` · `iris 16 0.5 0.4` · `slide-up 16` · `flash 6` | lies over the cut while the scene before still shows |
-| `data-match` | `#sun #dial 14` | the cut lands on a shape: the second thing begins exactly where and as large as the first one was (give both an `id`) |
+| `data-match` | `#sun #dial 14` | the cut lands on a shape: the second thing begins exactly where and as large as the first one was (give both an `id`). With ` camera` at the end the whole picture begins that near and pulls back. A push that leads to it ends on `end-1` |
 | `data-punch` | `20 1.25 0.5 0.4; 34 1` | jumps closer on a frame, and back |
 | `data-jolt` | `12 22 14` | a blow: frame, px, frames |
 
@@ -103,17 +103,17 @@ A way out and the next way in go in one direction: `data-out="left …"` is foll
 **Things move.**
 
 - Come and go: `data-enter="f frames dx dy size turn blur"` (on frame 0 it is already there and finds its place), `data-leave` the same, `data-pop="f 12"`, `data-fade="f 8"`, `data-slam="f 2.2 5"` (falls onto the page), `data-toss="f frames dx dy peak turn"` (thrown), `data-spring="f dx dy frames"` (flies in and settles), `data-wipe="f 14"`, `data-show="f"`, `data-until="f"`.
-- All the time: `data-move="dx dy f0 f1 none"`, `data-zoom="1 1.1"`, `data-turn="-4 3 end"` (from, to, frames, pace, start: `"0 1080 60 szSwing 8"`; an `<i class="o-hand">` turns about its foot, as a clock's does), `data-float="px degrees seconds"`, `data-boil="3 0.3 3"` (flickers like flame or handmade paper), `data-tilt="16 -24 5 -9 0 end"` (turns in space; its parent has `o-space`), `data-sheen="f"`, `data-focus="f 14 12 0"` (comes into focus), `data-dim="f 10 0.3"`.
-- Say something: `data-count="0 32 f0 f1"` with `data-suffix=" km"`, `data-prefix`, `data-decimals`, or as a clock with `data-format="h:mm:ss"` (the values are then seconds); `data-grow="f 14"` (a bar from its foot; add `x` for from the left; `"f 60 none"` runs at an even pace, and so does `data-wipe`); `data-draw="f 14"` (an SVG line with `pathLength="1"`); `data-type="f"`, `data-typeclip="f 30 20"` (typed; `data-caret` adds the cursor); `data-swap="0,14,28"` (its children take turns); `data-cycle="0 5"` (the same, over and over: a walk, a hand).
+- All the time: `data-move="dx dy f0 f1 none"`, `data-zoom="1 1.1"`, `data-turn="-4 3 end"` (from, to, frames, pace, start: `"0 1080 60 szSwing 8"`; an `<i class="o-hand">` turns about its foot, as a clock's does), `data-float="px degrees seconds"`, `data-boil="3 0.3 3"` (flickers like flame or handmade paper), `data-tilt="16 -24 5 -9 0 end"` (turns in space; its parent has `o-space`), `data-sheen="f"`, `data-focus="f 14 12 0"` (comes into focus), `data-dim="f 10 0.3"`, `data-blink="every 30"` (a lamp, a REC sign, a clock's colon) or `"18 70"` (an eyelid, shut on those frames).
+- Say something: `data-count="0 32 f0 f1"` with `data-suffix=" km"`, `data-prefix`, `data-decimals`, or as a clock with `data-format="h:mm:ss"` or `"m:ss"` (the values are then seconds); `data-grow="f 14"` (a bar from its foot; add `x` for from the left; `"f 60 none"` runs at an even pace, and so does `data-wipe`); `data-draw="f 14"` (an SVG line with `pathLength="1"`); `data-type="f"`, `data-typeclip="f 30 20"` (typed; `data-caret` adds the cursor); `data-swap="0,14,28"` (its children take turns); `data-cycle="0 5"` (the same, over and over: a walk, a hand).
 - Touch: `<i class="o-tap" style="left:…; top:…" data-tap="f">` and `data-press="f"` on what it touches; `data-scroll="900 f0 f1"` (a page under a thumb); `<i class="o-cursor" data-path="0 0 0 | 20 300 -120">`; `data-shake="f 14 8 6"` (a phone that buzzes).
 
 - Weight and life: `data-drop="f frames px give"` (falls and lands, giving a little), `data-letters="6 3"` (each letter of a word falls and lands; `rise` or `pop` as third word), `data-sway="degrees seconds"`, `data-breathe="0.016 2.2"`.
 
-`float`, `sway` and `breathe` may join an entrance on the same element. Two entrances, or `boil` with another move, fight: put the second on a box around it.
+One thing may have several of these: places and turns add up, sizes multiply, and its own `rotate`, `scale` and `filter` in the style stay as they are. Only two that both change how visible or how sharp it is (enter, leave, drop, slam, stick, spring, pop, fade, show, dim, focus) can't share an element at the same time: `build` says so, and the second goes on a box around it. `float` and `sway` don't share one either.
 
-**Words.** `data-words="@line:2-4-2 mask"` shows words 2 to 4 of the line, each as it is said (here two frames early); the element holds exactly those words. Without a voice: `data-words="6 4 mask"`, from frame 6, one every 4 frames. Kinds: `mask` (rises out of its own line, the calm default), `snap` (simply there, crisp), `pop`, `rise`, `slide`, `blur`, `punch`, `flick`. Sizes: `t-huge` 268, `t-big` 154, `t-head` 108, `t-mid` 72, `t-text` 43, `t-small` 31 px, or your own `font-size`. Voices: plain (sans), `serif`, `heavy`, `cond`, `typed`, `hand`; `num` for figures. Position: every `t` is one centred line, and `left:300px` in its style is where its middle goes; the class `left` sets it at the left, `wrap` lets it break. Colours: `acc`, `white`, `black`, `dim`; `lift` for words on a photograph. Lines of different sizes, set off against each other: `<div class="lock" style="left:50%; top:420px">` with a `<p>` for each line, moved with `margin-left`.
+**Words.** `data-words="@line:2-4-2 mask"` shows words 2 to 4 of the line, each as it is said (here two frames early); the element holds exactly those words. Without a voice: `data-words="6 4 mask"`, from frame 6, one every 4 frames. Kinds: `mask` (rises out of its own line, the calm default), `snap` (simply there, crisp), `pop`, `rise`, `slide`, `blur`, `punch`, `flick`. Sizes: `t-huge` 268, `t-big` 154, `t-head` 108, `t-mid` 72, `t-text` 43, `t-small` 31 px, or your own `font-size`. Voices: plain (sans), `serif`, `heavy`, `cond`, `typed`, `hand`; `num` for figures. A `letter-spacing` such as -.055em is for the plain sans in large sizes; `heavy`, `cond` and `hand` are drawn tight already and get none. Position: every `t` is one centred line, and `left:300px` in its style is where its middle goes; the class `left` sets it at the left, `wrap` lets it break. Colours: `acc`, `white`, `black`, `dim`; `lift` for words on a photograph. Lines of different sizes, set off against each other: `<div class="lock" style="left:50%; top:420px">` with a `<p>` for each line, moved with `margin-left`.
 
-**Grounds** `g g-night|g-ink|g-soft|g-paper|g-white|g-studio|g-flat` (`style="--x:540px; --y:700px"` places the light, `--tone:#f5b81a; --floor:1290px` for a studio), over them `g-lines` or `g-dots`. **Light** `o-shade-t|b|l`, `o-shade`, `o-vignette`, `o-pool` (a glow: `--light:rgba(255,190,80,.9)`). **Parts** `o-frame (sharp, edge)`, `o-card`, `o-glass`, `o-tag (dark, tone, line)`, `o-btn`, `o-note` (a notification), `o-bubble (me)`, `o-comment`, `o-track` with `o-fill`, `o-bar`, `o-ground` (the shadow where a thing stands), `o-near|nearer|far` (out of focus), `plate` (a picture whose four sides fade into the ground), `melt left|right|top|bottom` (one side does). **Screens** `o-space > o-phone > o-screen` (640 × 1312, the screen 606 × 1278), `o-window` with `.bar > .url` and `.o-screen`.
+**Grounds** `g g-night|g-ink|g-soft|g-paper|g-white|g-studio|g-flat` (`style="--x:540px; --y:700px"` places the light, `--tone:#f5b81a; --floor:1290px` for a studio), over them `g-lines` or `g-dots`. **Light** `o-shade-t|b|l`, `o-shade`, `o-vignette`, `o-pool` (a glow: `--light:rgba(255,190,80,.9)`), and `data-lit="assets/art/p/desk.jpg 0.6"` on a thing you lay on a photograph: that photograph's light and shadows go on across it (0.4 for a screen, 0.7 for deep shadows). The lettering follows a ground: light on a dark one, dark on a light one, also when the scene or the screen has its own `background:#…`. `build` measures every text in every scene; what it calls unreadable stops the film. **Parts** `o-frame (sharp, edge)`, `o-card`, `o-glass`, `o-tag (dark, tone, line)`, `o-btn`, `o-note` (a notification), `o-bubble (me)`, `o-comment`, `o-track` with `o-fill`, `o-bar`, `o-ground` (the shadow where a thing stands), `o-near|nearer|far` (out of focus), `plate` (a picture whose four sides fade into the ground), `melt left|right|top|bottom` (one side does). **Screens** `o-space > o-phone > o-screen` (640 × 1312, the screen 606 × 1278), `o-window` with `.bar > .url` and `.o-screen`.
 
 **The creator's screens.** A screenshot goes into the phone as `<img class="page" src="inputs/screen-1.png">`, at its own proportions, and stays readable: show the whole phone once, then go so near that the part being talked about fills the frame. Put the tap, the highlight or the cut-out of one card over the real picture at its place. Never redraw, translate or correct their app. Hide private data with a plain bar in the ground's colour. Only when no screenshot was given do you build a screen, from what the brief says and nothing more.
 
@@ -125,7 +125,7 @@ A way out and the next way in go in one direction: `data-out="left …"` is foll
 
 **What the page must have, or it looks cheap:**
 
-1. **The first frame is a cover:** the thing, large, and the first words plainly there, without an entrance.
+1. **The first frame is a cover:** the thing, large, and the first words plainly there, without an entrance. They are a whole thought: "Make Saturday a coffee day" stands there complete, not "Make Saturday" with the rest a second later.
 2. **No cut onto an empty ground.** What the scene is about is there on its first frame, moving.
 3. **The picture is the sentence.** On "drowning", water rises. On "lands", it lands. If the sentence could stand under another picture, find the right picture.
 4. **Large.** The thing fills a third to all of the frame and may run off an edge.
@@ -134,7 +134,7 @@ A way out and the next way in go in one direction: `data-out="left …"` is foll
 7. **Light and value change:** after three dark scenes a light one. After three full photographs a ground.
 8. **Every object stands on something or flies on purpose:** `o-ground` right under its foot, or `data-toss`.
 9. **One accent** for the one thing that matters in a scene.
-10. **The end card stands still** for about two seconds: the line to keep or the name, the logo from `inputs/`, one action.
+10. **The end card finishes building, then stands still** for about two seconds: the line to keep or the name, the logo from `inputs/`, one action. Its parts arrive one after another, large, and use the whole height. A card that is complete at once and stays four seconds looks as if the film had stopped.
 
 `build` prints the scenes and what is wrong with the page. Then `look` (a still of each scene) and `look 4.2 4.4 4.6`. Build and look scene by scene; don't write the whole film blind.
 
@@ -148,9 +148,11 @@ A way out and the next way in go in one direction: `data-out="left …"` is foll
 
 - The score is written for this film's length and cuts. `sounds moods` describes the moods; `energy` follows the argument, and drops before the thing that matters.
 - A loud, funny or fast film: mood `street`, a beat with a heavy bass. `"runs": [{"at": "f9", "notes": 3, "every": 4.5, "with": "vibraphone"}]` in the score gives things that land one after another a note each.
+- A tune of the film's own, for a film about music or a joke that comes back: `"tune": {"notes": "5 5 6 5 3 . 2 1:4", "with": "celesta", "play": [{"at": "f0", "stop": 6}, {"land": "@finish:9"}]}` in the score. The notes are steps of the key (1 = home, 8 = the home above), an eighth each, `.` a rest, `:4` four times as long. `stop` breaks it off, `land` puts its last note on that word, `up: 12` plays it higher.
 - `rooms` are places one can hear: a fire, waves, rain on a window, a street. A film of photographs lives from them.
 - `foley`: a real sound for each thing that visibly lands, turns, pours or closes, on its frame. `sounds glass` searches; use a name exactly as listed. No sound for a word that appears.
-- The creator's own music, in place of the score: `"music": "inputs/song.mp3", "music_from": 12.5` (seconds into it). No music at all: `"score": false`.
+- The creator's own music, in place of the score: `"music": "inputs/song.mp3", "music_from": 12.5` (seconds into it).
+- `"score": false` is only for a film whose creator asked for no music, or whose footage brings its own.
 
 ## 5. Before you stop
 

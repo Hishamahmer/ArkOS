@@ -666,5 +666,22 @@
     "review": [
       "Distinguish observed longevity from verified performance."
     ]
+  },
+  {
+    "id": "idea",
+    "name": "Any video idea",
+    "family": "Editorial",
+    "mode": "brief",
+    "output": "Creative briefs",
+    "label": "Topics",
+    "example": "Enter one topic per line",
+    "detail": "Audience, facts and creative constraints",
+    "steps": [
+      "Decide what the film is for and what its viewer should feel, know or do.",
+      "Carry one idea from the first picture to the last and end on the one thing the viewer needs."
+    ],
+    "review": [
+      "Check names, dates, places and prices against the request. Nothing in the film may be made up."
+    ]
   }
 ]

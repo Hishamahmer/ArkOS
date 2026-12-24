@@ -1,6 +1,6 @@
 {
   "name": "arkos",
-  "version": "1.1.0-beta.3",
+  "version": "1.1.0-beta.4",
   "private": true,
   "type": "module",
   "description": "ArkOS (Public Beta) — Native Desktop AI Operating System",
@@ -25,7 +25,7 @@
     "start": "node server/dist/index.js",
     "desktop": "npm run build && electron .",
     "dist:win": "npm run build && electron-builder --win nsis dir",
-    "test": "node --test scripts/test-continuity.mjs scripts/test-saas.mjs scripts/test-production.mjs",
+    "test": "node --test scripts/test-continuity.mjs scripts/test-saas.mjs scripts/test-production.mjs scripts/test-desk.mjs scripts/test-setup.mjs",
     "typecheck": "tsc -p server/tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit"
   },
   "build": {

@@ -40,6 +40,7 @@ export const purpose:Record<string,string>={
   personal:"Tailor the greeting and examples in a pitch for each recipient.",
   walkthrough:"Explain how to repeat a task from start to finish.",
   research:"Compare examples by opening, format and evidence.",
+  idea:"An invitation, a trailer, a recipe, a place: describe it and ArkOS finds the form.",
 };
 export const examples:Record<string,string>={
   white:"cut-the-rest",collage:"marvel-vs-dc",doodle:"crazy-for-you",
@@ -53,6 +54,7 @@ export const groups=[
     {title:"Industry examples",ids:["fintech","drink","supplement","retail"]},
   ]},
   {route:"create-video",label:"Make a video",hint:"Reels, stories and game clips",kind:"video",sections:[
+    {title:"Start with an idea",ids:["idea"]},
     {title:"Choose a visual style",ids:["collage","white","swiss","paper","doodle","space"]},
     {title:"Explain a topic",ids:["doc","match","signal","aispatial","chip","cooling"]},
     {title:"Game videos",ids:["asmr","game-continuation"]},
@@ -73,7 +75,7 @@ export const names:Record<string,string>={
   ugc:"Edit creator footage",music:"Cut to music",walkthrough:"Make a how-to video",
   asmr:"ASMR game intro","game-continuation":"Continue a game clip",
   graphic:"Plan a still ad",white:"Kinetic typography",swiss:"Editorial type",
-  chip:"The cost of technology",aispatial:"Explain a technology",research:"Research ad ideas",
+  chip:"The cost of technology",aispatial:"Explain a technology",research:"Research ad ideas",idea:"Any video idea",
 };
 export function titleFor(id:string){
   return names[id]||recipes.find(r=>r.id===id)?.name||id;
@@ -117,4 +119,5 @@ export const briefs:Record<string,[string,string,string]>={
  retail:["What should the presenter show?","Compare two sizes of the same suitcase","Product details or script"],
  research:["What should we research?","Opening lines in meal delivery ads","Examples, dates or market"],
  graphic:["What should the ad communicate?","Same-day delivery for local orders","Brand, headline and offer"],
+ idea:["What should the video be about?","An invitation to our summer party on Saturday","Who it is for, names, dates and mood"],
 };

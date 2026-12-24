@@ -11,9 +11,12 @@ import os
 import re
 import shutil
 import sys
+import tempfile
+from concurrent import futures
+from pathlib import Path
 
 import sheets
-from common import HIDE, KITS, PROD, STUDIO, TOOLS, Stop, ffmpeg, film_dir, frames, hyperframes, inside, json_in, nice, output_path, probe, production, read_json, recipe, run, say, size, write_json
+from common import HIDE, KITS, PROD, STUDIO, TOOLS, Stop, ffmpeg, film_dir, frames, hyperframes, inside, json_in, nice, output_path, probe, production, read_json, recipe, run, say, silent, size, write_json
 
 
 def kind(film):
@@ -62,16 +65,97 @@ def build(job=1, quiet=False):
     return check_page(project(film, k), quiet)
 
 
+def prints(hf, scenes, page):
+    """What every scene is made of, as a short print, so that one that is as it was last time isn't measured again."""
+    at = {}
+    for s in scenes:
+        m = re.search(rf'\bid="{re.escape(str(s.get("id")))}"', page)
+        if m:
+            at[s["id"]] = page.rfind("<", 0, m.start())
+    order, out = sorted(at, key=at.get), {}
+    head = page[:at[order[0]]] if order else ""
+    for k, after in zip(order, [*order[1:], None]):
+        part = page[at[k]:at[after] if after else len(page)]
+        files = "".join(f"{n}{f.stat().st_size}.{f.stat().st_mtime_ns}" for n in sorted(set(re.findall(r"assets/[\w./@-]+", part))) for f in [hf / n] if f.is_file())
+        out[k] = hashlib.sha1((head + re.sub(r'\sdata-(?:start|duration|t0|dur)="[^"]*"', "", part) + files).encode()).hexdigest()[:20]
+    return out
+
+
+def visible(hf, times):
+    """The texts that stand on the screen at these moments: {seconds: [the first letters of each]}."""
+    with tempfile.TemporaryDirectory(prefix="arkos-seen-") as d:
+        hyperframes(["snapshot", hf, "--at", ",".join(f"{t:g}" for t in times), "--no-end", "--elements", os.path.join(d, "seen.json"), "--output", os.path.join(d, "stills"), "--json"], hf, 300, False)
+        rows = read_json(Path(d) / "seen.json", {}).get("frames") or []
+    return {round(float(r.get("time", -1)), 2): [w for e in r.get("elements") or [] if e.get("kind") == "text" for w in [re.sub(r"\W+", "", str(e.get("label") or "")).lower()[:18]] if w] for r in rows}
+
+
+def legible(hf, scenes, fps, page, pool, kept):
+    """Words too close in colour to what is behind them, in every scene. HyperFrames' own check measures five moments of a film, however long it is.
+    What looks unreadable is measured again a little later: a word that is just fading, or waits dimly for its turn, is no fault. Nor is one that could be
+    read earlier in its scene and was then covered or dimmed: a line that is blacked over, a task that is done."""
+    now = prints(hf, scenes, page)
+    old = read_json(kept, {}).get("scenes", {})
+    rows = [s for s in scenes if now.get(s.get("id")) not in old or now.get(s.get("id")) is None]
+
+    def measured(times):
+        out = []
+        jobs = [pool.submit(hyperframes, ["check", hf, "--json", "--no-craft", "--budget", "4m", "--at", ",".join(f"{t:g}" for t in times[i:i + 5])], hf, 420, False) for i in range(0, len(times), 5)]
+        for j in jobs:
+            r = json_in(j.result().stdout.decode(errors="replace")) or {}
+            out += [f for f in (r.get("contrast") or {}).get("findings", []) if f.get("ratio") and "layout-ignore" not in json.dumps(f.get("dataAttributes") or {})]
+        return out
+    times = [round((s["from"] + (s["to"] - s["from"]) * x) / fps, 3) for s in rows for x in ((0.25, 0.55, 0.88) if s["to"] - s["from"] > 9 * fps else (0.4, 0.85) if s["to"] - s["from"] > 4 * fps else (0.72,))]
+    first = measured(times)
+    weak = lambda f: f["ratio"] < (2.2 if f.get("large") else 3.0)
+    home = lambda t: next((s for s in scenes if s["from"] <= t * fps + 0.01 < s["to"]), None)
+    again = sorted({round(f["time"] + (0.4 if f["time"] * fps + 0.4 * fps < home(f["time"])["to"] - 3 else -0.4), 3) for f in first if weak(f) and home(f["time"])})
+    same = lambda f: (f.get("selector"), f.get("text"))
+    held = {same(f) for f in measured(again) if weak(f)} if again else set()
+    was_read = set()
+    late = {same(f): f for f in first if weak(f) and same(f) in held and home(f["time"])}
+    if late:                                                                      # could it be read earlier in its scene?
+        start = {k: home(f["time"])["from"] / fps for k, f in late.items()}
+        early = {k: [round(start[k] + (f["time"] - start[k]) * x, 2) for x in (0.2, 0.45, 0.7)] for k, f in late.items()}
+        times_ = sorted({t for ts in early.values() for t in ts})[:20]
+        seen, failing = pool.submit(visible, hf, times_), {(same(f), round(t, 2)) for f in measured(times_) for t in f.get("times") or [f["time"]]}
+        seen, plain = seen.result(), lambda s: re.sub(r"\W+", "", str(s or "")).lower()[:18]
+        was_read = {k for k, ts in early.items() if plain(k[1]) and any((k, t) not in failing and any(w.startswith(plain(k[1])) or plain(k[1]).startswith(w) for w in seen.get(t, [])) for t in ts)}
+    fresh = {}
+    for f in first:
+        s = home(f["time"])
+        if not s or same(f) in was_read:
+            continue
+        sure = weak(f) and same(f) in held
+        gone = sure and f["ratio"] < 1.5 and len(str(f.get("text") or "").strip()) > 1
+        fresh.setdefault(s["id"], []).append({
+            "code": "unreadable" if gone else "hard_to_read" if sure else "contrast_aa_failure", "severity": "error" if gone else "warning", "text": f.get("text"), "selector": f.get("selector"),
+            "message": f"{'Nobody can read this: it has almost the colour of what is behind it' if gone else 'Hard to read against what is behind it' if sure else 'Contrast is low'} ({f['ratio']:g} to 1, {f.get('requiredRatio', 3):g} to 1 is needed)."
+                       + (" Give it another colour, or a plate or a shade behind it." if sure else ""), "after": round(f["time"] - s["from"] / fps, 3)})
+    known = {now[s["id"]]: (fresh.get(s["id"], []) if s in rows else old[now[s["id"]]]) for s in scenes if now.get(s.get("id"))}
+    write_json(kept, {"scenes": known})
+    return [{**{k: v for k, v in f.items() if k != "after"}, "time": s["from"] / fps + f["after"]} for s in scenes for f in (known[now[s["id"]]] if now.get(s.get("id")) else fresh.get(s.get("id"), []))]
+
+
 def check_page(hf, quiet=False):
-    r = hyperframes(["check", hf, "--json", "--budget", "4m"], cwd=hf, timeout=420, check=False)
-    data = json_in(r.stdout.decode(errors="replace"))
-    if data is None:
-        raise Stop("HyperFrames could not check the page:\n" + (r.stdout + r.stderr).decode(errors="replace")[-1200:])
+    cues, name = read_json(hf / "cues.json", {}), "" if hf.parent.name == "film" else "-" + hf.parent.name
+    scenes = [s for s in cues.get("scenes", []) if s.get("id") and s["to"] - s["from"] > 3]
+    page = (hf / "index.html").read_text(encoding="utf8", errors="replace")
+    with futures.ThreadPoolExecutor(3 if (os.cpu_count() or 4) >= 8 else 2) as pool, futures.ThreadPoolExecutor(1) as aside:
+        main = pool.submit(hyperframes, ["check", hf, "--json", "--budget", "4m", *(["--no-contrast"] if scenes else [])], hf, 420, False)
+        if "<video" in page:
+            main.result()                                                         # it may first make copies of clips the browser can't play
+        words = aside.submit(legible, hf, scenes, recipe().get("fps", 30), page, pool, PROD / "review" / f"legible{name}.json") if scenes else None
+        r = main.result()
+        data = json_in(r.stdout.decode(errors="replace"))
+        if data is None:
+            raise Stop("HyperFrames could not check the page:\n" + (r.stdout + r.stderr).decode(errors="replace")[-1200:])
+        if words:
+            data["words"] = words.result()
     ignore = {"composition_file_too_large", "timeline_track_too_dense", "nested_structure_needs_subcomposition", "nested_media_start_basis_ambiguous", "film_silent",
               *recipe().get("accept", [])}
     found = {}
     fps = recipe().get("fps", 30)
-    spans = {s["id"]: (s["from"], s["to"]) for s in read_json(hf / "cues.json", {}).get("scenes", []) if s.get("id")}
+    spans = {s["id"]: (s["from"], s["to"]) for s in cues.get("scenes", []) if s.get("id")}
 
     order_of = {k: n for n, k in enumerate(spans, 1)}
 
@@ -102,6 +186,14 @@ def check_page(hf, quiet=False):
         a, b = (re.search(r"> (span:nth-of-type\(\d+\)) > span:nth-of-type\((\d+)\)$", str(node.get(k) or "")) for k in ("selector", "containerSelector"))
         return bool(a and b and a.group(1) == b.group(1) and abs(int(a.group(2)) - int(b.group(2))) == 1)
 
+    def glancing(node):
+        """A sliver of a word under something for one frame, while the word is still landing: nobody sees it."""
+        return node["code"] == "text_occluded" and float(node.get("coveredFraction") or 1) < 0.12 and float(node.get("heldMs") or 0) < 120
+
+    def marker(node):
+        """The kit's own marker line under words: its box is a stacking context of its own, so nothing hides it."""
+        return node["code"] == "negative_z_index" and str(node.get("selector") or "").strip() == ".hi > s"
+
     def named(node):
         """The words it is about and their scene: a path of nth-of-type tells nobody anything."""
         words = " ".join(str(node.get("text") or "").split())
@@ -111,7 +203,7 @@ def check_page(hf, quiet=False):
 
     def walk(node):
         if isinstance(node, dict):
-            if "code" in node and "severity" in node and node["code"] not in ignore and not covered(node) and not print_only(node) and not one_word(node):
+            if "code" in node and "severity" in node and node["code"] not in ignore and not covered(node) and not print_only(node) and not one_word(node) and not glancing(node) and not marker(node):
                 e = found.setdefault((node["severity"], node["code"]), {"count": 0, "message": re.sub(r"; see references/[\w-]+\.md", "", str(node.get("message", "")))[:260], "on": set(), "at": set()})
                 e["count"] += 1
                 if node.get("selector"):
@@ -127,7 +219,7 @@ def check_page(hf, quiet=False):
     order = {"error": 0, "warning": 1}
     rows = [{"severity": s, "code": c, "count": e["count"], "message": e["message"], "on": sorted(e["on"])[:6], "at": sorted(e["at"])[:6]}
             for (s, c), e in sorted(found.items(), key=lambda kv: (order.get(kv[0][0], 2), kv[0][1])) if s in order]
-    write_json(PROD / "review" / f"page-check{'' if hf.parent.name == 'film' else '-' + hf.parent.name}.json", rows)
+    write_json(PROD / "review" / f"page-check{name}.json", rows)
     if not quiet:
         for f in rows[:24]:
             say(f"  {f['severity']:7} {f['code']} x{f['count']}: {f['message']}" + (f"  on {', '.join(f['on'])}" if f["on"] else "") + (f"  at {', '.join(map(str, f['at']))} s" if f["at"] else ""))
@@ -255,19 +347,20 @@ def whole(folder, out, quality):
 
 
 def mixed(job, pic):
-    """The film's sound, made again whenever there is something to make it from."""
+    """The film's sound, made again whenever there is something to make it from. A film nobody wrote a sound for still gets a score."""
     film = film_dir(job)
     import sound
-    if (film / "voice" / "voice.wav").exists() or (film / "sound" / "sound.json").exists():
-        sound.make(job, seconds=probe(pic)["seconds"])
-        return film / "sound" / "mix.wav"
-    own = film / "sound" / "mix.wav"
-    if own.exists():
-        return own
-    if probe(pic)["audio"]:
-        return None                                                              # the composition carries its own sound
-    say("This film has no sound: add a voice (film/script.json) or film/sound/sound.json with a score.")
-    return None
+    voiced, asked, own = (film / "voice" / "voice.wav").exists(), (film / "sound" / "sound.json").exists(), film / "sound" / "mix.wav"
+    if silent(job) and not voiced:
+        return None
+    if not voiced and not asked:
+        if own.exists():
+            return own
+        if probe(pic)["audio"]:
+            return None                                                          # the composition carries its own sound
+        say("Nothing says how this film sounds. Write film/sound/sound.json: a score, rooms, and a real sound for what visibly happens.")
+    sound.make(job, seconds=probe(pic)["seconds"])
+    return own
 
 
 def sheets_of(film_file, job, name):

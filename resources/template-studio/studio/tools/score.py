@@ -9,7 +9,11 @@ film/sound/sound.json › "score":
   sections  where the film turns, and how much plays from there (0 = almost nothing, 1 = everything)
   without   parts to leave out: "drums", "bass", "arp", "keys", "pad" · seed  another take of the same idea
   runs      [{"at": "f6", "notes": 5, "every": 3, "with": "marimba"}]: notes that climb with things the film shows one by one (letters that land, lamps that
-            go on), one every so many frames, in the harmony of that moment: part of the music, not an effect ("down": true falls, "level": -10)"""
+            go on), one every so many frames, in the harmony of that moment: part of the music, not an effect ("down": true falls, "level": -10)
+  tune      {"notes": "5 5 6 5 3 . 2 1:4", "with": "celesta", "play": [{"at": "f0", "stop": 6}, {"at": "@again"}]}: a melody of the film's own. The notes are steps of
+            the key (1 = home, 8 = the home above, 0 = the step below, "." = a rest, ":4" = four times as long), an eighth each. Every "play" starts it again, on the
+            nearest beat; "stop": 6 breaks it off after six of them, "land": "@finish:9" in place of "at" puts its last note there, "up": 12 plays it an octave higher,
+            "level": -8"""
 import re
 
 import numpy as np
@@ -257,6 +261,31 @@ def compose(spec, seconds, cuts, resolve_at):
         ladder = ladder[:count][::-1] if r.get("down") else ladder[:count]
         for i, p in enumerate(ladder):
             put(bank.note(name, p), r["t"] + i * r["step"], float(r.get("level", -10)) + 3 * i / count, pan=-0.3 + 0.6 * i / max(1, count - 1), send=0.4)
+    # ---- the film's own melody: it can stop short, come back, and be finished when the film says so
+    T, tunes = spec.get("tune"), []
+    if T:
+        marks = str(T.get("notes", "")).split()
+        name, eighth, played = T.get("with") or (M["arp"] or M["keys"])[0][0], beat / 2, []
+        base = 60 + (root - 60) % 12
+        for m in marks:
+            step, _, long = m.partition(":")
+            if not re.fullmatch(r"\.|-?\d+", step) or not re.fullmatch(r"\d*(\.\d+)?", long):
+                raise Stop(f'"tune": "{m}" is not a note. Write steps of the key, 1 to 8 (0 and less go lower), "." for a rest and ":2" for twice as long, for example "5 5 6 5 3 . 2 1:4".')
+            played.append((None if step == "." else int(step) - 1, float(long or 1)))
+        for p in T.get("play", []):
+            part = played[:int(p.get("stop") or len(played))]
+            sounding = [k for k, (d, _) in enumerate(part) if d is not None]
+            if not sounding:
+                raise Stop('"tune" has no notes to play. Write steps of the key, for example "5 5 6 5 3 . 2 1:4".')
+            lead_in = sum(long for _, long in part[:sounding[-1]]) * eighth
+            t = p["t"] - lead_in if p.get("land") is not None else p["t"]          # "land": its last note falls there
+            t = first + round((t - first) / six) * six                             # on the beat, so that it belongs to the score
+            tunes.append({"first_note_at_frame": round((t + sum(long for _, long in part[:sounding[0]]) * eighth) * 30), "last_note_at_frame": round((t + lead_in) * 30)})
+            for k, (d, long) in enumerate(part):
+                if d is not None and t > -0.03:
+                    pitch = base + steps[d % 7] + 12 * (d // 7) + int(p.get("up", T.get("up", 0)))
+                    put(bank.note(name, pitch), max(0.0, t), float(p.get("level", T.get("level", -8))) + (1.5 if k == 0 else 0) + float(rng.normal(0, 0.5)), pan=0.12, send=0.32)
+                t += eighth * long
     # ---- the film's turns: a swell that arrives exactly on them
     for s in sections[1:]:
         t = first + round((s["t"] - first) / (beat / 2)) * beat / 2
@@ -294,4 +323,4 @@ def compose(spec, seconds, cuts, resolve_at):
     out[-fade:] *= np.linspace(1, 0, fade)[:, None]
     on = sum(1 for c in cuts if min(abs((c - shift) % (beat / 2)), beat / 2 - abs((c - shift) % (beat / 2))) < 0.05)
     keyname = [k for k, v2 in NAMES.items() if v2 == root and len(k) < 3][0].capitalize()
-    return out, {"mood": mood, "key": f"{keyname} {scale}", "bpm": round(bpm, 2), "chords": prog, "sections": sections, "cuts_on_the_beat": f"{on} of {len(cuts)}"}
+    return out, {"mood": mood, "key": f"{keyname} {scale}", "bpm": round(bpm, 2), "chords": prog, "sections": sections, "cuts_on_the_beat": f"{on} of {len(cuts)}", **({"tune": tunes} if tunes else {})}

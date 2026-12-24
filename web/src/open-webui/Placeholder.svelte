@@ -21,13 +21,14 @@
 </script>
 
 <div class="desk-home h-full overflow-y-auto bg-[var(--canvas)]">
-    <div class={["desk-start", "ow-create", {"ow-expanded":$view.configured}]}>
+    <div class={["desk-start", "ow-create", {"ow-expanded":$view.configured,"ow-gallery":$view.gallery}]}>
         <div class="home-heading">
-            <h1>{$view.title || 'How can I help?'}</h1>
+            <h1>{$view.title || ($view.gallery ? 'What do you want to make?' : 'How can I help?')}</h1>
+            {#if $view.gallery && !$view.configured}<p>A rough idea is enough. ArkOS picks the style, writes it, makes the pictures and the sound, and checks its own work.</p>{/if}
         </div>
         <div class="home-agent">
             <MessageInput {view}/>
-            {#if !$view.configured}
+            {#if !$view.configured && !$view.gallery}
                 <Suggestions suggestionPrompts={[prompts[0],prompts[2],prompts[1]]}
                     onselect={selectSuggestionPrompt}/>
             {/if}

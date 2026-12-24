@@ -123,6 +123,14 @@
 /* The composer, shortcuts and examples share one reading width. */
 .desktop-shell .ow-chat .desk-start.ow-create:not(.ow-expanded){padding-top:clamp(28px,calc(28vh - 136px),216px)}
 .ow-create .home-agent>[data-ark=library]{display:block;max-width:var(--measure);width:100%;margin:0 auto;text-align:left}
+/* The first screen: the message box, rough ideas, then examples across the whole width. */
+.desktop-shell .ow-chat .desk-start.ow-gallery:not(.ow-expanded){padding-top:clamp(28px,8vh,84px);max-width:1120px}
+.desktop-shell .desk-start.ow-gallery .home-heading{gap:10px}
+.ow-gallery .home-heading p{font-size:14.5px;line-height:1.5;color:var(--ink-muted);max-width:var(--measure);text-wrap:balance}
+.ow-gallery .home-agent>[data-ark=library]{max-width:none}
+.desktop-shell .ow-gallery .home-agent>[data-ark=library]>.ow-ideas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:var(--measure);margin:18px auto 0}
+.ow-ideas button{border:1px solid var(--hairline);border-radius:18px;padding:6px 13px;font-size:13px;color:var(--ink-muted)}
+.ow-ideas button:hover,.ow-ideas button:focus-visible{background:var(--soft);color:var(--text)}
 .ow-create .home-agent .ow-suggestions{max-width:var(--measure);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:17px}
 .ow-create .ow-suggestions button{border:1px solid var(--hairline);padding:13px 14px;gap:12px;border-radius:15px}
 .ow-create .ow-suggestions button strong{font-size:14px;font-weight:570}
@@ -140,6 +148,28 @@
 .ow-styles .home-reels{gap:12px}
 .ow-connect{margin:0 0 10px;color:var(--ink-muted);font-size:13px}
 .ow-connect button,.ow-file-choice button{font-weight:550;color:var(--text);border:1px solid var(--hairline)}
+/* A new PC: no assistant is there yet. One card for each that ArkOS can set up. */
+.ow-tools{display:flex;align-items:flex-start;gap:8px;margin:0 2px 12px;text-align:left;font-size:12.5px;line-height:1.45;color:var(--ink-muted)}
+.ow-tools svg{flex:none;margin-top:2px}
+.ow-tools button{color:var(--text);text-decoration:underline;text-underline-offset:2px;margin-left:3px}
+.ow-setup{border:1px solid var(--hairline);border-radius:17px;padding:16px 16px 12px;margin-bottom:14px;text-align:left}
+.ow-setup h2{font-size:15px;font-weight:600;letter-spacing:-.012em;color:var(--text)}
+.ow-setup p{font-size:13px;line-height:1.5;color:var(--ink-muted);text-wrap:pretty}
+.ow-setup header p{margin-top:3px}
+.ow-setup>div{display:grid;gap:8px;margin:13px 0 10px}
+.ow-setup article{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:13px;padding:11px 12px;border-radius:13px;background:var(--soft)}
+.ow-setup article[data-busy]{outline:1px solid var(--text)}
+.ow-setup article img{width:32px;height:32px;border-radius:8px}
+.ow-setup article strong{font-size:14px;font-weight:600;color:var(--text)}
+.ow-setup article p{line-height:1.4;color:var(--text)}
+.ow-setup article small{display:block;font-size:12px;line-height:1.4;color:var(--ink-muted);margin-top:1px}
+.ow-setup article>button{display:inline-flex;align-items:center;gap:6px;background:var(--text);color:var(--canvas);border-radius:10px;padding:8px 15px;font-size:13.5px;font-weight:570}
+.ow-setup article>button:disabled{opacity:.6}
+.ow-setup article:not([data-busy])>button:disabled{opacity:.25}
+.ow-setup article>span{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--success)}
+.ow-setup footer p{font-size:12.5px}
+.ow-setup footer p[data-problem]{color:var(--error)}
+.ow-setup footer button{color:var(--text);text-decoration:underline;text-underline-offset:2px;margin-left:5px}
 .ow-file-choice{padding:12px 16px;border:1px solid var(--hairline);border-radius:17px;margin-bottom:13px}
 .ow-file-choice strong{font-size:14px;overflow-wrap:anywhere;max-width:80%;font-weight:550}
 .ow-file-choice>div+div{margin-top:12px;justify-content:flex-start}

@@ -5,7 +5,7 @@ import { STUDIO_DIR, studioConfig } from "./toolchain.js";
 
 type Production = {
   recipe?: string; template?: string; sources?: string[]; outputs?: string[]; inputs?: string[]; references?: string[]; steps?: string[]; review?: string[]; projectSources?: string[];
-  settings?: { ratio?: string; brand?: string; detail?: string; kit?: Record<string, unknown> | null };
+  settings?: { ratio?: string; shape?: string; brand?: string; detail?: string; kit?: Record<string, unknown> | null };
 };
 const guideText = (name: string): string => { try { return fs.readFileSync(path.join(STUDIO_DIR, "guides", name + ".md"), "utf8").trim(); } catch { return ""; } };
 const MOVIE = /\.(mp4|mov|m4v|webm|mkv|avi)$/i;
@@ -18,6 +18,12 @@ function guidesOf(p: Production): string[] {
   const names = [...(own.guides ?? (kind === "png" ? ["picture"] : kind === "md" ? ["research"] : ["all", "open"]))];
   if (names.includes("open") && !names.includes("footage") && (p.inputs ?? []).some(f => MOVIE.test(f) && !f.startsWith("reference-only."))) names.push("footage");
   return [...names, "templates/" + (p.recipe || "none")];
+}
+/** The frame a template makes by itself, and the ones it can also make. None for a style built for one shape, and for text. */
+export function shapesOf(recipe: string, format: string): { own: string; choices: string[] } {
+  const recipes = studioConfig().recipes, mine = recipes[recipe] ?? {}, size = (mine.size ?? recipes["*"]?.size ?? [1080, 1920]).join("x");
+  const own = Object.keys(SHAPES).find(k => SHAPES[k].join("x") === size) ?? "9:16";
+  return { own, choices: mine.fixed_size || format === "md" ? [] : Object.keys(SHAPES).filter(k => k !== own) };
 }
 /** What a reviewer looks for in this kind of film, the most particular first. */
 export function reviewRules(dir: string): string[] {
@@ -32,10 +38,11 @@ export function writeGuide(dir: string): void {
   const outputs = p.outputs ?? [], kind = path.extname(outputs[0] || ".mp4").slice(1);
   const names = guidesOf(p), notes = guideText(names.at(-1)!);
   const base = own.size ?? recipes["*"]?.size ?? [1080, 1920], ratio = p.settings?.ratio ?? "";
-  const size = own.fixed_size || ["", "9:16"].includes(ratio) ? base : SHAPES[ratio] ?? base;                 // as size() in tools/common.py
+  const picked = own.fixed_size ? undefined : SHAPES[p.settings?.shape ?? ""];
+  const size = picked ?? (own.fixed_size || ["", "9:16"].includes(ratio) ? base : SHAPES[ratio] ?? base);                 // as size() in tools/common.py
   const kit = p.settings?.kit, clip = (p.inputs ?? []).find(f => f.startsWith("reference-only.")), level = own.level ?? recipes["*"]?.level;
   const files = (p.inputs ?? []).filter(f => f !== clip);
-  const shape = clip && p.recipe === "reference" && ["", "9:16"].includes(ratio) ? "in the original's own shape (./studio.cmd format says which one)" : size.join(" × ");
+  const shape = clip && p.recipe === "reference" && !picked && ["", "9:16"].includes(ratio) ? "in the original's own shape (./studio.cmd format says which one)" : size.join(" × ");
   const facts = [
     `- Output: ${outputs.length > 1 ? `${outputs.length} files, ${outputs[0]} to ${outputs.at(-1)}. Each has its own brief in jobs/, and its own folder: film/, film-002/, film-003/ …` : outputs[0]}${kind === "md" ? "" : `, ${shape}${own.fixed_size ? "" : ". The creator asks for another shape? Set it first: ./studio.cmd format 16:9, 4:5, 1:1 or 9:16"}`}${kind === "mp4" ? `${own.fps ? `, ${own.fps} frames a second` : ""}${own.seconds ? `. Usual length ${own.seconds[0]} to ${own.seconds[1]} s; a length the creator names comes first` : ""}` : ""}.`,
     p.references?.length ? `- Reference: ${p.references.join(", ")}.` : clip ? `- Reference: the creator's own clip, inputs/${clip}. Only its form may be used, never its pictures, words, sound or brand.`

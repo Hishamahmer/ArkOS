@@ -1,8 +1,9 @@
 """The studio's gate: is this film finished, and does it hold up beside the reference? Every number is measured on the
 finished file by the same code that measured the reference. "must" stops a delivery; "should" is what to improve."""
+
 import numpy as np
 
-from common import PROD, STUDIO, Stop, film_dir, frames, nice, probe, production, read_json, recipe, say, sha, size, write_json
+from common import PROD, STUDIO, Stop, film_dir, frames, nice, probe, production, quiet, read_json, recipe, say, sha, silent, size, write_json
 from measure import VERSION, blinks, measure
 
 # measure: (direction, how far it may be from the style's own films, what it means, what to do about it)
@@ -88,7 +89,7 @@ def check(job, path, stage="final"):
             fail(must if m["end_rest_s"] > 4 else should, "the end card stands too long", f"{m['end_rest_s']} s", "2 to 2.5 s", "End the film there, or let the card finish later.")
     s = m["sound"]
     if not s:
-        if rc.get("silent") is not True:
+        if not silent(job):
             fail(must, "sound", "none", "a voice or a score, mixed", "Run `studio sound`, then `studio final`.")
     else:
         if not -16.2 <= s["lufs"] <= -13.0:
@@ -99,6 +100,10 @@ def check(job, path, stage="final"):
             fail(must, "a hole in the sound", f"{s['longest_silence_s']} s from {s['silence_at_s']} s", "no silence inside the film", "Give the film a score, or a room under the pause.")
         if abs(s["seconds"] - m["seconds"]) > 0.25:
             fail(should, "sound length", f"{s['seconds']:.2f} s of {m['seconds']:.2f} s", "the same length", "Mix the sound for the film's whole length.")
+    plan, mix = read_json(film / "sound" / "sound.json", {}), read_json(film / "sound" / "mix.json", {})
+    if mix and not mix.get("score") and rc.get("music", True) and not (film / "edit.json").exists() and not quiet(job, plan.get("no_music")):
+        fail(must if rc.get("music") == "carries" else should, "no music", "the film has no score", "a score written for this film",
+             'Give sound.json a "score" with a mood that suits the film and sections that follow its argument (./studio.cmd sounds moods), then ./studio.cmd sound.')
     lines = read_json(film / "voice" / "lines.json", {})
     if lines and lines.get("engine") not in ("recording", "footage") and not lines.get("timed") and lines.get("words_per_minute_overall", 0) > rc.get("pace", 165):
         fail(should, "the voice's pace", f"{lines['words_per_minute_overall']} words a minute", "130 to 155", 'Lower "speed", lengthen "pause", or cut words.')
@@ -140,7 +145,7 @@ def check(job, path, stage="final"):
         if f["severity"] == "error":
             fail(must, f["code"], f"x{f['count']}", "none", f["message"])
         elif f["code"] in rc.get("watch", ["clipped_text", "text_box_overflow", "container_overflow", "canvas_overflow", "content_overlap", "text_occluded", "text_over_face", "text_over_line",
-                                         "text_not_painted", "text_below_floor", "image_missing_from_frame", "dead_stretch", "blank_span", "line_unread"]):
+                                         "text_not_painted", "text_below_floor", "hard_to_read", "image_missing_from_frame", "dead_stretch", "blank_span", "line_unread"]):
             fail(should, f["code"], f"x{f['count']}" + (f" at {f['at'][0]} s" if f["at"] else ""), "none", f["message"])
     out = {"job": int(job), "stage": stage, "file": nice(path), "sha256": m["sha256"], "ok": not must, "must": must, "should": should,
            "style_match": round(100 * float(np.mean(score))) if score else None,

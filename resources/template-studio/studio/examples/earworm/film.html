@@ -1,0 +1,215 @@
+<!-- Words inside things, cuts that match. A song that won't leave: a printed sleeve, a player, the song's words, a clock, a search, a note, a song bar, a stick of gum, a study, a bubble. -->
+<film look="match" accent="#ff5a3c" ground="#0d0f11" ink="#ffffff" dust="0.18" />
+<style>
+  .say { font-weight: 780; letter-spacing: -.056em; line-height: .96; }
+  .ask > p { height: 124px; line-height: 124px; padding-left: 130px; font-size: 45px; } .ask > p > .ic { top: 40px; left: 54px; font-size: 44px; }
+  .bar7 { position: absolute; left: 80px; width: 920px; height: 226px; border-radius: 113px; overflow: hidden; background: #fff1e4; color: #17181c; box-shadow: 0 40px 60px rgba(120,20,0,.36), 0 8px 16px rgba(120,20,0,.22); }
+  .bar7 .t { top: 50px; font-size: 118px; } .bar7 > .full { position: absolute; inset: 0; background: #17181c; color: #fff; } .bar7 > .done { position: absolute; inset: 0; background: #a5e6b0; color: #10301c; }
+  .bar7.ghost { background: rgba(255,241,228,.17); box-shadow: none; }
+  .knob { position: absolute; width: 104px; height: 104px; border-radius: 50%; background: #fff; box-shadow: 0 10px 24px rgba(60,8,0,.45), inset 0 0 0 13px var(--accent); }
+  .task { position: absolute; left: 46px; height: 76px; padding-left: 74px; font-size: 45px; line-height: 60px; font-weight: 560; letter-spacing: -.03em; white-space: nowrap; }
+  .task > i, .task > b { position: absolute; left: 0; top: 4px; width: 54px; height: 54px; border-radius: 50%; } .task > i { border: 5px solid #c6c7cd; } .task > b { background: #e2a200; color: #fff; font-size: 38px; display: flex; align-items: center; justify-content: center; } .task > s { position: absolute; left: 72px; right: -4px; top: 32px; height: 4px; background: currentColor; opacity: .6; }
+  .hm { position: absolute; font-family: "O Hand", cursive; font-size: 92px; line-height: 1; color: #17181c; }
+  .shred { position: absolute; background: radial-gradient(circle at 34% 28%, #ffb9d9, #fb7fb9 58%, #e65a9c); border-radius: 58% 42% 61% 39% / 44% 60% 40% 56%; }
+</style>
+
+<!-- 1: a printed sleeve on a shelf in the last sun; the record turns where the brain would be. The camera goes to its label -->
+<section class="scene" data-from="0" data-push="1.0>1.95 10 end-1 0.471 0.533 power3.in">
+  <img class="o-photo" src="assets/art/p/wall.jpg" alt="">
+  <div class="sleeve" style="left:110px; top:395px; width:860px; height:1184px; --tone:#f4ead7; box-shadow:34px 40px 36px rgba(4,14,12,.55), 5px 9px 12px rgba(0,0,0,.42), inset 0 0 0 2px rgba(255,255,255,.2)" data-lit="assets/art/p/wall.jpg 0.64">
+    <p class="t say" style="top:44px; font-size:124px">There's a song</p>
+    <p class="t say" style="top:164px; font-size:124px">in your head.</p>
+    <img class="o-thing" src="assets/art/head.png" style="left:85px; top:324px; width:690px; filter:drop-shadow(5px 8px 7px rgba(60,20,0,.34))" alt="">
+    <div class="vinyl" id="rec1" style="left:175px; top:406px; width:448px; box-shadow:9px 13px 16px rgba(40,0,0,.5)">
+      <div class="lab" id="rec1-label" style="--lab:#ffd23f; color:#17181c" data-turn="-16 350 58 none"><b style="font-size:32px; line-height:1; font-weight:800; letter-spacing:-.04em; margin-top:-62px">STUCK</b><span style="position:absolute; left:0; right:0; bottom:22px; font-size:28px; line-height:1; font-weight:700">SIDE A</span></div>
+    </div>
+  </div>
+  <div class="vinyl o-nearer" style="left:-400px; top:1530px; width:820px" data-zoom="1 1.5 10 end power3.in"></div>
+</section>
+
+<!-- 2: the label is the play button. Nobody has pressed it, and the song runs -->
+<section class="scene" data-from="@play-8" data-match="#rec1-label #go2 18 camera" data-push="1.0>5.2 38 end-1 0.872 0.704 power4.in">
+  <div class="g g-blur" style="--c1:#f0573c; --c2:#0f5a55; --c3:#c98f2c"></div>
+  <div class="at o-space" style="inset:0">
+    <div class="at" style="inset:0" data-tilt="12 -24 3 -8 0 end">
+      <div class="player" style="left:110px; top:296px; width:860px; height:1240px; rotate:-6deg">
+        <div class="cover" style="position:absolute; left:50px; top:50px; width:760px; height:470px; background:#f4ead7">
+          <img src="assets/art/head.png" style="position:absolute; left:92px; top:-64px; width:640px; height:auto" alt="">
+          <div class="vinyl" style="left:175px; top:14px; width:416px"><div class="lab" style="--lab:#ffd23f; color:#17181c" data-turn="0 380 56 none"><b style="font-size:29px; line-height:1; font-weight:800; margin-top:-56px">STUCK</b></div></div>
+        </div>
+        <p class="t left say" style="left:52px; top:552px; font-size:142px" data-words="@play:0-1-3 mask">You didn't</p>
+        <p class="t left say" style="left:52px; top:686px; font-size:142px" data-words="@play:2-3-3 mask">press play.</p>
+        <p class="t left" style="left:58px; top:848px; font-size:38px; font-weight:520; opacity:.62">Stuck in your head · Side A</p>
+        <div class="seek" style="position:absolute; left:56px; top:938px; width:748px"><i style="width:252px"></i><i style="left:246px; width:92px; border-radius:0" data-grow="0 56 x none"></i><b style="left:250px" data-move="86 0 0 56 none"></b></div>
+        <div class="times" style="position:absolute; left:56px; right:56px; top:962px"><span data-count="62 64 0 56 none" data-format="m:ss">1:02</span><span data-count="116 114 0 56 none" data-format="m:ss" data-prefix="-">-1:56</span></div>
+        <div class="keys" style="position:absolute; left:56px; right:56px; top:1030px"><i class="ic shuffle side"></i><i class="ic prev"></i><b class="go" id="go2" style="background:#ffd23f"><i class="ic play"></i></b><i class="ic next"></i><i class="ic repeat side on" id="rep2"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3: out of the repeat sign: the song's words, the same two lines again and again, faster and faster -->
+<section class="scene" data-from="@same-7" data-match="#rep2 #rep3 16 camera" data-push="1.0>2.35 50 end-1 -0.039 0.769 power3.in">
+  <div class="g g-blur" style="--c1:#7a2436; --c2:#0b4a48; --c3:#8a3a1c"></div>
+  <div class="at o-space" style="inset:0 -700px; mask-image:linear-gradient(180deg, transparent 4%, #000 26% 50%, transparent 63.5%)">
+    <div class="at" style="inset:0 700px" data-tilt="10 20 3 7 0 end">
+    <div class="lyrics" style="left:182px; top:62px; font-size:138px; rotate:6deg; transform-origin:0 0" data-layout-allow-overflow><div data-scroll="178 23 31; 178 39 45; 178 46 52; 178 52 58; 178 57 63; 178 61 67">
+      <p data-layout-ignore><u data-layout-ignore>Same line.</u></p>
+      <p data-layout-ignore><u data-layout-ignore>Over and over.</u></p>
+      <p data-layout-ignore><u data-layout-ignore>Same line.</u></p>
+      <p data-layout-ignore><u data-layout-ignore>Over and over.</u></p>
+      <p><u data-layout-ignore>Same line.</u><b data-show="0" data-until="26">Same line.</b></p>
+      <p><u data-layout-ignore>Over and over.</u><b data-show="26" data-until="42">Over and over.</b></p>
+      <p data-layout-ignore><u data-layout-ignore>Same line.</u><b data-show="42" data-until="49">Same line.</b></p>
+      <p data-layout-ignore><u data-layout-ignore>Over and over.</u><b data-show="49" data-until="55">Over and over.</b></p>
+      <p data-layout-ignore><u data-layout-ignore>Same line.</u><b data-show="55" data-until="60">Same line.</b></p>
+      <p data-layout-ignore><u data-layout-ignore>Over and over.</u><b data-show="60" data-until="64">Over and over.</b></p>
+      <p data-layout-ignore><u data-layout-ignore>Same line.</u><b data-show="64">Same line.</b></p>
+      <p data-layout-ignore><u data-layout-ignore>Over and over.</u></p>
+      <p data-layout-ignore><u data-layout-ignore>Same line.</u></p>
+      <p data-layout-ignore><u data-layout-ignore>Over and over.</u></p>
+      <p data-layout-ignore><u data-layout-ignore>Same line.</u></p>
+      <p data-layout-ignore><u data-layout-ignore>Over and over.</u></p>
+    </div></div>
+    </div>
+  </div>
+  <div class="at" id="pill3" style="left:96px; top:1240px; width:330px; height:118px; border-radius:52px; background:linear-gradient(178deg,#2a2b30,#111215 24% 80%,#08080a); box-shadow:inset 0 2px 0 rgba(255,255,255,.18), 0 34px 60px rgba(0,0,0,.55); color:#ff5a3c">
+    <i class="ic repeat" id="rep3" style="position:absolute; left:36px; top:29px; font-size:60px"></i>
+    <p class="t left num" style="left:120px; top:20px; font-size:74px; line-height:1.05; font-weight:760; letter-spacing:-.04em; color:#fff"><span data-count="38 47 24 67 power2.in" data-prefix="×">×38</span></p>
+  </div>
+</section>
+
+<!-- 4: the pill is the clock on the night table; it throws the words on the wall -->
+<section class="scene" data-from="@three-8" data-match="#pill3 #clock4 12 camera" data-push="1.0>1.07 12 end-1 0.6 0.5">
+  <img class="o-photo" src="assets/art/p/night.jpg" style="filter:brightness(1.25)" alt="">
+  <i class="o-pool" style="left:120px; top:120px; width:1100px; height:900px; --light:rgba(255,70,44,.30)"></i>
+  <p class="t say" style="left:634px; top:330px; font-size:178px; color:#ff6d54; text-shadow:0 0 60px rgba(255,70,44,.75), 0 0 14px rgba(255,90,60,.5)" data-words="@three:0-1-3 blur">At three</p>
+  <p class="t say" style="left:610px; top:506px; font-size:124px; color:#ff6d54; text-shadow:0 0 60px rgba(255,70,44,.75), 0 0 14px rgba(255,90,60,.5)" data-words="@three:2-4-3 blur">in the morning.</p>
+  <i class="o-ground" style="left:320px; top:1188px; width:700px; height:70px"></i>
+  <i class="o-pool" style="left:180px; top:1130px; width:980px; height:230px; --light:rgba(255,64,40,.55)"></i>
+  <div class="led" id="clock4" style="left:340px; top:904px; width:660px; height:312px; --lit:#ff4b33; --dw:138px"><i style="--d:3"></i><u></u><i style="--d:1"></i><span style="position:relative; display:block; width:148px; height:230px" data-swap="0,27"><i style="--d:2; position:absolute; left:0; top:0"></i><i style="--d:3; position:absolute; left:0; top:0"></i></span></div>
+</section>
+
+<!-- 5: the clock's dark face is the search on a phone in the dark; what it proposes gets nearer and nearer -->
+<section class="scene" data-from="@why-7" data-match="#clock4 #ask5 14" data-push="1.24>1.03 8 38 0.08 0.36 power2.inOut; 1.07 38 end" data-out="up 0.2 1.0 8 1.5">
+  <img class="o-photo" src="assets/art/p/night.jpg" style="filter:blur(26px) brightness(1.5) saturate(1.3); scale:1.12" alt="">
+  <i class="o-pool" style="left:-60px; top:300px; width:1200px; height:1200px; --light:rgba(70,110,255,.34)"></i>
+  <div class="search dark o-far" style="left:-150px; top:280px; width:760px; opacity:.6" data-move="60 -16 0 end none"><i class="ic search"></i><p>song stuck in head 3 am</p></div>
+  <div class="search dark o-far" style="left:560px; top:1450px; width:800px; opacity:.6" data-move="-70 10 0 end none"><i class="ic search"></i><p>how to forget a chorus</p></div>
+  <div class="at o-space" style="inset:0"><div class="at" style="inset:0" data-tilt="5 15 2 5 0 end">
+  <div class="hits dark ask" id="ask5" style="left:56px; top:516px; width:968px; height:772px; padding:0; border-radius:64px; rotate:-4deg">
+    <i class="ic search" style="position:absolute; left:50px; top:72px; font-size:60px; color:#8d92a0"></i>
+    <p class="t left say" style="left:128px; top:0; height:204px; line-height:204px; padding:0; font-size:82px; font-weight:680; color:#fff" data-type="@why 0.56" data-caret>So why won't it stop?</p>
+    <div class="at" style="left:50px; right:50px; top:204px; height:2px; background:rgba(255,255,255,.12)"></div>
+    <div class="at" style="left:0; top:234px; width:968px; height:124px; background:#3f4452" data-fade="27 3" data-path="30 0 0 | 33 0 124 | 34 0 124 | 37 0 248 | 38 0 248 | 41 0 372"><div></div></div>
+    <p style="position:absolute; left:0; top:234px" data-enter="10 9 0 26"><i class="ic search"></i>why won't it stop <b>raining</b></p>
+    <p style="position:absolute; left:0; top:358px" data-enter="13 9 0 26"><i class="ic search"></i>why won't it stop <b>beeping</b></p>
+    <p style="position:absolute; left:0; top:482px" data-enter="16 9 0 26"><i class="ic search"></i>why won't it stop <b>snoring</b></p>
+    <p style="position:absolute; left:0; top:606px" data-enter="19 9 0 26"><i class="ic search"></i>why won't it stop <b>playing in my head</b></p>
+  </div>
+  </div></div>
+  <div class="search dark o-nearer" style="left:520px; top:110px; width:1100px; height:190px; border-radius:95px; opacity:.8" data-move="-160 -40 0 end none"></div>
+</section>
+
+<!-- 6: morning. What is done may go; what is open stays -->
+<section class="scene" data-from="@theory-8" data-in="up 0.26 1.14 20 14" data-push="1.0>1.6 24 46 0.483 0.484 power3.inOut; 1.7 46 end-1">
+  <img class="o-photo" src="assets/art/p/desk.jpg" alt="">
+  <div class="o-phone" style="left:220px; top:292px; rotate:-7deg; box-shadow:18px 26px 26px rgba(66,32,0,.55), 3px 5px 8px rgba(40,18,0,.5), inset 0 0 0 3px rgba(255,255,255,.17)" data-lit="assets/art/p/desk.jpg 0.4">
+    <div class="o-screen" style="background:#fffdf8; color:#1a1b1f">
+      <div class="status"><span>7:42</span><i class="ic signal"></i><i class="ic wifi"></i><i class="ic battery" style="font-size:44px"></i></div>
+      <div class="at" style="left:36px; right:44px; top:112px; display:flex; align-items:center; gap:14px; font-size:40px; font-weight:600; color:#d08a00"><i class="ic back"></i><span style="margin-right:auto">Notes</span><i class="ic share"></i><i class="ic more" style="margin-left:22px"></i></div>
+      <p class="t left say" style="left:44px; top:192px; font-size:92px" data-words="@theory:0-1-3 snap">One theory:</p>
+      <div class="at" id="mk1" style="left:212px; top:488px; width:146px; height:74px; border-radius:10px 18px 9px 20px; background:#ffe04a" data-grow="@theory:8+1 6 x"></div>
+      <div class="at" id="mk2" style="left:36px; top:573px; width:288px; height:74px; border-radius:12px 16px 20px 9px; background:#ffe04a" data-grow="@theory:9+1 9 x"></div>
+      <p class="t left say" style="left:46px; top:308px; font-size:80px; font-weight:640" data-words="@theory:2-3-2 snap">your brain</p>
+      <p class="t left say" style="left:46px; top:394px; font-size:80px; font-weight:640" data-words="@theory:4-6-2 snap">holds on to</p>
+      <p class="t left say" style="left:46px; top:480px; font-size:80px; font-weight:640" data-words="@theory:7-8-2 snap">what isn't</p>
+      <p class="t left say" style="left:46px; top:566px; font-size:80px; font-weight:640" data-words="@theory:9-9-2 snap">finished.</p>
+      <div class="task" style="top:688px" data-dim="@theory:4 12 0.24"><i></i><b data-pop="6 7"><i class="ic check"></i></b>Lock the door<s data-grow="8 7 x"></s></div>
+      <div class="task" style="top:768px" data-dim="@theory:4+3 12 0.24"><i></i><b data-pop="13 7"><i class="ic check"></i></b>Pay the rent<s data-grow="15 7 x"></s></div>
+      <div class="task" style="top:848px" data-dim="@theory:4+6 12 0.24"><i></i><b data-pop="20 7"><i class="ic check"></i></b>Call Mum<s data-grow="22 7 x"></s></div>
+      <div class="task" style="top:928px; font-weight:700"><i id="open6" style="border-color:#ff5a3c; border-width:8px" data-press="@theory:7"></i>That song</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7: the open ring is the song's knob, and the song runs right to the end -->
+<section class="scene" data-from="@finish-8" data-match="#open6 #knob7 11">
+  <div class="g g-flat" style="--tone:#ff5a3c"></div>
+  <i class="o-pool" style="left:-240px; top:-160px; width:1300px; height:1300px; --light:rgba(255,196,120,.6)"></i>
+  <div class="at o-space" style="inset:0">
+    <div class="at" style="inset:0" data-tilt="8 18 2 -7 0 end">
+      <div class="at" style="inset:0; rotate:-5deg">
+        <i class="bar7 ghost" style="top:-20px"></i><i class="bar7 ghost" style="top:248px"></i><i class="bar7 ghost" style="top:1402px"></i><i class="bar7 ghost" style="top:1672px"></i>
+        <p class="t left num" style="left:122px; top:506px; font-size:48px; font-weight:700; letter-spacing:-.03em; color:#17181c"><span data-count="161 178 3 82 none" data-format="m:ss">2:41</span></p>
+        <p class="t num" style="left:auto; right:122px; width:auto; top:506px; font-size:48px; font-weight:700; letter-spacing:-.03em; color:#17181c; opacity:.62">2:58</p>
+        <div class="bar7" style="top:592px"><p class="t say">So finish it.</p><div class="full" data-wipe="3 30 none" data-layout-ignore><p class="t say" data-layout-ignore>So finish it.</p></div></div>
+        <div class="bar7" style="top:862px"><p class="t say">Play the song</p><div class="full" data-wipe="35 21 none" data-layout-ignore><p class="t say" data-layout-ignore>Play the song</p></div></div>
+        <div class="bar7" id="bar7" style="top:1132px" data-press="82"><p class="t say">right to the end.</p><div class="full" data-wipe="57 25 none" data-layout-ignore><p class="t say" data-layout-ignore>right to the end.</p></div><div class="done" data-show="82" data-layout-ignore><p class="t say" data-layout-ignore>right to the end.</p></div></div>
+        <i class="knob" id="knob7" style="left:28px; top:653px" data-move="920 0 3 33 none" data-until="34"></i>
+        <i class="knob" style="left:28px; top:923px" data-show="34" data-move="920 0 35 56 none" data-until="57"></i>
+        <i class="knob" style="left:28px; top:1193px" data-show="57" data-move="920 0 57 82 none" data-until="83"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8: the finished bar is a stick of gum -->
+<section class="scene" data-from="@gum-8" data-match="#bar7 #stick8 12">
+  <div class="g g-studio" style="--tone:#ff8dbb; --floor:1440px; --x:420px; --y:620px"></div>
+  <img class="o-thing o-far" src="assets/art/gum.png" style="left:640px; top:330px; width:430px; rotate:34deg" data-move="-40 150 0 end none" alt="">
+  <img class="o-thing o-far" src="assets/art/gum.png" style="left:20px; top:1230px; width:470px; rotate:-28deg" data-move="50 90 0 end none" alt="">
+  <i class="o-ground" style="left:180px; top:1500px; width:720px; height:90px; opacity:.6"></i>
+  <div class="at" id="stick8" style="left:16px; top:790px; width:1048px; height:203px; rotate:-9deg" data-float="16 1.4 2.2">
+    <img class="o-thing o-cast" src="assets/art/gum.png" style="left:0; top:0; width:1048px" alt="">
+    <p class="t heavy" style="top:32px; font-size:134px; letter-spacing:.012em; color:#175536; mix-blend-mode:multiply" data-words="@gum:0-2-3 punch">Or chew gum.</p>
+  </div>
+  <img class="o-thing o-nearer" src="assets/art/gum.png" style="left:-860px; top:-420px; width:1500px; rotate:22deg" data-move="-60 -200 0 end none" alt="">
+</section>
+
+<!-- 9: the mint stick is the marker's line on the study's own title -->
+<section class="scene" data-from="@tested-8" data-match="#stick8 #mark9 13" data-push="1.24>1.0 12 28 0.42 0.44 power2.inOut" data-out="left 0.22 1.0 8 1.5">
+  <div class="g g-flat" style="--tone:#f7b82d"></div>
+  <div class="paper" style="left:96px; top:214px; width:880px; height:1400px; rotate:3deg; padding:84px 80px">
+    <small style="font-size:28px; letter-spacing:.015em; text-transform:uppercase; font-family:'O Sans',sans-serif; font-weight:560">The Quarterly Journal of<br>Experimental Psychology, 2015</small>
+    <h1 style="margin-top:40px; font-size:102px; line-height:1.0">Want to block earworms from conscious awareness? <span class="hi" style="--mark:#a5e6b0"><s id="mark9"></s>B(u)y gum!</span></h1>
+    <small style="margin-top:34px; font-size:32px" data-layout-ignore>C. Philip Beaman, Kitty Powell, Ellie Rapley</small>
+    <div class="rule"></div>
+    <p style="font-size:35px; line-height:1.36" data-layout-ignore>Three experiments examine the role of articulatory motor planning in experiencing an involuntary musical recollection (an “earworm”). Experiment 1 shows that interfering with articulatory motor programming by chewing gum reduces both the number of voluntary and the number of involuntary—unwanted—musical thoughts.</p>
+  </div>
+  <div class="beam" style="left:-60px; top:60px; width:1200px; height:1760px; --lean:37deg; --beam:#fff3d8"></div>
+  <div class="sticky" style="left:440px; top:968px; width:560px; height:470px; rotate:-4deg; font-size:104px; line-height:1.1; white-space:nowrap; --tone:#ff7ab0; background:linear-gradient(176deg,#ff9cc6,#ff86b8 74%,#f270a6)" data-stick="2 -10">
+    <p data-words="@tested:0-0-2 snap">Really.</p><p data-words="@tested:1-1-2 snap">Somebody</p><p data-words="@tested:2-3-2 snap">tested it.</p>
+  </div>
+</section>
+
+<!-- 10: the words grow with the bubble -->
+<section class="scene" data-from="@busy-9" data-in="left 0.26 1.14 18 14" data-push="1.0>1.05 18 end-1 0.6 0.5">
+  <img class="o-photo" src="assets/art/p/mouth.jpg" alt="">
+  <div class="at" style="left:290px; top:556px; width:766px; height:766px; transform-origin:0% 50%" data-zoom="1 1.13 47 60 power2.out" data-breathe="0.022 0.8">
+    <div class="at" style="inset:0; transform-origin:0% 50%" data-zoom="1 1.42 25 38 power2.out">
+      <div class="at" id="bubble10" style="inset:0; transform-origin:0% 50%" data-zoom="0.385 0.58 4 18 power2.out">
+        <img class="o-thing" src="assets/art/bubble.png" style="left:0; top:0; width:766px; filter:drop-shadow(0 30px 40px rgba(0,30,34,.35))" alt="">
+        <p class="t say" style="top:212px; font-size:112px; color:#5c0d35" data-words="@busy:0-2-3 snap">A busy mouth</p>
+        <p class="t say" style="top:326px; font-size:112px; color:#5c0d35" data-words="@busy:3-5-3 snap">is bad at</p>
+        <p class="t say" style="top:438px; font-size:142px; color:#5c0d35" data-words="@busy:6-6-3 snap">humming.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11: it bursts, and there is the record again. The song has started once more -->
+<section class="scene" data-from="@now-9" data-len="136" data-match="#bubble10 #rec11 20 camera" data-push="1.0>1.05 20 end 0.47 0.53">
+  <img class="o-photo" src="assets/art/p/wall.jpg" alt="">
+  <div class="sleeve" style="left:110px; top:395px; width:860px; height:1184px; --tone:#f4ead7; box-shadow:34px 40px 36px rgba(4,14,12,.55), 5px 9px 12px rgba(0,0,0,.42), inset 0 0 0 2px rgba(255,255,255,.2)" data-lit="assets/art/p/wall.jpg 0.52">
+    <p class="t say" style="top:58px; font-size:104px" data-words="@now:0-2-3 mask">You're humming it</p>
+    <p class="t say" style="top:166px; font-size:104px" data-words="@now:3-5-3 mask">now, aren't you?</p>
+    <img class="o-thing" src="assets/art/head.png" style="left:36px; top:372px; width:620px; filter:drop-shadow(5px 8px 7px rgba(60,20,0,.34))" alt="">
+    <div class="vinyl" id="rec11" style="left:117px; top:446px; width:403px; box-shadow:9px 13px 16px rgba(40,0,0,.5)">
+      <div class="lab" id="rec11-label" style="--lab:#ffd23f; color:#17181c" data-turn="-16 900 136 none"><b style="font-size:32px; line-height:1; font-weight:800; letter-spacing:-.04em; margin-top:-62px">STUCK</b><span style="position:absolute; left:0; right:0; bottom:22px; font-size:28px; line-height:1; font-weight:700">SIDE A</span></div>
+    </div>
+    <span class="hm" style="left:664px; top:792px; rotate:-8deg" data-pop="72 7">hm</span><span class="hm" style="left:712px; top:680px; rotate:6deg" data-pop="80 7">hm</span><span class="hm" style="left:676px; top:566px; rotate:-10deg" data-pop="87 7">hm</span><span class="hm" style="left:718px; top:456px; rotate:5deg" data-pop="95 7">hm</span><span class="hm" style="left:684px; top:348px; rotate:-7deg" data-pop="103 7">hm</span>
+  </div>
+  <i class="shred" style="left:420px; top:700px; width:150px; height:96px" data-toss="0 14 -420 -260 60 -210" data-until="15"></i><i class="shred" style="left:560px; top:720px; width:120px; height:150px" data-toss="0 14 460 -380 40 180" data-until="15"></i>
+  <i class="shred" style="left:640px; top:980px; width:170px; height:90px" data-toss="0 15 520 260 90 240" data-until="15"></i><i class="shred" style="left:380px; top:1010px; width:100px; height:130px" data-toss="0 15 -460 420 80 -260" data-until="15"></i><i class="shred" style="left:520px; top:1090px; width:90px; height:80px" data-toss="0 14 60 900 60 200" data-until="15"></i>
+</section>

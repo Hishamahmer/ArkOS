@@ -13,6 +13,8 @@ import {
   X,
 } from "lucide-react";
 
+import { askFirst } from "./requestName";
+
 interface WindowTitlebarProps {
   sidebarCollapsed: boolean;
   onToggleSidebar: () => void;
@@ -24,6 +26,8 @@ interface WindowTitlebarProps {
   onOpenSettings: () => void;
   onToggleRightPanel?: () => void;
   runningJobsCount: number;
+  /** Chats that are making something right now. Closing the window stops them. */
+  workingChats?: number;
   pageTitle?: string;
 }
 
@@ -38,8 +42,13 @@ export const WindowTitlebar = memo(function WindowTitlebar({
   onOpenSettings,
   onToggleRightPanel,
   runningJobsCount,
+  workingChats = 0,
   pageTitle,
 }: WindowTitlebarProps) {
+  const close = async () => {
+    if (workingChats && !(await askFirst("ArkOS is still working", "If you close it now, the work stops. Nothing that is finished gets lost: open ArkOS again and press Resume under the last message to go on.", "Close anyway", "Keep working"))) return;
+    void window.desktopBridge?.windowControls.close();
+  };
   const [hasNativeControls, setHasNativeControls] = useState(Boolean(window.desktopBridge?.isElectron));
   const [maximized, setMaximized] = useState(false);
 
@@ -190,7 +199,7 @@ export const WindowTitlebar = memo(function WindowTitlebar({
                 {maximized ? <Copy className="size-3" strokeWidth={1.6} /> : <Square className="size-3" strokeWidth={1.6} />}
               </button>
               <button
-                onClick={() => void window.desktopBridge?.windowControls.close()}
+                onClick={() => void close()}
                 title="Close"
                 className="flex h-full w-11 items-center justify-center text-[var(--text-muted)] transition-colors duration-100 hover:bg-[#e81123] hover:text-white"
               >

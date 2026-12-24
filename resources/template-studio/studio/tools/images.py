@@ -20,7 +20,7 @@ SIZES = {"1:1": "square 1:1", "2:3": "portrait 2:3", "3:2": "landscape 3:2", "9:
 
 
 def engines():
-    """ArkOS passes the CLIs it found: ARKOS_CODEX=<exe>, ARKOS_AGY=<exe>."""
+    """ArkOS passes the CLIs it found: ARKOS_CODEX=<exe>, ARKOS_AGY=<exe>, and the options every run of Codex needs on this PC: ARKOS_CODEX_FLAGS."""
     order = [x for x in (os.environ.get("ARKOS_IMAGE_ENGINE") or "codex,agy").split(",") if x]
     return [(x, os.environ.get("ARKOS_" + x.upper())) for x in order if os.environ.get("ARKOS_" + x.upper())]
 
@@ -90,7 +90,7 @@ def generate(prompt, dst, shape="1:1", refs=()):
                    + (" Use the attached reference picture(s) for the look and identity they show: " + ", ".join(c.name for c in copies) + "." if copies else "")
                    + "\n\nThe picture:\n" + prompt + "\n\nReply with only: picture.png")
             if name == "codex":
-                cmd = [exe, "exec", "--ephemeral", "-C", folder, "-s", "workspace-write"]
+                cmd = [exe, "exec", "--ephemeral", "-C", folder, "-s", "workspace-write", *json.loads(os.environ.get("ARKOS_CODEX_FLAGS") or "[]")]
                 for c in copies:
                     cmd += ["-i", c]
                 # -i takes every plain value after it, so flags must stand between the pictures and the "-"

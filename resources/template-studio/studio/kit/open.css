@@ -12,7 +12,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: var(--w); height: var(--h); overflow: hidden; background: var(--ground); }
 #root { position: relative; width: var(--w); height: var(--h); overflow: hidden; background: var(--ground); color: var(--ink);
-  font-family: "O Sans", sans-serif; font-weight: 500; -webkit-font-smoothing: antialiased; font-feature-settings: "kern", "liga"; }
+  font-family: "O Sans", sans-serif; font-weight: 500; font-synthesis-weight: none; -webkit-font-smoothing: antialiased; font-feature-settings: "kern", "liga"; }      /* a font with one weight keeps it: no smeared false bold */
 
 /* ---- a scene and the camera's boxes (the builder writes the boxes) ---- */
 .sz-scene { position: absolute; inset: 0; overflow: hidden; isolation: isolate; z-index: 1; }
@@ -76,6 +76,8 @@ html, body { width: var(--w); height: var(--h); overflow: hidden; background: va
 .melt { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--ml, 0%), #000 calc(100% - var(--mr, 0%)), transparent), linear-gradient(180deg, transparent, #000 var(--mt, 0%), #000 calc(100% - var(--mb, 0%)), transparent); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 var(--ml, 0%), #000 calc(100% - var(--mr, 0%)), transparent), linear-gradient(180deg, transparent, #000 var(--mt, 0%), #000 calc(100% - var(--mb, 0%)), transparent); mask-composite: intersect; }
 .melt.left { --ml: 24%; } .melt.right { --mr: 24%; } .melt.top { --mt: 24%; } .melt.bottom { --mb: 24%; }
+/* data-lit="assets/art/p/wall.jpg" on a poster, a phone or a sheet: the light and the shadows of that photograph go on over it */
+[data-lit] { isolation: isolate; } .o-lit { position: absolute; inset: 0; z-index: 40; overflow: hidden; border-radius: inherit; mix-blend-mode: multiply; pointer-events: none; } .o-lit > img { position: absolute; max-width: none; display: block; object-fit: cover; }
 .o-cast { filter: drop-shadow(0 34px 34px rgba(0,0,0,.34)) drop-shadow(0 8px 9px rgba(0,0,0,.20)); }
 .o-ground { position: absolute; height: 76px; border-radius: 50%; background: radial-gradient(closest-side, rgba(24,8,4,.6), rgba(24,8,4,.24) 48%, transparent); filter: blur(12px); }   /* the shadow where a thing stands */
 

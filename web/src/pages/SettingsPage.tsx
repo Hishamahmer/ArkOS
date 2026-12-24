@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Cpu,
   Crown,
+  Clapperboard,
   DownloadCloud,
   ExternalLink,
   FlaskConical,
@@ -31,6 +32,7 @@ import {
 import type { ActivationSummary, PetRecord, ProStatusSummary, Thread } from "../types";
 import { BUILTIN_THEME_LIST, resolveThemeColors } from "../themes";
 import { api } from "../api";
+import { VideoTools } from "../components/VideoTools";
 
 const SETTINGS_GROUPS = [
   {
@@ -47,6 +49,7 @@ const SETTINGS_GROUPS = [
     title: "Creative tools",
     items: [
       { id: "connections", label: "Connections", Icon: Plug },
+      { id: "video-tools", label: "Video tools", Icon: Clapperboard },
       { id: "creative", label: "Media defaults", Icon: Sliders },
       { id: "skills", label: "Skills", Icon: Zap },
       { id: "permissions", label: "Permissions", Icon: Shield },
@@ -529,6 +532,8 @@ export function SettingsPage({
               {toggleRow("autoSettleThreads", "Auto-Settle Completed Threads", "Move settled conversations cleanly into the Settled group.")}
             </div>
           )}
+
+          {section === "video-tools" && <VideoTools />}
 
           {section === "creative" && (
             <div className="space-y-4 text-xs">

@@ -1,0 +1,27 @@
+.run { font-size:13px; color:var(--desk-muted,var(--text-muted)) }
+.run-steps { display:flex; flex-wrap:wrap; gap:6px 18px; margin:0; padding:0; list-style:none }
+.run-steps li { position:relative; padding-left:15px }
+.run-steps li::before { content:""; position:absolute; left:0; top:50%; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; border:1.5px solid currentColor; opacity:.55 }
+.run-steps li[data-done=true]::before { background:currentColor }
+.run-steps li[data-now=true] { color:var(--text); font-weight:560 }
+.run-steps li[data-now=true]::before { opacity:1; border-color:#10b981; background:#10b981; animation:run-now 1.6s ease-in-out infinite }
+@keyframes run-now { 50% { opacity:.35 } }
+@media (prefers-reduced-motion:reduce) { .run-steps li[data-now=true]::before { animation:none } }
+.run-time { margin:6px 0 0; font-variant-numeric:tabular-nums }
+.run-wait { margin:10px 0 0; max-width:62ch; color:var(--text); line-height:1.5 }
+.run-sheet .chat-media .chat-visual img { max-height:min(38vh,360px) }
+.run details { margin-top:8px }
+.run summary,.run-end summary { cursor:pointer; width:fit-content; border-radius:6px }
+.run summary:hover { color:var(--text) }
+.run ul { margin:8px 0 0; padding:0; list-style:none; max-height:220px; overflow:auto }
+.run ul li { display:flex; gap:12px; padding:2px 0 }
+.run time { font-variant-numeric:tabular-nums; opacity:.75 }
+.run-end { margin-top:10px }
+.run-end .chat-media .chat-visual :is(img,video),.run-end .chat-media-item>video { max-height:300px; max-width:min(100%,420px) }
+.run-hint { margin:8px 0 0 }
+.run .run-versions { display:flex; flex-wrap:wrap; gap:14px; margin-top:8px; max-height:none; overflow:visible }
+.run .run-versions li { flex-direction:column; align-items:flex-start; gap:6px; padding:0 }
+.run-versions .chat-media .chat-visual :is(img,video),.run-versions .chat-media-item>video { max-height:260px; max-width:min(100%,300px) }
+.run-versions button { padding:4px 11px; border:1px solid var(--desk-border,var(--border)); border-radius:8px; color:var(--text); font-weight:540 }
+.run-versions button:hover { background:var(--message-surface) }
+.turn-progress>.run { flex-basis:100%; padding-top:2px }

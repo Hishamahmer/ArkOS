@@ -33,6 +33,7 @@ HELP = """The studio's tools (run from the production folder). Add  --job 2  for
   studio final                        the full render, finished and mixed, into exports/, and every check
   studio check                        measure the export again
   studio compare                      the export beside the reference, as one video
+  studio version [2]                  the versions ArkOS kept of this film; with a number, that one is back, film and source
   studio sheet file.mp4 [--every 0.5] [--from 3 --to 6]        any video on one sheet     studio frames file.mp4 --at 4.2
   studio frames file.mp4 --at 4.2 --save film/photos/x.png     that one picture in full size (--at end: the last one)
 """

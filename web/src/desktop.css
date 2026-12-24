@@ -252,6 +252,7 @@
 .desk-name-dialog{width:min(400px,94vw);padding:24px}
 .desk-name-dialog form{display:grid;gap:18px}
 .desk-name-dialog h2{font:600 19px/1.25 var(--font-sans);letter-spacing:-.02em}
+.desk-name-dialog p{font-size:14px;line-height:1.5;color:var(--text-muted);margin:-8px 0 0}
 .desk-name-dialog form>div{display:flex;justify-content:flex-end;gap:8px}
 .library-page .desk-tabs{margin-top:15px}
 .library-page .desk-tabs>button{display:inline-flex;gap:8px;font-size:14px;background:transparent;box-shadow:none;border-radius:0}

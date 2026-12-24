@@ -8,6 +8,7 @@ import { initDatabase } from "./db.js";
 import { attachWebSocketServer, shutdownTerminals } from "./wsHub.js";
 import { workspaceRouter } from "./routes/workspace.js";
 import { threadsRouter, recoverInterruptedTurns } from "./routes/threads.js";
+import { stopAllCliRuns } from "./providers/cliRuntime.js";
 import { studioRouter } from "./routes/studio.js";
 import { templateStudioRouter } from "./routes/templateStudio.js";
 import { platformRouter } from "./routes/platform.js";
@@ -73,10 +74,21 @@ server.listen(PORT, HOST, () => {
   console.log(`[ArkOS] Isolated server listening on http://${HOST}:${PORT}`);
 });
 
+let closing = false;
 const shutdown = () => {
+  if (closing) return;
+  closing = true;
   shutdownTerminals();
   stopAllTools();
+  stopAllCliRuns();
   server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 1500);                                  // an open page keeps its connection; don't wait for it
 };
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
+// The window holds the other end of this pipe. When it closes, or crashes, everything ArkOS started stops with it: an assistant left behind
+// would go on working, and using somebody's plan, with nobody watching. The chat keeps what was done and offers Resume.
+if (process.env.ARKOS_WINDOW) {
+  delete process.env.ARKOS_WINDOW;
+  process.stdin.on("end", shutdown).on("close", shutdown).on("error", shutdown).resume();
+}

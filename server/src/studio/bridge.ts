@@ -7,12 +7,13 @@ import { spawn, type ChildProcess } from "node:child_process";
 import express, { type Express } from "express";
 import { PORT } from "../config.js";
 import { stopTree } from "./processes.js";
-import { STUDIO_DIR, STUDIO_ENTRY, setUpTools, toolchain, toolEnv } from "./toolchain.js";
+import { STUDIO_DIR, STUDIO_ENTRY, setup, setUpTools, toolchain, toolEnv, toolsReady } from "./toolchain.js";
+import { versionTool } from "./versions.js";
 
 export const VERBS = ["help", "status", "start", "format", "vary", "inputs", "photo", "voices", "voice", "words", "cuts", "apart", "edit", "beats", "art", "image", "build", "look", "example", "sounds", "sound",
-  "draft", "final", "check", "sheet", "frames", "compare"] as const;
+  "draft", "final", "check", "sheet", "frames", "compare", "version"] as const;
 // These change or render the film, so one waits for the other. The rest may run side by side.
-const ONE_AT_A_TIME = new Set(["start", "vary", "edit", "build", "look", "sound", "draft", "final", "compare"]);
+const ONE_AT_A_TIME = new Set(["start", "vary", "edit", "build", "look", "sound", "draft", "final", "compare", "version"]);
 
 export interface ToolRun { verb: string; args: string[]; text: string; code: number | null; startedAt: number; done: Promise<number> }
 type Live = ToolRun & { key: string; proc?: ChildProcess; watchers: Set<(text: string) => void>; stopped?: boolean };
@@ -80,6 +81,7 @@ export function runTool(id: string, args: string[], hear?: (text: string) => voi
   };
   const work = async (): Promise<number> => {
     if (run.stopped) return 1;
+    if (verb === "version") { const v = await versionTool(s.dir, args); say(v.text); return v.code; }
     const t = await toolchain();
     if (!t.python) { say(t.missing.map(m => m.text).join(" ") + " ArkOS gets what it can when the message is sent again.\n"); return 1; }
     const env = await toolEnv(s.dir, s.paid);
@@ -130,13 +132,9 @@ export function attachToolSetup(router: express.Router): void {
     const t = await toolchain(req.query.refresh === "1");
     res.json({ ready: !t.missing.length, version: t.version, missing: t.missing, folder: fs.existsSync(STUDIO_DIR) });
   });
-  let last: string[] = [], busy = false, failed = "";
   router.post("/video-tools/setup", (_req, res) => {
-    if (!busy) {
-      busy = true; last = []; failed = "";
-      setUpTools(line => { last = [...last.slice(-30), line]; }).catch(err => { failed = err instanceof Error ? err.message : "Setup failed."; }).finally(() => { busy = false; });
-    }
+    setUpTools().catch(() => { /* "failed" says why */ });
     res.json({ started: true });
   });
-  router.get("/video-tools/setup", (_req, res) => res.json({ busy, failed, lines: last.slice(-6) }));
+  router.get("/video-tools/setup", (_req, res) => res.json({ ...setup, lines: setup.lines.slice(-6), ready: toolsReady() }));
 }

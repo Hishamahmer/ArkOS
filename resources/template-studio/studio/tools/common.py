@@ -74,18 +74,51 @@ def recipe():
     return base
 
 
+# "no music", "ohne Musik", "voice only". It only counts as leave for a maker who wants to do without, so it may be generous.
+_MUSIC = r"(?:music|musik|música|musica|musique|muziek|musikk|muzyk\w*|hudb\w*|müzik|score|soundtrack|song|bgm)"
+_LESS = (r"(?:no|without|zero|skip|drop|remove|delete|mute|kill|lose|take out|turn off|switch off|leave out|do(?: not|n['’]?t) (?:add|use|want|need|put)"
+         r"|ohne|keine?n?|sin|sans|pas de|senza|sem|zonder|geen|utan|uten|bez)")
+NO_MUSIC = re.compile(rf"\b{_LESS}\s+(?:(?:any|the|a|background|added|extra|de|la|el|le|fond|fondo)\s+){{0,3}}{_MUSIC}\b|\b{_MUSIC}[- ](?:free|off)\b"
+                      r"|\b(?:voice|voice-?over|narration|speech)[- ]only\b|\b(?:only|just)\s+(?:the |a |my )?(?:voice|voice-?over|narration)\b", re.I)
+NO_SOUND = re.compile(r"\b(?:no|without|zero)\s+(?:any\s+)?(?:sound|audio)\b|\b(?:silent|muted?)\s+(?:video|film|clip|ad|loop|version|reel)\b"
+                      r"|\b(?:video|film|clip|ad|loop|reel)\s+(?:is|should be|has to be|must be)\s+(?:silent|muted?)\b", re.I)
+
+
+def wishes(job=1):
+    """Everything the creator wrote about this output, in their own words: the brief, the form, and what they said later in the chat."""
+    form = production().get("settings") or {}
+    said = read_json(PROD / "review" / "session.json", {})
+    rows = [production().get("request"), read_json(PROD / "jobs" / f"{int(job):03d}.json", {}).get("brief"), form.get("detail"), form.get("lines"), form.get("music"),
+            said.get("brief"), *(said.get("later") or []), said.get("said")]
+    return "\n".join(x if isinstance(x, str) else json.dumps(x, ensure_ascii=False) for x in rows if x)
+
+
+def silent(job=1):
+    """The creator wants a film without any sound."""
+    return recipe().get("silent") is True or bool(NO_SOUND.search(wishes(job)))
+
+
+def quiet(job=1, quote=None):
+    """The creator wants a film without music. In a language these patterns don't know, the maker quotes the creator's words, and they have to be there."""
+    text = wishes(job)
+    plain = lambda x: re.sub(r"[\W_]+", " ", str(x or "")).strip().lower()
+    return silent(job) or bool(NO_MUSIC.search(text)) or len(plain(quote)) > 3 and plain(quote) in plain(text)
+
+
 SHAPES = {"9:16": [1080, 1920], "4:5": [1080, 1350], "1:1": [1080, 1080], "16:9": [1920, 1080]}
 JOB = 1          # the output this run works on (studio.py sets it)
 
 
 def size():
     """This output's frame: the shape written down with `studio format`, else the one chosen in ArkOS, else the template's own.
-    A style with only one shape (fixed_size) keeps it. ArkOS sends 9:16 when nobody chose, so that is no choice against a wide template."""
+    A style with only one shape (fixed_size) keeps it. ArkOS sends the ratio 9:16 when nobody chose, so that is no choice against a wide
+    template; a shape is only there when the creator picked it."""
     base = recipe().get("size") or SHAPES["9:16"]
     if recipe().get("fixed_size"):
         return base
-    own = read_json(film_dir(JOB) / "format.json", {}).get("ratio")
-    want = own or str((production().get("settings") or {}).get("ratio") or "")
+    form = production().get("settings") or {}
+    own = read_json(film_dir(JOB) / "format.json", {}).get("ratio") or (form.get("shape") if form.get("shape") in SHAPES else None)
+    want = own or str(form.get("ratio") or "")
     if want in ("", "9:16") and not own and production().get("recipe") == "reference":
         base = as_the_original() or base
     return SHAPES[own] if own in SHAPES else base if want in ("", "9:16") else SHAPES.get(want, base)

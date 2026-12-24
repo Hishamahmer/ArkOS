@@ -17,6 +17,8 @@ export interface Settings {
   kit?:CreativeBrand; beats?:Record<string,Partial<Beat>>;
   timeline?:{duration:number;candidates:number[];width:number;height:number};
   version:1; recipe:string; brand:string; assetId:string; lines:string; detail:string;
+  /** The frame picked in the chat for a film. Without it the template decides. */
+  shape?:"9:16"|"4:5"|"1:1"|"16:9";
   color:string; ratio:"9:16"|"1:1"|"4:5"; position:"top"|"center"|"bottom"; size:number;
 }
 export interface TakeReview {

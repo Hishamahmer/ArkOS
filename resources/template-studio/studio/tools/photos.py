@@ -91,19 +91,27 @@ def in_turn(host, gap=1.3):
         time.sleep(free - now + random.random() * 0.3)
 
 
+ENOUGH = 45                                                                      # seconds one search may take, however often a library asks to wait
+over = [float("inf")]
+
+
 def ask(base, **query):
     host = urllib.parse.urlsplit(base).hostname or ""
     patient = "wikimedia" in host or "wikipedia" in host
     for wait in ((5, 14, 0) if patient else (0,)):
         in_turn(host)
+        left = over[0] - time.time()
+        if left < 2:
+            raise Busy("too slow today")
         try:
-            return json.loads(fetch(base + "?" + urllib.parse.urlencode(query), most=12))
+            return json.loads(fetch(base + "?" + urllib.parse.urlencode(query), most=12, timeout=min(25, left)))
         except ValueError:
             raise Busy("its answer can't be read")
         except Busy as err:
-            if not wait or err.args[0] != "too many requests":
+            pause = max(wait, min(30, err.args[1] if len(err.args) > 1 else 0)) + random.random() * 2
+            if not wait or err.args[0] != "too many requests" or pause > over[0] - time.time() - 3:
                 raise
-            time.sleep(max(wait, min(30, err.args[1] if len(err.args) > 1 else 0)) + random.random() * 2)
+            time.sleep(pause)
 
 
 def plain(text, most=90):
@@ -134,20 +142,63 @@ def openverse(q, clip):
 
 
 def commons(q, clip):
-    for wait in (4, 9, 0):
-        d = ask("https://commons.wikimedia.org/w/api.php", action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=30, gsrsearch=q + (" filetype:video" if clip else " filetype:bitmap"), **props(clip))
-        if not d.get("error"):
-            return files(d, clip, "Wikimedia Commons")
-        if "busy" not in str(d["error"].get("code")) or not wait:
-            raise Busy(plain(d["error"].get("info")))
-        time.sleep(wait)
+    """The search of Commons is overloaded for hours on some days. The file search of Wikipedia finds the same pictures and doesn't depend on it."""
+    def seek(words):
+        for site in ("commons.wikimedia", "en.wikipedia", "commons.wikimedia"):
+            d = ask(f"https://{site}.org/w/api.php", action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=30, gsrsearch=words + (" filetype:video" if clip else " filetype:bitmap"), **props(clip))
+            if not d.get("error"):
+                return files(d, clip, "Wikimedia Commons")
+            if "busy" not in str(d["error"].get("code")):
+                raise Busy(plain(d["error"].get("info")))
+        got = around(words, clip)
+        if not got:
+            raise Busy("its search is overloaded at the moment")
+        return got
+    got = seek(q)
+    thing = re.split(r"\s(?:on|in|at|with|by|near|under|over|from|into|onto|through|during|beside|behind|next)\s", q, flags=re.I)[0].strip()
+    if len(got) < 8 and thing != q:                                              # every word has to be found: "empty cup on a table" asks for much, "empty cup" finds more
+        try:
+            got += seek(thing)
+        except Busy:
+            pass
+    return got
+
+
+def around(q, clip):
+    """No file search answers: the pictures in the articles that fit the words best, and those in the categories of Commons named like these articles."""
+    def look(site, **query):
+        return ask(f"https://{site}.org/w/api.php", action="query", format="json", **query).get("query") or {}
+    titles = [x["title"] for x in look("en.wikipedia", list="search", srnamespace=0, srlimit=4, srsearch=q).get("search", [])]
+    if not titles:
+        raise Busy("its search is overloaded at the moment")
+
+    def named(title):
+        found = ask("https://commons.wikimedia.org/w/api.php", action="opensearch", format="json", namespace=14, limit=1, search=re.sub(r"\s*\(.*", "", title))
+        if not (len(found) > 1 and found[1]):
+            return []
+        d = ask("https://commons.wikimedia.org/w/api.php", action="query", format="json", generator="categorymembers", gcmtitle=found[1][0], gcmtype="file", gcmlimit=40, **props(clip))
+        return sorted(files(d, clip, "Wikimedia Commons"), key=lambda c: -c["w"] * c["h"])[:10]
+
+    def quietly(work):
+        try:
+            return work()
+        except (Busy, IndexError, KeyError, TypeError):
+            return []
+    with ThreadPoolExecutor(4) as ex:
+        jobs = [ex.submit(quietly, lambda t=t: named(t)) for t in titles[:3]] + ([] if clip else [ex.submit(quietly, lambda: pictured("|".join(titles)))])
+        lists = [j.result() for j in jobs]
+    return [x[i] for i in range(max(map(len, lists))) for x in lists if i < len(x)]
 
 
 def wikipedia(q, clip):
     """The pictures of one article: for a person, a place, a machine or an event with a name this finds more than any search."""
     if clip:
         return []
-    d = ask("https://en.wikipedia.org/w/api.php", action="query", format="json", generator="images", titles=q[:1].upper() + q[1:], redirects=1, gimlimit=50, **props(False))
+    return pictured(q[:1].upper() + q[1:])
+
+
+def pictured(titles):
+    d = ask("https://en.wikipedia.org/w/api.php", action="query", format="json", generator="images", titles=titles, redirects=1, gimlimit=50, **props(False))
     return [c for c in files(d, False, "Wikipedia article") if not re.search(r"\b(icon|logo|flag|map|symbol|edit|commons|wiki\w*|ambox|disambig)\b", c["title"], re.I)]
 
 
@@ -159,7 +210,8 @@ def files(d, clip, place):
     out = []
     for p in sorted((d.get("query") or {}).get("pages", {}).values(), key=lambda x: x.get("index", 0)):
         i = (p.get("videoinfo") or p.get("imageinfo") or [None])[0]
-        if not i or (not clip and i.get("mime") not in ("image/jpeg", "image/png", "image/webp")):
+        kind = str((i or {}).get("mime"))
+        if not (re.match(r"video/|application/ogg", kind) if clip else kind in ("image/jpeg", "image/png", "image/webp")):
             continue
         m = {k: v.get("value") for k, v in (i.get("extmetadata") or {}).items()}
         code = str(m.get("License") or "").lower()
@@ -196,6 +248,7 @@ def search(q, where=None, clip=False):
         raise Stop(f'--from {where}: there are {", ".join(PLACES)}.')
     names = [where] if where else ["commons", "nasa"] if clip else ["wikipedia", "commons", "nasa"]
     got, quiet = [], []
+    over[0] = time.time() + ENOUGH
 
     def one(n):
         try:
@@ -223,6 +276,7 @@ def search(q, where=None, clip=False):
             return ImageOps.contain(im, (240, 240))
         except (Busy, OSError, ValueError):
             return None
+    over[0] = float("inf")                                                       # fetching the one that is taken has its own patience
     with ThreadPoolExecutor(8) as ex:
         shown = list(ex.map(picture, got))
     got = [dict(c, thumb_ok=True) for c, p in zip(got, shown) if p is not None]

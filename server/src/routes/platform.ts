@@ -13,6 +13,7 @@ import {
 import { configureAppOverride, getFullAppsCatalog, launchNativeApp } from "../appDetector.js";
 import { getFullModelCatalog, getFullProvidersCatalog, saveProviderOrder, testProviderConnection } from "../providers/realProviders.js";
 import { detectCliRuntimes, discoverAgy, testLiveCliRuntime } from "../providers/cliRuntime.js";
+import { connect, connectProblem } from "../studio/connect.js";
 import {
   MCP_QUICK_PRESETS,
   executeMcpServerTool,
@@ -183,7 +184,7 @@ const HOME_SHOWCASE_INSPIRATIONS = [
 ];
 
 const WHATS_NEW_ITEMS = [
-  { id: "b2-templates", title: "Template Studio", date: "Dec 2026", cover: "/showcase/claude-56-editors/poster.jpg", summary: "Choose from 38 templates, preview your work and save a setup for your next project." },
+  { id: "b2-templates", title: "Template Studio", date: "Dec 2026", cover: "/showcase/claude-56-editors/poster.jpg", summary: "Choose from 39 templates, preview your work and save a setup for your next project." },
   { id: "b2-ads", title: "Meta ads", date: "Dec 2026", cover: "/showcase/ai-money-chain/poster.jpg", summary: "Scan the timing of a reference ad, rewrite each shot and export your own footage with your branding." },
   { id: "b2-assets", title: "Brand kits and UI assets", date: "Dec 2026", cover: "/showcase/sunday/poster.jpg", summary: "Save your message, colors and logo. Upload a walkthrough and approve the screens you want to reuse." },
   { id: "b2-resources", title: "See what a template includes", date: "Dec 2026", cover: "/showcase/cut-the-rest/poster.jpg", summary: "Watch the full reference and inspect the source files in Resources and brand before sending your brief." },
@@ -227,6 +228,16 @@ platformRouter.get("/cli/antigravity/models", async (req, res) => {
 platformRouter.get("/cli/runtimes", async (req, res) => {
   res.json({ runtimes: await detectCliRuntimes(req.query.refresh === "1") });
 });
+
+// Installs an assistant and signs in, in a window of its own. Takes a name and nothing else.
+platformRouter.post("/cli/connect/:id", async (req, res) => {
+  try {
+    res.json({ ok: true, ...(await connect(req.params.id)) });
+  } catch (err) {
+    res.status(400).json({ ok: false, error: err instanceof Error ? err.message : "Could not open the window." });
+  }
+});
+platformRouter.get("/cli/connect/:id", (req, res) => { res.json({ problem: connectProblem(req.params.id) }); });
 
 platformRouter.post("/cli/test/:id", async (req, res) => {
   const id = req.params.id as "claude" | "codex" | "gemini" | "antigravity" | "ollama";

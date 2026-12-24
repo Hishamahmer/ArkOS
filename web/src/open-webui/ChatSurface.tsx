@@ -8,6 +8,7 @@ import "./chat.css";
 type Area = "banner" | "header" | "attachments" | "toolbar" | "meta" | "progress" | "library";
 type ChatView = {
   home: boolean;
+  gallery: boolean;
   prompt: string;
   placeholder: string;
   title?: string;

@@ -1,0 +1,11 @@
+{
+ "pictures": [
+  {"name": "wall", "key": "photo", "prompt": "An empty wall of dark blue-green plaster above a narrow oak shelf that runs straight across the lower quarter of the picture, hard late sunlight falls through a barred window and throws one large slanted bright window shape across the wall, seen straight on, nothing on the shelf, nothing on the wall"},
+  {"name": "head", "prompt": "The side view of a human head and neck facing right, cut out of one single sheet of thick coral red paper, a plain clean silhouette with no eye, ear or mouth drawn on it, lying flat, seen straight from above"},
+  {"name": "night", "key": "photo", "prompt": "A wooden bedside table in a dark bedroom at three in the morning, seen from the pillow at the height of the table top, faint blue moonlight from a window on the left, a half-full glass of water and a closed book near the left edge, a wide empty place in the middle of the table, the wall behind in deep shadow"},
+  {"name": "desk", "key": "photo", "prompt": "A pale oak desk top seen straight from above in hard low morning sunlight, the long shadows of window bars and of a leafy plant lie across it, a white cup of coffee cut off by the top right corner, the whole middle is empty"},
+  {"name": "gum", "prompt": "One long flat stick of chewing gum in a plain pale mint green paper sleeve without any print, silver foil folded over at both ends and sticking out of the sleeve, lying exactly horizontal, seen straight from above, much wider than high"},
+  {"name": "mouth", "key": "photo", "prompt": "The lower half of a person's face in strict profile facing right, from the tip of the nose to the chin, lips rounded around a small pink chewing gum bubble that has just begun, plain deep teal background with much empty space on the right, crisp studio light from the right, very near"},
+  {"name": "bubble", "prompt": "One perfectly round glossy pink chewing gum bubble, slightly see-through towards its rim, one soft window reflection on its upper left side, seen from the side, nothing else"}
+ ]
+}

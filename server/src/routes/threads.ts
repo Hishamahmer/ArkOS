@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { selectConversation } from "../providers/conversation.js";
 import {jobFor, recordOutputs, includeAttachments} from "../providers/production.js";
+import {comesToDesk, frontDesk, startWish} from "../studio/desk.js";
+import {makerFor, reviewerFor} from "../studio/makers.js";
 import {produce, progressOf, stopProduction} from "../studio/loop.js";
 import { isPinned } from "../providers/cliModels.js";
 import { DEFAULT_MODEL } from "../config.js";
@@ -29,6 +31,10 @@ function exportsAt(root:string){
   return items;
 }
 const projectsInUse=new Map<string,Set<{overlap:boolean}>>();
+/** The creator's whole request, as the production's own folder keeps it. */
+function requestOf(dir:string){
+  try{return String(JSON.parse(fs.readFileSync(path.join(dir,"production.json"),"utf8")).request||"").trim();}catch{return "";}
+}
 
 // Persist a partial response while a CLI is working, so a reconnect can
 // recover the visible conversation without replaying another thread's stream.
@@ -241,13 +247,13 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   const saved=source?JSON.parse(String(source.attachments_json||"[]")):[];
   const attachments=source?saved.filter((item:{kind?:string})=>item.kind!=="production"):
     Array.isArray(req.body?.attachments)?req.body.attachments:[];
-  const model = String(req.body?.model || thread.model || DEFAULT_MODEL);
-  const provider = String(req.body?.provider ?? (model === thread.model ? thread.provider : "auto"));
+  let model = String(req.body?.model || thread.model || DEFAULT_MODEL);
+  let provider = String(req.body?.provider ?? (model === thread.model ? thread.provider : "auto"));
   if (req.body?.provider != null && provider !== "auto" && !isPinned(provider)) {
     return res.status(400).json({ error: "Unknown chat provider." });
   }
   const runtimeMode = String(req.body?.runtimeMode || thread.runtime_mode || "full-access");
-  const effort = String(req.body?.effort || thread.effort || "medium");
+  let effort = String(req.body?.effort || thread.effort || "medium");
 
   if (active.has(req.params.id) && !req.body?.steer) return res.status(409).json({error:"This chat is still working. Wait for the reply or stop the current turn."});
   const proposedId=String(req.body?.messageId??"");
@@ -256,6 +262,7 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   let job;
   try { job=jobFor(req.params.id,String(project.id),String(project.workspace_root),req.body?.productionId); }
   catch(err){return res.status(400).json({error:err instanceof Error?err.message:"Production folder unavailable."});}
+  const hadJob=!!job;
   if(job&&!isPinned(provider))return res.status(400).json({error:"Select Antigravity, Claude Code or Codex for file-based production."});
   const previous=active.get(req.params.id);
   if(previous&&req.body?.steer)pause(req.params.id,previous,"stopped");
@@ -316,6 +323,47 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   pendingFlush.set(tid,()=>{clearTimeout(pending);flush();});
   let incomplete=false, unfinished=false;
   let result: TurnResult;
+  const say=(text:string)=>{
+    if(active.get(tid)!==assistantMsgId)return;
+    broadcast("thread.message.delta",{threadId:tid,messageId:assistantMsgId,offset:partial.length,delta:text});
+    partial+=text;
+    pending ??= setTimeout(flush,350);
+  };
+  // Nobody chose a template. The front desk looks at the message, and starts the right production itself if something is to be made.
+  let talk:"ask"|"answer"|undefined, answered:TurnResult|undefined, lookedIn=0, lookedOut=0;
+  const spoken=[...historyRows,{role:"user",content,attachments_json:JSON.stringify(attachments),token_usage_json:"{}"}];
+  if(!job&&req.body?.desk===true&&comesToDesk(spoken)){
+    try{
+      const maker=await makerFor(provider,model,effort);
+      if(maker){
+        const tool=(status:string)=>broadcast("thread.tool.progress",{threadId:tid,messageId:assistantMsgId,tool:{id:"desk",name:"ArkOS",status,summary:"Working out what you need"}});
+        tool("running");
+        const seen=await frontDesk({rows:spoken,workspace:String(project.workspace_root),turn:t=>runAgentTurn({threadId:tid,projectId:String(project.id),workspaceRoot:String(project.workspace_root),
+          provider:maker.provider,model:maker.model,effort:maker.quick,runtimeMode:"plan",access:"look",quiet:true,system:"You answer with one JSON object and nothing else.",userPrompt:t.prompt,images:t.images,history:[],attachments:[]},assistantMsgId)});
+        tool("completed");
+        lookedIn=seen.input;lookedOut=seen.output;
+        const d=seen.decision;
+        if(active.get(tid)!==assistantMsgId){/* Stopped meanwhile. */}
+        else if(seen.failed)answered=seen.failed;
+        else if(d.do==="ask"||d.do==="answer"){
+          talk=d.do;say(d.say);
+          answered={content:d.say,reasoning:"",toolCalls:[],widgets:[],providerUsed:maker.provider,inputTokens:0,outputTokens:0};
+        }else if(d.do==="make"){
+          const made=await startWish(d,seen.wish,String(project.id));
+          job=jobFor(tid,String(project.id),String(project.workspace_root),made.id);
+          ({provider,model,effort}=maker);
+          // The production's folder hangs on the message that asked for it, as if its template had been chosen there.
+          db.prepare("UPDATE messages SET attachments_json=? WHERE id=?").run(JSON.stringify([{name:made.title+" · "+made.folder,kind:"production"},...attachments]),userMsgId);
+          db.prepare("UPDATE threads SET title=?,provider=?,model=? WHERE id=?").run(d.title||content.replace(/\s+/g," ").slice(0,52),provider,model,tid);
+          if(d.say)say(d.say+"\n\n");
+          broadcast("lineage.updated",{threadId:tid});
+          broadcast("files.changed",{projectId:project.id});
+        }
+      }
+    }catch(err){
+      answered={content:"Could not start this. "+(err instanceof Error?err.message:"Please try again."),reasoning:"",toolCalls:[],widgets:[],providerUsed:"error",inputTokens:0,outputTokens:0};
+    }
+  }
   const workRoot=job?.dir??String(project.workspace_root);
   const previousFiles=exportsAt(workRoot);
   const siblings=projectsInUse.get(workRoot)??new Set<{overlap:boolean}>();
@@ -325,7 +373,7 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   projectsInUse.set(workRoot,siblings);
   try {
   // Execute real agent turn (Claude Code CLI / Codex CLI / Gemini CLI / Ollama / Live Cloud APIs + Auto-Handoff)
-  const prepared=job && (req.body?.productionId||saved.some((a:{kind?:string})=>a.kind==="production"));
+  const prepared=job && (!hadJob||req.body?.productionId||saved.some((a:{kind?:string})=>a.kind==="production"));
   const priorPaths:string[]=source&&job?attachments.map((a:{productionPath?:string})=>a.productionPath)
     .filter((p:unknown):p is string=>typeof p==="string"&&/^inputs\/[^./\\:][^/\\:]*$/.test(p)&&fs.existsSync(path.join(workRoot,p))):[];
   const paths=prepared ? [] : priorPaths.length===attachments.length?priorPaths:await includeAttachments(String(project.workspace_root),attachments,job);
@@ -356,18 +404,16 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
       runtimeMode,
       attachments,
   };
-  if(job){
-    const say=(text:string)=>{
-      if(active.get(tid)!==assistantMsgId)return;
-      broadcast("thread.message.delta",{threadId:tid,messageId:assistantMsgId,offset:partial.length,delta:text});
-      base.progress({delta:text});
-    };
+  if(answered) result=answered;
+  else if(job){
+    const dir=job.dir, first=!!prepared&&!["review/session.json","film/plan.md"].some(f=>fs.existsSync(path.join(dir,f)));
     const made = await produce({
-      job, threadId:tid, request:content, extra:additions, retry:!!source, provider, history:context.history,
-      first:!!prepared&&!["review/session.json","film/plan.md"].some(f=>fs.existsSync(path.join(job.dir,f))),
+      // What was said to the front desk before the last message belongs to the request too. The production has all of it.
+      job, threadId:tid, request:first?requestOf(dir)||content:content, extra:additions, retry:!!source&&hadJob, provider, history:context.history,
+      first, reviewer:await reviewerFor(provider,model),
       alive:()=>active.get(tid)===assistantMsgId, say,
       turn:t=>runAgentTurn({...base, userPrompt:t.prompt, history:t.history??[], resume:t.resume, images:t.images, access:t.access,
-        system:t.system, quiet:t.quiet, shown:partial.length, runtimeMode:t.access==="look"?"plan":runtimeMode},assistantMsgId),
+        system:t.system, quiet:t.quiet, shown:partial.length, runtimeMode:t.access==="look"?"plan":runtimeMode, ...(t.as?{model:t.as.model,effort:t.as.effort}:{})},assistantMsgId),
     });
     unfinished = !!made.unfinished;
     result = made;
@@ -428,7 +474,7 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
     result.reasoning,
     JSON.stringify(result.toolCalls),
     JSON.stringify(result.widgets),
-    JSON.stringify({ ...recovery, input: result.inputTokens, output: result.outputTokens, provider: result.providerUsed, effort: result.requestedEffort,
+    JSON.stringify({ ...recovery, ...(talk&&!failed?{desk:talk}:{}), input: result.inputTokens+lookedIn, output: result.outputTokens+lookedOut, provider: result.providerUsed, effort: result.requestedEffort,
       context: {messages:context.history.length,total:context.total,compacted:context.compacted},
       handoff: result.handoff || null }),
     JSON.stringify(media),

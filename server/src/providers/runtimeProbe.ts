@@ -4,7 +4,7 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { parentPort, workerData } from "node:worker_threads";
-import { findExecutable as whichBin } from "../findExecutable.js";
+import { findExecutable as whichBin, programBehind } from "../findExecutable.js";
 import type { CliRuntimeInfo } from "./cliRuntime.js";
 
 const runProbe = promisify(execFile);
@@ -29,12 +29,17 @@ export async function scanRuntimes(profiles:Profiles={}): Promise<CliRuntimeInfo
     if(custom)return fs.existsSync(custom)?custom:null;
     return whichBin(bin,defaults);
   };
+  // Installed with npm, these two are a .cmd file. One without a program behind it counts as missing: the panel then offers the maker's own installer.
+  const program=async(id:string,bin:string,defaults:string[])=>{
+    const file=await resolve(id,bin,defaults),real=file&&programBehind(file);
+    return real||(file&&defaults.find(p=>/\.exe$/i.test(p)&&fs.existsSync(p)))||null;
+  };
   const [claudeBin, codexBin, geminiBin, opencodeBin, agyBin, cursorBin, ollamaBin] = await Promise.all([
-    resolve("claude","claude", [
+    program("claude","claude", [
       path.join(home, ".local", "bin", "claude.exe"),
       path.join(appData, "npm", "claude.cmd"),
     ]),
-    resolve("codex","codex", [
+    program("codex","codex", [
       path.join(localApp, "Programs", "OpenAI", "Codex", "bin", "codex.exe"),
       path.join(appData, "npm", "codex.cmd"),
     ]),
@@ -136,7 +141,7 @@ export async function scanRuntimes(profiles:Profiles={}): Promise<CliRuntimeInfo
       authenticated: codexAuth,
       authSummary: codexSummary,
       loginCommand: "codex login",
-      installHint: "npm i -g @openai/codex",
+      installHint: "irm https://chatgpt.com/codex/install.ps1 | iex",
       models: ["gpt-5.3-codex", "gpt-5.2", "o3", "o4-mini"],
     },
     {

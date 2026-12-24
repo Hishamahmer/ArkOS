@@ -26,6 +26,10 @@ export type AgentMessage = Selection & {
   attachments: Array<{ name: string; path?: string; url?: string; mime?: string }>;
 };
 const key = (item: Choice) => item.provider + "/" + item.id;
+/** The small, quick models: good pictures, but weak lettering and movement in a film. The server has the same list (studio/makers.ts). */
+const isLight = (id: string) => /luna|haiku|\b(?:mini|nano|lite)\b/i.test(id);
+/** Strong enough for whole films without using a plan up in one evening. The first one that is there becomes the default. */
+const STARTERS = ["claude-opus-5-6", "claude-sonnet-5-6", "gpt-6.2-sol"];
 function loadPreferences(): Record<string,string> {
   try {
     const saved = JSON.parse(localStorage.getItem("arkos.agent.choices") || "{}");
@@ -34,7 +38,8 @@ function loadPreferences(): Record<string,string> {
   return {};
 }
 
-export function useAgentModels(models: ModelItem[], runtimes: CliRuntimeInfo[], settings: Record<string,unknown>, thread: Thread | null) {
+/** `alone`: no assistant is signed in and no key was added, so none of the names in the list can answer. */
+export function useAgentModels(models: ModelItem[], runtimes: CliRuntimeInfo[], settings: Record<string,unknown>, thread: Thread | null, alone = false) {
   const [prefs, setPrefs] = useState(loadPreferences);
   const [pick, setPick] = useState<(Selection & {scope:string}) | null>(null);
   const scope = thread?.id || "home";
@@ -60,8 +65,16 @@ export function useAgentModels(models: ModelItem[], runtimes: CliRuntimeInfo[], 
   const configured = String(settings.defaultModel || "claude-opus-5-6");
   // The built-in default moved from Sonnet 4.6 to the current Opus. A model the person picked themselves stays picked.
   const hasSaved = (prefs.base === configured || prefs.base === "claude-sonnet-4-6") && prefs.preferApi === String(!!settings.preferApiOverCli);
-  const model = change?.model || thread?.model || (hasSaved && prefs.model) || configured;
-  const matching = options.filter(m => m.id === model);
+  // "Codex default" stands in the list only until Codex has said which models it has. After its first answer the same choice has a real name.
+  const real = (id?: string | false) => id !== "codex-default" || options.some(o => o.id === id) ? id
+    : [...STARTERS, ...options.map(o => o.id)].find(name => options.some(o => o.id === name && o.provider === "codex-cli")) || id;
+  const picked = real(change?.model || thread?.model || (hasSaved && prefs.model));
+  // Nobody has picked one yet: take an assistant that is signed in on this PC, so that the first message works.
+  const ready = runtimes.filter(r => r.installed && r.authenticated).map(r => r.id + "-cli");
+  const signedIn = options.filter(o => ready.includes(o.provider));
+  const first = !picked && !settings.preferApiOverCli && !signedIn.some(o => o.id === configured) ? STARTERS.map(id => signedIn.find(o => o.id === id)).find(Boolean) || signedIn[0] : undefined;
+  const model = picked || first?.id || configured;
+  const matching = options.filter(m => m.id === model).sort((a, b) => Number(ready.includes(b.provider)) - Number(ready.includes(a.provider)));
   // Older chats stored "auto" even when a CLI was used. Recover that route
   // only for pre-picker turns, keeping explicit Automatic selections intact.
   const legacy = thread?.provider === "auto" && thread.effort !== "default" && !settings.preferApiOverCli;
@@ -86,7 +99,8 @@ export function useAgentModels(models: ModelItem[], runtimes: CliRuntimeInfo[], 
     setPrefs(saved);
     try { localStorage.setItem("arkos.agent.choices", JSON.stringify(saved)); } catch { /* Keep in memory. */ }
   }
-  return {current, options, selection, choose, preferred};
+  // The list of models takes a moment after the start. Until then nothing can be said about what is missing.
+  return {current, options, selection, choose, preferred, alone, loading: !models.length};
 }
 export type AgentModels = ReturnType<typeof useAgentModels>;
 
@@ -100,7 +114,7 @@ export function AgentPicker({agent, favorites, favorite, browse, onOpen}:{
   agent: AgentModels; favorites: string[]; favorite:(id:string)=>void;
   browse:()=>void; onOpen:()=>void;
 }) {
-  const {current, options, selection, choose, preferred} = agent;
+  const {current, options, selection, choose, preferred, alone, loading} = agent;
   const [panel, setPanel] = useState<"model"|"effort"|null>(null);
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
@@ -151,7 +165,7 @@ export function AgentPicker({agent, favorites, favorite, browse, onOpen}:{
     };
   }, [panel,active]);
 
-  const trigger = current.unavailable ? (options.length ? "Choose model" : "Connect a model") : current.name;
+  const trigger = loading ? "Loading models" : alone ? "No AI connected" : current.unavailable ? (options.length ? "Choose model" : "Connect a model") : current.name;
   const levelText = levelLabel(selection.effort);
   const adjustable = !!current.levels.length;
   const route = providerLabel(current.provider);
@@ -190,7 +204,7 @@ export function AgentPicker({agent, favorites, favorite, browse, onOpen}:{
           return <div className="agent-row" key={key(o)} data-selected={selected}>
             <button className="agent-pick" aria-pressed={selected} onClick={()=>{choose(o);close();}}>
               <img src={o.icon} alt="" />
-              <span><strong>{o.name}</strong><small>{providerLabel(o.provider)}</small></span>
+              <span><strong>{o.name}</strong><small>{providerLabel(o.provider)}{isLight(o.id) && " · light: for stills, not films"}</small></span>
               <small>{effort}</small>
               {selected && <Check size={15} />}
             </button>
@@ -209,7 +223,7 @@ export function AgentPicker({agent, favorites, favorite, browse, onOpen}:{
   return <div className="agent-selector">
     <button className="agent-trigger" ref={model} aria-label={"Choose model, "+trigger+", "+route}
         aria-expanded={panel==="model"} aria-haspopup="dialog" title={trigger+" · "+route} onClick={()=>toggle("model")}>
-      {current.icon && <img src={current.icon} alt=""/>}
+      {current.icon && !alone && !loading && <img src={current.icon} alt=""/>}
       <span><strong>{trigger}</strong></span>
       <ChevronDown size={14}/>
     </button>

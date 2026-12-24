@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { v4 as uuid } from "uuid";
-import { APP_ROOT, DATA_DIR, PORT } from "../config.js";
+import { APP_ROOT, AS_NODE, DATA_DIR, PORT } from "../config.js";
 import { db, type SqlRow } from "../db.js";
 
 export interface McpToolDef {
@@ -391,6 +391,7 @@ export function exportRuntimeMcpConfigFile(ctx?: { threadId?: string; projectId?
       args: [orchestratorJs],
       env: {
         ARKOS_API_BASE: `http://127.0.0.1:${PORT}`,
+        ...AS_NODE,
         ...(ctx?.threadId ? { ARKOS_PARENT_THREAD_ID: ctx.threadId } : {}),
         ...(ctx?.projectId ? { ARKOS_PROJECT_ID: ctx.projectId } : {}),
       },

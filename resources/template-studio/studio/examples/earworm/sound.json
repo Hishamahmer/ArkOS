@@ -1,0 +1,172 @@
+{
+ "score": {
+  "mood": "playful",
+  "key": "C major",
+  "sections": [
+   {
+    "from": 0,
+    "energy": 0.42
+   },
+   {
+    "from": "@same-7",
+    "energy": 0.6
+   },
+   {
+    "from": "@three-8",
+    "energy": 0.05
+   },
+   {
+    "from": "@why-7",
+    "energy": 0.4
+   },
+   {
+    "from": "@theory-8",
+    "energy": 0.5
+   },
+   {
+    "from": "@finish-8",
+    "energy": 0.66
+   },
+   {
+    "from": "@gum-8",
+    "energy": 0.8
+   },
+   {
+    "from": "@tested-8",
+    "energy": 0.5
+   },
+   {
+    "from": "@busy-9",
+    "energy": 0.64
+   },
+   {
+    "from": "@now-9",
+    "energy": 0.42
+   }
+  ],
+  "tune": {
+   "notes": "5 5 6 5 3 . . . 5 5 6 5 2 . 1:4",
+   "with": "celesta",
+   "play": [
+    {
+     "at": "f0",
+     "stop": 10
+    },
+    {
+     "at": "@same",
+     "stop": 5
+    },
+    {
+     "at": "@three:2",
+     "stop": 5,
+     "up": 12,
+     "level": -7
+    },
+    {
+     "land": "f494"
+    },
+    {
+     "at": "f771",
+     "stop": 5
+    }
+   ]
+  }
+ },
+ "rooms": [
+  {
+   "sound": "room_tone/quiet",
+   "from": 0,
+   "to": "@three-8",
+   "level": -44
+  },
+  {
+   "sound": "night/crickets",
+   "from": "@three-8",
+   "to": "@why-7",
+   "level": -33
+  },
+  {
+   "sound": "forest/morning",
+   "from": "@theory-8",
+   "to": "@finish-8",
+   "level": -34
+  }
+ ],
+ "foley": [
+  {
+   "at": "f58",
+   "sound": "swish/soft",
+   "level": -25
+  },
+  {
+   "at": "f114",
+   "sound": "swish/soft",
+   "level": -25
+  },
+  {
+   "at": "f182",
+   "sound": "swish/soft",
+   "level": -27
+  },
+  {
+   "at": "f247",
+   "sound": "pro_typing_run/soft",
+   "level": -22
+  },
+  {
+   "at": "f304",
+   "sound": "whoosh_fast/tight",
+   "level": -22
+  },
+  {
+   "at": "f311",
+   "sound": "tap/glass",
+   "level": -23
+  },
+  {
+   "at": "f318",
+   "sound": "tap/glass",
+   "level": -23
+  },
+  {
+   "at": "f325",
+   "sound": "tap/glass",
+   "level": -23
+  },
+  {
+   "at": "@theory:8+1",
+   "sound": "marker/whiteboard",
+   "level": -24
+  },
+  {
+   "at": "f511",
+   "sound": "paper/card",
+   "level": -21
+  },
+  {
+   "at": "f556",
+   "sound": "marker/whiteboard",
+   "level": -23
+  },
+  {
+   "at": "f559",
+   "sound": "paper/card",
+   "level": -17
+  },
+  {
+   "at": "f623",
+   "sound": "whoosh_fast/tight",
+   "level": -22
+  },
+  {
+   "at": "f699",
+   "sound": "bubblewrap/pop",
+   "level": -9
+  },
+  {
+   "at": "f699",
+   "sound": "balloon/burst",
+   "level": -19
+  }
+ ]
+}

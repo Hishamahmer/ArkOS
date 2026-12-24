@@ -10,7 +10,7 @@ import type {Router} from "express";
 import {APP_ROOT,WEB_DIST_DIR} from "../config.js";
 import {db} from "../db.js";
 import {getActivationState} from "./activation.js";
-import {writeGuide} from "../studio/guide.js";
+import {shapesOf, writeGuide} from "../studio/guide.js";
 import {studioConfig} from "../studio/toolchain.js";
 
 type Recipe = {id:string;name:string;mode:string;steps:string[];review:string[]};
@@ -24,6 +24,7 @@ const groups: Record<string, [string,string]> = {
  "thor-mythology":["paper","Paper Diorama"]
 };
 const recipeDefaults:Record<string,string>={white:"cut-the-rest",collage:"marvel-vs-dc",doodle:"crazy-for-you",space:"artemis-ii",swiss:"claude-56-editors",paper:"thor-mythology"};
+const formatOf=(id:string)=>id==="research"?"md":["graphic","phone","callout"].includes(id)?"png":"mp4";
 const hash=(data:Buffer|string)=>createHash("sha256").update(data).digest("hex");
 const load=(name:string)=>JSON.parse(fs.readFileSync(path.join(root,name),"utf8"));
 function resolveRecipe(key:string) {
@@ -98,25 +99,33 @@ export function packageList() {
  ];
 }
 
-export function attachProduction(router:Router){
- db.exec("CREATE TABLE IF NOT EXISTS template_runs(id TEXT PRIMARY KEY,owner TEXT NOT NULL,project TEXT NOT NULL,folder TEXT NOT NULL,recipe TEXT NOT NULL,title TEXT NOT NULL,count INTEGER NOT NULL,format TEXT NOT NULL,thread TEXT UNIQUE)");
- router.get("/production/:key",(req,res)=>{
-  try{
-   const {title,style,resources,recipe}=resolveRecipe(req.params.key);
-   res.json({title,style,recipe:recipe.id,files:resources.map(x=>x.name),checks:recipe.review});
-  }catch{res.status(404).json({error:"This production package is unavailable. Reopen the updated desktop build."});}
- });
- const upload=multer({storage:multer.memoryStorage(),limits:{files:1,fileSize:80*1024*1024,fields:1,fieldSize:3000000}})
-   .single("clip");
- router.post("/production",upload,async(req,res)=>{
-  try{
-   const b=JSON.parse(req.body.request);
+/** One production, as the window's form or the chat asks for it. */
+export type Order={
+ owner:string; project:string; key:string; content:string; settings?:any; plans?:unknown; projectSources?:string[];
+ /** Files from the project's uploads. `as` gives one its place in the production, such as product.png or footage.mp4. */
+ attachments?:Array<{path?:string;as?:string}>;
+ clip?:{mimetype:string;buffer:Buffer};
+ /** The screens of an app ad that starts in the chat, as files of the project. The form sends saved assets instead. */
+ screens?:Array<{path?:string}>;
+};
+// The templates look for a picture under its .png name, whatever the creator dropped in.
+async function putPicture(source:string,target:string){
+ if(/\.png$/i.test(source)||!/\.png$/i.test(target))return fs.promises.copyFile(source,target,fs.constants.COPYFILE_EXCL);
+ await exec("ffmpeg",["-v","error","-n","-i",source,"-frames:v","1",target],{windowsHide:true,timeout:30000});
+}
+async function pngOf(source:string){
+ if(/\.png$/i.test(source))return fs.promises.readFile(source);
+ const {stdout}=await promisify(execFile)("ffmpeg",["-v","error","-i",source,"-frames:v","1","-f","image2pipe","-c:v","png","-"],{windowsHide:true,timeout:30000,encoding:"buffer",maxBuffer:64*1024*1024});
+ return stdout;
+}
+
+export async function createProduction(b:Order){
    const {recipe,title,style,resources}=resolveRecipe(String(b.key));
-   const clip=req.file;
+   const clip=b.clip,owner=b.owner;
    const reference="reference/style.mp4";
    const project=db.prepare("SELECT workspace_root FROM projects WHERE id=?").get(String(b.project));
    if(!project)throw Error("Choose a project first.");
-   const base=fs.realpathSync(String(project.workspace_root)),owner=String(res.locals.owner);
+   const base=fs.realpathSync(String(project.workspace_root));
    const settings=b.settings||{};
    if(settings.recipe && settings.recipe!==recipe.id)throw Error("The template changed. Please select it again.");
    let kit=settings.kit;
@@ -130,13 +139,14 @@ export function attachProduction(router:Router){
    if(saas&&!["9:16","4:5","1:1"].includes(settings.ratio))throw Error("Select an available ad format.");
    const campaign=saas?saasCampaign(settings.saas,settings.lines,settings.detail):undefined;
    let bytes=0;
-   const screens=campaign?.screens.map((item,i)=>{
-     const data=asset(settings.saas.screens[i].id,owner);
+   const screens:{file:string;data:Buffer}[]=[];
+   for(const [i,item] of (campaign?.screens||[]).entries()){
+     const data=b.screens?await pngOf(selectedFile(base,b.screens[i])):asset(settings.saas.screens[i].id,owner);
      if(!data)throw Error("Choose an available app screen.");
      bytes+=data.length;
      if(bytes>180*1024*1024)throw Error("Reduce the screen selection to 180 MB or less.");
-     return {file:item.file,data};
-   });
+     screens.push({file:item.file,data});
+   }
    const logo=asset(kit?.logoId,owner),screen=saas?undefined:asset(settings.assetId ?? kit?.productId,owner);
    // ZIP paths differ from the working folder. Resolve only the structured asset
    // fields so free text and the creator's original brief stay untouched.
@@ -154,11 +164,11 @@ export function attachProduction(router:Router){
    }):[];
    const count=Math.max(1,plans.length);
    if(count>100)throw Error("Prepare at most 100 versions in one batch.");
-   const format=recipe.id==="research"?"md":["graphic","phone","callout"].includes(recipe.id)?"png":"mp4";
-   const uploads:{file:string;name:string}[]=[];
+   const format=formatOf(recipe.id);
+   const uploads:{file:string;name:string;as?:string}[]=[];
    for(const a of b.attachments||[]){
     const file=selectedFile(base,a);
-    uploads.push({file,name:path.basename(file)});
+    uploads.push({file,name:path.basename(file),as:a.as&&/^[a-z][\w-]*\.[a-z0-9]{2,5}$/i.test(a.as)?a.as:undefined});
    }
    if(clip && !["video/mp4","video/webm"].includes(clip.mimetype))throw Error("Choose an MP4 or WebM.");
    const id=randomUUID(),folder="Productions/"+recipe.id+"-"+id.slice(0,10);
@@ -180,10 +190,16 @@ export function attachProduction(router:Router){
    fs.mkdirSync(inputs);
    fs.mkdirSync(path.join(dir,"exports"));fs.mkdirSync(path.join(dir,"review"));
    if(logo)save(path.join(inputs,"logo.png"),logo);
-   for(const image of screens||[])save(path.join(dir,image.file),image.data);
+   for(const image of screens)save(path.join(dir,image.file),image.data);
    if(screen)save(path.join(inputs,"product.png"),screen);
    if(clip)save(path.join(inputs,(recipe.id==="reference"?"reference-only":"footage")+(clip.mimetype==="video/mp4"?".mp4":".webm")),clip.buffer);
-   for (const [j,a] of uploads.entries())await fs.promises.copyFile(a.file,path.join(inputs,(j+1)+"-"+a.name),fs.constants.COPYFILE_EXCL);
+   for (const [j,a] of uploads.entries()){
+     const named=a.as&&path.join(inputs,a.as);
+     if(named&&!fs.existsSync(named)){
+       try{await putPicture(a.file,named);continue;}catch{await fs.promises.rm(named,{force:true});}
+     }
+     await fs.promises.copyFile(a.file,path.join(inputs,(j+1)+"-"+a.name),fs.constants.COPYFILE_EXCL);
+   }
    if(style){
     const original=path.join(WEB_DIST_DIR,"showcase",style,"full.mp4");
     const expected=load("references.json")[style];
@@ -224,12 +240,33 @@ export function attachProduction(router:Router){
    put("resources.json",{files,style,sourceCount:sources.length});
    db.prepare("INSERT INTO template_runs (id,owner,project,folder,recipe,title,count,format) VALUES (?,?,?,?,?,?,?,?)")
      .run(id,owner,String(b.project),folder,recipe.id,title,count,format);
-   res.json({id,folder,title,count,format,files:files.length});
+   return {id,folder,title,count,format,files:files.length};
+}
+
+export function attachProduction(router:Router){
+ db.exec("CREATE TABLE IF NOT EXISTS template_runs(id TEXT PRIMARY KEY,owner TEXT NOT NULL,project TEXT NOT NULL,folder TEXT NOT NULL,recipe TEXT NOT NULL,title TEXT NOT NULL,count INTEGER NOT NULL,format TEXT NOT NULL,thread TEXT UNIQUE)");
+ router.get("/production/:key",(req,res)=>{
+  try{
+   const {title,style,resources,recipe}=resolveRecipe(req.params.key);
+   // A remake takes the shape of the film it follows unless another one is picked.
+   res.json({title,style,recipe:recipe.id,files:resources.map(x=>x.name),checks:recipe.review,shapes:recipe.id==="reference"?{own:"",choices:["9:16","4:5","1:1","16:9"]}:shapesOf(recipe.id,recipe.id==="research"?"md":"mp4")});
+  }catch{res.status(404).json({error:"This production package is unavailable. Reopen the updated desktop build."});}
+ });
+ const upload=multer({storage:multer.memoryStorage(),limits:{files:1,fileSize:80*1024*1024,fields:1,fieldSize:3000000}})
+   .single("clip");
+ router.post("/production",upload,async(req,res)=>{
+  try{
+   const b=JSON.parse(req.body.request);
+   res.json(await createProduction({owner:String(res.locals.owner),project:String(b.project),key:String(b.key),content:String(b.content||""),
+     settings:b.settings,plans:b.plans,projectSources:b.projectSources,attachments:(b.attachments||[]).map((a:{path?:string})=>({path:a?.path})),clip:req.file}));
   }catch(err){res.status(400).json({error:err instanceof Error && !("code" in err)?err.message:"Could not prepare the production files. Check disk space, media and project access."});}
  });
 }
+/** Whose productions, brands and assets these are: the profile that is signed in to ArkOS. */
+export const currentOwner=()=>hash((getActivationState().email||"").trim().toLowerCase());
+/** Every template with the kind of file it makes, for whoever chooses one. */
+export const templates=()=>(load("recipes.json") as Recipe[]).map(r=>({id:r.id,name:r.name,format:formatOf(r.id)}));
 export function jobFor(tid:string,project:string,workspace:string,jobId?:string) {
- const currentOwner=()=>hash((getActivationState().email||"").trim().toLowerCase());
  if(jobId){
    const changed=db.prepare("UPDATE template_runs SET thread=? WHERE id=? AND project=? AND owner=? AND thread IS NULL")
      .run(tid,String(jobId),project,currentOwner());

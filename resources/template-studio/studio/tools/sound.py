@@ -4,6 +4,7 @@ Reads   film/voice/voice.wav + lines.json   the voice, if there is one
         film/hf/cues.json                   the film's cuts and data-sfx sounds (written by `studio build`)
         film/sound/sound.json               what this film asks for, all of it optional:
   {"score": {"mood": "investigative", "key": "D minor", "sections": [{"from": 0, "energy": 0.3}, {"from": "@turn", "energy": 0.6}]},
+                                            "score": false only when the creator wrote that they want no music ("no_music": "<their words>", if they didn't write English)
    "music": "inputs/2-song.mp3",            a song or bed the owner supplied, instead of a score ("music_from": seconds into it)
    "rooms": [{"sound": "city/distant", "from": 0, "to": "@turn", "level": -34}],
    "foley": [{"at": "@money:2", "sound": "coins/handful", "level": -14}, {"at": "f120", "sound": "scissors/cut"}],
@@ -19,7 +20,7 @@ import re
 import numpy as np
 
 import score
-from common import SR, Stop, audio, db, filtered, film_dir, inside, loudness, nice, read_json, say, write_audio, write_json
+from common import SR, Stop, audio, db, filtered, film_dir, inside, loudness, nice, quiet, read_json, recipe, say, write_audio, write_json
 
 FPS = 30
 # kind of cue: [(bank sound, peak in dBFS before the master, what lands on the frame, seconds added)]
@@ -67,6 +68,28 @@ def clock(film, seconds):
         base = seconds if m.group(3) else (voice_end or seconds) if m.group(4) else int(m.group(5)) / FPS if m.group(5) else float(m.group(6))
         return base + off
     return at
+
+
+OFF = ("", "none", "no", "off", "false", "silence", "silent", "mute", "muted", "null")
+
+
+def music(S, job=1):
+    """The score this film gets, or None. Whether a film goes without music is the creator's decision, never the maker's."""
+    spec, usual = S.get("score"), recipe().get("mood", "editorial")
+    if isinstance(spec, str):
+        spec = {"mood": spec}
+    off = spec is False or isinstance(spec, dict) and (spec.get("enabled", spec.get("on", True)) is False or str(spec.get("mood", usual)).strip().lower() in OFF)
+    if off and (recipe().get("music") is False or (film_dir(job) / "edit.json").exists() or quiet(job, S.get("no_music"))):
+        return None
+    spec = {k: v for k, v in spec.items() if v not in (None, [], {})} if isinstance(spec, dict) else {}
+    mood = str(spec.get("mood") or usual).strip().lower()
+    if off:
+        mood = usual
+        say(f'The creator didn\'t ask for a film without music, so it gets a score: "{usual}". Choose the mood and the sections yourself ("score" in sound.json, ./studio.cmd sounds moods).')
+    elif mood not in score.MOODS:
+        say(f'There is no mood "{mood}", so the score is written as "{usual}". The moods are ' + ", ".join(score.MOODS) + ".")
+        mood = usual
+    return {**spec, "mood": mood}
 
 
 def lay(dst, x, t, gain=1.0):
@@ -117,19 +140,20 @@ def make(job=1, seconds=None):
         lay(own, level_to(audio(film / "sound" / "own.wav", 2), float(S.get("own_lufs", -24.0 if voiced else -16.0))), 0.0)
 
     # ---- the bed: the owner's music, or a score written for this film
-    about = {}
+    about, spec = {}, None if S.get("music") else music(S, job)
     if S.get("music"):
         song = audio(inside(S["music"]), 2)[int(float(S.get("music_from", 0)) * SR):]
         if len(song) < n:
             raise Stop(f'{S["music"]} is {len(song) / SR:.1f} s from its start point; the film is {seconds:.1f} s. Choose an earlier "music_from" or a longer piece.')
         bed = song[:n].copy()
         about = {"music": S["music"]}
-    elif S.get("score") is False:
+    elif spec is None:
         bed = np.zeros((n, 2), np.float32)
     else:
-        spec = dict(S.get("score") or {})
         spec["sections"] = [{"t": at(s.get("from", 0)), "energy": s.get("energy", 0.5)} for s in spec.get("sections", [])]
         spec["runs"] = [{**r, "t": at(r.get("at", 0)), "n": r.get("notes", 5), "step": float(r.get("every", 3)) / FPS} for r in spec.get("runs", [])]
+        if spec.get("tune"):
+            spec["tune"] = {**spec["tune"], "play": [{**p, "t": at(p.get("land", p.get("at", 0)))} for p in spec["tune"].get("play") or [{"at": 0}]]}
         card = next((e["f"] / FPS for e in events if e["kind"] == "endcard"), None)
         if voiced and (not card or voice_end > card + 0.6):                         # the last chord waits for the last word
             card = min(voice_end + 0.35, seconds - 0.8)

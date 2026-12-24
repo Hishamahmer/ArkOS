@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readFile, writeFile, realpath, stat, rm, readdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { AS_NODE } from "../config.js";
 import { detectCliRuntimes } from "../providers/cliRuntime.js";
 
 const execute=promisify(execFile);
@@ -61,7 +62,7 @@ async function suggest(id:string,cmd:Program,data:Buffer){
     }
     const args=id==="codex"?[...base,"--disable","image_generation","--image","frame.png","--",visionPrompt]:
       ["--policy","tools.toml","--output-format","json","-p","@frame.png "+visionPrompt];
-    const {stdout}=await execute(cmd.bin,[...cmd.args,...args],{cwd,timeout:90000,maxBuffer:1024*1024,windowsHide:true});
+    const {stdout}=await execute(cmd.bin,[...cmd.args,...args],{cwd,env:{...process.env,...AS_NODE},timeout:90000,maxBuffer:1024*1024,windowsHide:true});
     return parseRegions(id==="codex"?stdout:JSON.parse(stdout).response);
   });
 }
@@ -88,7 +89,7 @@ async function background(model:string,cmd:Program|undefined,colors:string){
   if(model==="codex"&&cmd){
     return withScratch(async cwd=>{
       const started=Date.now();
-      const {stdout}=await execute(cmd.bin,[...cmd.args,...base,"--json","Use only the image generation tool. "+prompt],{cwd,windowsHide:true,timeout:240000,maxBuffer:20*1024*1024});
+      const {stdout}=await execute(cmd.bin,[...cmd.args,...base,"--json","Use only the image generation tool. "+prompt],{cwd,env:{...process.env,...AS_NODE},windowsHide:true,timeout:240000,maxBuffer:20*1024*1024});
       return codexImage(stdout,started);
     });
   }

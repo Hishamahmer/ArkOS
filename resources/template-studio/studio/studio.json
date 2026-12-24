@@ -34,7 +34,8 @@
    "guides": [
     "all",
     "open"
-   ]
+   ],
+   "mood": "editorial"
   },
   "white": {
    "builder": "white/tools/hf_build.py",
@@ -73,7 +74,8 @@
    "guides": [
     "all",
     "white"
-   ]
+   ],
+   "mood": "editorial"
   },
   "collage": {
    "builder": "collage/tools/hf_build.py",
@@ -112,9 +114,11 @@
    "guides": [
     "all",
     "collage"
-   ]
+   ],
+   "mood": "investigative"
   },
   "doodle": {
+   "music": "carries",
    "look": "doodle",
    "finisher": "white/tools/finish.py",
    "finish": {
@@ -138,7 +142,8 @@
     "all",
     "open",
     "doodle"
-   ]
+   ],
+   "mood": "playful"
   },
   "space": {
    "look": "mission",
@@ -166,7 +171,8 @@
     "all",
     "open",
     "mission"
-   ]
+   ],
+   "mood": "epic"
   },
   "swiss": {
    "look": "swiss",
@@ -194,9 +200,11 @@
     "all",
     "open",
     "swiss"
-   ]
+   ],
+   "mood": "tech"
   },
   "match": {
+   "look": "match",
    "finisher": "white/tools/finish.py",
    "finish": {
     "fringe": 0,
@@ -208,12 +216,16 @@
     8,
     90
    ],
-   "level": "pottering",
+   "level": "earworm",
+   "examples": [
+    "earworm"
+   ],
    "guides": [
     "all",
     "open",
     "match"
-   ]
+   ],
+   "mood": "playful"
   },
   "paper": {
    "finisher": "white/tools/finish.py",
@@ -236,17 +248,21 @@
     "all",
     "open",
     "paper"
-   ]
+   ],
+   "mood": "calm"
   },
   "presenter": {
+   "music": false,
    "guides": [
     "all",
     "open",
     "footage"
    ],
-   "level": "pottering"
+   "level": "pottering",
+   "mood": "calm"
   },
   "podcast": {
+   "music": false,
    "guides": [
     "all",
     "open",
@@ -255,22 +271,26 @@
    "seconds": [
     8,
     180
-   ]
+   ],
+   "mood": "calm"
   },
   "ugc": {
+   "music": false,
    "guides": [
     "all",
     "open",
     "footage"
    ],
-   "level": "run-late"
+   "level": "run-late",
+   "mood": "bright"
   },
   "retail": {
    "guides": [
     "all",
     "open",
     "footage"
-   ]
+   ],
+   "mood": "bright"
   },
   "fashion": {
    "guides": [
@@ -278,9 +298,11 @@
     "open",
     "footage"
    ],
-   "level": "run-late"
+   "level": "run-late",
+   "mood": "street"
   },
   "overlay": {
+   "music": false,
    "guides": [
     "all",
     "open",
@@ -291,9 +313,11 @@
     600
    ],
    "level": "pottering",
-   "floor": {}
+   "floor": {},
+   "mood": "calm"
   },
   "pitch": {
+   "music": false,
    "guides": [
     "all",
     "open",
@@ -314,9 +338,11 @@
     "still_share": 0.3,
     "empty_area": 0.6,
     "detail": 8
-   }
+   },
+   "mood": "tech"
   },
   "walkthrough": {
+   "music": false,
    "guides": [
     "all",
     "open",
@@ -337,7 +363,8 @@
     "still_share": 0.3,
     "empty_area": 0.6,
     "detail": 8
-   }
+   },
+   "mood": "tech"
   },
   "game-continuation": {
    "guides": [
@@ -356,9 +383,11 @@
     "still_share": 0.3,
     "empty_area": 0.6,
     "detail": 10
-   }
+   },
+   "mood": "tension"
   },
   "asmr": {
+   "music": false,
    "guides": [
     "all",
     "open",
@@ -375,7 +404,8 @@
     "still_share": 0.15,
     "empty_area": 0.5,
     "detail": 14
-   }
+   },
+   "mood": "calm"
   },
   "music": {
    "guides": [
@@ -383,9 +413,11 @@
     "open",
     "footage"
    ],
-   "level": "run-late"
+   "level": "run-late",
+   "mood": "street"
   },
   "reference": {
+   "music": false,
    "guides": [
     "all",
     "open",
@@ -395,7 +427,8 @@
    "seconds": [
     3,
     180
-   ]
+   ],
+   "mood": "editorial"
   },
   "saas": {
    "guides": [
@@ -403,7 +436,8 @@
     "open",
     "saas"
    ],
-   "level": "pottering"
+   "level": "pottering",
+   "mood": "tech"
   },
   "graphic": {
    "guides": [
@@ -423,31 +457,40 @@
   "research": {
    "guides": [
     "research"
-   ]
+   ],
+   "mood": "investigative"
   },
   "fintech": {
-   "level": "pottering"
+   "level": "pottering",
+   "mood": "tech"
   },
   "reply": {
-   "level": "pottering"
+   "level": "pottering",
+   "mood": "playful"
   },
   "season": {
-   "level": "pottering"
+   "level": "pottering",
+   "mood": "bright"
   },
   "personal": {
-   "level": "pottering"
+   "level": "pottering",
+   "mood": "bright"
   },
   "outreach": {
-   "level": "pottering"
+   "level": "pottering",
+   "mood": "editorial"
   },
   "commercial": {
-   "level": "run-late"
+   "level": "run-late",
+   "mood": "bright"
   },
   "drink": {
-   "level": "run-late"
+   "level": "run-late",
+   "mood": "street"
   },
   "supplement": {
-   "level": "run-late"
+   "level": "run-late",
+   "mood": "street"
   }
  }
 }

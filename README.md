@@ -14,7 +14,7 @@
   </p>
 </div>
 
-Pick a style, type your topic and add any files you have. ArkOS gives the job to the AI assistant you already use (Claude Code, Codex or Antigravity) together with a guide, a kit and a set of film tools. The assistant writes the script, makes or finds the pictures and builds the film as an editable web page. ArkOS renders it, measures it, has a second reviewer look at it and sends the faults back for repair.
+Type a rough idea, such as *“A promo for my coffee shop, we open on Saturday”*. ArkOS picks the kind of film and gives the job to the AI assistant you already use (Claude Code, Codex or Antigravity), together with a guide, a kit and a set of film tools. You can also start from a style and add your own files. The assistant writes the script, makes or finds the pictures and builds the film as an editable web page. ArkOS renders it, measures it, has a second reviewer look at it and sends the faults back for repair.
 
 > [!NOTE]
 > This page describes the source on `main`. The [Windows Beta 3 installer](https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.3) is older and doesn't have the film tools shown here yet. To try them, [install from source](#install-on-windows).
@@ -25,15 +25,40 @@ Pick a style, type your topic and add any files you have. ArkOS gives the job to
 
 GitHub can't play videos on this page, so select a film to download it with sound. In a copy of this project, `docs/index.html` plays them all.
 
-| [![Mango, a cat adoption film](docs/showcase/mango_preview.gif)](docs/showcase/mango.mp4) | [![Krakatoa, a history film](docs/showcase/krakatoa_preview.gif)](docs/showcase/krakatoa.mp4) | [![The night shift, a film about sleep](docs/showcase/sleep_preview.gif)](docs/showcase/sleep.mp4) | [![The lens that saved ships, a science film](docs/showcase/lighthouse_preview.gif)](docs/showcase/lighthouse.mp4) |
-| :---: | :---: | :---: | :---: |
-| **Mango**<br>Photo doodle · 23 s | **Krakatoa**<br>Mission explainer · 49 s | **The night shift**<br>Cobalt poster · 25 s | **The lighthouse lens**<br>Science story · 30 s |
-| [![Pottering, an app ad](docs/showcase/pottering_preview.gif)](docs/showcase/pottering.mp4) | [![Run Late, a shoe ad](docs/showcase/run-late_preview.gif)](docs/showcase/run-late.mp4) | [![A reel about checking your phone in the morning](docs/showcase/morning-reel_preview.gif)](docs/showcase/morning-reel.mp4) | ![A reel about the man who sold the Eiffel Tower](docs/showcase/eiffel-tower_preview.gif) |
-| **Pottering**<br>App ad · 16 s | **Run Late**<br>Product ad · 10 s | **Your first hour**<br>Studio objects · 30 s | **The man who sold the Eiffel Tower**<br>Archive collage · 41 s (excerpt) |
+### From one message
 
-- **Your first hour** and **The man who sold the Eiffel Tower** were made inside the app, each from one message with no files. [See how that run went.](#arkos-checks-its-own-work)
-- The other six ship with ArkOS as examples. An AI assistant made them step by step with the same film tools. For most templates they are the level a new film is compared with.
-- The cat, the plant app and the shoe are made up.
+ArkOS made these from the one message shown. It got no files and no feedback along the way. The brands are made up.
+
+| [![A promo for a coffee shop](docs/showcase/coffee-shop_preview.gif)](docs/showcase/coffee-shop.mp4) | [![An ad for a yuzu soda](docs/showcase/soda-ad_preview.gif)](docs/showcase/soda-ad.mp4) | [![A promo for a barbershop](docs/showcase/barbershop-ad_preview.gif)](docs/showcase/barbershop-ad.mp4) | [![A reel about checking your phone in the morning](docs/showcase/morning-reel_preview.gif)](docs/showcase/morning-reel.mp4) |
+| :---: | :---: | :---: | :---: |
+| **Coffee shop**<br>Seasonal campaigns · 20 s | **Hibi soda**<br>Beverage campaign · 15 s | **Fade Room**<br>Product commercial · 15 s | **Your first hour**<br>Studio objects · 30 s |
+
+| ![Two picture ads for a bakery](docs/showcase/bakery-ads.jpg) | ![A reel about the man who sold the Eiffel Tower](docs/showcase/eiffel-tower_preview.gif) |
+| :---: | :---: |
+| **Miga bakery**<br>Static ad concepts · 2 pictures | **The man who sold the Eiffel Tower**<br>Archive collage · 41 s (excerpt) |
+
+| Result | The whole message | Made with | Time |
+| --- | --- | --- | ---: |
+| Coffee shop | “A promo for my coffee shop, we open on Saturday” | Claude Opus 5.6, on a simulated new PC with none of the video tools installed. Free photos only. | 46 min |
+| Hibi soda | “15 second ad for Hibi, a sparkling yuzu and ginger soda with no sugar. Loud, fast, summer.” | GPT-6.3 Astra, then Claude Sonnet 5.6 | 90 min |
+| Fade Room | “make me a promo for my barbershop Fade Room in Austin. walk ins welcome, cuts are 35 dollars, open till 9 every day. want it to look cool, not cheesy” | GPT-6.2 Sol | 26 min |
+| Your first hour | [Shown further down](#arkos-checks-its-own-work) | GPT-6.3 Astra | 31 min |
+| Miga bakery | “Ads for Miga, a small bakery that bakes sourdough all night and opens at six in the morning.” | GPT-6.3 Astra | 12 min |
+| Eiffel Tower | “Make a 40 second reel about the man who sold the Eiffel Tower twice. It should feel like a great true story someone tells you in a bar: quick, a bit cheeky, and every fact has to be real. End on a line people will want to repeat. No product, no call to action.” | GPT-6.3 Astra, then Claude Opus 5.6 | Interrupted by a usage limit |
+
+The soda ad shown is its third version. ArkOS first handed over a weaker one because of a mistake in how it compared versions, which is fixed.
+
+### Example films
+
+These six ship with ArkOS. An AI assistant made them step by step with the same film tools, over many rounds of corrections, so they aren't one-message results. For most templates they are the level a new film is compared with.
+
+| [![Mango, a cat adoption film](docs/showcase/mango_preview.gif)](docs/showcase/mango.mp4) | [![Krakatoa, a history film](docs/showcase/krakatoa_preview.gif)](docs/showcase/krakatoa.mp4) | [![The night shift, a film about sleep](docs/showcase/sleep_preview.gif)](docs/showcase/sleep.mp4) |
+| :---: | :---: | :---: |
+| **Mango**<br>Photo doodle · 23 s | **Krakatoa**<br>Mission explainer · 49 s | **The night shift**<br>Cobalt poster · 25 s |
+| [![The lens that saved ships, a science film](docs/showcase/lighthouse_preview.gif)](docs/showcase/lighthouse.mp4) | [![Pottering, an app ad](docs/showcase/pottering_preview.gif)](docs/showcase/pottering.mp4) | [![Run Late, a shoe ad](docs/showcase/run-late_preview.gif)](docs/showcase/run-late.mp4) |
+| **The lighthouse lens**<br>Science story · 30 s | **Pottering**<br>App ad · 16 s | **Run Late**<br>Product ad · 10 s |
+
+The cat, the plant app and the shoe are made up.
 
 ## How a film is made
 
@@ -105,7 +130,7 @@ The closeness score compares numbers such as movement, colour and detail. It can
 
 ![One drawing of the cat, four poses made from it, and three scenes](docs/process/pictures-character.jpg)
 
-**Real archive pictures.** ArkOS searches Wikimedia Commons, NASA and Openverse, and keeps the author and licence of each picture it takes.
+**Real archive pictures.** ArkOS searches Wikimedia Commons, Wikipedia, NASA and Openverse, and keeps the author and licence of each picture it takes.
 
 ![An old print of Krakatoa, the scenes cut from it, and the evidence around it](docs/process/pictures-archive.jpg)
 
@@ -154,7 +179,7 @@ What the films on this page used:
 | --- | --- | --- |
 | Writing, building, reviewing | Claude Code, Codex or Antigravity, with your own sign-in | Their service |
 | New pictures | Codex image generation, or Antigravity's when Codex isn't available | Their service |
-| Real pictures and clips | Wikimedia Commons, NASA, Openverse | Downloaded into the project |
+| Real pictures and clips | Wikimedia Commons, Wikipedia, NASA, Openverse | Downloaded into the project |
 | Voice | Kokoro, free | Your PC |
 | Words and their times | Parakeet, free | Your PC |
 | Cut-outs | IS-Net and ArkOS's own keying | Your PC |
@@ -180,30 +205,34 @@ No film on this page used a GPU model.
 
 ## What works today
 
-ArkOS has 38 templates. How far each one has been tested differs:
+ArkOS has 39 templates. How far each one has been tested differs:
 
 | Tested | Templates |
 | --- | --- |
-| **Made a complete film in the app from one message** | Studio object editorial, Archive collage |
-| **Has its own look and an example film, not yet run from start to finish in the app** | Photo doodle, Mission explainer, Cobalt poster reel |
-| **Has a guide, tools and checks, not yet run from start to finish in the app** | The other 33 |
+| **Made a complete result in the app from one message** | Seasonal campaigns, Beverage campaign, Product commercial, Static ad concepts, Studio object editorial, Archive collage, Photo doodle |
+| **Has its own look and an example film, not yet run from start to finish in the app** | Mission explainer, Cobalt poster reel, Match-cut typography |
+| **Has a guide, tools and checks, not yet run from start to finish in the app** | The other 29 |
 
+- **The model matters.** Claude Opus 5.6 (the default), Claude Sonnet 5.6, GPT-6.3 Astra and GPT-6.2 Sol have made the films above. The light GPT-6 Luna finished one too, but it looked clearly weaker. ArkOS now has a stronger model review what a light one makes.
+- **It takes a while.** The films above took 26 to 90 minutes, the two pictures 12. You can leave ArkOS open and come back.
+- **Pictures depend on the assistant.** Codex and Antigravity can make new ones. With Claude alone, films use free photos, your own files and drawings made by code.
 - **Talking people:** ArkOS doesn't generate them. Presenter, podcast and creator templates edit the footage you add.
-- **Your assistant's limits count.** A film uses your own plan. If the limit runs out, the work stays in the project and you can resume it later or with another assistant.
+- **Your assistant's limits count.** A film uses your own plan, and on a small plan one film can use up a five-hour window. If the limit resets within six hours, ArkOS waits and goes on by itself. Otherwise the work stays in the project, and you can resume it later or with another assistant.
 - **Watch the result before you post it.** The review finds many faults, not all of them. Check facts and names yourself.
 
 ## The app
 
-![The Create page with its tasks](docs/screenshots/21-create.png)
+![The Create page: type an idea or start from an example](docs/screenshots/21-create.png)
 
 ### Where to start
 
 | I want to… | Open | What I get |
 | --- | --- | --- |
+| Make something from a rough idea | **Create** | Type it and send. ArkOS picks the template and asks only when it has to. |
 | Make a reel in a style I like | **More → Style library** | A full reference, a starter brief and the production files available for that style. |
 | Change models or CLI accounts | **The model picker** or **Apps & Models → Accounts** | Continue an existing chat in the same local workspace. |
 | Adapt the pacing of a competitor ad | **More → Meta ads** | An editable shot plan, with an option to export a branded MP4 from my own clips. |
-| Make several versions of an idea | **Templates** | 38 templates across ads, game reels, explainers, editing, tutorials and more. Batch templates accept up to 100 entries. |
+| Make several versions of an idea | **Templates** | 39 templates across ads, game reels, explainers, editing, tutorials and more. Batch templates accept up to 100 entries. |
 | Reuse my brand or phone UI | **Templates → Brand kits** or **UI assets** | Saved messaging, colors, logos, screens and elements available across projects in my profile. |
 | Generate a single asset | **New chat → Generate media** | Image, video, voice, music and 3D options, depending on the connected provider. |
 | Find a file or review a cut | **Files** or **More tools → Preview the result** | Project files, video playback and timestamped notes I can send back to chat. |
@@ -257,9 +286,9 @@ These are captures of the Windows beta interface. North is a fictional planning 
 | :---: | :---: |
 | ![Choose creative apps and local integrations](docs/screenshots/02-apps.png) | ![Browse models by media type](docs/screenshots/03-models.png) |
 
-| Activate the beta | Check for updates |
+| First start | Check for updates |
 | :---: | :---: |
-| ![Activate a Windows beta installation](docs/screenshots/07-activation.png) | ![Check the installed Windows beta version](docs/screenshots/05-updates.png) |
+| ![The welcome page asks for a name and an e-mail address](docs/screenshots/07-activation.png) | ![Check the installed Windows beta version](docs/screenshots/05-updates.png) |
 
 </details>
 
@@ -275,6 +304,16 @@ Select a loop to open the full reference video. Open **More → Style library** 
 </details>
 
 ## Make your first reel
+
+1. Open ArkOS. On the first start, type your name and e-mail address. They stay on your PC.
+2. Connect ChatGPT or Claude with the button on the first screen. ArkOS installs that company's assistant and opens its sign-in page.
+3. Type your idea, or select one of the suggestions, and send it. ArkOS picks the template and starts.
+4. Leave ArkOS open. The first film also downloads the video tools this PC doesn't have.
+5. Watch the result in the chat. To change something, say so there.
+
+![The first screen on a new PC, with a button for each assistant](docs/screenshots/24-connect.png)
+
+### Start from a style instead
 
 1. Choose **Add project folder** and select a folder for your work. In **Apps & Models**, check which providers are available.
 2. Open **More → Style library**, find **Cut The Rest — Kinetic Type Pack**, then choose **Install** and **Use in chat**.
@@ -393,28 +432,26 @@ git lfs pull
 
 The setup script installs dependencies, builds a fresh checkout and creates Desktop and Start menu shortcuts. Keep this folder in place. For an existing checkout, run `git lfs pull`, `npm ci` and `npm run build` after updating the source, then reopen ArkOS.
 
-**Windows Beta 3 (older).** Download [ArkOS-Setup-1.1.0-beta.3.exe](https://github.com/Hishamahmer/ArkOS/releases/download/v1.1.0-beta.3/ArkOS-Setup-1.1.0-beta.3.exe) for Windows x64. Save your work, close ArkOS and run the installer. If you use Beta 1, run this installer once to get the new Template Studio files. The older updater skips that folder.
-
-If the activation screen appears, use **Get Free Key** and **Enter License Key**. Follow the instructions shown for your installation. Sign in to the CLI you plan to use and check **Apps & Models** before your first agent job.
+**Windows Beta 3 (older).** Download [ArkOS-Setup-1.1.0-beta.3.exe](https://github.com/Hishamahmer/ArkOS/releases/download/v1.1.0-beta.3/ArkOS-Setup-1.1.0-beta.3.exe) for Windows x64. Save your work, close ArkOS and run the installer. If you use Beta 1, run this installer once to get the new Template Studio files. The older updater skips that folder. Beta 3 still opens with the older activation screen: use **Get Free Key** and **Enter License Key**.
 
 ### What needs an extra tool?
 
-- **Every film** needs FFmpeg and FFprobe on your Windows PATH. In a terminal: `winget install Gyan.FFmpeg`, then start ArkOS again.
-- **Your first film takes longer.** ArkOS gets what is missing and keeps it in its own data folder: HyperFrames, and a private Python with NumPy, Pillow, OpenCV and the free voice. The voice, speech and cut-out models and a browser for rendering are downloaded when they are first used. Together that is about 2 GB.
-- **Pictures** are generated by Codex or Antigravity, so one of them has to be signed in. Without either, films can use your own files and the open picture libraries.
+- **For films you don't have to install anything by hand.** With your first film, ArkOS gets what this PC doesn't have and keeps it in its own data folder: FFmpeg, Node.js, Python, HyperFrames, a browser for rendering, and the voice, speech and cut-out models. Together that is up to 2 GB.
+- **One AI assistant** has to be connected. Codex needs a paid ChatGPT plan. Claude Code needs Claude Pro or Max.
+- **New pictures** are made by Codex or Antigravity. Without either, films use free photo libraries, your own files and drawings made by code.
 - **ASMR take review** uses Python with NumPy, Pillow and OpenCV. Set `ARKOS_AUDIT_PYTHON` to that interpreter if ArkOS cannot find it.
 - **AI generation** depends on your selected model, sign-in, provider access and available credits. A batch prepares one job per entry. The number of successful renders depends on those resources.
 
 ### Project data and privacy
 
-ArkOS stores working files in the project folder you choose. The source installation uses `.arkos-data/` for local application data and `.env` for configuration. Connected agents and services can receive prompts, files or frames when you use them. When a film uses a picture library, the search words go to Wikimedia Commons, NASA or Openverse. Review your selections before sending. Keep personal workspaces, credentials and local data out of shared repositories.
+ArkOS stores working files in the project folder you choose. The source installation uses `.arkos-data/` for local application data and `.env` for configuration. Connected agents and services can receive prompts, files or frames when you use them. When a film uses a picture library, the search words go to Wikimedia Commons, Wikipedia, NASA or Openverse. Review your selections before sending. Keep personal workspaces, credentials and local data out of shared repositories.
 
 <details>
 <summary><strong>Build and release notes for maintainers</strong></summary>
 
 Run `npm ci`, `npm run typecheck` and `npm run build` from the repository root. The build checks the media inventory and production file hashes. Missing full videos usually mean Git LFS has left pointers in the checkout.
 
-After compiling the server, run `npm test`. It checks conversation history, attachment references, long chats, how a production is prepared and what each assistant may run, all offline.
+After compiling the server, run `npm test`. It checks conversation history, attachment references, long chats, how a rough idea is understood, how a production is prepared, how a new PC is set up and what each assistant may run, all offline.
 
 For an additional local check, provide one restricted term per line in `ARKOS_RESTRICTED_TERMS` before running `npm run audit:release`. Keep this list outside the repository. Without it the custom term search is skipped.
 
@@ -424,7 +461,7 @@ The [release workflow](.github/workflows/release.yml) builds the Windows install
 
 ### Credits
 
-Pictures, authors and licences of the example films are listed beside each one in [`resources/template-studio/studio/examples`](resources/template-studio/studio/examples). Krakatoa uses [Barograph (France, 1930)](https://commons.wikimedia.org/wiki/File:Barograph_(France,_1930).jpg) by Votpuske and [Baie aux Huîtres](https://commons.wikimedia.org/wiki/File:Baie_aux_Hu%C3%AEtres4.jpg) by Гульнара Бектемировна, both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and cropped. Fonts and their licences are in [`LICENCES.md`](resources/template-studio/studio/kit/fonts/LICENCES.md).
+Pictures, authors and licences of the example films are listed beside each one in [`resources/template-studio/studio/examples`](resources/template-studio/studio/examples). Krakatoa uses [Barograph (France, 1930)](https://commons.wikimedia.org/wiki/File:Barograph_(France,_1930).jpg) by Votpuske and [Baie aux Huîtres](https://commons.wikimedia.org/wiki/File:Baie_aux_Hu%C3%AEtres4.jpg) by Гульнара Бектемировна, both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and cropped. Photos in the coffee shop film: Homedust and Osman Bas, CC BY 2.0. Fonts and their licences are in [`LICENCES.md`](resources/template-studio/studio/kit/fonts/LICENCES.md).
 
 [MIT license](LICENSE) · [Issues](https://github.com/Hishamahmer/ArkOS/issues) · [Beta downloads](https://github.com/Hishamahmer/ArkOS/releases)
 

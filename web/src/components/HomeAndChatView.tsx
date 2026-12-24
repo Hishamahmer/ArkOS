@@ -5,8 +5,10 @@ import {ChatMedia, messageFiles, type FileRef} from "./ChatMedia";
 import {MessageText} from "./MessageText";
 import {ProductionCard,type ProductionDraft} from "./ProductionCard";
 import { AgentPicker, levelLabel, providerLabel, type AgentModels, type AgentMessage } from "./AgentPicker";
+import { ConnectAI } from "./ConnectAI";
+import { ToolsLine } from "./ToolsLine";
 import { ReelPreview, styleNames, styleKey } from "./ReelPreview";
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRightLeft,
   AudioLines,
@@ -48,6 +50,7 @@ import type {
   AppConnectorItem,
   CastMember,
   ChatMessage,
+  CliRuntimeInfo,
   Deliverable,
   InspirationItem,
   LineageThreadSummary,
@@ -60,7 +63,11 @@ import type {
   Thread,
 } from "../types";
 import { api } from "../api";
+import { ProductionProgress, ProductionSheets, running, useProductionRun, type Run } from "./ProductionRun";
 import { InChatWidget } from "./InChatWidgets";
+
+// What a rough idea looks like. A click writes it into the box, nothing is sent.
+const IDEAS=["A promo for my coffee shop, we open on Saturday","Why we keep putting things off","How Nokia lost everything","Something funny with a cat","A poster for our summer party"];
 
 interface HomeAndChatViewProps {
   production?:ProductionDraft;
@@ -68,6 +75,8 @@ interface HomeAndChatViewProps {
   setProduction:(item?:ProductionDraft)=>void;
   profileEmail:string;
   mode: "home" | "thread";
+  /** The first screen: examples and tasks under the message box. */
+  gallery?:ReactNode;
   media?:boolean;
   exitMedia?:()=>void;
   thread: Thread | null;
@@ -101,6 +110,9 @@ interface HomeAndChatViewProps {
   onAddProjectFolder: () => void;
   models: ModelItem[];
   agent: AgentModels;
+  runtimes: CliRuntimeInfo[];
+  /** An assistant was installed and signed in on the first screen. */
+  onConnected: (name: string) => Promise<void> | void;
   apps: AppConnectorItem[];
   skills: SkillRecord[];
   cast: CastMember[];
@@ -150,9 +162,10 @@ type ReplyActions = Pick<HomeAndChatViewProps,
 // Re-parse only the reply being streamed. Completed replies keep their
 // widgets, selection and expanded details when the composer changes.
 const MessageRow = memo(function MessageRow({
-  m, displayText, toolCallsMode, activeProjectId, root, folder, actions, latest,
+  m, displayText, toolCallsMode, activeProjectId, root, folder, actions, latest, run,
 }: {
   m: ChatMessage;
+  run?:Run;
   latest:boolean;
   root?:string;folder?:string;
   displayText: string;
@@ -161,6 +174,7 @@ const MessageRow = memo(function MessageRow({
   actions: { readonly current: ReplyActions };
 }) {
   const isUser = m.role === "user";
+  const made=!isUser&&!!folder&&displayText.includes("**Checked by ArkOS**");
   const scope={project:activeProjectId,root,folder};
   const attached:FileRef[] = (() => {
     try {
@@ -206,10 +220,13 @@ const MessageRow = memo(function MessageRow({
         )}
 
         {isUser&&<ChatMedia files={messageFiles(scope,attached,"")}/>}
+        {/* A finished film comes first, then what was measured. */}
+        {!isUser&&made&&<ChatMedia files={messageFiles(scope,attached,displayText)}/>}
+        {latest&&made&&run&&<ProductionSheets run={run} scope={scope} onTake={text=>actions.current.sendPrompt(text)}/>}
         <MessageText text={displayText} literal={isUser} scope={isUser?undefined:scope}
           onOpen={actions.current.onOpenUrlInBrowser}/>
 
-        {!isUser&&<ChatMedia files={messageFiles(scope,attached,displayText)}/>}
+        {!isUser&&!made&&<ChatMedia files={messageFiles(scope,attached,displayText)}/>}
         {!isUser && widgets.map((w, idx) => (
           <InChatWidget
             key={idx}
@@ -244,7 +261,7 @@ const MessageRow = memo(function MessageRow({
 
 export function HomeAndChatView({
   production,preparing,setProduction,profileEmail,
-  mode,media,exitMedia,
+  mode,gallery,media,exitMedia,
   thread, chats, onSwitchChat,
   messages,
   plans,
@@ -271,6 +288,8 @@ export function HomeAndChatView({
   onAddProjectFolder,
   models,
   agent,
+  runtimes,
+  onConnected,
   apps,
   skills,
   cast,
@@ -441,14 +460,15 @@ export function HomeAndChatView({
       }catch{ /* Ignore malformed receipts in older chats. */ }
     }
   },[messages]);
+  const run=useProductionRun(productionFolder?thread?.id:undefined,sending);
 
   const renderMessage = useCallback((id: string) => {
     const m=visible.get(id);
     if(!m)return null;
-    return <MessageRow key={m.id} m={m} latest={!sending&&messages.at(-1)?.id===m.id} activeProjectId={activeProjectId} root={activeProject?.workspace_root} folder={productionFolder} toolCallsMode={toolCallsMode}
+    return <MessageRow key={m.id} m={m} latest={!sending&&messages.at(-1)?.id===m.id} run={!sending&&messages.at(-1)?.id===m.id?run:undefined} activeProjectId={activeProjectId} root={activeProject?.workspace_root} folder={productionFolder} toolCallsMode={toolCallsMode}
               actions={replyActions} displayText={streamingMessageId === m.id && streamingText.length >= m.content.length && streamingText.startsWith(m.content) ? streamingText : m.content} />;
   }, [visible, sending, messages, activeProjectId, activeProject?.workspace_root,
-      productionFolder, toolCallsMode, streamingMessageId, streamingText]);
+      productionFolder, run, toolCallsMode, streamingMessageId, streamingText]);
 
   // @ / $ / / autocomplete inside composer
   const mentionTrigger = useMemo(() => {
@@ -506,6 +526,7 @@ export function HomeAndChatView({
     setAttachments((p) => [...p, ...res.uploaded]);
     if(attach)setVideos(prev=>prev.filter(f=>!incoming.includes(f)));
     onNotify(`Attached ${res.uploaded.length} file(s)`, "success");
+    return res.uploaded;
     }catch{onNotify("Could not attach the files. Check the project folder and try again.","error");}
     finally {if(attach)setAttaching(false);}
   };
@@ -534,17 +555,30 @@ export function HomeAndChatView({
     rec.start();
   };
 
-  const submitMessage = (forceBehavior?: "steer" | "queue") => {
-    if(preparing || (mode==="home" && videos.length))return;
+  const submitMessage = async (forceBehavior?: "steer" | "queue") => {
+    if(preparing || attaching)return;
+    if(mode==="home" && agent.alone){
+      onNotify("Connect ChatGPT or Claude first. Your idea stays in the box.","info");
+      document.querySelector(".ow-setup")?.scrollIntoView({block:"center",behavior:"smooth"});
+      return;
+    }
     if(production && agent.selection.provider==="auto"){
       onNotify("Select Antigravity, Claude Code or Codex to build with project files.","info");
       return;
     }
     const text = draft.trim();
-    if (!text && attachments.length === 0) return;
+    const waiting = mode==="home" ? videos : [];
+    if (!text && (waiting.length > 0 || attachments.length === 0)) return;
     if (agent.current.unavailable) {
       onNotify("Choose an available model before sending.", "info");
       return;
+    }
+    // Saying what to do with a dropped video is enough. The buttons under it are only shortcuts.
+    let files = attachments;
+    if (waiting.length) {
+      const added = await handleUploadFiles(waiting, true);
+      if (!added) return;
+      files = [...attachments, ...added];
     }
 
     // Mid-turn Steer vs Queue behavior (exact T3 Code flow!)
@@ -574,11 +608,11 @@ export function HomeAndChatView({
     jumpToLatest();
     const posted = onSend({
       production,
-      content: text || `Analyze attached files: ${attachments.map((a) => a.name).join(", ")}`,
+      content: text || `Analyze attached files: ${files.map((a) => a.name).join(", ")}`,
       ...agent.selection,
       runtimeMode,
       privateChat,
-      attachments,
+      attachments: files,
     });
     if (production) {
       // Keep the brief and file selections if setup fails before a chat opens.
@@ -744,15 +778,16 @@ export function HomeAndChatView({
     requestAnimationFrame(()=>document.getElementById("chat-input")?.focus());
   }
   return <ChatSurface key={home?"start":thread?.id||"chat"} jump={jump} view={{
-    home, prompt:draft, title:choosing?(videos.length>1?"How should I use these recordings?":"How should I use this video?"):selectedStyle?"What is your video about?":production?.fromStudio?"Review your request":production?.title,
+    home, gallery:Boolean(gallery), prompt:draft, title:choosing?(videos.length>1?"What should I do with these recordings?":"What should I do with this video?"):selectedStyle?"What is your video about?":production?.fromStudio?"Review your request":production?.title,
     configured:Boolean(production)||choosing, preparing:Boolean(preparing),
     placeholder: sending && !home
       ? followupBehavior==="steer" ? "Send a change while ArkOS works" : "Write the next message"
+      : choosing ? "Write what you want, or choose below"
       : selectedStyle ? "Your topic, e.g. why the sky turns orange at sunset"
       : production ? "Describe what you want to change"
       : home ? "Describe your idea or drop a video here" : "Message ArkOS",
     previous, ids:messageIds, commands:mentionTrigger?.items||[], input:setDraftValue,
-    upload:handleUploadFiles, save:saveDraft, submit:()=>submitMessage(), mention:applyMention,
+    upload:(files:FileList|File[]|null)=>void handleUploadFiles(files), save:saveDraft, submit:()=>void submitMessage(), mention:applyMention,
     quick:()=>{if(draft.trim())setQcPrompt(draft);setHomeTab("quick-create");},
     openStudio:()=>startAd("ad"), remake:()=>startAd("remake"),
   }} message={renderMessage} panels={{
@@ -773,7 +808,9 @@ export function HomeAndChatView({
             <button type="button" disabled={attaching} onClick={()=>void handleUploadFiles(videos,true)}>{attaching?"Attaching...":"Attach to chat"}</button>
           </div>
         </section>}
-        {home && !choosing && (needsAgent||agent.current.unavailable) &&
+        {home && agent.alone && <ConnectAI runtimes={runtimes} onReady={onConnected} onOther={()=>onOpenAppsPage("mcp")}/>}
+        {home && <ToolsLine/>}
+        {home && !choosing && !agent.loading && !agent.alone && (needsAgent||agent.current.unavailable) &&
           <div className="ow-connect">
             <span>{needsAgent?"Choose an AI that can work with project files.":"Your selected model is unavailable."}</span>
             {suggested?<button type="button" onClick={()=>agent.choose(suggested)}>Use {suggested.name}</button>:
@@ -884,9 +921,9 @@ export function HomeAndChatView({
           </button>
 
           <button
-            onClick={() => submitMessage()}
-            data-create={production?"yes":undefined} data-pending={choosing||needsAgent||agent.current.unavailable?true:undefined}
-            disabled={choosing || needsAgent || preparing || agent.current.unavailable || (!draft.trim() && attachments.length === 0)}
+            onClick={() => void submitMessage()}
+            data-create={production?"yes":undefined} data-pending={needsAgent||agent.current.unavailable?true:undefined}
+            disabled={needsAgent || preparing || attaching || agent.current.unavailable || (!draft.trim() && (choosing || attachments.length === 0))}
             aria-label={production ? "Start" : sending ? (followupBehavior==="steer"?"Send now":"Send next") : "Send"}
             title={sending ? `${followupBehavior === "steer" ? "Steer live agent" : "Queue next message"} (Enter)` : "Send (Enter)"}
             className={`flex size-8 items-center justify-center rounded-xl transition-[background-color,transform,box-shadow] duration-150 active:scale-95 ${
@@ -991,7 +1028,7 @@ export function HomeAndChatView({
           <div className="turn-progress flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-[var(--surface-raised)] px-3.5 py-2 text-xs text-[var(--text-muted)]">
             <div className="flex items-center gap-2">
               <span className="size-2 rounded-full bg-emerald-500" />
-              <span>{streamingText ? "Writing a reply…" : "Working on your request…"}</span>
+              <span>{running(run) ? run!.tool || run!.label || "Working on your request…" : streamingText ? "Writing a reply…" : "Working on your request…"}</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="segmented-track">
@@ -1014,6 +1051,7 @@ export function HomeAndChatView({
                 </button>
               )}
             </div>
+            {running(run)&&<ProductionProgress run={run!} scope={{project:activeProjectId,root:activeProject?.workspace_root}}/>}
           </div>
         )}
 
@@ -1049,7 +1087,12 @@ export function HomeAndChatView({
           );
         })}
     </>,
-    library: home && !production && !choosing && <>
+    library: home && !production && !choosing && (gallery ? <>
+        <div className="ow-ideas" role="group" aria-label="Rough ideas to start from">
+          {IDEAS.map(idea=><button type="button" key={idea} onClick={()=>{setDraftValue(idea);requestAnimationFrame(()=>document.getElementById("chat-input")?.focus());}}>{idea}</button>)}
+        </div>
+        {gallery}
+    </> : <>
         {inspirations.length>0&&<section className="ow-styles">
           <button type="button" className="chat-styles" aria-expanded={examples} onClick={()=>showExamples(!examples)}>
             {examples?"Hide styles":"Choose a video style"} <ChevronRight size={15}/>
@@ -1099,6 +1142,6 @@ export function HomeAndChatView({
             </div>
         </details>
         )}
-    </>,
+    </>),
   }}/>;
 }

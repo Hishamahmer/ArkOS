@@ -23,6 +23,11 @@ if (fs.existsSync(ENV_PATH)) {
   dotenv.config({ path: ENV_PATH });
 }
 
+// The installed app runs this server inside its window's own program, which works as Node only while this is set. Left in the environment it would
+// also turn every other program of that kind into a bare Node: an editor opened from ArkOS would never show a window. So it is given where it is needed.
+delete process.env.ELECTRON_RUN_AS_NODE;
+export const AS_NODE: Record<string, string> = process.versions.electron ? { ELECTRON_RUN_AS_NODE: "1" } : {};
+
 export const PORT = Number(process.env.ARKOS_PORT || "4780");
 export const HOST = process.env.ARKOS_HOST || "127.0.0.1";
 export const DB_PATH = path.join(DATA_DIR, "arkos.db");

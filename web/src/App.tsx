@@ -2,6 +2,7 @@ import {accountReady} from "./components/AccountPicker";
 import { version as appVersion } from "../../package.json";
 import {prepare,type ProductionDraft,type Prepared} from "./components/ProductionCard";
 import { useAgentModels, type AgentMessage } from "./components/AgentPicker";
+import { assistants } from "./components/ConnectAI";
 import { requestName } from "./components/requestName";
 import "./desktop.css";
 import { lazy, Suspense, Activity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -81,8 +82,9 @@ export function App() {
     history:["create"] as PageRoute[],index:0,studioOpened:false,
   });
   const route=navHistory[navIdx];
-  const chatRoute=route==="media"||route==="home"||route==="thread";
-  const chatMode=route==="media"?"home":navHistory.slice(0,navIdx+1).reverse().find(p=>p==="home"||p==="thread") || "home";
+  // The first screen is the message box with the examples under it.
+  const chatRoute=route==="create"||route==="media"||route==="home"||route==="thread";
+  const chatMode=route==="media"||route==="create"?"home":navHistory.slice(0,navIdx+1).reverse().find(p=>p==="home"||p==="thread") || "home";
   const studioVisible=inStudio(route);
   const studioPane=useRef<HTMLDivElement>(null);
   const chatPane=useRef<HTMLDivElement>(null);
@@ -569,6 +571,8 @@ export function App() {
       } else if (event === "lineage.updated" || event === "thread.created") {
         void loadThreads();
         if (activeThreadIdRef.current) void loadThreadDetail(activeThreadIdRef.current);
+      } else if (event === "production.progress") {
+        window.dispatchEvent(new CustomEvent("arkos:production", {detail: payload}));
       } else if (event === "thread.handoff") {
         notify(`Auto-handoff: ${String(p.from || "")} → ${String(p.to || "")}`, "info", String(p.reason || "").slice(0, 90));
       }
@@ -767,6 +771,12 @@ export function App() {
     openPanel(kind);
   };
 
+  const startStyle=(item:InspirationItem)=>{
+    const key=styleKey(item);
+    setProduction({key,title:styleNames[key]||item.title,project:activeProjectId});
+    setComposerValue(chatMode==="home"?draftText.current:"");
+    setRoute("home");
+  };
   const handleSend = async (opts: AgentMessage) => {
     if(opts.retryOf&&(route!=="thread"||!activeThreadId))return false;
     let targetThreadId = route === "thread" ? activeThreadId : null;
@@ -821,6 +831,8 @@ export function App() {
       await api.post(`/api/threads/${targetThreadId}/messages`, {
         content: opts.content,
         messageId,productionId:prepared?.id,retryOf:opts.retryOf,
+        // Without a template, ArkOS finds the right one from the message.
+        desk:!prepared,
         model: opts.model,
         provider: opts.provider,
         effort: opts.effort,
@@ -899,7 +911,10 @@ export function App() {
   const activeProject = useMemo(() => projects.find((p) => p.id === activeProjectId) || projects[0] || null, [projects, activeProjectId]);
   const activeThread = useMemo(() => threads.find((t) => t.id === activeThreadId) || null, [threads, activeThreadId]);
   const activeMessages=useMemo(()=>messages.filter(m=>m.thread_id===activeThreadId),[messages,activeThreadId]);
-  const agent = useAgentModels(models, cliRuntimes, settings, chatMode === "thread" ? activeThread : null);
+  // Nobody to do the work: no assistant is signed in and no key was added. The first screen then helps with that before anything else.
+  const hasKey = ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "XAI_API_KEY", "HUGGINGFACE_API_KEY"].some(k => envStatus[k]?.configured);
+  const alone = models.length > 0 && !hasKey && assistants(cliRuntimes) === "none";
+  const agent = useAgentModels(models, cliRuntimes, settings, chatMode === "thread" ? activeThread : null, alone);
   const flatFiles = useMemo(() => flattenFilePaths(fileTree), [fileTree]);
   const runningJobs = jobs.filter((j) => j.status === "running");
 
@@ -1030,6 +1045,7 @@ export function App() {
           }
         }}
         runningJobsCount={runningJobs.length}
+        workingChats={threads.filter(t => t.status === "working" || sendingIds.has(t.id)).length}
         pageTitle={route==="thread"?activeProject?.title:undefined}
       />
 
@@ -1079,6 +1095,7 @@ export function App() {
                   <Activity mode={chatRoute?"visible":"hidden"}>
                   <HomeAndChatView
                     key={draftId||"home-"+activation.email}
+                    gallery={route==="create"&&<CreatePage page={route} go={setRoute} inspirations={inspirations} style={startStyle}/>}
                     mode={chatMode} media={route==="media"} exitMedia={()=>navIdx>0?step(-1):setRoute("create")}
                     production={chatMode==="home"?production:undefined}
                     preparing={preparing}
@@ -1120,6 +1137,11 @@ export function App() {
                     onAddProjectFolder={() => void handleAddProjectFolder()}
                     models={models}
                     agent={agent}
+                    runtimes={cliRuntimes}
+                    onConnected={async (name) => {
+                      await loadCatalog(true);
+                      notify(`${name} is connected. Type your idea and press send.`, "success");
+                    }}
                     apps={apps}
                     skills={skills}
                     cast={cast}
@@ -1187,13 +1209,7 @@ export function App() {
                 <div className="desk-pane desk-route" hidden={chatRoute||studioVisible}
                   key={route.startsWith("library-")?"library":route}>
                 <Suspense fallback={<div className="desk-empty" role="status">Opening {routeTitle}...</div>}>
-                {route.startsWith("create")&&<CreatePage page={route} go={setRoute} inspirations={inspirations}
-                  style={item=>{
-                    const key=styleKey(item);
-                    setProduction({key,title:styleNames[key]||item.title,project:activeProjectId});
-                    setComposerValue(chatMode==="home"?draftText.current:"");
-                    setRoute("home");
-                  }}/>}
+                {route!=="create"&&route.startsWith("create")&&<CreatePage page={route} go={setRoute} inspirations={inspirations} style={startStyle}/>}
                 {route === "connectors" && (
                   <AppsAndModelsPage
                     models={models}

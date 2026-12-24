@@ -1,5 +1,6 @@
 /* Creation workspace */
 .make-page{width:min(100%,1072px);margin:0 auto;padding:clamp(24px,5cqw,62px) clamp(20px,5cqw,56px) 64px;overflow:auto;scrollbar-width:thin;color:var(--text);font-size:14px}
+.make-page.make-below{width:auto;padding:44px 0 24px;overflow:visible}
 .make-page h1,.make-page h2{margin:0;line-height:1.25}
 .make-page h2{font-size:18px;font-weight:600}
 .make-page section{margin:32px 0}

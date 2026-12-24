@@ -63,7 +63,7 @@ export function claudeModels(): CliModelOption[] {
 }
 
 export function checkedLevel(model: CliModelOption, effort: string): string | undefined {
-  if (!model.levels.length && (!effort || effort === "default")) return undefined;
+  if (!model.levels.length) return undefined; // nothing to choose from: the assistant uses its own setting
   if (!model.levels.includes(effort)) {
     throw new Error("Choose an available reasoning level for " + model.name + " (" + (model.levels.join(", ") || "provider default") + ").");
   }
