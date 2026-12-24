@@ -1,4 +1,6 @@
 import {profilesChanged} from "../providers/cliRuntime.js";
+import { codexModels } from "../providers/cliModels.js";
+import { DEFAULT_MODEL } from "../config.js";
 import fs from "node:fs";
 import path from "node:path";
 import { Router, type Request, type Response } from "express";
@@ -153,12 +155,12 @@ async function executeDelegatedSubThread(opts: {
   if (!project) throw new Error("No workspace project available for delegation");
 
   const defaultModelByProvider: Record<string, string> = {
-    claude: "claude-sonnet-5-5",
-    codex: "gpt-6-2-sol",
+    claude: DEFAULT_MODEL,
+    codex: codexModels()[0].id,
     gemini: "gemini-2.5-pro",
     ollama: "ollama:qwen4:35b-a3b",
   };
-  const chosenModel = opts.model || defaultModelByProvider[opts.provider] || "gpt-6-2-sol";
+  const chosenModel = opts.model || defaultModelByProvider[opts.provider] || DEFAULT_MODEL;
   const childId = `thr-${uuid().slice(0, 10)}`;
   const now = new Date().toISOString();
   const title = opts.title || `${opts.provider.toUpperCase()} sub-agent: ${opts.prompt.slice(0, 36)}`;

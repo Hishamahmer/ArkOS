@@ -1,0 +1,2428 @@
+{
+ "fx": {
+  "cut_hit/air": {
+   "file": "fx/cut_hit-air.flac",
+   "seconds": 0.538,
+   "onset": 0.0,
+   "peak": 0.0436,
+   "is": "a short deep sub bass hit with a kick drum"
+  },
+  "cut_hit/punch": {
+   "file": "fx/cut_hit-punch.flac",
+   "seconds": 0.282,
+   "onset": 0.0,
+   "peak": 0.056,
+   "is": "a short deep sub bass hit with a kick drum"
+  },
+  "cut_hit/sub": {
+   "file": "fx/cut_hit-sub.flac",
+   "seconds": 0.285,
+   "onset": 0.0005,
+   "peak": 0.0192,
+   "is": "a short deep sub bass hit with a kick drum"
+  },
+  "pro_sub_drop/quick": {
+   "file": "fx/pro_sub_drop-quick.flac",
+   "seconds": 0.978,
+   "onset": 0.0,
+   "peak": 0.2488,
+   "is": "a designed sub drop: a low sine falling under a bright click"
+  },
+  "sub_drop/808": {
+   "file": "fx/sub_drop-808.flac",
+   "seconds": 1.826,
+   "onset": 0.0002,
+   "peak": 0.03,
+   "is": ""
+  },
+  "impact/deep": {
+   "file": "fx/impact-deep.flac",
+   "seconds": 4.782,
+   "onset": 0.0,
+   "peak": 0.1637,
+   "is": "a deep cinematic boom impact"
+  },
+  "pro_impact/short": {
+   "file": "fx/pro_impact-short.flac",
+   "seconds": 0.654,
+   "onset": 0.0146,
+   "peak": 0.1805,
+   "is": "a deep designed sub impact with a granular rumble tail, gated"
+  },
+  "whoosh_fast/tight": {
+   "file": "fx/whoosh_fast-tight.flac",
+   "seconds": 0.415,
+   "onset": 0.0709,
+   "peak": 0.1624,
+   "is": "a fast crisp air whoosh"
+  },
+  "whoosh_big/thump": {
+   "file": "fx/whoosh_big-thump.flac",
+   "seconds": 0.891,
+   "onset": 0.0515,
+   "peak": 0.1355,
+   "is": "a big deep whoosh transition"
+  },
+  "whoosh_fast/sleeve": {
+   "file": "fx/whoosh_fast-sleeve.flac",
+   "seconds": 1.017,
+   "onset": 0.0903,
+   "peak": 0.155,
+   "is": "a fast crisp air whoosh"
+  },
+  "swish/soft": {
+   "file": "fx/swish-soft.flac",
+   "seconds": 0.704,
+   "onset": 0.0209,
+   "peak": 0.1091,
+   "is": "a thin quick swish of a cane through the air"
+  },
+  "swish/flick": {
+   "file": "fx/swish-flick.flac",
+   "seconds": 0.273,
+   "onset": 0.08,
+   "peak": 0.1095,
+   "is": "a thin quick swish of a cane through the air"
+  },
+  "swipe/paper": {
+   "file": "fx/swipe-paper.flac",
+   "seconds": 0.726,
+   "onset": 0.0744,
+   "peak": 0.1298,
+   "is": "a soft cloth swipe"
+  },
+  "swipe/cloth": {
+   "file": "fx/swipe-cloth.flac",
+   "seconds": 0.618,
+   "onset": 0.0448,
+   "peak": 0.1751,
+   "is": "a soft cloth swipe"
+  },
+  "riser/dark": {
+   "file": "fx/riser-dark.flac",
+   "seconds": 0.947,
+   "onset": 0.2821,
+   "peak": 0.6935,
+   "is": "a cinematic riser building tension into a hit"
+  },
+  "reverse_swell/dark": {
+   "file": "fx/reverse_swell-dark.flac",
+   "seconds": 0.916,
+   "onset": 0.2586,
+   "peak": 0.5304,
+   "is": "a reverse cymbal swell"
+  },
+  "reverse_swell/short": {
+   "file": "fx/reverse_swell-short.flac",
+   "seconds": 0.571,
+   "onset": 0.0542,
+   "peak": 0.3306,
+   "is": "a reverse cymbal swell"
+  },
+  "pro_pop_in/round": {
+   "file": "fx/pro_pop_in-round.flac",
+   "seconds": 0.171,
+   "onset": 0.004,
+   "peak": 0.0189,
+   "is": "a soft round low pop as an icon appears on screen"
+  },
+  "pro_pop_in/deep": {
+   "file": "fx/pro_pop_in-deep.flac",
+   "seconds": 0.16,
+   "onset": 0.0003,
+   "peak": 0.0188,
+   "is": "a soft round low pop as an icon appears on screen"
+  },
+  "click/soft": {
+   "file": "fx/click-soft.flac",
+   "seconds": 0.093,
+   "onset": 0.0001,
+   "peak": 0.002,
+   "is": "a clean bright user interface click"
+  },
+  "click/trackpad": {
+   "file": "fx/click-trackpad.flac",
+   "seconds": 0.36,
+   "onset": 0.0159,
+   "peak": 0.0235,
+   "is": "a laptop trackpad clicked"
+  },
+  "tap/knuckle": {
+   "file": "fx/tap-knuckle.flac",
+   "seconds": 0.149,
+   "onset": 0.0001,
+   "peak": 0.0055,
+   "is": "a soft low thump of a finger touching a screen"
+  },
+  "tap/finger": {
+   "file": "fx/tap-finger.flac",
+   "seconds": 0.12,
+   "onset": 0.0007,
+   "peak": 0.0042,
+   "is": "a soft low thump of a finger touching a screen"
+  },
+  "tap/glass": {
+   "file": "fx/tap-glass.flac",
+   "seconds": 0.108,
+   "onset": 0.0004,
+   "peak": 0.0046,
+   "is": "a soft low thump of a finger touching a screen"
+  },
+  "typing_key/light": {
+   "file": "fx/typing_key-light.flac",
+   "seconds": 0.152,
+   "onset": 0.0058,
+   "peak": 0.0077,
+   "is": "a single mechanical keyboard key press with a crisp click and a short thock"
+  },
+  "typing_key/laptop": {
+   "file": "fx/typing_key-laptop.flac",
+   "seconds": 0.187,
+   "onset": 0.0058,
+   "peak": 0.0078,
+   "is": "a single mechanical keyboard key press with a crisp click and a short thock"
+  },
+  "toggle/on": {
+   "file": "fx/toggle-on.flac",
+   "seconds": 0.124,
+   "onset": 0.0001,
+   "peak": 0.002,
+   "is": "a small switch flipped on with two quick clicks"
+  },
+  "toggle/latch": {
+   "file": "fx/toggle-latch.flac",
+   "seconds": 0.194,
+   "onset": 0.0001,
+   "peak": 0.1364,
+   "is": "a small switch flipped on with two quick clicks"
+  },
+  "pro_tap/soft": {
+   "file": "fx/pro_tap-soft.flac",
+   "seconds": 0.073,
+   "onset": 0.0053,
+   "peak": 0.0184,
+   "is": "a soft low thump of a finger touching a screen"
+  },
+  "mallet/celesta": {
+   "file": "fx/mallet-celesta.flac",
+   "seconds": 0.373,
+   "onset": 0.0017,
+   "peak": 0.0246,
+   "is": "a short glockenspiel note"
+  },
+  "mallet/glock": {
+   "file": "fx/mallet-glock.flac",
+   "seconds": 0.393,
+   "onset": 0.0,
+   "peak": 0.0231,
+   "is": "a short glockenspiel note"
+  },
+  "pro_notify/ding_1822": {
+   "file": "fx/pro_notify-ding_1822.flac",
+   "seconds": 0.26,
+   "onset": 0.0,
+   "peak": 0.0185,
+   "is": ""
+  },
+  "success/done": {
+   "file": "fx/success-done.flac",
+   "seconds": 1.753,
+   "onset": 0.0085,
+   "peak": 0.0399,
+   "is": "one clear note with its octave above"
+  },
+  "shutter/quick": {
+   "file": "fx/shutter-quick.flac",
+   "seconds": 0.138,
+   "onset": 0.0,
+   "peak": 0.0225,
+   "is": "a camera shutter click"
+  },
+  "shutter/dslr": {
+   "file": "fx/shutter-dslr.flac",
+   "seconds": 0.213,
+   "onset": 0.009,
+   "peak": 0.0409,
+   "is": "a camera shutter click"
+  },
+  "knock/wood": {
+   "file": "fx/knock-wood.flac",
+   "seconds": 0.148,
+   "onset": 0.0122,
+   "peak": 0.0148,
+   "is": "a knock on a wooden block"
+  },
+  "paper/rip": {
+   "file": "fx/paper-rip.flac",
+   "seconds": 1.012,
+   "onset": 0.087,
+   "peak": 0.349,
+   "is": "a sheet of paper torn off"
+  },
+  "paper/ball": {
+   "file": "fx/paper-ball.flac",
+   "seconds": 1.867,
+   "onset": 0.0599,
+   "peak": 0.3674,
+   "is": "a sheet of paper crumpled into a ball"
+  },
+  "page/turn": {
+   "file": "fx/page-turn.flac",
+   "seconds": 0.985,
+   "onset": 0.2388,
+   "peak": 0.4138,
+   "is": "a page of a paperback turned"
+  },
+  "paper/card": {
+   "file": "fx/paper-card.flac",
+   "seconds": 0.346,
+   "onset": 0.0013,
+   "peak": 0.1116,
+   "is": "a playing card dealt onto a table, a quick flick and a flat slap"
+  },
+  "envelope/tear": {
+   "file": "fx/envelope-tear.flac",
+   "seconds": 2.392,
+   "onset": 0.2774,
+   "peak": 1.6248,
+   "is": "an envelope torn open"
+  },
+  "scissors/cut": {
+   "file": "fx/scissors-cut.flac",
+   "seconds": 1.315,
+   "onset": 0.2295,
+   "peak": 1.0343,
+   "is": "scissors cutting"
+  },
+  "stapler/desk": {
+   "file": "fx/stapler-desk.flac",
+   "seconds": 0.23,
+   "onset": 0.0172,
+   "peak": 0.0241,
+   "is": "an office stapler pressed"
+  },
+  "stamp/press": {
+   "file": "fx/stamp-press.flac",
+   "seconds": 0.328,
+   "onset": 0.0,
+   "peak": 0.0077,
+   "is": "a rubber stamp pressed onto paper on a desk"
+  },
+  "tape/peel": {
+   "file": "fx/tape-peel.flac",
+   "seconds": 0.967,
+   "onset": 0.0026,
+   "peak": 0.046,
+   "is": "sticky tape being pulled off a roll"
+  },
+  "pencil/write": {
+   "file": "fx/pencil-write.flac",
+   "seconds": 3.021,
+   "onset": 0.1148,
+   "peak": 0.6996,
+   "is": "a pencil writing on paper"
+  },
+  "marker/whiteboard": {
+   "file": "fx/marker-whiteboard.flac",
+   "seconds": 3.884,
+   "onset": 0.2158,
+   "peak": 0.7045,
+   "is": "a marker writing on a whiteboard, a squeaky felt tip"
+  },
+  "pen/ballpoint": {
+   "file": "fx/pen-ballpoint.flac",
+   "seconds": 0.735,
+   "onset": 0.0231,
+   "peak": 0.0552,
+   "is": "a ballpoint pen clicked"
+  },
+  "pen/cap": {
+   "file": "fx/pen-cap.flac",
+   "seconds": 0.723,
+   "onset": 0.0182,
+   "peak": 0.2793,
+   "is": "a pen cap pulled off and snapped on"
+  },
+  "book/shut": {
+   "file": "fx/book-shut.flac",
+   "seconds": 0.286,
+   "onset": 0.0213,
+   "peak": 0.0248,
+   "is": "a book slammed shut"
+  },
+  "book/place": {
+   "file": "fx/book-place.flac",
+   "seconds": 0.374,
+   "onset": 0.0352,
+   "peak": 0.0864,
+   "is": "a book put down on a table"
+  },
+  "book/open": {
+   "file": "fx/book-open.flac",
+   "seconds": 1.464,
+   "onset": 0.0474,
+   "peak": 0.476,
+   "is": "a book opened"
+  },
+  "key/table": {
+   "file": "fx/key-table.flac",
+   "seconds": 0.805,
+   "onset": 0.0756,
+   "peak": 0.1142,
+   "is": "a key put down on a wooden table"
+  },
+  "keys/jingle": {
+   "file": "fx/keys-jingle.flac",
+   "seconds": 0.702,
+   "onset": 0.0013,
+   "peak": 0.0336,
+   "is": "a small bunch of keys jingling"
+  },
+  "lock/key": {
+   "file": "fx/lock-key.flac",
+   "seconds": 0.691,
+   "onset": 0.0235,
+   "peak": 0.4939,
+   "is": "a key turned in a door lock"
+  },
+  "lock/latch": {
+   "file": "fx/lock-latch.flac",
+   "seconds": 0.281,
+   "onset": 0.0396,
+   "peak": 0.0447,
+   "is": "a metal latch snapped shut"
+  },
+  "coin/flip": {
+   "file": "fx/coin-flip.flac",
+   "seconds": 0.705,
+   "onset": 0.0,
+   "peak": 0.0041,
+   "is": "a coin flicked into the air with a thumb, a bright ring wobbling as it spins"
+  },
+  "coin/drop": {
+   "file": "fx/coin-drop.flac",
+   "seconds": 0.929,
+   "onset": 0.0,
+   "peak": 0.0014,
+   "is": "a coin dropped on a wooden table, bouncing and spinning to rest"
+  },
+  "coins/floor": {
+   "file": "fx/coins-floor.flac",
+   "seconds": 0.8,
+   "onset": 0.0189,
+   "peak": 0.1467,
+   "is": "a handful of coins falling on a floor"
+  },
+  "coins/handful": {
+   "file": "fx/coins-handful.flac",
+   "seconds": 0.576,
+   "onset": 0.0,
+   "peak": 0.1377,
+   "is": "a handful of coins poured onto a table, jingling and clattering"
+  },
+  "cash_register/open": {
+   "file": "fx/cash_register-open.flac",
+   "seconds": 2.858,
+   "onset": 0.0469,
+   "peak": 2.1975,
+   "is": "an old cash register ringing up a sale, the drawer sliding open"
+  },
+  "cards/shuffle": {
+   "file": "fx/cards-shuffle.flac",
+   "seconds": 1.173,
+   "onset": 0.0496,
+   "peak": 0.2926,
+   "is": "a deck of playing cards riffle shuffled"
+  },
+  "dice/throw": {
+   "file": "fx/dice-throw.flac",
+   "seconds": 0.992,
+   "onset": 0.0187,
+   "peak": 0.097,
+   "is": "two dice thrown on a wooden table"
+  },
+  "chips/stack": {
+   "file": "fx/chips-stack.flac",
+   "seconds": 0.604,
+   "onset": 0.0,
+   "peak": 0.4317,
+   "is": "poker chips clacking as they are stacked"
+  },
+  "clock/mechanical": {
+   "file": "fx/clock-mechanical.flac",
+   "seconds": 0.432,
+   "onset": 0.0234,
+   "peak": 0.0693,
+   "is": "a mechanical clock ticking"
+  },
+  "stopwatch/tick": {
+   "file": "fx/stopwatch-tick.flac",
+   "seconds": 0.272,
+   "onset": 0.0198,
+   "peak": 0.0456,
+   "is": "a stopwatch running"
+  },
+  "dial/click": {
+   "file": "fx/dial-click.flac",
+   "seconds": 0.418,
+   "onset": 0.0057,
+   "peak": 0.0256,
+   "is": "a dial turned one notch"
+  },
+  "door/shut": {
+   "file": "fx/door-shut.flac",
+   "seconds": 1.8,
+   "onset": 0.712,
+   "peak": 1.0037,
+   "is": "an apartment door closing"
+  },
+  "door/knock": {
+   "file": "fx/door-knock.flac",
+   "seconds": 0.371,
+   "onset": 0.0154,
+   "peak": 0.0359,
+   "is": "a knuckle knocking on a light door"
+  },
+  "door/creak": {
+   "file": "fx/door-creak.flac",
+   "seconds": 2.995,
+   "onset": 0.0803,
+   "peak": 1.669,
+   "is": "a door creaking on its hinges"
+  },
+  "drawer/slide": {
+   "file": "fx/drawer-slide.flac",
+   "seconds": 0.825,
+   "onset": 0.0317,
+   "peak": 0.5888,
+   "is": "a wooden drawer sliding shut with a soft thump"
+  },
+  "zipper/jacket": {
+   "file": "fx/zipper-jacket.flac",
+   "seconds": 1.582,
+   "onset": 0.1034,
+   "peak": 0.7947,
+   "is": "a jacket zipper pulled"
+  },
+  "cork/bottle": {
+   "file": "fx/cork-bottle.flac",
+   "seconds": 0.624,
+   "onset": 0.0029,
+   "peak": 0.0313,
+   "is": "a cork pulled out of a bottle with a hollow pop"
+  },
+  "can/open": {
+   "file": "fx/can-open.flac",
+   "seconds": 0.712,
+   "onset": 0.0858,
+   "peak": 0.4377,
+   "is": "a soda can opened, a sharp crack and a fizz"
+  },
+  "drink/pour": {
+   "file": "fx/drink-pour.flac",
+   "seconds": 4.83,
+   "onset": 0.141,
+   "peak": 2.7105,
+   "is": "water poured into a mug, a filling gurgle"
+  },
+  "glass/clink": {
+   "file": "fx/glass-clink.flac",
+   "seconds": 0.762,
+   "onset": 0.0,
+   "peak": 0.0013,
+   "is": "two wine glasses clinking together in a toast"
+  },
+  "glass/set": {
+   "file": "fx/glass-set.flac",
+   "seconds": 0.32,
+   "onset": 0.0,
+   "peak": 0.0052,
+   "is": "a glass set down on a wooden table, a short glassy knock"
+  },
+  "cup/set": {
+   "file": "fx/cup-set.flac",
+   "seconds": 0.262,
+   "onset": 0.0,
+   "peak": 0.0024,
+   "is": "a ceramic cup set down on a saucer with a clink"
+  },
+  "match/light": {
+   "file": "fx/match-light.flac",
+   "seconds": 1.985,
+   "onset": 0.0441,
+   "peak": 0.079,
+   "is": "a match struck and lit"
+  },
+  "lighter/flick": {
+   "file": "fx/lighter-flick.flac",
+   "seconds": 0.435,
+   "onset": 0.0194,
+   "peak": 0.1378,
+   "is": "a lighter flicked on"
+  },
+  "break/glass": {
+   "file": "fx/break-glass.flac",
+   "seconds": 1.099,
+   "onset": 0.0,
+   "peak": 0.0092,
+   "is": "a glass pane shattering"
+  },
+  "metal/drop": {
+   "file": "fx/metal-drop.flac",
+   "seconds": 1.022,
+   "onset": 0.0266,
+   "peak": 0.1265,
+   "is": "a steel bar falling on the ground"
+  },
+  "hammer/nail": {
+   "file": "fx/hammer-nail.flac",
+   "seconds": 1.896,
+   "onset": 0.0403,
+   "peak": 1.1279,
+   "is": "a hammer driving a nail into wood, a few hard knocks"
+  },
+  "gavel/strike": {
+   "file": "fx/gavel-strike.flac",
+   "seconds": 0.591,
+   "onset": 0.0386,
+   "peak": 0.0493,
+   "is": "a judge's gavel struck on its block"
+  },
+  "chain/rattle": {
+   "file": "fx/chain-rattle.flac",
+   "seconds": 1.552,
+   "onset": 0.0192,
+   "peak": 0.2542,
+   "is": "a metal chain rattled"
+  },
+  "cloth/rustle": {
+   "file": "fx/cloth-rustle.flac",
+   "seconds": 0.773,
+   "onset": 0.0137,
+   "peak": 0.3197,
+   "is": "clothing rustling as someone moves"
+  },
+  "cloth/flag": {
+   "file": "fx/cloth-flag.flac",
+   "seconds": 1.026,
+   "onset": 0.025,
+   "peak": 0.372,
+   "is": "a nylon flag shaken and flapping"
+  },
+  "step/wood": {
+   "file": "fx/step-wood.flac",
+   "seconds": 0.337,
+   "onset": 0.0006,
+   "peak": 0.0172,
+   "is": "a footstep on a wooden floor, heel then toe"
+  },
+  "step/concrete": {
+   "file": "fx/step-concrete.flac",
+   "seconds": 0.932,
+   "onset": 0.0183,
+   "peak": 0.0516,
+   "is": "a hard shoe stepping on concrete"
+  },
+  "heart/beat": {
+   "file": "fx/heart-beat.flac",
+   "seconds": 3.42,
+   "onset": 0.0238,
+   "peak": 2.7456,
+   "is": "a heart beating up close, lub-dub lub-dub"
+  },
+  "phone/vibrate": {
+   "file": "fx/phone-vibrate.flac",
+   "seconds": 1.614,
+   "onset": 0.295,
+   "peak": 0.3821,
+   "is": "a phone vibrating on a table, a buzzing rattle"
+  },
+  "phone/ring": {
+   "file": "fx/phone-ring.flac",
+   "seconds": 1.176,
+   "onset": 0.0457,
+   "peak": 0.9276,
+   "is": "a telephone ringing, a warbling electronic ring"
+  },
+  "balloon/burst": {
+   "file": "fx/balloon-burst.flac",
+   "seconds": 0.321,
+   "onset": 0.023,
+   "peak": 0.0257,
+   "is": "a balloon bursting"
+  },
+  "bubblewrap/pop": {
+   "file": "fx/bubblewrap-pop.flac",
+   "seconds": 0.354,
+   "onset": 0.0171,
+   "peak": 0.025,
+   "is": "a bubble of bubble wrap popped"
+  },
+  "bulb/burst": {
+   "file": "fx/bulb-burst.flac",
+   "seconds": 0.604,
+   "onset": 0.0197,
+   "peak": 0.0432,
+   "is": "a glass light bulb bursting"
+  },
+  "water/drop": {
+   "file": "fx/water-drop.flac",
+   "seconds": 0.239,
+   "onset": 0.0035,
+   "peak": 0.006,
+   "is": "a single drop of water falling into still water, a liquid plink"
+  },
+  "water/plop": {
+   "file": "fx/water-plop.flac",
+   "seconds": 1.151,
+   "onset": 0.022,
+   "peak": 0.1447,
+   "is": "something dipped into water, heard from under the surface"
+  },
+  "splash/small": {
+   "file": "fx/splash-small.flac",
+   "seconds": 0.607,
+   "onset": 0.0,
+   "peak": 0.0347,
+   "is": "a small splash in water"
+  },
+  "applause/audience": {
+   "file": "fx/applause-audience.flac",
+   "seconds": 3.47,
+   "onset": 0.289,
+   "peak": 2.3001,
+   "is": "a small audience applauding"
+  },
+  "crowd/cheer": {
+   "file": "fx/crowd-cheer.flac",
+   "seconds": 4.53,
+   "onset": 0.0548,
+   "peak": 3.3315,
+   "is": "a crowd cheering and whooping"
+  },
+  "pro_typing_run/soft": {
+   "file": "fx/pro_typing_run-soft.flac",
+   "seconds": 1.753,
+   "onset": 0.004,
+   "peak": 0.5261,
+   "is": "a quick run of crisp high-passed digital typing ticks for an animated title"
+  },
+  "train/pass": {
+   "file": "fx/train-pass.flac",
+   "seconds": 4.957,
+   "onset": 0.3372,
+   "peak": 2.0428,
+   "is": "a train passing close by, wheels clattering over the rails"
+  },
+  "pass/car": {
+   "file": "fx/pass-car.flac",
+   "seconds": 5.941,
+   "onset": 0.3285,
+   "peak": 2.9515,
+   "is": "a vehicle driving past"
+  },
+  "thunder/clap": {
+   "file": "fx/thunder-clap.flac",
+   "seconds": 6.492,
+   "onset": 0.0012,
+   "peak": 0.4286,
+   "is": "a clap of thunder and a rolling rumble"
+  },
+  "rocket/launch": {
+   "file": "fx/rocket-launch.flac",
+   "seconds": 7.954,
+   "onset": 0.1341,
+   "peak": 2.3211,
+   "is": "a rocket launch, a long low roar of the engines"
+  },
+  "whip/crack": {
+   "file": "fx/whip-crack.flac",
+   "seconds": 0.961,
+   "onset": 0.2065,
+   "peak": 0.2164,
+   "is": "a whip cracked"
+  },
+  "bell/desk": {
+   "file": "fx/bell-desk.flac",
+   "seconds": 2.409,
+   "onset": 0.0,
+   "peak": 0.0059,
+   "is": "a reception desk bell rung once, a bright ding"
+  },
+  "ratchet/wrench": {
+   "file": "fx/ratchet-wrench.flac",
+   "seconds": 2.661,
+   "onset": 0.4291,
+   "peak": 1.1804,
+   "is": "a socket wrench ratcheting a bolt tight"
+  },
+  "breath/pant": {
+   "file": "fx/breath-pant.flac",
+   "seconds": 6.043,
+   "onset": 0.0886,
+   "peak": 1.5494,
+   "is": "someone panting out of breath after running"
+  },
+  "record/scratch": {
+   "file": "fx/record-scratch.flac",
+   "seconds": 0.987,
+   "onset": 0.049,
+   "peak": 0.8171,
+   "is": "a record scratch, a needle dragged across vinyl"
+  },
+  "spray_can/spray": {
+   "file": "fx/spray_can-spray.flac",
+   "seconds": 1.313,
+   "onset": 0.0516,
+   "peak": 1.1457,
+   "is": "a spray can sprayed in short bursts"
+  },
+  "shredder/paper": {
+   "file": "fx/shredder-paper.flac",
+   "seconds": 6.525,
+   "onset": 0.1228,
+   "peak": 2.8187,
+   "is": "a paper shredder starting, shredding a sheet and stopping"
+  },
+  "elevator/ding": {
+   "file": "fx/elevator-ding.flac",
+   "seconds": 1.823,
+   "onset": 0.0008,
+   "peak": 0.0043,
+   "is": "an elevator arriving with a ding"
+  },
+  "magic/cast": {
+   "file": "fx/magic-cast.flac",
+   "seconds": 1.459,
+   "onset": 0.1376,
+   "peak": 0.5066,
+   "is": "an airy magical swell with sparkles ending in a soft burst"
+  },
+  "shine/sweep": {
+   "file": "fx/shine-sweep.flac",
+   "seconds": 1.571,
+   "onset": 0.2741,
+   "peak": 0.6773,
+   "is": "a shimmer sweeping across from one side to the other"
+  }
+ },
+ "drums": {
+  "kick/soft": {
+   "file": "drums/kick-soft.flac",
+   "seconds": 0.868,
+   "onset": 0.0015,
+   "peak": 0.0215,
+   "is": "a soft round kick drum, a bass drum played gently"
+  },
+  "kick/punch": {
+   "file": "drums/kick-punch.flac",
+   "seconds": 0.94,
+   "onset": 0.001,
+   "peak": 0.0206,
+   "is": "a tight punchy kick drum with a clear beater attack"
+  },
+  "kick/deep": {
+   "file": "drums/kick-deep.flac",
+   "seconds": 2.484,
+   "onset": 0.0009,
+   "peak": 0.0193,
+   "is": "a big open bass drum booming"
+  },
+  "snare/brush": {
+   "file": "drums/snare-brush.flac",
+   "seconds": 0.323,
+   "onset": 0.0,
+   "peak": 0.0019,
+   "is": "a soft brush tap on a snare drum"
+  },
+  "snare/tight": {
+   "file": "drums/snare-tight.flac",
+   "seconds": 0.61,
+   "onset": 0.0,
+   "peak": 0.0034,
+   "is": "a tight snare drum hit"
+  },
+  "rim/click": {
+   "file": "drums/rim-click.flac",
+   "seconds": 0.819,
+   "onset": 0.0012,
+   "peak": 0.0119,
+   "is": "a cross-stick click on a snare drum"
+  },
+  "hat/closed": {
+   "file": "drums/hat-closed.flac",
+   "seconds": 0.836,
+   "onset": 0.0,
+   "peak": 0.0024,
+   "is": "a closed hi-hat, a short tight chick"
+  },
+  "hat/pedal": {
+   "file": "drums/hat-pedal.flac",
+   "seconds": 0.641,
+   "onset": 0.0197,
+   "peak": 0.0276,
+   "is": "a hi-hat closed with the foot pedal, a soft chick"
+  },
+  "shaker/tick": {
+   "file": "drums/shaker-tick.flac",
+   "seconds": 0.682,
+   "onset": 0.0022,
+   "peak": 0.0225,
+   "is": "a single shake of a shaker"
+  },
+  "cabasa/hit": {
+   "file": "drums/cabasa-hit.flac",
+   "seconds": 0.581,
+   "onset": 0.0076,
+   "peak": 0.0121,
+   "is": "a cabasa twisted once, a dry rasp of metal beads"
+  },
+  "clap/hands": {
+   "file": "drums/clap-hands.flac",
+   "seconds": 0.259,
+   "onset": 0.0111,
+   "peak": 0.0177,
+   "is": "a single hand clap"
+  },
+  "tom/floor": {
+   "file": "drums/tom-floor.flac",
+   "seconds": 2.223,
+   "onset": 0.0005,
+   "peak": 0.0082,
+   "is": "a deep floor tom hit"
+  },
+  "frame_drum/deep": {
+   "file": "drums/frame_drum-deep.flac",
+   "seconds": 1.685,
+   "onset": 0.0014,
+   "peak": 0.0528,
+   "is": "a frame drum struck by hand, a deep soft boom with a skin ring"
+  },
+  "cajon/bass": {
+   "file": "drums/cajon-bass.flac",
+   "seconds": 0.814,
+   "onset": 0.0012,
+   "peak": 0.014,
+   "is": "a cajon bass tone, a deep thump on a wooden box drum"
+  },
+  "bass_drum/orchestral": {
+   "file": "drums/bass_drum-orchestral.flac",
+   "seconds": 4.535,
+   "onset": 0.0,
+   "peak": 0.005,
+   "is": "an orchestral bass drum struck hard, a deep round boom that rings out"
+  },
+  "timpani/hit": {
+   "file": "drums/timpani-hit.flac",
+   "seconds": 4.048,
+   "onset": 0.0,
+   "peak": 0.0267,
+   "is": "a timpani struck once, a deep tuned drum boom"
+  },
+  "swell/cymbal": {
+   "file": "drums/swell-cymbal.flac",
+   "seconds": 5.95,
+   "onset": 0.2507,
+   "peak": 4.7651,
+   "is": "a suspended cymbal rolled with soft mallets, swelling up"
+  },
+  "braam/brass": {
+   "file": "drums/braam-brass.flac",
+   "seconds": 3.101,
+   "onset": 0.637,
+   "peak": 1.0273,
+   "is": "a huge low brass blast in octaves and a fifth over a bass drum hit"
+  }
+ },
+ "rooms": {
+  "rain/window": {
+   "file": "rooms/rain-window.ogg",
+   "seconds": 12.0,
+   "onset": 0.0,
+   "peak": 8.5385,
+   "is": "steady rain on a window pane"
+  },
+  "city/street": {
+   "file": "rooms/city-street.ogg",
+   "seconds": 20.0,
+   "onset": 0.0,
+   "peak": 19.7648,
+   "is": "a city street with passing cars and footsteps"
+  },
+  "city/distant": {
+   "file": "rooms/city-distant.ogg",
+   "seconds": 20.0,
+   "onset": 0.0,
+   "peak": 3.2052,
+   "is": "distant city traffic"
+  },
+  "room_tone/quiet": {
+   "file": "rooms/room_tone-quiet.ogg",
+   "seconds": 20.0,
+   "onset": 0.0,
+   "peak": 11.0571,
+   "is": "the quiet sound of an apartment with the windows closed"
+  },
+  "cafe/busy": {
+   "file": "rooms/cafe-busy.ogg",
+   "seconds": 20.0,
+   "onset": 0.3566,
+   "peak": 12.0548,
+   "is": "a busy restaurant with murmuring voices and clinking dishes"
+  },
+  "forest/morning": {
+   "file": "rooms/forest-morning.ogg",
+   "seconds": 20.0,
+   "onset": 0.4296,
+   "peak": 1.7048,
+   "is": "birds singing in a forest"
+  },
+  "waves/sand": {
+   "file": "rooms/waves-sand.ogg",
+   "seconds": 20.0,
+   "onset": 0.0024,
+   "peak": 7.6381,
+   "is": "small waves breaking on a sandy beach"
+  },
+  "wind/open": {
+   "file": "rooms/wind-open.ogg",
+   "seconds": 12.0,
+   "onset": 0.0034,
+   "peak": 7.8278,
+   "is": "wind blowing over open land"
+  },
+  "night/crickets": {
+   "file": "rooms/night-crickets.ogg",
+   "seconds": 20.0,
+   "onset": 0.0231,
+   "peak": 6.5062,
+   "is": "crickets chirping at night in the countryside"
+  },
+  "fire/camp": {
+   "file": "rooms/fire-camp.ogg",
+   "seconds": 20.0,
+   "onset": 0.3495,
+   "peak": 18.9034,
+   "is": "a crackling campfire of branches"
+  },
+  "factory/workshop": {
+   "file": "rooms/factory-workshop.ogg",
+   "seconds": 20.0,
+   "onset": 0.0,
+   "peak": 2.6771,
+   "is": "a factory workshop with machines running"
+  },
+  "underwater/deep": {
+   "file": "rooms/underwater-deep.ogg",
+   "seconds": 20.0,
+   "onset": 0.0,
+   "peak": 14.5796,
+   "is": "the rush of water heard under water"
+  },
+  "space_hum/ship": {
+   "file": "rooms/space_hum-ship.ogg",
+   "seconds": 12.0,
+   "onset": 0.0,
+   "peak": 5.0924,
+   "is": "the low hum of a spaceship engine room"
+  },
+  "stream/brook": {
+   "file": "rooms/stream-brook.ogg",
+   "seconds": 20.0,
+   "onset": 0.0,
+   "peak": 0.7071,
+   "is": "a small stream running over stones"
+  }
+ },
+ "notes": {
+  "felt_piano": [
+   {
+    "file": "notes/note-felt_piano-37.ogg",
+    "seconds": 4.016,
+    "onset": 0.0024,
+    "peak": 0.048,
+    "midi": 37
+   },
+   {
+    "file": "notes/note-felt_piano-41.ogg",
+    "seconds": 3.921,
+    "onset": 0.0047,
+    "peak": 0.0346,
+    "midi": 41
+   },
+   {
+    "file": "notes/note-felt_piano-49.ogg",
+    "seconds": 4.016,
+    "onset": 0.0024,
+    "peak": 0.048,
+    "midi": 49
+   },
+   {
+    "file": "notes/note-felt_piano-53.ogg",
+    "seconds": 3.921,
+    "onset": 0.0047,
+    "peak": 0.0346,
+    "midi": 53
+   },
+   {
+    "file": "notes/note-felt_piano-57.ogg",
+    "seconds": 3.844,
+    "onset": 0.004,
+    "peak": 0.04,
+    "midi": 57
+   },
+   {
+    "file": "notes/note-felt_piano-61.ogg",
+    "seconds": 3.853,
+    "onset": 0.0043,
+    "peak": 0.0264,
+    "midi": 61
+   },
+   {
+    "file": "notes/note-felt_piano-65.ogg",
+    "seconds": 3.841,
+    "onset": 0.001,
+    "peak": 0.0328,
+    "midi": 65
+   },
+   {
+    "file": "notes/note-felt_piano-69.ogg",
+    "seconds": 3.851,
+    "onset": 0.0008,
+    "peak": 0.034,
+    "midi": 69
+   },
+   {
+    "file": "notes/note-felt_piano-73.ogg",
+    "seconds": 4.021,
+    "onset": 0.0046,
+    "peak": 0.0401,
+    "midi": 73
+   },
+   {
+    "file": "notes/note-felt_piano-77.ogg",
+    "seconds": 3.534,
+    "onset": 0.0003,
+    "peak": 0.0328,
+    "midi": 77
+   },
+   {
+    "file": "notes/note-felt_piano-81.ogg",
+    "seconds": 3.623,
+    "onset": 0.0004,
+    "peak": 0.0268,
+    "midi": 81
+   },
+   {
+    "file": "notes/note-felt_piano-85.ogg",
+    "seconds": 3.917,
+    "onset": 0.0004,
+    "peak": 0.0285,
+    "midi": 85
+   },
+   {
+    "file": "notes/note-felt_piano-89.ogg",
+    "seconds": 3.534,
+    "onset": 0.0003,
+    "peak": 0.0328,
+    "midi": 89
+   },
+   {
+    "file": "notes/note-felt_piano-93.ogg",
+    "seconds": 3.623,
+    "onset": 0.0004,
+    "peak": 0.0268,
+    "midi": 93
+   }
+  ],
+  "electric_piano": [
+   {
+    "file": "notes/note-electric_piano-36.ogg",
+    "seconds": 6.11,
+    "onset": 0.001,
+    "peak": 0.0226,
+    "midi": 36
+   },
+   {
+    "file": "notes/note-electric_piano-40.ogg",
+    "seconds": 6.094,
+    "onset": 0.0007,
+    "peak": 0.0185,
+    "midi": 40
+   },
+   {
+    "file": "notes/note-electric_piano-44.ogg",
+    "seconds": 6.1,
+    "onset": 0.0005,
+    "peak": 0.0245,
+    "midi": 44
+   },
+   {
+    "file": "notes/note-electric_piano-48.ogg",
+    "seconds": 6.087,
+    "onset": 0.0004,
+    "peak": 0.0348,
+    "midi": 48
+   },
+   {
+    "file": "notes/note-electric_piano-52.ogg",
+    "seconds": 6.067,
+    "onset": 0.0002,
+    "peak": 0.028,
+    "midi": 52
+   },
+   {
+    "file": "notes/note-electric_piano-56.ogg",
+    "seconds": 6.05,
+    "onset": 0.0002,
+    "peak": 0.0215,
+    "midi": 56
+   },
+   {
+    "file": "notes/note-electric_piano-60.ogg",
+    "seconds": 6.038,
+    "onset": 0.0,
+    "peak": 0.0516,
+    "midi": 60
+   },
+   {
+    "file": "notes/note-electric_piano-64.ogg",
+    "seconds": 6.188,
+    "onset": 0.0,
+    "peak": 0.0351,
+    "midi": 64
+   },
+   {
+    "file": "notes/note-electric_piano-68.ogg",
+    "seconds": 5.16,
+    "onset": 0.0,
+    "peak": 0.021,
+    "midi": 68
+   },
+   {
+    "file": "notes/note-electric_piano-72.ogg",
+    "seconds": 4.376,
+    "onset": 0.0,
+    "peak": 0.0254,
+    "midi": 72
+   },
+   {
+    "file": "notes/note-electric_piano-76.ogg",
+    "seconds": 3.828,
+    "onset": 0.0,
+    "peak": 0.0158,
+    "midi": 76
+   },
+   {
+    "file": "notes/note-electric_piano-80.ogg",
+    "seconds": 3.208,
+    "onset": 0.0,
+    "peak": 0.0341,
+    "midi": 80
+   },
+   {
+    "file": "notes/note-electric_piano-84.ogg",
+    "seconds": 2.756,
+    "onset": 0.0,
+    "peak": 0.024,
+    "midi": 84
+   }
+  ],
+  "harp": [
+   {
+    "file": "notes/note-harp-40.ogg",
+    "seconds": 3.934,
+    "onset": 0.0093,
+    "peak": 0.0219,
+    "midi": 40
+   },
+   {
+    "file": "notes/note-harp-44.ogg",
+    "seconds": 3.983,
+    "onset": 0.0087,
+    "peak": 0.0474,
+    "midi": 44
+   },
+   {
+    "file": "notes/note-harp-48.ogg",
+    "seconds": 3.935,
+    "onset": 0.0065,
+    "peak": 0.046,
+    "midi": 48
+   },
+   {
+    "file": "notes/note-harp-52.ogg",
+    "seconds": 3.934,
+    "onset": 0.0093,
+    "peak": 0.0219,
+    "midi": 52
+   },
+   {
+    "file": "notes/note-harp-56.ogg",
+    "seconds": 3.983,
+    "onset": 0.0087,
+    "peak": 0.0474,
+    "midi": 56
+   },
+   {
+    "file": "notes/note-harp-60.ogg",
+    "seconds": 4.014,
+    "onset": 0.0097,
+    "peak": 0.0458,
+    "midi": 60
+   },
+   {
+    "file": "notes/note-harp-64.ogg",
+    "seconds": 3.793,
+    "onset": 0.0071,
+    "peak": 0.0328,
+    "midi": 64
+   },
+   {
+    "file": "notes/note-harp-68.ogg",
+    "seconds": 4.019,
+    "onset": 0.0104,
+    "peak": 0.0292,
+    "midi": 68
+   },
+   {
+    "file": "notes/note-harp-72.ogg",
+    "seconds": 3.626,
+    "onset": 0.009,
+    "peak": 0.0236,
+    "midi": 72
+   },
+   {
+    "file": "notes/note-harp-76.ogg",
+    "seconds": 4.021,
+    "onset": 0.0091,
+    "peak": 0.055,
+    "midi": 76
+   },
+   {
+    "file": "notes/note-harp-80.ogg",
+    "seconds": 4.006,
+    "onset": 0.0086,
+    "peak": 0.0429,
+    "midi": 80
+   },
+   {
+    "file": "notes/note-harp-84.ogg",
+    "seconds": 2.364,
+    "onset": 0.0092,
+    "peak": 0.0522,
+    "midi": 84
+   },
+   {
+    "file": "notes/note-harp-88.ogg",
+    "seconds": 2.4,
+    "onset": 0.009,
+    "peak": 0.0338,
+    "midi": 88
+   }
+  ],
+  "nylon_guitar": [
+   {
+    "file": "notes/note-nylon_guitar-40.ogg",
+    "seconds": 3.041,
+    "onset": 0.0011,
+    "peak": 0.0079,
+    "midi": 40
+   },
+   {
+    "file": "notes/note-nylon_guitar-44.ogg",
+    "seconds": 3.036,
+    "onset": 0.0021,
+    "peak": 0.0164,
+    "midi": 44
+   },
+   {
+    "file": "notes/note-nylon_guitar-48.ogg",
+    "seconds": 3.029,
+    "onset": 0.0013,
+    "peak": 0.0127,
+    "midi": 48
+   },
+   {
+    "file": "notes/note-nylon_guitar-52.ogg",
+    "seconds": 3.026,
+    "onset": 0.0008,
+    "peak": 0.0045,
+    "midi": 52
+   },
+   {
+    "file": "notes/note-nylon_guitar-56.ogg",
+    "seconds": 2.394,
+    "onset": 0.002,
+    "peak": 0.0135,
+    "midi": 56
+   },
+   {
+    "file": "notes/note-nylon_guitar-60.ogg",
+    "seconds": 2.289,
+    "onset": 0.0015,
+    "peak": 0.0184,
+    "midi": 60
+   },
+   {
+    "file": "notes/note-nylon_guitar-64.ogg",
+    "seconds": 2.329,
+    "onset": 0.0009,
+    "peak": 0.0059,
+    "midi": 64
+   },
+   {
+    "file": "notes/note-nylon_guitar-68.ogg",
+    "seconds": 2.05,
+    "onset": 0.0012,
+    "peak": 0.0126,
+    "midi": 68
+   },
+   {
+    "file": "notes/note-nylon_guitar-72.ogg",
+    "seconds": 1.859,
+    "onset": 0.0012,
+    "peak": 0.0191,
+    "midi": 72
+   },
+   {
+    "file": "notes/note-nylon_guitar-76.ogg",
+    "seconds": 1.656,
+    "onset": 0.001,
+    "peak": 0.0181,
+    "midi": 76
+   }
+  ],
+  "muted_guitar": [
+   {
+    "file": "notes/note-muted_guitar-40.ogg",
+    "seconds": 0.42,
+    "onset": 0.0003,
+    "peak": 0.0079,
+    "midi": 40
+   },
+   {
+    "file": "notes/note-muted_guitar-44.ogg",
+    "seconds": 0.408,
+    "onset": 0.0003,
+    "peak": 0.0067,
+    "midi": 44
+   },
+   {
+    "file": "notes/note-muted_guitar-48.ogg",
+    "seconds": 0.416,
+    "onset": 0.0003,
+    "peak": 0.0052,
+    "midi": 48
+   },
+   {
+    "file": "notes/note-muted_guitar-52.ogg",
+    "seconds": 0.4,
+    "onset": 0.0003,
+    "peak": 0.0045,
+    "midi": 52
+   },
+   {
+    "file": "notes/note-muted_guitar-56.ogg",
+    "seconds": 0.418,
+    "onset": 0.0002,
+    "peak": 0.0037,
+    "midi": 56
+   },
+   {
+    "file": "notes/note-muted_guitar-60.ogg",
+    "seconds": 0.391,
+    "onset": 0.0005,
+    "peak": 0.0036,
+    "midi": 60
+   },
+   {
+    "file": "notes/note-muted_guitar-64.ogg",
+    "seconds": 0.414,
+    "onset": 0.0005,
+    "peak": 0.0032,
+    "midi": 64
+   },
+   {
+    "file": "notes/note-muted_guitar-68.ogg",
+    "seconds": 0.378,
+    "onset": 0.0009,
+    "peak": 0.0034,
+    "midi": 68
+   },
+   {
+    "file": "notes/note-muted_guitar-72.ogg",
+    "seconds": 0.401,
+    "onset": 0.001,
+    "peak": 0.0036,
+    "midi": 72
+   }
+  ],
+  "upright_bass": [
+   {
+    "file": "notes/note-upright_bass-28.ogg",
+    "seconds": 1.887,
+    "onset": 0.0015,
+    "peak": 0.0152,
+    "midi": 28
+   },
+   {
+    "file": "notes/note-upright_bass-31.ogg",
+    "seconds": 1.561,
+    "onset": 0.0013,
+    "peak": 0.0133,
+    "midi": 31
+   },
+   {
+    "file": "notes/note-upright_bass-34.ogg",
+    "seconds": 1.546,
+    "onset": 0.0016,
+    "peak": 0.0113,
+    "midi": 34
+   },
+   {
+    "file": "notes/note-upright_bass-37.ogg",
+    "seconds": 1.573,
+    "onset": 0.0017,
+    "peak": 0.01,
+    "midi": 37
+   },
+   {
+    "file": "notes/note-upright_bass-40.ogg",
+    "seconds": 1.429,
+    "onset": 0.0006,
+    "peak": 0.0207,
+    "midi": 40
+   },
+   {
+    "file": "notes/note-upright_bass-43.ogg",
+    "seconds": 1.541,
+    "onset": 0.0017,
+    "peak": 0.0689,
+    "midi": 43
+   },
+   {
+    "file": "notes/note-upright_bass-46.ogg",
+    "seconds": 1.425,
+    "onset": 0.0016,
+    "peak": 0.0071,
+    "midi": 46
+   },
+   {
+    "file": "notes/note-upright_bass-49.ogg",
+    "seconds": 1.39,
+    "onset": 0.0006,
+    "peak": 0.0062,
+    "midi": 49
+   },
+   {
+    "file": "notes/note-upright_bass-52.ogg",
+    "seconds": 1.292,
+    "onset": 0.0005,
+    "peak": 0.0059,
+    "midi": 52
+   }
+  ],
+  "round_bass": [
+   {
+    "file": "notes/note-round_bass-28.ogg",
+    "seconds": 1.108,
+    "onset": 0.0013,
+    "peak": 0.0633,
+    "midi": 28
+   },
+   {
+    "file": "notes/note-round_bass-32.ogg",
+    "seconds": 1.105,
+    "onset": 0.0011,
+    "peak": 0.0505,
+    "midi": 32
+   },
+   {
+    "file": "notes/note-round_bass-36.ogg",
+    "seconds": 1.104,
+    "onset": 0.0009,
+    "peak": 0.0404,
+    "midi": 36
+   },
+   {
+    "file": "notes/note-round_bass-40.ogg",
+    "seconds": 1.1,
+    "onset": 0.0008,
+    "peak": 0.0264,
+    "midi": 40
+   },
+   {
+    "file": "notes/note-round_bass-44.ogg",
+    "seconds": 1.126,
+    "onset": 0.0007,
+    "peak": 0.0212,
+    "midi": 44
+   },
+   {
+    "file": "notes/note-round_bass-48.ogg",
+    "seconds": 1.118,
+    "onset": 0.0006,
+    "peak": 0.0171,
+    "midi": 48
+   },
+   {
+    "file": "notes/note-round_bass-52.ogg",
+    "seconds": 1.126,
+    "onset": 0.0005,
+    "peak": 0.0138,
+    "midi": 52
+   }
+  ],
+  "sub_bass": [
+   {
+    "file": "notes/note-sub_bass-26.ogg",
+    "seconds": 1.103,
+    "onset": 0.0017,
+    "peak": 0.0289,
+    "midi": 26
+   },
+   {
+    "file": "notes/note-sub_bass-30.ogg",
+    "seconds": 1.106,
+    "onset": 0.0018,
+    "peak": 0.0231,
+    "midi": 30
+   },
+   {
+    "file": "notes/note-sub_bass-34.ogg",
+    "seconds": 1.105,
+    "onset": 0.0018,
+    "peak": 0.0186,
+    "midi": 34
+   },
+   {
+    "file": "notes/note-sub_bass-38.ogg",
+    "seconds": 1.105,
+    "onset": 0.0018,
+    "peak": 0.015,
+    "midi": 38
+   },
+   {
+    "file": "notes/note-sub_bass-42.ogg",
+    "seconds": 1.106,
+    "onset": 0.0018,
+    "peak": 0.0121,
+    "midi": 42
+   },
+   {
+    "file": "notes/note-sub_bass-46.ogg",
+    "seconds": 1.113,
+    "onset": 0.0018,
+    "peak": 0.0099,
+    "midi": 46
+   }
+  ],
+  "marimba": [
+   {
+    "file": "notes/note-marimba-48.ogg",
+    "seconds": 2.936,
+    "onset": 0.0055,
+    "peak": 0.1765,
+    "midi": 48
+   },
+   {
+    "file": "notes/note-marimba-52.ogg",
+    "seconds": 2.927,
+    "onset": 0.0038,
+    "peak": 0.1464,
+    "midi": 52
+   },
+   {
+    "file": "notes/note-marimba-56.ogg",
+    "seconds": 2.97,
+    "onset": 0.0064,
+    "peak": 0.1451,
+    "midi": 56
+   },
+   {
+    "file": "notes/note-marimba-60.ogg",
+    "seconds": 2.86,
+    "onset": 0.0092,
+    "peak": 0.0779,
+    "midi": 60
+   },
+   {
+    "file": "notes/note-marimba-64.ogg",
+    "seconds": 2.673,
+    "onset": 0.0081,
+    "peak": 0.0904,
+    "midi": 64
+   },
+   {
+    "file": "notes/note-marimba-68.ogg",
+    "seconds": 2.708,
+    "onset": 0.006,
+    "peak": 0.0585,
+    "midi": 68
+   },
+   {
+    "file": "notes/note-marimba-72.ogg",
+    "seconds": 1.751,
+    "onset": 0.0069,
+    "peak": 0.034,
+    "midi": 72
+   },
+   {
+    "file": "notes/note-marimba-76.ogg",
+    "seconds": 1.066,
+    "onset": 0.0069,
+    "peak": 0.0226,
+    "midi": 76
+   },
+   {
+    "file": "notes/note-marimba-80.ogg",
+    "seconds": 1.194,
+    "onset": 0.0053,
+    "peak": 0.0195,
+    "midi": 80
+   },
+   {
+    "file": "notes/note-marimba-84.ogg",
+    "seconds": 0.902,
+    "onset": 0.005,
+    "peak": 0.024,
+    "midi": 84
+   },
+   {
+    "file": "notes/note-marimba-88.ogg",
+    "seconds": 1.066,
+    "onset": 0.0069,
+    "peak": 0.0226,
+    "midi": 88
+   }
+  ],
+  "vibraphone": [
+   {
+    "file": "notes/note-vibraphone-53.ogg",
+    "seconds": 6.244,
+    "onset": 0.0,
+    "peak": 0.1151,
+    "midi": 53
+   },
+   {
+    "file": "notes/note-vibraphone-57.ogg",
+    "seconds": 6.21,
+    "onset": 0.0,
+    "peak": 0.1458,
+    "midi": 57
+   },
+   {
+    "file": "notes/note-vibraphone-61.ogg",
+    "seconds": 6.243,
+    "onset": 0.0,
+    "peak": 0.0555,
+    "midi": 61
+   },
+   {
+    "file": "notes/note-vibraphone-65.ogg",
+    "seconds": 6.281,
+    "onset": 0.0,
+    "peak": 0.1057,
+    "midi": 65
+   },
+   {
+    "file": "notes/note-vibraphone-69.ogg",
+    "seconds": 6.173,
+    "onset": 0.0,
+    "peak": 0.1123,
+    "midi": 69
+   },
+   {
+    "file": "notes/note-vibraphone-73.ogg",
+    "seconds": 6.218,
+    "onset": 0.0,
+    "peak": 0.0176,
+    "midi": 73
+   },
+   {
+    "file": "notes/note-vibraphone-77.ogg",
+    "seconds": 6.213,
+    "onset": 0.0,
+    "peak": 0.0562,
+    "midi": 77
+   },
+   {
+    "file": "notes/note-vibraphone-81.ogg",
+    "seconds": 6.162,
+    "onset": 0.0,
+    "peak": 0.0137,
+    "midi": 81
+   },
+   {
+    "file": "notes/note-vibraphone-85.ogg",
+    "seconds": 6.102,
+    "onset": 0.0,
+    "peak": 0.0193,
+    "midi": 85
+   }
+  ],
+  "celesta": [
+   {
+    "file": "notes/note-celesta-60.ogg",
+    "seconds": 3.058,
+    "onset": 0.0,
+    "peak": 0.0971,
+    "midi": 60
+   },
+   {
+    "file": "notes/note-celesta-64.ogg",
+    "seconds": 3.034,
+    "onset": 0.0,
+    "peak": 0.05,
+    "midi": 64
+   },
+   {
+    "file": "notes/note-celesta-68.ogg",
+    "seconds": 2.926,
+    "onset": 0.0,
+    "peak": 0.0469,
+    "midi": 68
+   },
+   {
+    "file": "notes/note-celesta-72.ogg",
+    "seconds": 2.782,
+    "onset": 0.0,
+    "peak": 0.0406,
+    "midi": 72
+   },
+   {
+    "file": "notes/note-celesta-76.ogg",
+    "seconds": 2.625,
+    "onset": 0.0,
+    "peak": 0.0142,
+    "midi": 76
+   },
+   {
+    "file": "notes/note-celesta-80.ogg",
+    "seconds": 2.467,
+    "onset": 0.0,
+    "peak": 0.0308,
+    "midi": 80
+   },
+   {
+    "file": "notes/note-celesta-84.ogg",
+    "seconds": 2.29,
+    "onset": 0.0,
+    "peak": 0.0133,
+    "midi": 84
+   },
+   {
+    "file": "notes/note-celesta-88.ogg",
+    "seconds": 2.072,
+    "onset": 0.0,
+    "peak": 0.0127,
+    "midi": 88
+   },
+   {
+    "file": "notes/note-celesta-92.ogg",
+    "seconds": 1.823,
+    "onset": 0.0,
+    "peak": 0.0389,
+    "midi": 92
+   },
+   {
+    "file": "notes/note-celesta-96.ogg",
+    "seconds": 1.602,
+    "onset": 0.0,
+    "peak": 0.0104,
+    "midi": 96
+   },
+   {
+    "file": "notes/note-celesta-100.ogg",
+    "seconds": 1.397,
+    "onset": 0.0,
+    "peak": 0.0195,
+    "midi": 100
+   }
+  ],
+  "soft_pluck": [
+   {
+    "file": "notes/note-soft_pluck-48.ogg",
+    "seconds": 1.469,
+    "onset": 0.0006,
+    "peak": 0.0176,
+    "midi": 48
+   },
+   {
+    "file": "notes/note-soft_pluck-52.ogg",
+    "seconds": 1.425,
+    "onset": 0.0005,
+    "peak": 0.014,
+    "midi": 52
+   },
+   {
+    "file": "notes/note-soft_pluck-56.ogg",
+    "seconds": 1.385,
+    "onset": 0.0003,
+    "peak": 0.0112,
+    "midi": 56
+   },
+   {
+    "file": "notes/note-soft_pluck-60.ogg",
+    "seconds": 1.368,
+    "onset": 0.0002,
+    "peak": 0.0088,
+    "midi": 60
+   },
+   {
+    "file": "notes/note-soft_pluck-64.ogg",
+    "seconds": 1.369,
+    "onset": 0.0001,
+    "peak": 0.0063,
+    "midi": 64
+   },
+   {
+    "file": "notes/note-soft_pluck-68.ogg",
+    "seconds": 1.379,
+    "onset": 0.0001,
+    "peak": 0.0049,
+    "midi": 68
+   },
+   {
+    "file": "notes/note-soft_pluck-72.ogg",
+    "seconds": 1.212,
+    "onset": 0.0001,
+    "peak": 0.0078,
+    "midi": 72
+   },
+   {
+    "file": "notes/note-soft_pluck-76.ogg",
+    "seconds": 1.316,
+    "onset": 0.0003,
+    "peak": 0.0064,
+    "midi": 76
+   },
+   {
+    "file": "notes/note-soft_pluck-80.ogg",
+    "seconds": 1.208,
+    "onset": 0.0005,
+    "peak": 0.0073,
+    "midi": 80
+   },
+   {
+    "file": "notes/note-soft_pluck-84.ogg",
+    "seconds": 1.156,
+    "onset": 0.0003,
+    "peak": 0.0051,
+    "midi": 84
+   },
+   {
+    "file": "notes/note-soft_pluck-88.ogg",
+    "seconds": 1.154,
+    "onset": 0.0003,
+    "peak": 0.0054,
+    "midi": 88
+   }
+  ],
+  "muted_pluck": [
+   {
+    "file": "notes/note-muted_pluck-45.ogg",
+    "seconds": 0.595,
+    "onset": 0.0005,
+    "peak": 0.0064,
+    "midi": 45
+   },
+   {
+    "file": "notes/note-muted_pluck-49.ogg",
+    "seconds": 0.776,
+    "onset": 0.0004,
+    "peak": 0.0053,
+    "midi": 49
+   },
+   {
+    "file": "notes/note-muted_pluck-53.ogg",
+    "seconds": 0.775,
+    "onset": 0.0003,
+    "peak": 0.0137,
+    "midi": 53
+   },
+   {
+    "file": "notes/note-muted_pluck-57.ogg",
+    "seconds": 0.781,
+    "onset": 0.0002,
+    "peak": 0.0109,
+    "midi": 57
+   },
+   {
+    "file": "notes/note-muted_pluck-61.ogg",
+    "seconds": 0.783,
+    "onset": 0.0001,
+    "peak": 0.0086,
+    "midi": 61
+   },
+   {
+    "file": "notes/note-muted_pluck-65.ogg",
+    "seconds": 0.79,
+    "onset": 0.0001,
+    "peak": 0.0059,
+    "midi": 65
+   },
+   {
+    "file": "notes/note-muted_pluck-69.ogg",
+    "seconds": 0.791,
+    "onset": 0.0,
+    "peak": 0.0048,
+    "midi": 69
+   },
+   {
+    "file": "notes/note-muted_pluck-73.ogg",
+    "seconds": 0.787,
+    "onset": 0.0,
+    "peak": 0.0041,
+    "midi": 73
+   },
+   {
+    "file": "notes/note-muted_pluck-77.ogg",
+    "seconds": 0.79,
+    "onset": 0.0001,
+    "peak": 0.0059,
+    "midi": 77
+   },
+   {
+    "file": "notes/note-muted_pluck-81.ogg",
+    "seconds": 0.791,
+    "onset": 0.0,
+    "peak": 0.0048,
+    "midi": 81
+   }
+  ],
+  "glass_pluck": [
+   {
+    "file": "notes/note-glass_pluck-55.ogg",
+    "seconds": 1.025,
+    "onset": 0.0,
+    "peak": 0.0024,
+    "midi": 55
+   },
+   {
+    "file": "notes/note-glass_pluck-59.ogg",
+    "seconds": 0.895,
+    "onset": 0.0,
+    "peak": 0.003,
+    "midi": 59
+   },
+   {
+    "file": "notes/note-glass_pluck-63.ogg",
+    "seconds": 0.985,
+    "onset": 0.0,
+    "peak": 0.0031,
+    "midi": 63
+   },
+   {
+    "file": "notes/note-glass_pluck-67.ogg",
+    "seconds": 1.025,
+    "onset": 0.0,
+    "peak": 0.0024,
+    "midi": 67
+   },
+   {
+    "file": "notes/note-glass_pluck-71.ogg",
+    "seconds": 0.895,
+    "onset": 0.0,
+    "peak": 0.003,
+    "midi": 71
+   },
+   {
+    "file": "notes/note-glass_pluck-75.ogg",
+    "seconds": 0.881,
+    "onset": 0.0,
+    "peak": 0.0026,
+    "midi": 75
+   },
+   {
+    "file": "notes/note-glass_pluck-79.ogg",
+    "seconds": 0.886,
+    "onset": 0.0,
+    "peak": 0.0032,
+    "midi": 79
+   },
+   {
+    "file": "notes/note-glass_pluck-83.ogg",
+    "seconds": 0.84,
+    "onset": 0.0,
+    "peak": 0.0024,
+    "midi": 83
+   },
+   {
+    "file": "notes/note-glass_pluck-87.ogg",
+    "seconds": 0.888,
+    "onset": 0.0,
+    "peak": 0.0024,
+    "midi": 87
+   },
+   {
+    "file": "notes/note-glass_pluck-91.ogg",
+    "seconds": 0.887,
+    "onset": 0.0,
+    "peak": 0.0028,
+    "midi": 91
+   }
+  ],
+  "kalimba": [
+   {
+    "file": "notes/note-kalimba-55.ogg",
+    "seconds": 1.484,
+    "onset": 0.0,
+    "peak": 0.003,
+    "midi": 55
+   },
+   {
+    "file": "notes/note-kalimba-59.ogg",
+    "seconds": 1.436,
+    "onset": 0.0,
+    "peak": 0.0012,
+    "midi": 59
+   },
+   {
+    "file": "notes/note-kalimba-63.ogg",
+    "seconds": 1.435,
+    "onset": 0.0,
+    "peak": 0.0041,
+    "midi": 63
+   },
+   {
+    "file": "notes/note-kalimba-67.ogg",
+    "seconds": 1.431,
+    "onset": 0.0,
+    "peak": 0.0083,
+    "midi": 67
+   },
+   {
+    "file": "notes/note-kalimba-71.ogg",
+    "seconds": 1.251,
+    "onset": 0.0,
+    "peak": 0.0012,
+    "midi": 71
+   },
+   {
+    "file": "notes/note-kalimba-75.ogg",
+    "seconds": 1.079,
+    "onset": 0.0,
+    "peak": 0.0034,
+    "midi": 75
+   },
+   {
+    "file": "notes/note-kalimba-79.ogg",
+    "seconds": 0.817,
+    "onset": 0.0,
+    "peak": 0.0051,
+    "midi": 79
+   },
+   {
+    "file": "notes/note-kalimba-83.ogg",
+    "seconds": 0.669,
+    "onset": 0.0,
+    "peak": 0.0055,
+    "midi": 83
+   },
+   {
+    "file": "notes/note-kalimba-87.ogg",
+    "seconds": 0.482,
+    "onset": 0.0,
+    "peak": 0.0038,
+    "midi": 87
+   }
+  ],
+  "pad_warm": [
+   {
+    "file": "notes/pad-warm-36.ogg",
+    "seconds": 4.234,
+    "onset": 0.0544,
+    "peak": 1.2027,
+    "midi": 36
+   },
+   {
+    "file": "notes/pad-warm-40.ogg",
+    "seconds": 4.219,
+    "onset": 0.0412,
+    "peak": 0.3814,
+    "midi": 40
+   },
+   {
+    "file": "notes/pad-warm-44.ogg",
+    "seconds": 4.212,
+    "onset": 0.0508,
+    "peak": 2.2382,
+    "midi": 44
+   },
+   {
+    "file": "notes/pad-warm-48.ogg",
+    "seconds": 4.246,
+    "onset": 0.0555,
+    "peak": 1.0433,
+    "midi": 48
+   },
+   {
+    "file": "notes/pad-warm-52.ogg",
+    "seconds": 4.186,
+    "onset": 0.0568,
+    "peak": 1.5778,
+    "midi": 52
+   },
+   {
+    "file": "notes/pad-warm-56.ogg",
+    "seconds": 4.251,
+    "onset": 0.0512,
+    "peak": 2.3049,
+    "midi": 56
+   },
+   {
+    "file": "notes/pad-warm-60.ogg",
+    "seconds": 4.225,
+    "onset": 0.0471,
+    "peak": 1.8398,
+    "midi": 60
+   },
+   {
+    "file": "notes/pad-warm-64.ogg",
+    "seconds": 4.167,
+    "onset": 0.0527,
+    "peak": 0.5668,
+    "midi": 64
+   },
+   {
+    "file": "notes/pad-warm-68.ogg",
+    "seconds": 4.164,
+    "onset": 0.0815,
+    "peak": 1.0685,
+    "midi": 68
+   },
+   {
+    "file": "notes/pad-warm-72.ogg",
+    "seconds": 4.162,
+    "onset": 0.0476,
+    "peak": 0.6916,
+    "midi": 72
+   }
+  ],
+  "pad_air": [
+   {
+    "file": "notes/pad-air-48.ogg",
+    "seconds": 4.514,
+    "onset": 0.1247,
+    "peak": 1.2546,
+    "midi": 48
+   },
+   {
+    "file": "notes/pad-air-52.ogg",
+    "seconds": 4.601,
+    "onset": 0.0831,
+    "peak": 1.4692,
+    "midi": 52
+   },
+   {
+    "file": "notes/pad-air-56.ogg",
+    "seconds": 4.577,
+    "onset": 0.1038,
+    "peak": 0.8018,
+    "midi": 56
+   },
+   {
+    "file": "notes/pad-air-60.ogg",
+    "seconds": 4.57,
+    "onset": 0.0969,
+    "peak": 2.0121,
+    "midi": 60
+   },
+   {
+    "file": "notes/pad-air-64.ogg",
+    "seconds": 4.565,
+    "onset": 0.0938,
+    "peak": 0.7707,
+    "midi": 64
+   },
+   {
+    "file": "notes/pad-air-68.ogg",
+    "seconds": 4.527,
+    "onset": 0.0966,
+    "peak": 1.9069,
+    "midi": 68
+   },
+   {
+    "file": "notes/pad-air-72.ogg",
+    "seconds": 4.591,
+    "onset": 0.1071,
+    "peak": 0.746,
+    "midi": 72
+   },
+   {
+    "file": "notes/pad-air-76.ogg",
+    "seconds": 4.577,
+    "onset": 0.0808,
+    "peak": 0.7421,
+    "midi": 76
+   },
+   {
+    "file": "notes/pad-air-80.ogg",
+    "seconds": 4.567,
+    "onset": 0.092,
+    "peak": 0.7825,
+    "midi": 80
+   },
+   {
+    "file": "notes/pad-air-84.ogg",
+    "seconds": 4.569,
+    "onset": 0.099,
+    "peak": 2.1894,
+    "midi": 84
+   }
+  ],
+  "pad_strings": [
+   {
+    "file": "notes/pad-strings-36.ogg",
+    "seconds": 3.494,
+    "onset": 0.0152,
+    "peak": 0.7349,
+    "midi": 36
+   },
+   {
+    "file": "notes/pad-strings-40.ogg",
+    "seconds": 3.611,
+    "onset": 0.0216,
+    "peak": 2.3228,
+    "midi": 40
+   },
+   {
+    "file": "notes/pad-strings-44.ogg",
+    "seconds": 3.656,
+    "onset": 0.0156,
+    "peak": 0.238,
+    "midi": 44
+   },
+   {
+    "file": "notes/pad-strings-48.ogg",
+    "seconds": 3.546,
+    "onset": 0.0175,
+    "peak": 1.8403,
+    "midi": 48
+   },
+   {
+    "file": "notes/pad-strings-52.ogg",
+    "seconds": 3.59,
+    "onset": 0.0124,
+    "peak": 2.0502,
+    "midi": 52
+   },
+   {
+    "file": "notes/pad-strings-56.ogg",
+    "seconds": 3.607,
+    "onset": 0.0183,
+    "peak": 1.5654,
+    "midi": 56
+   },
+   {
+    "file": "notes/pad-strings-60.ogg",
+    "seconds": 3.525,
+    "onset": 0.0162,
+    "peak": 0.1911,
+    "midi": 60
+   },
+   {
+    "file": "notes/pad-strings-64.ogg",
+    "seconds": 3.57,
+    "onset": 0.015,
+    "peak": 2.1898,
+    "midi": 64
+   },
+   {
+    "file": "notes/pad-strings-68.ogg",
+    "seconds": 3.548,
+    "onset": 0.0145,
+    "peak": 2.309,
+    "midi": 68
+   },
+   {
+    "file": "notes/pad-strings-72.ogg",
+    "seconds": 3.529,
+    "onset": 0.0193,
+    "peak": 2.0538,
+    "midi": 72
+   },
+   {
+    "file": "notes/pad-strings-76.ogg",
+    "seconds": 3.511,
+    "onset": 0.0162,
+    "peak": 1.5324,
+    "midi": 76
+   }
+  ],
+  "pad_glass": [
+   {
+    "file": "notes/pad-glass-48.ogg",
+    "seconds": 4.75,
+    "onset": 0.0145,
+    "peak": 1.5138,
+    "midi": 48
+   },
+   {
+    "file": "notes/pad-glass-52.ogg",
+    "seconds": 4.707,
+    "onset": 0.0106,
+    "peak": 2.0615,
+    "midi": 52
+   },
+   {
+    "file": "notes/pad-glass-56.ogg",
+    "seconds": 4.77,
+    "onset": 0.0174,
+    "peak": 1.6967,
+    "midi": 56
+   },
+   {
+    "file": "notes/pad-glass-60.ogg",
+    "seconds": 4.777,
+    "onset": 0.0215,
+    "peak": 0.4921,
+    "midi": 60
+   },
+   {
+    "file": "notes/pad-glass-64.ogg",
+    "seconds": 4.769,
+    "onset": 0.0169,
+    "peak": 0.631,
+    "midi": 64
+   },
+   {
+    "file": "notes/pad-glass-68.ogg",
+    "seconds": 4.751,
+    "onset": 0.0141,
+    "peak": 0.5581,
+    "midi": 68
+   },
+   {
+    "file": "notes/pad-glass-72.ogg",
+    "seconds": 4.759,
+    "onset": 0.0143,
+    "peak": 0.6461,
+    "midi": 72
+   },
+   {
+    "file": "notes/pad-glass-76.ogg",
+    "seconds": 4.785,
+    "onset": 0.0215,
+    "peak": 1.0561,
+    "midi": 76
+   },
+   {
+    "file": "notes/pad-glass-80.ogg",
+    "seconds": 4.771,
+    "onset": 0.0148,
+    "peak": 0.8387,
+    "midi": 80
+   },
+   {
+    "file": "notes/pad-glass-84.ogg",
+    "seconds": 4.735,
+    "onset": 0.0182,
+    "peak": 0.6724,
+    "midi": 84
+   }
+  ]
+ }
+}

@@ -1,0 +1,3 @@
+A 10-second product ad without a voice: music, five colours, one cut-out picture of a shoe.
+Brief (made up for this example): "Red Runner, 212 grams, foam sole, made for the last kilometre. Loud." One file was supplied: a product picture on a transparent ground.
+What carries it: every scene shows one thing the shoe does. Its name stands behind it; the camera is so near that one sees the mesh; it lands on a scale, which is why the number counts; it runs, the road streams under it and each step has its sound on the frame it lands. The words are three to five, very large, and part of the picture. Each scene has its own colour, taken from the brief's one word: loud. Times are plain frames (`data-f`), because there is no voice to follow.

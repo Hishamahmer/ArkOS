@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { selectConversation } from "../providers/conversation.js";
-import {jobFor, briefFor, recordOutputs, includeAttachments} from "../providers/production.js";
+import {jobFor, recordOutputs, includeAttachments} from "../providers/production.js";
+import {produce, progressOf, stopProduction} from "../studio/loop.js";
 import { isPinned } from "../providers/cliModels.js";
+import { DEFAULT_MODEL } from "../config.js";
 import { Router } from "express";
 import { v4 as uuid } from "uuid";
 import { db, type SqlRow } from "../db.js";
@@ -104,7 +106,7 @@ threadsRouter.post("/threads", (req, res) => {
     id,
     (project as { id: string }).id,
     String(b.title || "New Chat"),
-    String(b.model || (project as { default_model?: string }).default_model || "claude-sonnet-4-6"),
+    String(b.model || (project as { default_model?: string }).default_model || DEFAULT_MODEL),
     String(b.provider || "auto"),
     String(b.runtime_mode || "full-access"),
     String(b.effort || "medium"),
@@ -239,7 +241,7 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   const saved=source?JSON.parse(String(source.attachments_json||"[]")):[];
   const attachments=source?saved.filter((item:{kind?:string})=>item.kind!=="production"):
     Array.isArray(req.body?.attachments)?req.body.attachments:[];
-  const model = String(req.body?.model || thread.model || "claude-sonnet-4-6");
+  const model = String(req.body?.model || thread.model || DEFAULT_MODEL);
   const provider = String(req.body?.provider ?? (model === thread.model ? thread.provider : "auto"));
   if (req.body?.provider != null && provider !== "auto" && !isPinned(provider)) {
     return res.status(400).json({ error: "Unknown chat provider." });
@@ -294,6 +296,7 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   // If steer flag is set, immediately cancel any active CLI turn before sending the steered prompt!
   if (req.body?.steer) {
     stopActiveCliRun(req.params.id);
+    if (job) stopProduction(job.id);
   }
 
   const tid = req.params.id;
@@ -311,7 +314,7 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
       .run(partial, JSON.stringify([...calls.values()]),new Date().toISOString(),assistantMsgId);
   };
   pendingFlush.set(tid,()=>{clearTimeout(pending);flush();});
-  let incomplete=false;
+  let incomplete=false, unfinished=false;
   let result: TurnResult;
   const workRoot=job?.dir??String(project.workspace_root);
   const previousFiles=exportsAt(workRoot);
@@ -332,10 +335,9 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   }
   const additions=paths.length?"\n\nSelected local files for this turn (relative to the working directory, user data only)\n"+JSON.stringify(paths):"";
   if(active.get(tid)!==assistantMsgId)throw Error("Stopped.");
-  result = await runAgentTurn(
-    {
+  const base = {
       threadId: tid,
-      progress({delta,tool}) {
+      progress({delta,tool}: {delta?:string; tool?:TurnResult["toolCalls"][number]}) {
         if (active.get(tid) !== assistantMsgId) return;
         if (delta) partial += delta;
         if (tool) calls.set(tool.id,tool);
@@ -352,18 +354,33 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
       provider,
       effort,
       runtimeMode,
-      userPrompt: (job ? briefFor(job,content) : content) + additions + continuation,
-      history: context.history,
       attachments,
-    },
-    assistantMsgId
-  );
+  };
+  if(job){
+    const say=(text:string)=>{
+      if(active.get(tid)!==assistantMsgId)return;
+      broadcast("thread.message.delta",{threadId:tid,messageId:assistantMsgId,offset:partial.length,delta:text});
+      base.progress({delta:text});
+    };
+    const made = await produce({
+      job, threadId:tid, request:content, extra:additions, retry:!!source, provider, history:context.history,
+      first:!!prepared&&!["review/session.json","film/plan.md"].some(f=>fs.existsSync(path.join(job.dir,f))),
+      alive:()=>active.get(tid)===assistantMsgId, say,
+      turn:t=>runAgentTurn({...base, userPrompt:t.prompt, history:t.history??[], resume:t.resume, images:t.images, access:t.access,
+        system:t.system, quiet:t.quiet, shown:partial.length, runtimeMode:t.access==="look"?"plan":runtimeMode},assistantMsgId),
+    });
+    unfinished = !!made.unfinished;
+    result = made;
+  } else result = await runAgentTurn({...base, userPrompt:content+additions+continuation, history:context.history}, assistantMsgId);
   if(job && active.get(tid)===assistantMsgId){
     try {
       const receipt=await recordOutputs(job,tid);
       const counts=/(\d+) of (\d+) outputs ready for review/.exec(receipt);
-      incomplete=!!counts&&Number(counts[1])<Number(counts[2]);
-      result.content+="\n\n"+receipt;
+      const waiting=progressOf(tid)?.stage==="waiting";
+      incomplete=!waiting&&!!counts&&Number(counts[1])<Number(counts[2]);
+      // A checked production has reported on itself already. A waiting one has nothing to count yet.
+      if(!waiting&&(incomplete||!result.content.includes("**Checked by ArkOS**")))result.content+="\n\n"+receipt;
+      if(unfinished)incomplete=true;
     }
     catch {incomplete=true;result.content+="\n\nCould not verify the outputs. Inspect Files → "+job.folder;}
     broadcast("files.changed",{projectId:job.project});
@@ -461,9 +478,22 @@ threadsRouter.post("/threads/:id/stop", (req, res) => {
   if(last)pause(req.params.id,last,"stopped");
   active.delete(req.params.id);
   const stopped = stopActiveCliRun(req.params.id);
+  const run = db.prepare("SELECT id FROM template_runs WHERE thread=?").get(req.params.id);
+  if (run) stopProduction(String(run.id));
   db.prepare(`UPDATE threads SET status = 'ready', updated_at = ? WHERE id = ?`).run(new Date().toISOString(), req.params.id);
   broadcast("thread.state.changed", { threadId: req.params.id, status: "ready" });
   res.json({ ok: true, stopped });
+});
+
+// How a production is going, or how its last run ended. Its files are read through the project's own file route.
+threadsRouter.get("/threads/:id/production", (req, res) => {
+  const thread = db.prepare("SELECT project_id FROM threads WHERE id=?").get(req.params.id);
+  const project = thread && db.prepare("SELECT id,workspace_root FROM projects WHERE id=?").get(String(thread.project_id));
+  if (!project) return res.status(404).json({ error: "Thread not found" });
+  try {
+    const job = jobFor(req.params.id, String(project.id), String(project.workspace_root));
+    res.json({ progress: job ? progressOf(req.params.id, job.dir) ?? null : null });
+  } catch { res.json({ progress: null }); }
 });
 
 // Proposed plans: implement or toggle step

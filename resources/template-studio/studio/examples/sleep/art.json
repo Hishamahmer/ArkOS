@@ -1,0 +1,114 @@
+{
+ "styles": {
+  "object": "Black-and-white studio photograph, high contrast, sculptural, hard key light from the upper left and a bright rim light, deep blacks, fine film grain, no colour at all.",
+  "night": "Black-and-white photograph on a pure black background, one hard rim light, most of it falling into black, fine film grain, no colour at all, nothing else in the picture."
+ },
+ "pictures": [
+  {
+   "name": "driver",
+   "grey": true,
+   "shape": "2:3",
+   "prompt": "A man in a dark 1960s suit sits on a plain wooden chair, seen exactly from the side, facing right. He holds a large old car steering wheel out in front of him with both hands. In place of his head there is a big round twin-bell alarm clock whose dial shows twelve o'clock. The whole figure from the bells to the shoes and all four chair legs are in the picture."
+  },
+  {
+   "name": "glass",
+   "key": "none",
+   "grey": true,
+   "shape": "2:3",
+   "prompt": "A heavy cut-crystal whisky glass half full of whisky, and one car key on a plain metal ring lying sunk in it, seen from slightly above table height, the glass large in the middle of the picture.",
+   "kind": "night"
+  },
+  {
+   "name": "head",
+   "key": "none",
+   "grey": true,
+   "shape": "1:1",
+   "prompt": "A colossal weathered marble head of a sleeping person lying on its side on the ground, face towards us, eyes closed, calm, like a fallen ancient statue, in the lower two thirds of the picture, black above it.",
+   "kind": "night"
+  },
+  {
+   "name": "brain",
+   "grey": true,
+   "shape": "1:1",
+   "prompt": "A human brain carved from pale marble, seen from the side, with clear water streaming over it and splashing off its lower edge, frozen by a flash. Every drop is close to the brain."
+  },
+  {
+   "name": "cabinet",
+   "grey": true,
+   "shape": "2:3",
+   "prompt": "A tall old steel filing cabinet with four drawers, seen from the front and a little from the right, the second drawer pulled far out towards us and packed with paper cards."
+  },
+  {
+   "name": "basket",
+   "grey": true,
+   "shape": "1:1",
+   "prompt": "A wire waste-paper basket heaped over its rim with crumpled sheets of paper, a few of them just falling off its side."
+  },
+  {
+   "name": "pile",
+   "key": "none",
+   "grey": true,
+   "shape": "9:16",
+   "prompt": "An absurdly tall leaning tower of paper files, folders and loose sheets, seen from low down in front of it, rising out of the top of the picture.",
+   "kind": "night"
+  },
+  {
+   "name": "crew",
+   "key": "none",
+   "kind": "night",
+   "grey": true,
+   "shape": "1:1",
+   "refs": [
+    "film/art/head_c1.png"
+   ],
+   "prompt": "The same fallen marble head as in the reference picture, in exactly the same place, size and light. Now a night shift of about twelve tiny workers in overalls and caps with small bright headlamps is busy all over it: ladders lean against it, buckets hang on ropes, one sweeps the cheek with a broom, one scrubs the forehead, one sits on the nose with a brush."
+  },
+  {
+   "name": "eyelid",
+   "key": "none",
+   "kind": "night",
+   "grey": true,
+   "shape": "2:3",
+   "refs": [
+    "film/art/head_c1.png"
+   ],
+   "prompt": "A close view of one closed eye of the same marble head, very large. Three tiny workers in overalls with small bright headlamps are at work on it: one sweeps the eyelid with a broom, one stands on a ladder against the brow, one carries a bucket along the cheek. Black above them."
+  },
+  {
+   "name": "lid1",
+   "key": "none",
+   "kind": "night",
+   "grey": true,
+   "shape": "1:1",
+   "prompt": "A slim laptop stands wide open on a black table, seen from the front and a little from the left, slightly above table height. Its blank screen shines bright white and lights the keyboard. One hand comes in from the right edge of the picture, the arm running out of the picture there, and its fingers hold the upper edge of the screen, about to close it. The laptop is large and in the middle of the picture."
+  },
+  {
+   "name": "ball",
+   "grey": true,
+   "shape": "1:1",
+   "prompt": "One sheet of white writing paper crumpled into a tight ball, seen from slightly above."
+  },
+  {
+   "name": "lid2",
+   "key": "none",
+   "kind": "night",
+   "grey": true,
+   "shape": "1:1",
+   "refs": [
+    "film/art/lid1_c1.png"
+   ],
+   "prompt": "The same laptop, the same hand and arm, the same table, the same camera, size, place and light as in the reference picture: the keyboard half of the laptop is in exactly the same place. Only one thing has changed: the hand has pushed the screen half way down, so that it leans forward over the keyboard at about forty degrees. We now see mostly the dark metal back edge of the lid and a bright wedge of the screen's light falling on the keyboard under it."
+  },
+  {
+   "name": "lid3",
+   "key": "none",
+   "kind": "night",
+   "grey": true,
+   "shape": "1:1",
+   "refs": [
+    "film/art/lid1_c1.png"
+   ],
+   "prompt": "The same laptop, the same hand and arm, the same table, the same camera, size, place and light as in the reference picture: the keyboard half of the laptop is in exactly the same place. Only one thing has changed: the laptop is almost closed. The hand lies on top of the dark lid and pushes it down; only a finger's width is still open at the front, and a thin line of bright light comes out of it onto the table."
+  }
+ ]
+}

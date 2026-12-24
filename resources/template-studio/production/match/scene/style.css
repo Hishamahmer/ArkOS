@@ -24,7 +24,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#030709;font-fam
 #vig{position:absolute;inset:0;z-index:91;pointer-events:none;background:radial-gradient(ellipse 84% 74% at 50% 48%,rgba(0,0,0,0) 56%,rgba(0,4,6,.50) 100%)}
 #grain{position:absolute;inset:0;width:1080px;height:1920px;z-index:92;opacity:0;mix-blend-mode:overlay;pointer-events:none}
 
-/* Exact @earn.edits X-Star + Razor Anamorphic Optical Flare (f0912-f0915) */
+/* reference X-Star + Razor Anamorphic Optical Flare (f0912-f0915) */
 #xflare{position:absolute;inset:0;z-index:89;opacity:0;pointer-events:none;background:#000}
 #xflare .xf-h{position:absolute;left:0;right:0;top:958px;height:4px;background:linear-gradient(90deg,transparent 4%,#bfe8ff 34%,#fff 50%,#bfe8ff 66%,transparent 96%);box-shadow:0 0 38px 10px rgba(175,230,255,.85),0 0 110px 36px rgba(110,190,255,.35)}
 #xflare .xf-d1,#xflare .xf-d2{position:absolute;left:50%;top:960px;width:1600px;height:220px;margin:-110px -800px;background:radial-gradient(ellipse 50% 45% at 50% 50%,rgba(255,255,255,.46),rgba(190,225,255,.10) 45%,transparent 72%);mix-blend-mode:screen}
@@ -178,7 +178,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#030709;font-fam
 .hand-left{position:absolute;left:38px;top:940px;width:270px;opacity:0;z-index:6}
 .hand-left svg{width:230px;height:150px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45))}
 .hand-left span{position:absolute;left:18px;top:148px;font:68px Caveat;color:#ffffff;transform:rotate(-7deg);text-shadow:0 4px 16px rgba(0,0,0,.55);white-space:nowrap}
-/* 3D floating blue iMessage bubble popping directly off the RIGHT side of the phone (exact @earn.edits f0294-f0336!) */
+/* 3D floating blue iMessage bubble popping directly off the RIGHT side of the phone (reference f0294-f0336!) */
 .bubble-r{position:absolute;left:575px;top:860px;background:linear-gradient(180deg,#2d9cff,#0a7cff);color:#fff;font:600 32px Inter;padding:18px 28px;border-radius:36px;box-shadow:0 22px 46px rgba(10,124,255,.38),0 10px 24px rgba(0,0,0,.35);transform-origin:0% 50%;opacity:0;white-space:nowrap;z-index:7}
 .bubble-r::after{content:"";position:absolute;left:-7px;bottom:8px;width:22px;height:22px;background:#0a7cff;border-radius:0 0 0 18px;transform:rotate(24deg)}
 .bu-u{position:relative;display:inline-block}
@@ -233,7 +233,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#030709;font-fam
 .g-chip{font:800 22px Mono;font-style:normal;padding:9px 18px;border-radius:10px;background:#f1f3f4;color:#5f6368;white-space:nowrap}
 .g-chip.blue{background:#1a73e8;color:#ffffff;box-shadow:0 6px 18px rgba(26,115,232,.32)}
 
-/* ---------- S12 @earn.edits GLOWING BLUE SOCIAL TIMELINE (ZERO CLIPPING!) ---------- */
+/* ---------- S12 reference GLOWING BLUE SOCIAL TIMELINE (ZERO CLIPPING!) ---------- */
 .s12-wrap{position:absolute;inset:0}
 .s12-title{position:absolute;left:80px;right:80px;top:245px;font:800 72px/1.08 Inter;letter-spacing:-.035em;color:#0e1114}
 .s12-title span{opacity:0;display:inline-block}
@@ -253,7 +253,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#030709;font-fam
 .tl-row.fb.on .nd-logo{border-color:#1877F2;box-shadow:0 0 0 12px rgba(24,119,242,.18),0 12px 30px rgba(24,119,242,.36)}
 .tl-row.fb.on b,.tl-row.fb.on .fb-yr{color:#1877F2}
 
-/* ---------- S13 EXACT @earn.edits SPARKLES + 1-FRAME PUNCH-IN + WAVY SQUIGGLE ---------- */
+/* ---------- S13 reference SPARKLES + 1-FRAME PUNCH-IN + WAVY SQUIGGLE ---------- */
 .s13a{position:absolute;left:0;right:0;top:915px;text-align:center;font:700 58px Inter;letter-spacing:-.035em;color:#0e1012;white-space:nowrap}
 .s13a span{display:inline-block;margin:0 .12em}
 .s13b{position:absolute;left:0;right:0;top:905px;text-align:center;font:800 84px/1 Inter;letter-spacing:-.04em;color:#0e1012;white-space:nowrap;opacity:0}
@@ -322,7 +322,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#030709;font-fam
 .clap-hand{position:absolute;left:356px;top:654px;z-index:3;opacity:0;transform:rotate(-7.2deg);transform-origin:0% 100%}
 .clap-hand span{font:50px/1 Caveat;color:#f6f6f2;text-shadow:0 4px 18px rgba(0,0,0,.9);white-space:nowrap}
 .clap-redline{display:block;height:4px;width:0;margin-top:4px;background:#e6261f;border-radius:3px;box-shadow:0 0 12px rgba(230,38,31,.85)}
-/* Red gaffer tape strip across top of slate (exact @earn.edits f0930!) */
+/* Red gaffer tape strip across top of slate (reference f0930!) */
 .clap-tape{position:absolute;left:316px;top:768px;background:#a81c19;padding:8px 26px;border-radius:3px;box-shadow:0 6px 16px rgba(0,0,0,.38);z-index:5;opacity:0;transform:rotate(-.6deg)}
 .clap-tape span{font:700 38px/1.1 Mono;color:#f8f5f0;letter-spacing:.02em;white-space:nowrap}
 /* Authentic 35mm Filmstrip Cutout Cards with Sprocket Holes */

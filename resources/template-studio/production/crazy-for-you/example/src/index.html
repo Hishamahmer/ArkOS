@@ -3,18 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
-    <!-- Film "crazy-for-you" (3 Dec 2026): a wordless love story in the photo-doodle style, on 47.0 s of the song the
-         user gave (2:42 to 3:29 of it). 1080 x 1920, 24 frames a second, 1128 frames; every number below that is
+    <!-- Film "crazy-for-you" (3 Dec 2026): a wordless love story in the photo-doodle style, on 47.0 s of a
+         song (2:42 to 3:29 of it). 1080 x 1920, 24 frames a second, 1128 frames; every number below that is
          called a frame is a frame of 24, the rate the takes are filmed at, so a take is shown frame for frame.
-         (It is NOT stepped down to 12 drawings a second: the song is slow and dreamy, and the user was shown the
-         first shot at its full 24. tools/finish_song.py --pictures 12 would do it.)
+         (It is NOT stepped down to 12 drawings a second: the song is slow and dreamy. tools/finish_song.py --pictures 12 would do it.)
          ELEVEN SHOTS, each a living clip (assets/live/sNN.mp4: a start picture animated by the PC's video model, cut
          by tools/live_cut.py). They change on the song's bar lines (sound/grid.json), moved to the nearest even frame:
            bridge  0, 96, 184 | chorus 268 (the bass and drums come in), 326, 384, 498, 614, 730, 844, 960 | end 1128.
          Over the shots, drawn in the page: a heart that bursts over the cut into the chorus, small sparkles and
-         hearts on the chorus's bar lines, a few of the song's WORDS at the moment they are sung (the user, 3 Dec
-         01:35: "you can also add captions/lyrics text here and there may be when i says crazy for you crazy for
-         you ... you decuide qwhats best"; the times: sound/lyrics.json), and the title, which is the last
+         hearts on the chorus's bar lines, a few of the song's WORDS at the moment they are sung
+         (the times: sound/lyrics.json), and the title, which is the last
          "crazy for you" but one, written as it is sung.
          A clip lies in an untimed box and is timed by itself (HyperFrames: a video is never inside a timed element).
          tools/build.py copies this page and src/assets into ../hf/. -->

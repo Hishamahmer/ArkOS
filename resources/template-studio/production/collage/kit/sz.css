@@ -1,4 +1,4 @@
-/* The snipzy-style kit: looks. A film is 1080 x 1920 at 30 frames a second.
+/* The studio editorial kit: looks. A film is 1080 x 1920 at 30 frames a second.
    Every number here comes from the nine reference reels (720 x 1280), times 1.5; `study/STYLE_GUIDE.md` says which
    frame each was measured on. Paths are root-relative to the HyperFrames project (assets/kit/...). */
 
@@ -130,3 +130,66 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
   box-shadow: 0 0 0 3px #3a3a3a inset, 18px 34px 50px rgba(var(--sz-shadow), 0.34), 4px 8px 12px rgba(var(--sz-shadow), 0.22); }
 .sz-phone .sz-screen { position: absolute; inset: 13px; border-radius: 52px; overflow: hidden; background: #f6f6f6; }
 .sz-phone .sz-island { position: absolute; top: 28px; left: 50%; width: 118px; height: 34px; margin-left: -59px; border-radius: 18px; background: #0b0b0b; z-index: 3; }
+
+/* ---- the collage's own parts (class names start with k-) ----
+   Two moods. An old story: k-cream, k-cap, k-type. A story of today: k-draft, k-cond, clean colours. */
+@font-face { font-family: "C Hand"; src: url("assets/kit/fonts/GochiHand-Regular.ttf") format("truetype"); }
+@font-face { font-family: "C Type"; src: url("assets/kit/fonts/CourierPrime-Bold.ttf") format("truetype"); font-weight: 700; }
+@font-face { font-family: "C Comic"; src: url("assets/kit/fonts/ComicNeue-Bold.ttf") format("truetype"); font-weight: 700; }
+
+/* grounds: one element, larger than the frame, so that it can drift */
+.k-ground { position: absolute; inset: -90px; background-color: #e9e6dd; }
+.k-cream { background-image: radial-gradient(ellipse 70% 58% at 50% 45%, rgba(0,0,0,0) 28%, rgba(34,34,38,.13) 68%, rgba(24,24,28,.36) 100%),
+  linear-gradient(rgba(70,80,100,.10) 2px, transparent 2px), linear-gradient(90deg, rgba(70,80,100,.10) 2px, transparent 2px), url("assets/kit/textures/paper_light.jpg");
+  background-size: 100% 100%, 96px 96px, 96px 96px, cover; }
+.k-draft { background-color: #f2efe8; background-image: radial-gradient(ellipse 74% 62% at 50% 46%, rgba(0,0,0,0) 46%, rgba(12,18,28,.24) 100%),
+  linear-gradient(rgba(36,96,188,.17) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(36,96,188,.17) 1.5px, transparent 1.5px), url("assets/kit/textures/paper_l1.jpg");
+  background-size: 100% 100%, 60px 60px, 60px 60px, cover; }
+.k-draft.k-2 { background-image: radial-gradient(ellipse 74% 62% at 50% 46%, rgba(0,0,0,0) 46%, rgba(12,18,28,.24) 100%),
+  linear-gradient(rgba(36,96,188,.17) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(36,96,188,.17) 1.5px, transparent 1.5px), url("assets/kit/textures/paper_l4.jpg"); }
+.k-dark { background: #101318 url("assets/kit/textures/paper_dark.jpg") center / cover; }
+.k-black { background: #070707; }
+.k-pencil { position: absolute; inset: 0; width: 1080px; height: 1920px; max-width: none; object-fit: cover; mix-blend-mode: multiply; opacity: .5; }   /* a pencil drawing under the paper's things */
+
+/* a photograph fills the frame (film/art: "key": "photo"); darker where words lie on it */
+.k-photo { position: absolute; left: -54px; top: -96px; width: 1188px; height: 2112px; max-width: none; display: block; }
+.k-soft { filter: blur(10px) brightness(.62); }
+.k-shade-b { position: absolute; left: 0; right: 0; bottom: 0; height: 860px; background: linear-gradient(to top, rgba(8,7,6,.78), rgba(8,7,6,0)); }
+.k-shade-t { position: absolute; left: 0; right: 0; top: 0; height: 680px; background: linear-gradient(to bottom, rgba(8,7,6,.70), rgba(8,7,6,0)); }
+.k-window { position: absolute; left: 110px; top: 290px; width: 860px; height: 1280px; border-radius: 92px; box-shadow: 0 0 0 2600px #070707, inset 0 0 0 3px rgba(255,255,255,.12); }
+
+/* things. A box is placed with left, top and width; what is in it fills it */
+.k-at { position: absolute; }
+.k-near { filter: blur(6px); }
+.k-poses { position: absolute; }
+.k-poses > * { position: absolute; left: 0; top: 0; }
+
+/* words */
+.k-cap { position: absolute; left: 0; width: 1080px; text-align: center; font-size: 124px; line-height: 1.02; letter-spacing: -.035em; color: #161616; white-space: nowrap; text-shadow: 0 3px 5px rgba(0,0,0,.16); }
+.k-cap.k-big { font-size: 196px; letter-spacing: -.045em; }
+.k-cap.k-mid { font-size: 88px; letter-spacing: -.03em; }
+.k-cond { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "SZ Cond", sans-serif; font-size: 118px; line-height: .92; letter-spacing: .02em; text-transform: uppercase; color: #101318; white-space: nowrap; }
+.k-type { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "C Type", monospace; font-weight: 700; font-size: 170px; line-height: .92; letter-spacing: -.03em; color: #2b2b2b; white-space: nowrap; }
+.k-hand { position: absolute; font-family: "C Hand", cursive; font-size: 118px; line-height: 1.02; color: #1b1b1b; white-space: nowrap; }
+.k-white { color: #f6f3ea; text-shadow: 0 4px 18px rgba(0,0,0,.82), 0 1px 3px rgba(0,0,0,.66); }
+.k-pale { color: #5c5c59; }
+.k-left { left: auto; width: auto; text-align: left; }
+
+/* labels */
+.k-tag { position: absolute; isolation: isolate; padding: 14px 40px 18px; font-size: 52px; line-height: 1; letter-spacing: -.02em; color: #1a1a1a; white-space: nowrap; }
+.k-tag::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #f7f4ec; transform: skewX(-13deg); box-shadow: 5px 7px 9px rgba(0,0,0,.34); }
+.k-label { position: absolute; padding: 18px 46px 26px; background: #fbfaf5; border-radius: 18px; font-size: 96px; line-height: 1; letter-spacing: -.035em; color: #151515; white-space: nowrap; box-shadow: 8px 12px 16px rgba(0,0,0,.42); }
+.k-marker { position: absolute; padding: 4px 36px 14px; background: #f1de2e; border-radius: 12px 20px 14px 22px; font-family: "C Hand", cursive; font-size: 124px; line-height: 1; color: #1b1b1b; white-space: nowrap; box-shadow: 5px 7px 8px rgba(0,0,0,.26); }
+.k-box { position: absolute; padding: 20px 48px 28px; border: 6px solid #f1ece0; border-radius: 20px; background: #101318; color: #f6f3ea; font-size: 124px; line-height: 1; letter-spacing: -.03em; text-align: center; white-space: nowrap; box-shadow: 10px 14px 20px rgba(0,0,0,.46); }
+.k-red { background: #b2241e; color: #f8dc3a; } .k-blue { background: #1c4a9e; color: #f6f3ea; } .k-yellow { background: #f5c418; color: #101318; } .k-copper { background: #c9541a; color: #faf8f2; } .k-paper { background: #faf8f2; color: #101318; }
+.k-box.k-now { border: 4px solid #101318; border-radius: 0; font-family: "SZ Cond", sans-serif; letter-spacing: .02em; line-height: .92; text-transform: uppercase; padding: 20px 38px 14px; }
+.k-bubble { position: absolute; background: #faf8f2; color: #151515; border: 5px solid #151515; border-radius: 44px; padding: 20px 36px; font-family: "C Comic", sans-serif; font-weight: 700; font-size: 58px; line-height: 1; text-transform: uppercase; text-align: center; box-shadow: 8px 12px 20px rgba(0,0,0,.32); }
+.k-bubble::after { content: ""; position: absolute; bottom: -27px; left: 56px; border: solid transparent; border-width: 26px 18px 0; border-top-color: #151515; }
+
+/* sheets, and what a hand draws */
+.k-sheet { position: absolute; background-color: #fbfbf6; background-image: linear-gradient(90deg, transparent 104px, rgba(214,60,60,.55) 104px, rgba(214,60,60,.55) 107px, transparent 107px), repeating-linear-gradient(transparent 0 66px, rgba(70,110,190,.34) 66px 68px); box-shadow: 0 -8px 34px rgba(0,0,0,.36), 14px 22px 40px rgba(0,0,0,.32); }
+.k-strip { position: absolute; background: #fbfaf4; box-shadow: 8px 12px 16px rgba(0,0,0,.42); }
+.k-tape { position: absolute; width: 190px; height: 58px; background: rgba(222,204,146,.80); box-shadow: 2px 3px 4px rgba(0,0,0,.24); }
+.k-draw { position: absolute; overflow: visible; }
+.k-draw path { fill: none; stroke: #f0d92a; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
+.k-draw .k-ink { stroke: #161616; stroke-width: 9; } .k-draw .k-redink { stroke: #c9302a; stroke-width: 12; } .k-draw .k-chalk { stroke: #f6f3ea; stroke-width: 9; }

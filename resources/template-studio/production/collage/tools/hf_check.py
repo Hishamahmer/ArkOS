@@ -18,7 +18,7 @@ import sz
 ACCEPTED = {"composition_file_too_large", "timeline_track_too_dense", "nested_structure_needs_subcomposition"}
 film = sys.argv[1] if os.path.isabs(sys.argv[1]) else os.path.join(sz.ROOT, sys.argv[1])
 hf = os.path.join(film, "hf")
-cmd = "npx --no-install hyperframes@0.9.88 check --json"
+cmd = "npx --no-install hyperframes@0.10.63 check --json"
 if "--at" in sys.argv:
     cmd += f' --at "{sys.argv[sys.argv.index("--at") + 1]}"'
 r = subprocess.run(cmd, cwd=hf, shell=True, capture_output=True, text=True, encoding="utf-8", errors="replace")

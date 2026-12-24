@@ -1,0 +1,47 @@
+{
+ "pictures": [
+  {
+   "name": "litho",
+   "src": "film/photos/litho.jpg",
+   "key": "photo",
+   "focus": [
+    0.44,
+    0.55
+   ]
+  },
+  {
+   "name": "fire",
+   "src": "film/photos/litho.jpg",
+   "key": "photo",
+   "focus": [
+    0.42,
+    0.7
+   ],
+   "zoom": 1.6
+  },
+  {
+   "name": "smoke",
+   "src": "film/photos/litho.jpg",
+   "key": "photo",
+   "focus": [
+    0.52,
+    0.16
+   ],
+   "zoom": 2.0
+  },
+  {
+   "name": "strait",
+   "src": "film/photos/strait.jpg",
+   "key": "photo"
+  },
+  {
+   "name": "barograph",
+   "src": "film/photos/barograph.jpg",
+   "key": "photo",
+   "focus": [
+    0.36,
+    0.55
+   ]
+  }
+ ]
+}

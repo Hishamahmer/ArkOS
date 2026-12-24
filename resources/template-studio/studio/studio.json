@@ -1,0 +1,453 @@
+{
+ "hyperframes": "0.10.63",
+ "recipes": {
+  "*": {
+   "fps": 30,
+   "size": [
+    1080,
+    1920
+   ],
+   "seconds": [
+    6,
+    180
+   ],
+   "examples": [
+    "lighthouse",
+    "pottering",
+    "run-late"
+   ],
+   "accept": [
+    "outside_safe_zone",
+    "video_slot_outlasts_source",
+    "panel_out_of_canvas",
+    "escaped_container"
+   ],
+   "level": "lighthouse",
+   "floor": {
+    "moving_area": 0.14,
+    "motion": 0.8,
+    "still_share": 0.1,
+    "empty_area": 0.45,
+    "detail": 14,
+    "longest_shot_s": 10
+   },
+   "guides": [
+    "all",
+    "open"
+   ]
+  },
+  "white": {
+   "builder": "white/tools/hf_build.py",
+   "finisher": "white/tools/finish.py",
+   "fps": 30,
+   "size": [
+    1080,
+    1920
+   ],
+   "fixed_size": true,
+   "seconds": [
+    12,
+    75
+   ],
+   "finish": {
+    "fringe": 0.1,
+    "grain": 2.5,
+    "soften": 0.45,
+    "ground": 242,
+    "crf": 17
+   },
+   "like": [
+    "d31de98bdf7952c3",
+    "6e6d372401ee2f10",
+    "7e8dde0a7924ac4c"
+   ],
+   "accept": [
+    "composition_heavy_overlay_count_high",
+    "outside_safe_zone"
+   ],
+   "examples": [
+    "monetize-chaos",
+    "ai-money-chain",
+    "cut-the-rest"
+   ],
+   "guides": [
+    "all",
+    "white"
+   ]
+  },
+  "collage": {
+   "builder": "collage/tools/hf_build.py",
+   "finisher": "collage/tools/finish.py",
+   "fps": 30,
+   "size": [
+    1080,
+    1920
+   ],
+   "fixed_size": true,
+   "seconds": [
+    15,
+    80
+   ],
+   "finish": {
+    "pictures": 15,
+    "fringe": 0.06,
+    "grain": 3,
+    "soften": 0.5,
+    "crf": 18
+   },
+   "like": [
+    "358f3768ea14814f"
+   ],
+   "rules": {
+    "still_share": null,
+    "moving_area": null
+   },
+   "examples": [
+    "marvel-vs-dc"
+   ],
+   "accept": [
+    "outside_safe_zone"
+   ],
+   "things": "sticker",
+   "guides": [
+    "all",
+    "collage"
+   ]
+  },
+  "doodle": {
+   "look": "doodle",
+   "finisher": "white/tools/finish.py",
+   "finish": {
+    "fringe": 0,
+    "grain": 1.6,
+    "soften": 0.3,
+    "crf": 18
+   },
+   "seconds": [
+    8,
+    90
+   ],
+   "like": [
+    "073beea0d33c37a6",
+    "5c0b075ca876fc7c"
+   ],
+   "examples": [
+    "mango"
+   ],
+   "guides": [
+    "all",
+    "open",
+    "doodle"
+   ]
+  },
+  "space": {
+   "look": "mission",
+   "finisher": "white/tools/finish.py",
+   "finish": {
+    "fringe": 0,
+    "grain": 2.6,
+    "soften": 0.3,
+    "crf": 18
+   },
+   "seconds": [
+    12,
+    120
+   ],
+   "like": [
+    "dcaf901ff7d239d9"
+   ],
+   "rules": {
+    "still_share": null
+   },
+   "examples": [
+    "krakatoa"
+   ],
+   "guides": [
+    "all",
+    "open",
+    "mission"
+   ]
+  },
+  "swiss": {
+   "look": "swiss",
+   "finisher": "white/tools/finish.py",
+   "finish": {
+    "fringe": 0,
+    "grain": 3,
+    "soften": 0.3,
+    "crf": 18
+   },
+   "seconds": [
+    8,
+    90
+   ],
+   "like": [
+    "6f3aa2365f644e71"
+   ],
+   "advice": {
+    "colour": "The accent is missing from too many posters: give at least every second one a flat shape in it (a disc behind the subject, a block, a line, a filled label, the full stop)."
+   },
+   "examples": [
+    "sleep"
+   ],
+   "guides": [
+    "all",
+    "open",
+    "swiss"
+   ]
+  },
+  "match": {
+   "finisher": "white/tools/finish.py",
+   "finish": {
+    "fringe": 0,
+    "grain": 1.6,
+    "soften": 0.25,
+    "crf": 17
+   },
+   "seconds": [
+    8,
+    90
+   ],
+   "level": "pottering",
+   "guides": [
+    "all",
+    "open",
+    "match"
+   ]
+  },
+  "paper": {
+   "finisher": "white/tools/finish.py",
+   "finish": {
+    "fringe": 0,
+    "grain": 2.2,
+    "soften": 0.3,
+    "crf": 18
+   },
+   "size": [
+    1920,
+    1080
+   ],
+   "seconds": [
+    12,
+    90
+   ],
+   "level": "lighthouse",
+   "guides": [
+    "all",
+    "open",
+    "paper"
+   ]
+  },
+  "presenter": {
+   "guides": [
+    "all",
+    "open",
+    "footage"
+   ],
+   "level": "pottering"
+  },
+  "podcast": {
+   "guides": [
+    "all",
+    "open",
+    "footage"
+   ],
+   "seconds": [
+    8,
+    180
+   ]
+  },
+  "ugc": {
+   "guides": [
+    "all",
+    "open",
+    "footage"
+   ],
+   "level": "run-late"
+  },
+  "retail": {
+   "guides": [
+    "all",
+    "open",
+    "footage"
+   ]
+  },
+  "fashion": {
+   "guides": [
+    "all",
+    "open",
+    "footage"
+   ],
+   "level": "run-late"
+  },
+  "overlay": {
+   "guides": [
+    "all",
+    "open",
+    "footage"
+   ],
+   "seconds": [
+    1,
+    600
+   ],
+   "level": "pottering",
+   "floor": {}
+  },
+  "pitch": {
+   "guides": [
+    "all",
+    "open",
+    "footage"
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "seconds": [
+    15,
+    1200
+   ],
+   "level": "pottering",
+   "floor": {
+    "moving_area": 0.05,
+    "motion": 0.3,
+    "still_share": 0.3,
+    "empty_area": 0.6,
+    "detail": 8
+   }
+  },
+  "walkthrough": {
+   "guides": [
+    "all",
+    "open",
+    "footage"
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "seconds": [
+    15,
+    1200
+   ],
+   "level": "pottering",
+   "floor": {
+    "moving_area": 0.05,
+    "motion": 0.3,
+    "still_share": 0.3,
+    "empty_area": 0.6,
+    "detail": 8
+   }
+  },
+  "game-continuation": {
+   "guides": [
+    "all",
+    "open",
+    "footage"
+   ],
+   "seconds": [
+    6,
+    90
+   ],
+   "level": "run-late",
+   "floor": {
+    "moving_area": 0.08,
+    "motion": 0.4,
+    "still_share": 0.3,
+    "empty_area": 0.6,
+    "detail": 10
+   }
+  },
+  "asmr": {
+   "guides": [
+    "all",
+    "open",
+    "footage"
+   ],
+   "seconds": [
+    4,
+    60
+   ],
+   "level": "run-late",
+   "floor": {
+    "moving_area": 0.1,
+    "motion": 0.5,
+    "still_share": 0.15,
+    "empty_area": 0.5,
+    "detail": 14
+   }
+  },
+  "music": {
+   "guides": [
+    "all",
+    "open",
+    "footage"
+   ],
+   "level": "run-late"
+  },
+  "reference": {
+   "guides": [
+    "all",
+    "open",
+    "footage",
+    "remake"
+   ],
+   "seconds": [
+    3,
+    180
+   ]
+  },
+  "saas": {
+   "guides": [
+    "all",
+    "open",
+    "saas"
+   ],
+   "level": "pottering"
+  },
+  "graphic": {
+   "guides": [
+    "picture"
+   ]
+  },
+  "phone": {
+   "guides": [
+    "picture"
+   ]
+  },
+  "callout": {
+   "guides": [
+    "picture"
+   ]
+  },
+  "research": {
+   "guides": [
+    "research"
+   ]
+  },
+  "fintech": {
+   "level": "pottering"
+  },
+  "reply": {
+   "level": "pottering"
+  },
+  "season": {
+   "level": "pottering"
+  },
+  "personal": {
+   "level": "pottering"
+  },
+  "outreach": {
+   "level": "pottering"
+  },
+  "commercial": {
+   "level": "run-late"
+  },
+  "drink": {
+   "level": "run-late"
+  },
+  "supplement": {
+   "level": "run-late"
+  }
+ }
+}

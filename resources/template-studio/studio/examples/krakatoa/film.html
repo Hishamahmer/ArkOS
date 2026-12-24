@@ -1,0 +1,161 @@
+<film />
+<style>
+  /* the sea seen from above: the colour of a night map */
+  .sea { filter: saturate(.7) brightness(1.24); }
+  .deg { position:absolute; font-family:"O Mono", monospace; font-size:22px; font-weight:500; color:rgba(255,255,255,.42); white-space:nowrap; }
+  .thin { stroke: rgba(255,255,255,.13) !important; stroke-width: 2 !important; }
+  .report { font-family:"O Serif", serif; font-size:41px; line-height:1.33; letter-spacing:-.006em; font-weight:400; background:#f7f4ec; color:#23211c; text-align:left; }
+  .report .head { font-size:28px; text-align:center; letter-spacing:.05em; text-transform:uppercase; color:#5d5a52; }
+  .report p + p { margin-top:14px; text-indent:1.4em; } .report .head + p { margin-top:26px; }
+  .day { color:#34343a; }
+</style>
+
+<!-- 1 the lithograph of 1883 in three cuts, the fire, the smoke, the whole, while the year is said; it jumps to the fire on "volcano" and flies through it -->
+<section class="scene" data-from="@hook" data-nocaps data-push="1.0>1.06 0 end 0.45 0.62" data-out="none 0 1.8 9 1.4">
+  <div class="layer" data-until="24"><img class="o-photo" src="assets/art/p/fire.jpg" data-zoom="1.16 1.0 0 26 power2.out" alt=""></div>
+  <div class="layer" data-show="24" data-until="46"><img class="o-photo" src="assets/art/p/smoke.jpg" data-zoom="1.12 1.0 24 48 none" alt=""></div>
+  <div class="layer" data-show="46" data-until="@hook:3"><img class="o-photo" src="assets/art/p/litho.jpg" data-zoom="1.12 1.0 46 @hook:3 power2.out" alt=""></div>
+  <div class="layer" data-show="@hook:3"><img class="o-photo" src="assets/art/p/fire.jpg" data-zoom="1.0 1.14 @hook:3 end none" alt=""></div>
+  <div class="o-shade-t"></div>
+  <div class="at" style="left:-60px; top:-60px; width:1200px; height:1120px; background:linear-gradient(180deg, rgba(8,6,6,.72) 0 74%, rgba(8,6,6,0))" data-fade="@hook:5 7" data-layout-ignore></div>
+  <p class="t fig mega on-photo" style="top:236px" data-until="@hook:5">1883</p>
+  <p class="t fig on-photo" style="top:236px; font-size:330px" data-words="@hook:5-5-1 mask">heard</p>
+  <p class="t ital on-photo white" style="top:520px" data-words="@hook:6-9-1 rise">on the other side</p>
+  <p class="t fig on-photo" style="top:650px; font-size:250px" data-words="@hook:10-12-1 mask">of an <b class="acc" style="font-weight:400">ocean</b></p>
+</section>
+
+<!-- 2 the place today, from orbit: a ring is drawn round the smoke, the two names stand on their islands; the title stays while the picture comes nearer -->
+<section class="scene" data-from="@place" data-in="none 0 0.9 16 5">
+  <div class="layer" style="transform-origin:37% 50.3%" data-zoom="1.0 1.26 0 end none"><img class="o-photo" src="assets/art/p/strait.jpg" style="filter:contrast(1.36) brightness(1.42) saturate(1.12)" alt="">
+    <svg class="mark" viewBox="0 0 1080 1920" style="left:0; top:0; width:1080px; height:1920px"><ellipse cx="386" cy="965" rx="128" ry="96" pathLength="1" transform="rotate(-6 386 965)" data-draw="@place:2-2 16 power2.inOut"/></svg>
+    <p class="label" style="left:372px; top:640px" data-pop="@place:7 10">Sumatra</p>
+    <p class="label" style="left:790px; top:1120px" data-pop="@place:5 10">Java</p></div>
+  <div class="o-shade-t"></div><div class="o-shade-b"></div>
+  <p class="t fig on-photo" style="top:240px; font-size:280px" data-enter="0 12 0 40 1.05 0 6">Krakatoa</p>
+  <p class="label bare" style="left:540px; top:512px; font-size:28px" data-fade="8 8">Satellite, September 2026</p>
+</section>
+
+<!-- 3 black: the days of a month run past and stop on the 27th; then a clock runs its last three seconds -->
+<section class="scene" data-from="@blast" data-push="1.0>1.09 0 end 0.5 0.4">
+  <div class="g g-black"></div>
+  <div class="layer" data-until="@blast:3">
+    <p class="t fig" style="top:356px; font-size:190px">August</p>
+    <div class="at" style="left:0; top:566px; width:1080px; height:340px" data-move="-540 0 0 @blast:2+9 szSwing"><p class="t fig day" data-layout-ignore style="left:0px; top:0; font-size:320px">23</p><p class="t fig day" data-layout-ignore style="left:270px; top:0; font-size:320px">24</p><p class="t fig day" data-layout-ignore style="left:540px; top:0; font-size:320px">25</p><p class="t fig day" data-layout-ignore style="left:810px; top:0; font-size:320px">26</p><p class="t fig day" data-layout-ignore style="left:1350px; top:0; font-size:320px">28</p><p class="t fig day" data-layout-ignore style="left:1620px; top:0; font-size:320px">29</p><p class="t fig day" data-layout-ignore style="left:1890px; top:0; font-size:320px">30</p><p class="t fig day" style="left:1080px; top:0; font-size:320px; color:#fff">27</p></div>
+    <svg class="mark" viewBox="0 0 1080 1920" style="left:0; top:0; width:1080px; height:1920px"><ellipse cx="540" cy="722" rx="176" ry="196" pathLength="1" style="stroke-width:9" data-draw="@blast:2+8 12 power2.inOut"/></svg>
+  </div>
+  <p class="label" style="left:540px; top:440px" data-show="@blast:3">August 27, 1883</p>
+  <p class="t fig" style="top:548px; font-size:380px" data-show="@blast:3" data-until="@blast:7"><span data-count="36117 36120 @blast:3 @blast:7 none" data-format="h:mm:ss">10:01:57</span></p>
+  <p class="t fig acc" style="top:548px; font-size:380px" data-show="@blast:7">10:02:00</p>
+  <i class="scale" style="left:120px; top:950px; width:840px" data-show="@blast:3"><i style="width:840px" data-grow="@blast:3 @blast:7-50 x none"></i><b style="left:838px"></b></i>
+</section>
+
+<!-- 4 the blast: a flash, a blow, and real footage of a volcano that does it -->
+<section class="scene" data-from="@blast:9" data-live="burst.mp4" data-join="flash 8" data-jolt="0 34 20" data-push="1.18>1.0 0 end 0.42 0.66">
+  <p class="label" style="left:540px; top:236px" data-fade="8 6">Poás, Costa Rica, 2025</p>
+</section>
+
+<!-- 5 evidence: the map before, its coast drawn over in red; the map after, under the same red line -->
+<section class="scene" data-from="@gone" data-push="1.0>1.06 0 end 0.5 0.42">
+  <div class="g g-black"></div>
+  <div class="evidence" style="left:84px; top:318px; width:912px; height:868px; background:#fff" data-enter="0 14 0 70 .95 0 5">
+    <img src="film/photos/maps.jpg" style="left:-735px; top:-1559px; width:4325px; height:2564px" data-until="@gone:9" alt="">
+    <img src="film/photos/maps.jpg" style="left:-2852px; top:-1565px; width:4325px; height:2564px" data-show="@gone:9" alt="">
+    <svg class="mark" viewBox="500 1060 620 590" style="left:0; top:0; width:912px; height:868px">
+      <defs><pattern id="lost" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="13" height="13" style="fill:rgba(255,59,48,.16); stroke:none"/><path d="M0 0V13" style="stroke-width:6"/></pattern>
+      <mask id="sunk"><path d="M554,1187 575,1180 600,1184 660,1186 668,1208 671,1240 690,1247 720,1255 750,1268 770,1285 778,1300 780,1325 795,1340 812,1365 850,1385 853,1400 853,1430 868,1455 860,1470 873,1500 848,1530 815,1550 793,1583 765,1592 700,1591 665,1592 655,1560 630,1533 607,1515 617,1490 612,1470 593,1455 607,1425 603,1405 595,1370 590,1355 562,1350 558,1335 567,1310 582,1300 578,1275 570,1258 555,1264 530,1262 520,1240 530,1220 560,1225 570,1215 568,1200 552,1195Z" style="fill:#fff; stroke:none"/><path d="M559,1493 581,1488 609,1494 629,1486 651,1479 639,1462 664,1466 666,1474 726,1478 739,1484 756,1468 751,1448 766,1446 773,1428 796,1426 811,1432 819,1424 831,1438 846,1451 861,1476 863,1496 866,1526 871,1546 851,1568 826,1586 823,1599 801,1606 751,1608 721,1604 696,1593 671,1582 636,1591 633,1581 643,1576 621,1551 606,1541 596,1521 589,1506 561,1503Z" style="fill:#000; stroke:none"/></mask></defs>
+      <g data-show="@gone:9"><rect x="500" y="1060" width="620" height="590" mask="url(#sunk)" style="fill:url(#lost); stroke:none"/></g>
+      <path d="M554,1187 575,1180 600,1184 660,1186 668,1208 671,1240 690,1247 720,1255 750,1268 770,1285 778,1300 780,1325 795,1340 812,1365 850,1385 853,1400 853,1430 868,1455 860,1470 873,1500 848,1530 815,1550 793,1583 765,1592 700,1591 665,1592 655,1560 630,1533 607,1515 617,1490 612,1470 593,1455 607,1425 603,1405 595,1370 590,1355 562,1350 558,1335 567,1310 582,1300 578,1275 570,1258 555,1264 530,1262 520,1240 530,1220 560,1225 570,1215 568,1200 552,1195Z" pathLength="1" style="stroke-width:7; stroke-linejoin:round" data-draw="6 @gone:4-6 power1.inOut"/>
+    </svg>
+  </div>
+  <p class="label" style="left:540px; top:236px" data-until="@gone:9">Before</p>
+  <p class="label red" style="left:540px; top:236px" data-show="@gone:9">After</p>
+  <p class="label red" style="left:540px; top:1218px" data-pop="@gone:9+5 10">Over 70% destroyed</p>
+</section>
+
+<!-- 6 a flight over the ocean: the dot stays in the middle, the sea passes under it, the line grows behind it, the kilometres run -->
+<section class="scene" data-from="@far" data-push="1.14>1.0 0 end 0.5 0.396">
+  <div class="g g-black"></div>
+  <div class="layer"><div class="at" style="left:-2247px; top:-540px; width:3600px; height:3456px" data-move="1512 -490 2 @far:9 szSwing">
+    <img class="at sea" src="film/photos/ocean.jpg" style="left:0; top:0; width:3600px; height:3456px" alt="">
+    <svg class="mark" viewBox="0 0 3600 3456" style="left:0; top:0; width:3600px; height:3456px"><path class="thin" d="M72 0V3456"/><path class="thin" d="M252 0V3456"/><path class="thin" d="M432 0V3456"/><path class="thin" d="M612 0V3456"/><path class="thin" d="M792 0V3456"/><path class="thin" d="M972 0V3456"/><path class="thin" d="M1152 0V3456"/><path class="thin" d="M1332 0V3456"/><path class="thin" d="M1512 0V3456"/><path class="thin" d="M1692 0V3456"/><path class="thin" d="M1872 0V3456"/><path class="thin" d="M2052 0V3456"/><path class="thin" d="M2232 0V3456"/><path class="thin" d="M2412 0V3456"/><path class="thin" d="M2592 0V3456"/><path class="thin" d="M2772 0V3456"/><path class="thin" d="M2952 0V3456"/><path class="thin" d="M3132 0V3456"/><path class="thin" d="M3312 0V3456"/><path class="thin" d="M3492 0V3456"/><path class="thin" d="M0 0H3600"/><path class="thin" d="M0 180H3600"/><path class="thin" d="M0 360H3600"/><path class="thin" d="M0 540H3600"/><path class="thin" d="M0 720H3600"/><path class="thin" d="M0 900H3600"/><path class="thin" d="M0 1080H3600"/><path class="thin" d="M0 1260H3600"/><path class="thin" d="M0 1440H3600"/><path class="thin" d="M0 1620H3600"/><path class="thin" d="M0 1800H3600"/><path class="thin" d="M0 1980H3600"/><path class="thin" d="M0 2160H3600"/><path class="thin" d="M0 2340H3600"/><path class="thin" d="M0 2520H3600"/><path class="thin" d="M0 2700H3600"/><path class="thin" d="M0 2880H3600"/><path class="thin" d="M0 3060H3600"/><path class="thin" d="M0 3240H3600"/><path class="thin" d="M0 3420H3600"/>
+      <path d="M2787 1300L1275 1790" pathLength="1" style="stroke-width:11" data-draw="2 @far:9-2 szSwing"/></svg>
+    <p class="deg" data-layout-ignore style="left:1342px; top:1088px">65° E &nbsp;0° S</p><p class="deg" data-layout-ignore style="left:1342px; top:1448px">65° E &nbsp;10° S</p><p class="deg" data-layout-ignore style="left:1342px; top:1808px">65° E &nbsp;20° S</p><p class="deg" data-layout-ignore style="left:1342px; top:2168px">65° E &nbsp;30° S</p><p class="deg" data-layout-ignore style="left:1342px; top:2528px">65° E &nbsp;40° S</p><p class="deg" data-layout-ignore style="left:1702px; top:1088px">75° E &nbsp;0° S</p><p class="deg" data-layout-ignore style="left:1702px; top:1448px">75° E &nbsp;10° S</p><p class="deg" data-layout-ignore style="left:1702px; top:1808px">75° E &nbsp;20° S</p><p class="deg" data-layout-ignore style="left:1702px; top:2168px">75° E &nbsp;30° S</p><p class="deg" data-layout-ignore style="left:1702px; top:2528px">75° E &nbsp;40° S</p><p class="deg" data-layout-ignore style="left:2062px; top:1088px">85° E &nbsp;0° S</p><p class="deg" data-layout-ignore style="left:2062px; top:1448px">85° E &nbsp;10° S</p><p class="deg" data-layout-ignore style="left:2062px; top:1808px">85° E &nbsp;20° S</p><p class="deg" data-layout-ignore style="left:2062px; top:2168px">85° E &nbsp;30° S</p><p class="deg" data-layout-ignore style="left:2062px; top:2528px">85° E &nbsp;40° S</p><p class="deg" data-layout-ignore style="left:2422px; top:1088px">95° E &nbsp;0° S</p><p class="deg" data-layout-ignore style="left:2422px; top:1448px">95° E &nbsp;10° S</p><p class="deg" data-layout-ignore style="left:2422px; top:1808px">95° E &nbsp;20° S</p><p class="deg" data-layout-ignore style="left:2422px; top:2168px">95° E &nbsp;30° S</p><p class="deg" data-layout-ignore style="left:2422px; top:2528px">95° E &nbsp;40° S</p><p class="deg" data-layout-ignore style="left:2782px; top:1088px">105° E &nbsp;0° S</p><p class="deg" data-layout-ignore style="left:2782px; top:1448px">105° E &nbsp;10° S</p><p class="deg" data-layout-ignore style="left:2782px; top:1808px">105° E &nbsp;20° S</p><p class="deg" data-layout-ignore style="left:2782px; top:2168px">105° E &nbsp;30° S</p><p class="deg" data-layout-ignore style="left:2782px; top:2528px">105° E &nbsp;40° S</p><p class="deg" data-layout-ignore style="left:3142px; top:1088px">115° E &nbsp;0° S</p><p class="deg" data-layout-ignore style="left:3142px; top:1448px">115° E &nbsp;10° S</p><p class="deg" data-layout-ignore style="left:3142px; top:1808px">115° E &nbsp;20° S</p><p class="deg" data-layout-ignore style="left:3142px; top:2168px">115° E &nbsp;30° S</p><p class="deg" data-layout-ignore style="left:3142px; top:2528px">115° E &nbsp;40° S</p>
+    <p class="label" style="left:2787px; top:1354px">Krakatoa</p>
+    <p class="label red" style="left:1275px; top:1844px" data-pop="@far:9 10">Rodrigues</p>
+  </div></div>
+  <div class="o-shade-t"></div><div class="o-vignette"></div>
+  <i class="dot" style="left:540px; top:760px"></i>
+  <svg class="mark" viewBox="-300 -300 600 600" style="left:240px; top:460px; width:600px; height:600px"><circle r="270" vector-effect="non-scaling-stroke" data-zoom="0.05 1 @far:9 @far:9+22 power2.out" data-dim="@far:9+8 16 0"/></svg>
+  <p class="t fig on-photo" style="top:240px; font-size:390px"><span data-count="0 4777 2 @far:9 szSwing">0</span><small>km</small></p>
+</section>
+
+<!-- 7 the island opens out of the dot; the man gets his name -->
+<section class="scene" data-from="@far:10" data-join="iris 16 0.5 0.396">
+  <div class="g g-black"></div>
+  <div class="evidence" style="left:60px; top:262px; width:960px; height:640px"><img src="film/photos/rodrigues.jpg" data-zoom="1.14 1.0" alt=""></div>
+  <p class="label" style="left:540px; top:868px" data-pop="8 10">The island of Rodrigues</p>
+  <p class="t fig" style="top:976px; font-size:236px" data-enter="@far:11 12 0 46 1 0 5">James Wallis</p>
+  <p class="t mono" style="top:1226px; color:#b9b9bd" data-fade="@far:12 8">Chief Officer of Police</p>
+  <svg class="mark" viewBox="0 0 900 40" style="left:90px; top:1172px; width:900px; height:40px"><path d="M8 24 C 200 10, 420 30, 620 16 S 840 14, 892 20" pathLength="1" style="stroke-width:9" data-draw="@far:13-2 22 power1.inOut"/></svg>
+</section>
+
+<!-- 8 his words, on the report's own page: the line is blacked over while it is read. The page stands still when the voice starts -->
+<section class="scene" data-from="@guns" data-push="1.0>1.13 0 end 0.42 0.5">
+  <div class="g g-black"></div>
+  <div class="doc report" style="left:48px; top:330px; width:984px; height:1700px; padding:44px 62px" data-move="0 -70 0 end none">
+    <p class="head">Strachey on the sounds &nbsp; 79</p>
+    <p>It may, therefore, be well to quote here the account given by Mr. James Wallis, Chief Officer of Police, who is responsible for the following narration&nbsp;:—</p>
+    <p>“On Sunday the 26th the weather was stormy, with heavy rain and squalls ; the wind was from S.E., blowing with a force of from 7 to 10, Beaufort scale. Several times during the night (26th–27th) reports were heard coming from the eastward, like <span data-said="@guns @guns:4+16">the distant roars of heavy guns.</span> These reports continued at intervals of between three and four hours, until 3 p.m. on the 27th, and the last two were heard in the directions of Oyster Bay and Port Mathurie.”</p>
+    <p>At Diego Garcia, upwards of 2,250 English miles from Krakatoa, the sounds were very distinctly heard, and were supposed to be those of guns fired by a vessel in distress ; a belief which likewise prevailed at Port Blair in the Andaman Islands, and at several places less remote from Krakatoa.</p>
+  </div>
+  <p class="label" style="left:540px; top:232px">Royal Society report, 1888</p>
+</section>
+
+<!-- 9 the whole ocean, full frame: the sound runs over it at its real speed while the hours count; it touches the island on "hours" -->
+<section class="scene" data-from="@hours" data-push="1.05>1.0 0 end 0.5 0.4">
+  <div class="g g-black"></div>
+  <img class="at sea melt bottom" src="film/photos/ocean.jpg" style="left:-494px; top:0; width:1800px; height:1728px" alt="">
+  <svg class="mark" viewBox="0 0 1080 1920" style="left:0; top:0; width:1080px; height:1920px"><g transform="translate(900 650)"><circle r="1197" vector-effect="non-scaling-stroke" style="stroke-width:9; opacity:1" data-zoom="0 1 4 end none"/><circle r="1053" vector-effect="non-scaling-stroke" style="stroke-width:4; opacity:0.75" data-zoom="0 1 18 end none"/><circle r="909" vector-effect="non-scaling-stroke" style="stroke-width:4; opacity:0.55" data-zoom="0 1 32 end none"/><circle r="764" vector-effect="non-scaling-stroke" style="stroke-width:4; opacity:0.4" data-zoom="0 1 46 end none"/><circle r="620" vector-effect="non-scaling-stroke" style="stroke-width:4; opacity:0.3" data-zoom="0 1 60 end none"/></g></svg>
+  <div class="o-shade-b"></div>
+  <i class="dot" style="left:900px; top:650px"></i><p class="label" style="left:870px; top:558px">Krakatoa</p>
+  <i class="dot" style="left:144px; top:895px; background:#fff; box-shadow:0 0 0 7px rgba(255,255,255,.25)"></i><p class="label left" style="left:84px; top:935px" data-until="@hours:10">Rodrigues</p><p class="label red left" style="left:84px; top:935px" data-show="@hours:10">Rodrigues</p>
+  <p class="t fig on-photo" style="top:938px; font-size:380px"><span data-count="0 14400 4 @hours:10 none" data-format="h:mm">0:00</span><small>h</small></p>
+</section>
+
+<!-- 10 the globe: the wave leaves the picture over its edge -->
+<section class="scene" data-from="@wave" data-in="none 0 0.7 16 6" data-push="1.0>1.08 0 end 0.52 0.36">
+  <div class="g g-black"></div>
+  <div class="at" style="left:20px; top:200px; width:1040px; height:1040px; border-radius:50%; overflow:hidden">
+    <img class="at" src="film/photos/globe.jpg" style="left:-46px; top:-48px; width:1135px; height:1135px" alt="">
+    <svg class="mark" viewBox="0 0 1040 1040" style="left:0; top:0; width:1040px; height:1040px"><g transform="translate(572 480)">
+      <circle r="1000" vector-effect="non-scaling-stroke" style="stroke-width:10" data-zoom="0.05 1 0 46 none"/>
+      <circle r="1000" vector-effect="non-scaling-stroke" style="stroke-width:5; opacity:.7" data-zoom="0 1 8 54 none"/>
+      <circle r="1000" vector-effect="non-scaling-stroke" style="stroke-width:10" data-zoom="0 1 26 72 none"/>
+      <circle r="1000" vector-effect="non-scaling-stroke" style="stroke-width:5; opacity:.7" data-zoom="0 1 34 80 none"/>
+      <circle r="1000" vector-effect="non-scaling-stroke" style="stroke-width:10" data-zoom="0 1 52 98 none"/></g></svg>
+  </div>
+</section>
+
+<!-- 11 the proof: the instrument that writes the air's pressure; under it the line with its seven jumps, and seven cells that light up with them -->
+<section class="scene" data-from="@wave:8" data-in="left 0.35 1.0 16 10" data-push="1.0>1.05 0 end 0.5 0.42">
+  <div class="g g-black"></div>
+  <div class="evidence" style="left:60px; top:300px; width:960px; height:590px"><img src="film/photos/barograph.jpg" style="left:-196px; top:-62px; width:1236px; height:910px; transform-origin:44% 42%" data-zoom="1.0 1.14" alt=""></div>
+  <p class="label" style="left:540px; top:232px">A barograph writes the air’s pressure</p>
+  <svg class="mark" viewBox="0 0 912 230" style="left:84px; top:910px; width:912px; height:230px" data-wipe="@wave:12-8 78 none"><path style="stroke-width:7; stroke-linejoin:round" d="M0 170 L40 167 L78 172 L88 20 L100 206 L112 168 L160 171 L198 166 L208 34 L220 200 L232 170 L280 166 L318 172 L328 52 L340 196 L352 168 L400 171 L438 167 L448 74 L460 190 L472 170 L520 167 L558 171 L568 96 L580 186 L592 168 L640 171 L678 167 L688 114 L700 182 L712 170 L760 167 L798 171 L808 128 L820 180 L832 169 L912 170"/></svg>
+  <div class="at" style="left:84px; top:1172px; width:912px; height:124px"><i class="cell" style="left:0px; top:0; width:120px; height:120px; font-style:normal" data-until="@wave:12+0">1</i><i class="cell" style="left:0px; top:0; width:120px; height:120px; font-style:normal; color:#fff; background:var(--accent); border-color:var(--accent)" data-pop="@wave:12+0 6">1</i><i class="cell" style="left:132px; top:0; width:120px; height:120px; font-style:normal" data-until="@wave:12+10">2</i><i class="cell" style="left:132px; top:0; width:120px; height:120px; font-style:normal; color:#fff; background:var(--accent); border-color:var(--accent)" data-pop="@wave:12+10 6">2</i><i class="cell" style="left:264px; top:0; width:120px; height:120px; font-style:normal" data-until="@wave:12+21">3</i><i class="cell" style="left:264px; top:0; width:120px; height:120px; font-style:normal; color:#fff; background:var(--accent); border-color:var(--accent)" data-pop="@wave:12+21 6">3</i><i class="cell" style="left:396px; top:0; width:120px; height:120px; font-style:normal" data-until="@wave:12+31">4</i><i class="cell" style="left:396px; top:0; width:120px; height:120px; font-style:normal; color:#fff; background:var(--accent); border-color:var(--accent)" data-pop="@wave:12+31 6">4</i><i class="cell" style="left:528px; top:0; width:120px; height:120px; font-style:normal" data-until="@wave:12+41">5</i><i class="cell" style="left:528px; top:0; width:120px; height:120px; font-style:normal; color:#fff; background:var(--accent); border-color:var(--accent)" data-pop="@wave:12+41 6">5</i><i class="cell" style="left:660px; top:0; width:120px; height:120px; font-style:normal" data-until="@wave:12+52">6</i><i class="cell" style="left:660px; top:0; width:120px; height:120px; font-style:normal; color:#fff; background:var(--accent); border-color:var(--accent)" data-pop="@wave:12+52 6">6</i><i class="cell" style="left:792px; top:0; width:120px; height:120px; font-style:normal" data-until="@wave:12+62">7</i><i class="cell" style="left:792px; top:0; width:120px; height:120px; font-style:normal; color:#fff; background:var(--accent); border-color:var(--accent)" data-pop="@wave:12+62 6">7</i></div>
+</section>
+
+<!-- 12 the morning -->
+<section class="scene" data-from="@end" data-live="dawn.mp4" data-push="1.12>1.04 0 end 0.4 0.5">
+  <p class="label" style="left:540px; top:236px">Poás, 2025</p>
+</section>
+
+<!-- 13 the last number: the wave runs round the Earth while it counts, then everything stands -->
+<section class="scene" data-from="@end:2" data-len="112" data-in="none 0 1.3 14 6" data-push="1.0>1.03 0 end 0.5 0.4">
+  <div class="g g-black"></div>
+  <p class="t fig mega acc" style="top:236px"><span data-count="0 3.5 2 76 power1.inOut" data-decimals="1">0.0</span><small>×</small></p>
+  <div class="orbit" style="left:90px; top:480px; width:900px; height:900px"><div class="flat"><i class="way"></i><i class="comet" data-turn="0 1260 74 power1.inOut 2"></i></div></div>
+  <div class="at" style="left:250px; top:640px; width:580px; height:580px; border-radius:50%; overflow:hidden"><img class="at" src="film/photos/globe.jpg" style="left:-26px; top:-27px; width:633px; height:633px" alt=""></div>
+  <div class="orbit front" style="left:90px; top:480px; width:900px; height:900px"><div class="flat"><i class="way"></i><i class="comet" data-turn="0 1260 74 power1.inOut 2"></i></div></div>
+  <p class="source" style="top:1520px" data-layout-ignore>Royal Society, The Eruption of Krakatoa, 1888</p>
+</section>

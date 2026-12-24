@@ -1,4 +1,4 @@
-/* The snipzy-style kit: motion. One paused GSAP timeline for the whole film, built from the attributes written
+/* The studio editorial kit: motion. One paused GSAP timeline for the whole film, built from the attributes written
    on the page's own elements. Every time below is in FRAMES at 30 a second, counted from the first frame of the
    scene the element sits in (the references' own clock). Where each number was measured: study/STYLE_GUIDE.md.
 
@@ -281,20 +281,22 @@
         var w = nums(el.getAttribute("data-type")), f0 = parseFloat(w[0] || 0), rate = parseFloat(w[1] || 1);
         var text = el.textContent, k = 0;
         el.textContent = "";
+        var word = null;
         text.split("").forEach(function (ch) {
+          if (/\s/.test(ch)) { word = null; el.appendChild(document.createTextNode(ch)); return; }
+          if (!word) { word = document.createElement("span"); word.style.cssText = "display:inline-block;white-space:nowrap"; el.appendChild(word); }
           var s = document.createElement("span");
+          s.style.display = "inline-block";     // HyperFrames' motion blur loses plain inline letters while anything round them moves
           s.textContent = ch;
-          el.appendChild(s);
-          if (/\s/.test(ch)) return;
+          word.appendChild(s);
           tl.set(s, { opacity: 0 }, 0);
           tl.set(s, { opacity: 1 }, at(f0 + k / rate));
           k++;
         });
       });
       Array.prototype.forEach.call(sc.querySelectorAll("[data-typeclip]"), function (el) {
-        // typed on, as ONE element that is uncovered from its left in steps: "f0 frames steps". Use this, not
-        // data-type, where the scene moves afterwards: HyperFrames' motion blur hid data-type's single letters
-        // again as soon as the scene's way out began (film 2, first render, the search bar).
+        // typed on, as ONE element that is uncovered from its left in steps: "f0 frames steps": for a line that has
+        // to stay one element.
         var w = nums(el.getAttribute("data-typeclip")), n = parseFloat(w[1] || 30), k = parseInt(w[2] || "20", 10);
         tl.fromTo(el, { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: F(n), ease: "steps(" + k + ")" }, at(parseFloat(w[0] || 0)));
       });

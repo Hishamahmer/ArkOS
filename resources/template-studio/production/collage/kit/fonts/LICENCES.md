@@ -1,7 +1,6 @@
 # The kit's typefaces and their licences
 
-The kit came from `Projects/studio editorial-style/kit/` on 2 Dec 2026 with its typefaces; three were fetched for this style the
-same day. Nothing is installed on the PC.
+Nothing is installed on the PC.
 
 | Files | Family | Used for | Licence | From |
 |---|---|---|---|---|

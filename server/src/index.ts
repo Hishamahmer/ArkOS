@@ -14,11 +14,20 @@ import { platformRouter } from "./routes/platform.js";
 import { remoteAndOrchestratorRouter } from "./routes/remote.js";
 import { proRouter } from "./routes/pro.js";
 import { activationRouter, requireActivationMiddleware } from "./routes/activation.js";
+import { ownHost, ownOrigin } from "./origin.js";
+import { attachStudioTools, attachToolSetup, stopAllTools } from "./studio/bridge.js";
 
 initDatabase();
 
 const app = express();
-app.use(cors());
+// A website open in a browser on this PC can reach this address too. It gets nothing here.
+app.use((req, res, next) => {
+  if (ownHost(req.headers.host) && ownOrigin(req.headers.origin, req.headers.host)) return next();
+  res.status(403).json({ error: "Open ArkOS in its own window." });
+});
+app.use(cors((req, done) => done(null, { origin: ownOrigin(req.headers.origin as string | undefined, req.headers.host as string | undefined) })));
+// The studio's tools have their own key, one for each production. They come before the general routes.
+attachStudioTools(app);
 app.use(express.json({ limit: "25mb" }));
 
 // Health check
@@ -38,6 +47,9 @@ app.use("/api", studioRouter);
 app.use("/api", platformRouter);
 app.use("/api", remoteAndOrchestratorRouter);
 app.use("/api", proRouter);
+const tools = express.Router();
+attachToolSetup(tools);
+app.use("/api", tools);
 
 // Serve generated media, renders & uploads with range support
 app.use("/media", express.static(STORAGE_DIR));
@@ -63,6 +75,7 @@ server.listen(PORT, HOST, () => {
 
 const shutdown = () => {
   shutdownTerminals();
+  stopAllTools();
   server.close(() => process.exit(0));
 };
 process.on("SIGINT", shutdown);

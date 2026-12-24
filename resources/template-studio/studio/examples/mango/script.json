@@ -1,0 +1,14 @@
+{"voice": "af_heart", "speed": 0.94, "lines": [
+ {"id": "mango", "text": "This is Mango."},
+ {"id": "looking", "text": "He's looking for somewhere to sleep.", "at": "f51"},
+ {"id": "stop", "text": "The bus stop?", "at": "f141"},
+ {"id": "small", "text": "Too small.", "at": "f198"},
+ {"id": "roof", "text": "The roof?", "at": "f240"},
+ {"id": "loud", "text": "Too loud.", "at": "f288"},
+ {"id": "park", "text": "The park?", "at": "f330"},
+ {"id": "taken", "text": "Taken.", "at": "f372"},
+ {"id": "sofa", "text": "Your sofa?", "at": "f420"},
+ {"id": "right", "text": "Just right.", "at": "f480"},
+ {"id": "every", "text": "Every shelter has a Mango.", "at": "f546"},
+ {"id": "meet", "text": "Go and meet yours.", "at": "f606"}
+]}

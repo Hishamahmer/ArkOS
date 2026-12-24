@@ -2,7 +2,7 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import { v4 as uuid } from "uuid";
-import { DB_PATH, WORKSPACES_DIR } from "./config.js";
+import { DB_PATH, DEFAULT_MODEL, WORKSPACES_DIR } from "./config.js";
 import { BUNDLED_SKILLS, CREATIVE_APP_CONNECTORS, DEFAULT_KEYBINDINGS, PET_SPECIES, STOCK_VOICES } from "./catalogData.js";
 
 export type SqlRow = Record<string, SQLInputValue>;
@@ -21,7 +21,7 @@ export function initDatabase(): void {
       workspace_root TEXT NOT NULL,
       icon TEXT NOT NULL DEFAULT 'sparkles',
       color TEXT NOT NULL DEFAULT '#7c3aed',
-      default_model TEXT NOT NULL DEFAULT 'claude-sonnet-4-6',
+      default_model TEXT NOT NULL DEFAULT '${DEFAULT_MODEL}',
       brief TEXT NOT NULL DEFAULT '',
       brand_kit_id TEXT,
       scripts_json TEXT NOT NULL DEFAULT '[]',
@@ -36,7 +36,7 @@ export function initDatabase(): void {
       id TEXT PRIMARY KEY,
       project_id TEXT NOT NULL,
       title TEXT NOT NULL,
-      model TEXT NOT NULL DEFAULT 'claude-sonnet-4-6',
+      model TEXT NOT NULL DEFAULT '${DEFAULT_MODEL}',
       provider TEXT NOT NULL DEFAULT 'auto',
       runtime_mode TEXT NOT NULL DEFAULT 'full-access',
       effort TEXT NOT NULL DEFAULT 'medium',
@@ -247,7 +247,7 @@ export function initDatabase(): void {
       prompt TEXT NOT NULL,
       cron_expr TEXT NOT NULL DEFAULT '0 9 * * *',
       schedule_label TEXT NOT NULL DEFAULT 'Every day at 9:00 AM',
-      model TEXT NOT NULL DEFAULT 'claude-sonnet-4-6',
+      model TEXT NOT NULL DEFAULT '${DEFAULT_MODEL}',
       enabled INTEGER NOT NULL DEFAULT 1,
       last_run_at TEXT,
       last_status TEXT,
@@ -469,7 +469,7 @@ function seedInitialData(): void {
     watchedGuides: { "get-started": true },
     transcriptTextSize: "medium",
     sidebarGrouping: "project",
-    defaultModel: "claude-sonnet-4-6",
+    defaultModel: DEFAULT_MODEL,
     defaultProvider: "auto",
     defaultRuntimeMode: "full-access",
     defaultEffort: "medium",
@@ -512,6 +512,12 @@ function seedInitialData(): void {
   for (const [k, v] of Object.entries(defaultSettings)) {
     const exists = db.prepare(`SELECT 1 FROM settings WHERE key = ?`).get(k);
     if (!exists) setSetting(k, v);
+  }
+  // ArkOS used to start everyone on Claude Sonnet 4.6. Move those who still have that starting value, once.
+  if (!db.prepare(`SELECT 1 FROM settings WHERE key = 'defaultModelMoved'`).get()) {
+    if (getSetting<string>("defaultModel", "") === "claude-sonnet-4-6") setSetting("defaultModel", DEFAULT_MODEL);
+    db.prepare(`UPDATE projects SET default_model = ? WHERE default_model = 'claude-sonnet-4-6'`).run(DEFAULT_MODEL);
+    setSetting("defaultModelMoved", true);
   }
   // Ensure clean white Voyager theme default for fresh desktop upgrade
   if (!db.prepare(`SELECT 1 FROM settings WHERE key = 'whiteDefaultMigrated'`).get()) {
@@ -567,7 +573,7 @@ function seedInitialData(): void {
       workspaceRoot,
       "sparkles",
       "#c026d3",
-      "claude-sonnet-4-6",
+      DEFAULT_MODEL,
       "",
       null,
       "[]",

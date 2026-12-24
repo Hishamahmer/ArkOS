@@ -1,0 +1,66 @@
+<!-- A product ad without a voice, 9:16, ten seconds: music, five colours, one shoe. Each scene shows one thing the shoe does; its words are very large and stand in the picture, not on it. -->
+<film accent="#e8261c" ground="#f3ede3" ink="#17120f" />
+<style>
+  .say { font-weight: 780; letter-spacing: -.06em; line-height: .92; }
+  .plate { position: absolute; left: 120px; top: 1010px; width: 840px; height: 46px; border-radius: 23px; background: linear-gradient(180deg, #ffffff, #b9bdc6 60%, #7d828d); box-shadow: 0 26px 40px rgba(0,0,0,.5); }
+  .neck { position: absolute; left: 470px; top: 1052px; width: 140px; height: 70px; background: linear-gradient(90deg, #4c4f57, #90949e 45%, #3d4047); }
+  .scale { position: absolute; left: 60px; top: 1112px; width: 960px; height: 460px; border-radius: 64px; background: linear-gradient(180deg, #f6f7f9, #cfd2d9); box-shadow: 0 60px 90px rgba(0,0,0,.6), inset 0 4px 0 #fff; }
+  .lcd { position: absolute; left: 70px; top: 66px; right: 70px; bottom: 66px; border-radius: 30px; background: linear-gradient(180deg, #1a1412, #2a201c); box-shadow: inset 0 10px 26px rgba(0,0,0,.8); color: #ffcf3f; overflow: hidden; }
+  .puff { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.62), rgba(255,255,255,.24) 55%, transparent); }
+</style>
+
+<!-- 1: the thing, very large, already moving; its word stands behind it -->
+<section class="scene" data-f="0-46" data-in="none 0 1.10 26 0" data-push="1.0>1.07 0 46" data-out="left 0.10 1.05 7 1.5">
+  <div class="g g-studio" style="--tone:#f5b81a; --floor:1290px"></div>
+  <div class="layer" data-depth="0.6"><p class="t heavy" style="top:236px; font-size:650px; line-height:.94" data-behind>Run</p>
+    <p class="t heavy" style="top:1330px; font-size:470px; line-height:.94" data-words="8 5 mask">Late.</p></div>
+  <div class="layer" data-depth="1.5">
+    <i class="o-ground" style="left:60px; top:1262px; width:980px; height:120px"></i>
+    <div class="at" style="left:-70px; top:700px; width:1220px" data-enter="0 22 -260 40 1 -9"><div data-float="10 1.2 1.6"><img class="o-thing o-cast" src="assets/art/shoe.png" style="width:1220px; transform:rotate(-12deg)" alt=""></div></div>
+  </div>
+</section>
+
+<!-- 2: so near that one sees what it is made of -->
+<section class="scene" data-f="46-88" data-in="left 0.10 1.24 24 18" data-push="1.0>1.12 0 42 0.75 0.4" data-out="down 0.12 1.0 7 1.5">
+  <div class="g g-studio" style="--tone:#e8261c; --floor:4000px"></div>
+  <div class="layer" data-depth="1.2"><img class="o-thing" src="assets/art/shoe.png" style="left:-1060px; top:690px; width:2120px; transform:rotate(-6deg)" alt="" data-layout-ignore></div>
+  <div class="o-shade-t" style="top:-20%; height:64%; background:linear-gradient(to bottom, rgba(150,10,4,.96) 0, rgba(150,10,4,.96) 31%, rgba(150,10,4,0) 100%)"></div>
+  <p class="t say left white" style="top:248px; font-size:190px" data-words="2 4 mask">Foam that</p>
+  <p class="t say left white" style="top:420px; font-size:190px" data-words="10 4 mask">gives back.</p>
+</section>
+
+<!-- 3: the number has a reason: the shoe lands on a scale -->
+<section class="scene" data-f="88-140" data-in="down 0.22 1.0 24 14" data-push="1.0>1.06 0 52 0.5 0.62" data-jolt="12 22 14" data-out="left 0.14 1.0 7 1.5">
+  <div class="g g-ink" style="--y:900px"></div>
+  <p class="t say white" style="top:236px; font-size:170px" data-words="0 4 mask">Next to nothing.</p>
+  <div class="layer" data-depth="1.1">
+    <i class="neck"></i><i class="plate" data-move="0 16 12 16"></i>
+    <div class="scale"><div class="lcd"><p class="t num" style="top:14px; font-size:290px; font-weight:760; letter-spacing:-.05em; line-height:1"><span data-count="0 212 13 30" data-suffix=" g">0</span></p></div></div>
+    <div class="at" style="left:180px; top:706px; width:720px" data-enter="0 13 0 -900 1 -14"><img class="o-thing" src="assets/art/shoe.png" style="width:720px" alt=""></div>
+  </div>
+</section>
+
+<!-- 4: it runs: the road streams under it, every step lands -->
+<section class="scene" data-f="140-206" data-in="left 0.24 1.0 24 16" data-push="1.0>1.05 0 66" data-out="left 0.2 1.0 7 1.5">
+  <div class="g g-studio" style="--tone:#13a3a8; --floor:1330px; --y:560px"></div>
+  <p class="t heavy white" style="top:236px; font-size:300px" data-words="2 5 mask">The last</p>
+  <p class="t heavy white" style="top:530px; font-size:300px" data-behind data-words="10 5 mask">kilometre</p>
+  <div class="at" style="left:0; top:1500px; width:5200px; height:34px; background:repeating-linear-gradient(90deg, #ffffff 0, #ffffff 230px, transparent 230px, transparent 420px)" data-move="-3300 0 0 66 none" data-layout-ignore></div>
+  <div class="layer" data-depth="1.2">
+    <i class="o-ground" style="left:170px; top:1370px; width:760px; height:84px"></i>
+    <div class="at" style="left:60px; top:960px; width:960px" data-toss="2 16 0 0 190 -5"><div data-toss="18 16 0 0 190 4"><div data-toss="34 16 0 0 190 -4"><div data-toss="50 16 0 0 190 4"><img src="assets/art/shoe.png" style="display:block; width:960px; transform:rotate(-7deg)" alt=""></div></div></div></div>
+    <i class="puff" style="left:120px; top:1340px; width:210px; height:96px" data-show="18" data-leave="18 12 -340 -50 2.2"></i>
+    <i class="puff" style="left:130px; top:1344px; width:190px; height:88px" data-show="34" data-leave="34 12 -360 -40 2.2"></i>
+    <i class="puff" style="left:120px; top:1338px; width:220px; height:100px" data-show="50" data-leave="50 12 -340 -60 2.2"></i>
+  </div>
+</section>
+
+<!-- 5: the end card stands -->
+<section class="scene" data-f="206-300" data-in="left 0.26 1.0 26 14">
+  <div class="g g-studio" style="--tone:#f3ede3; --floor:1240px; --y:760px"></div>
+  <i class="o-ground" style="left:130px; top:1152px; width:840px; height:96px"></i>
+  <div class="at" style="left:60px; top:738px; width:960px" data-enter="0 24 220 0 1 7"><img class="o-thing" src="assets/art/shoe.png" style="width:960px" alt=""></div>
+  <p class="t say" style="top:392px; font-size:206px" data-words="5 5 mask">Red Runner</p>
+  <p class="t t-text" style="top:1290px; font-size:58px" data-fade="14 8">Made for the last kilometre.</p>
+  <div class="at" style="left:0; width:1080px; top:1412px; display:flex; justify-content:center" data-pop="18 12"><span class="o-btn" style="position:relative; height:136px; font-size:54px">Find your size</span></div>
+</section>

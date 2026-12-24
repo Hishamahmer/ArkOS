@@ -18,7 +18,7 @@
   ],
   [
    "kit/fonts/LICENCES.md",
-   "abb08cb218f757cc1ddeb312d34c5e46a9e01af8a8019670ed4c41891f684dc5"
+   "8ccfb812ea65255d7f8d1e03dd69a29630618cfc8c81a689c03622fb6dc44256"
   ],
   [
    "kit/fonts/texgyreheros-bold.otf",
@@ -122,23 +122,23 @@
   ],
   [
    "kit/sz.js",
-   "26659ab07785b8056391c4d620872571176b3f98be776ebf4de110a7db76c22b"
+   "70e23bed142fe4638f32bb3367853c557fd3d74ff69029da3453824370ee3e7a"
   ],
   [
    "kit/sz.css",
-   "74be0501f3dbd9a94ae9cbf155a61c05bdff9a57a76a3ec3aaac6757837521ea"
+   "1805c50a05a9b9e62416557952dea4a52358048297329cf8777ed51dfd31b38d"
   ],
   [
    "study/STYLE_GUIDE.md",
-   "233a116ab4fb807565e34b6b5014b94f447efc226bba61267dab7010f070990f"
+   "841fcbd4ac4712f17e03c5246109a6a264fc1312122a675816304149225ae6e8"
   ],
   [
    "tools/hf_build.py",
-   "5455fd6c0bf70dcc0bccf56ccc3443200bd2a1ef7a7ec0bbaad4812710e78661"
+   "62daad545bc32cfcfde6548a8afd22e175b8c9f86e02caf6da51e5e28b409701"
   ],
   [
    "tools/hf_check.py",
-   "2a425873c1ce5261f720a6450c23d0a29792f7469fa84b0cf5a6474d3a930f19"
+   "51d02de89552ffdae60f3c0edb8c6246c8c781da02bf27a108bb128b2e2dbcde"
   ],
   [
    "tools/finish.py",
@@ -146,7 +146,7 @@
   ],
   [
    "tools/sz.py",
-   "bcfca8a65fd71326fe8436fdcbf74536dd32df41d423fad25b7ade57af958448"
+   "4af0fd74e3449b027921974f1885aab32cb234c228bcce30b4bd7b0a84d431cc"
   ]
  ],
  "doodle": [
@@ -164,7 +164,7 @@
   ],
   [
    "kit/fonts/LICENCES.md",
-   "626a11ea0603f0a9e908f7d95a7f78091efef17dfb747c59aa916b8775a635e4"
+   "098e2c00a419049516068c60ccdd4d29a00f9858737617b8ebd0fb433277bb49"
   ],
   [
    "kit/fonts/Pacifico-Regular.ttf",
@@ -180,11 +180,11 @@
   ],
   [
    "study/STYLE_GUIDE.md",
-   "5f01d8e32eb816ffa596372a0b3ef8e403c982b1a49b50935ebe3947f95ff9a4"
+   "bb1a02c4962cff7764327177cb7387aea60bfcfb7b1ea2582ccd2c853cc169cf"
   ],
   [
    "tools/build.py",
-   "649d55e22ba954f3bc41bb6610ec5dc459af8dfe8e510531a1a96164f14189e8"
+   "d55e5756785d4978f943fd482b41e378c6fc6d22502541ede4b0cd82c9df0fc2"
   ]
  ],
  "white": [
@@ -286,19 +286,19 @@
   ],
   [
    "kit/sz.js",
-   "ffe3643569c86a7eac892becfc732833965ba19b1ca3029ad74a563c33c5059d"
+   "c8efcdd1e997963b86c324fc5f85412cf7faa5e003847fca7b5d4b5bd47b797a"
   ],
   [
    "kit/sz.css",
-   "3bf2eb524d926cf38bab6216233a8ffdaeaf5b97dbc4d25a695642d4b112528f"
+   "f087aa13afe47de7d951df79f9090d2874c0543e03174e7f49d8471fc62e7474"
   ],
   [
    "study/STYLE_GUIDE.md",
-   "3fc31dd81926202e1d3b0563e52a121c5568bd3cb387ace907f33f5d2c1a955d"
+   "1d3ecbd900319136876e287b6d27f13397e3f44b44e1cd4a57a54f15cd1e6856"
   ],
   [
    "study/SCRIPT_GUIDE.md",
-   "aaf8098927b2c62891eb619c66154876fdd3a21e0eb40cc4ed45446dc969e6b4"
+   "8a8e91a57ba485d13494302c644047ad6c38ae3f5bfc98c4bc3a52b8fb7a1235"
   ],
   [
    "study/SOUND_GUIDE.md",
@@ -306,11 +306,11 @@
   ],
   [
    "tools/hf_build.py",
-   "e6b359eb0efde7027be6a7be2f1cb843c5b711627263ffbeb3014fbb482ca283"
+   "becd134141eb6073e9c6f36da174720088df892377f98f183c4edac2e90a4956"
   ],
   [
    "tools/hf_check.py",
-   "2a425873c1ce5261f720a6450c23d0a29792f7469fa84b0cf5a6474d3a930f19"
+   "51d02de89552ffdae60f3c0edb8c6246c8c781da02bf27a108bb128b2e2dbcde"
   ],
   [
    "tools/finish.py",
@@ -318,17 +318,17 @@
   ],
   [
    "tools/sz.py",
-   "bcfca8a65fd71326fe8436fdcbf74536dd32df41d423fad25b7ade57af958448"
+   "4af0fd74e3449b027921974f1885aab32cb234c228bcce30b4bd7b0a84d431cc"
   ]
  ],
  "cut-the-rest": [
   [
    "example/src/film.html",
-   "2e5c440bb3b238b7013d06ae3a185eb686cb73f5da23d50e2b2c1582cb2860be"
+   "3943075035061b1d072ce6e80621bd759e0a2d293b22a627af3066f20cf4a3cb"
   ],
   [
    "example/script.json",
-   "da66b75563573ae766f4ce8ad622398b1cec2864e02227f497f597ba7f47abd3"
+   "d60fb50159ce6eb6a0c85084aaba08e1637c33bbff5db41eaa96d37a84429098"
   ],
   [
    "example/voice/lines.json",
@@ -398,7 +398,7 @@
  "marvel-vs-dc": [
   [
    "example/src/film.html",
-   "bf747163d88efc856bff80ee9304d98f9b36f5b0ecf352b8b41635229941cadd"
+   "dc296fe0d7195b163e0b05661ed8007734be550dac8d9e9fe71bb29183f9498f"
   ],
   [
    "example/script.json",
@@ -416,7 +416,7 @@
  "monetize-chaos": [
   [
    "example/src/film.html",
-   "723b8129c6fed7947e971f0449c60949529cb450ef7726848ef15244efd4ac8b"
+   "9c64a5df86c3b3cf0cfadc1ad3009f3751384aadc0eb6ab7368d346c4c771391"
   ],
   [
    "example/voice/lines.json",
@@ -430,11 +430,11 @@
  "ai-money-chain": [
   [
    "example/src/film.html",
-   "a015c51fb9c9b42150e585ffab8a6f08c2d4d7d4bef32317298fd35e11b3c2fd"
+   "13accd76a224a9c9b6d7efaf9cb4c8988c135ab485664d115c050576b3981c80"
   ],
   [
    "example/script.json",
-   "c703229a64311629ac830377ea41fc45cf7d9f4194bf798cde9d80b7d88099fe"
+   "9c7164fec2bfc3f09f8fbe7c6bf0d807b84063b610e1065affeb2368f7076aa5"
   ],
   [
    "example/voice/lines.json",
@@ -448,11 +448,11 @@
  "crazy-for-you": [
   [
    "example/src/index.html",
-   "77598112199558f18080cc548c57f478301eeb730a4905aa666e9f2665b42528"
+   "2d7f123cab5c490714ca84e35509f07190ad9a4d6fd01401845d2ca2b3e89798"
   ],
   [
    "example/sound/grid.json",
-   "5b0ed6123ccbfd09a77f4024f717458d949215a9257510b12f95c54659e442e9"
+   "42aa994f87156cc3b09b02ce276cd40218d0a51e360076dd2dcb494bbc9d2d2d"
   ]
  ],
  "sunday": [
@@ -490,15 +490,15 @@
  "match": [
   [
    "scene/index.html",
-   "d84de9f514253ebb3556f04121b0567f86460f6702251ddf695c305bd7683098"
+   "97bba844d97297b74403def19d0470b4df01bc54ff23cc180097e5beab8561a9"
   ],
   [
    "scene/reel.js",
-   "64c8e7413ef3a396c0322b13ce345e686382302006180fa5550cb2cbc6a15996"
+   "01eb7b27068341bd42137be9d627979c50ba276969d67ea31f345e3416fa082e"
   ],
   [
    "scene/style.css",
-   "d67beb2527dd88e0d90727cfe24ece072db11b1012b528a7a314aa7008a95117"
+   "43608f7fb0d0a4e81a73eeb4fee1ae71ab96c3cca62eb1a62241a4d57a0824b7"
   ],
   [
    "scene/words.json",
@@ -654,7 +654,7 @@
  "retail": [
   [
    "index.html",
-   "86ee8f881f49b6af3d498affc3bfef8e44d7500d7f3a147b8d281e8cd6675438"
+   "9ecf482f5216a3d512f0eaa32b18617b8be23bd4bbf61c3dc569ce988550f72a"
   ]
  ],
  "presenter": [

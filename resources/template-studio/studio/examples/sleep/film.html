@@ -1,0 +1,154 @@
+<film />
+<style>
+  /* the clock's painted hand is covered with the dial's own grey, so that two drawn hands can run on it */
+  .dial { position:absolute; width:150px; height:150px; border-radius:50%; background:linear-gradient(90deg,#dbdbdb,#dedede); }
+  .hub { position:absolute; width:22px; height:22px; border-radius:50%; background:radial-gradient(circle at 38% 34%,#8d8d8d 0 22%,#3a3a3a 46%,#161616 70%); }
+  .o-hand { background:#1b1b1c; box-shadow:2px 4px 5px rgba(0,0,0,.28); }
+  /* the screen's light in the accent: a flat shape laid over the white of the photograph */
+  .lit { left:0; top:0; width:100%; height:100%; mix-blend-mode:multiply; }
+</style>
+
+<!-- 1 light grey: the driver with a clock for a head, the sun behind him. Leaves by a pan to the left -->
+<section class="scene" data-from="@awake" data-out="left 0.5 1.0 8 1.5">
+  <div class="g g-grey"></div><div class="lamp" data-move="70 -40 0 end none"></div>
+  <div class="layer" data-depth="0.7"><i class="sun" style="left:236px; top:470px; width:700px" data-move="-16 10 0 end none"></i></div>
+  <i class="ring dotted" style="left:150px; top:392px; width:860px" data-turn="0 46 end none"></i>
+  <div class="layer" style="transform-origin:34% 34%" data-zoom="1 1.09"><i class="o-ground" style="left:230px; top:1598px; width:640px"></i>
+    <img class="o-thing" src="assets/art/driver.png" style="left:216px; top:470px; width:640px" alt="">
+    <i class="dial" style="left:285px; top:596px"></i>
+    <i class="o-hand" style="left:354px; top:623px; width:11px; height:48px" data-turn="210 720 @awake:3 szSwing"></i>
+    <i class="o-hand" style="left:356px; top:603px; width:7px; height:68px" data-turn="0 1080 @awake:3 szSwing"></i>
+    <i class="hub" style="left:349px; top:660px"></i></div>
+  <div class="lock left" style="left:96px; top:250px">
+    <p class="lead">after seventeen hours</p>
+    <p class="hero" data-words="@awake:3-3-1 snap">awake</p>
+  </div>
+  <p class="slug" style="left:96px; top:150px"><b>AWAKE</b><br><span data-count="0 61200 0 @awake:3 szSwing" data-format="h:mm">0:00</span></p><i class="no" style="left:918px; top:150px">1</i>
+  <i class="sz-bars" data-code="seventeen" data-bars="44" style="left:300px; top:1722px"></i>
+</section>
+
+<!-- 2 black: the keys in the glass. A hard change of tone, then straight through the words -->
+<section class="scene" data-from="@awake:4" data-in="left 0.35 1.0 12 12" data-out="none 0 2.6 9 1.5">
+  <div class="g g-void"></div>
+  <div class="layer" style="transform-origin:50% 62%" data-zoom="1 1.09"><i class="sun deep-tone" style="left:216px; top:1010px; width:650px" data-move="0 -46 0 end none"></i>
+    <img class="o-thing plate" src="assets/art/glass.png" style="left:90px; top:640px; width:900px; mix-blend-mode:screen" alt=""></div>
+  <div class="lock" style="left:50%; top:372px">
+    <p class="lead" style="margin-left:-250px" data-words="@awake:4-6 snap">you drive like</p>
+    <p class="hero" data-words="@awake:7-8-1 snap">you've been</p>
+    <p class="hero" style="margin-left:120px" data-words="@awake:9-9-1 snap">drinking</p>
+  </div>
+  <i class="corner tl" style="left:84px; top:150px"></i><p class="slug caps" style="left:860px; top:156px">Fig. 02</p>
+</section>
+
+<!-- 3 black: the statue sleeps -->
+<section class="scene" data-from="@rest" data-in="none 0 0.72 16 8">
+  <div class="g g-void"></div>
+  <div class="layer" style="transform-origin:50% 66%" data-zoom="1 1.05"><img class="o-thing plate" src="assets/art/head.png" style="left:-10px; top:640px; width:1100px" alt=""></div>
+  <div class="lock" style="left:50%; top:470px">
+    <p class="lead" data-words="@rest:0-2 snap">because sleep isn't</p>
+    <p class="hero" data-words="@rest:3-3 snap">rest</p>
+  </div>
+  <i class="hair x" style="left:84px; top:200px; width:912px"></i><p class="slug" style="left:84px; top:140px">23:00</p><i class="boxed" style="left:822px; top:132px">resting</i>
+</section>
+
+<!-- 4 the same statue, the same place: now the night shift is on it. A cut with nothing but the change in it -->
+<section class="scene" data-from="@rest:4" data-out="up 0.7 1.0 8 1.5">
+  <div class="g g-void"></div>
+  <div class="layer" style="transform-origin:50% 66%" data-zoom="1.05 1.13"><img class="o-thing plate" src="assets/art/crew.png" style="left:-10px; top:640px; width:1100px" alt=""></div>
+  <div class="lock" style="left:50%; top:380px">
+    <p class="lead" style="margin-left:-330px" data-words="@rest:4-4-1 snap">it's</p>
+    <p class="hero large" data-words="@rest:5-6-1 snap">the night</p>
+    <p class="hero large" style="margin-left:150px" data-words="@rest:7-7-1 snap">shift</p>
+  </div>
+  <i class="hair x" style="left:84px; top:200px; width:912px"></i><p class="slug" style="left:84px; top:140px">23:01</p><i class="boxed full" style="left:850px; top:132px">on shift</i>
+</section>
+
+<!-- 5 bright: the brain in the wash, on a block of the accent -->
+<section class="scene" data-from="@rinse" data-in="up 0.45 1.0 14 14" data-push="1.0>1.05 0 end 0.5 0.5">
+  <div class="g g-gallery"></div><div class="lamp" data-move="-60 30 0 end none"></div>
+  <p class="giant" style="left:-40px; top:1690px" data-move="-170 0 0 end none">rinse cycle</p>
+  <div class="layer" data-depth="0.6"><i class="outline" style="left:206px; top:352px; width:620px; height:680px"></i><i class="block" style="left:250px; top:396px; width:620px; height:700px"></i></div>
+  <div class="layer" data-depth="1.2"><img class="o-thing" src="assets/art/brain.png" style="left:110px; top:760px; width:880px" data-float="14 1.2 3.2" alt=""></div>
+  <div class="lock white" style="left:560px; top:438px">
+    <p class="lead" style="margin-left:-60px" data-words="@rinse:0-2 snap">while you're out,</p>
+    <p class="lead" style="margin-left:-60px" data-words="@rinse:3-4 snap">your brain</p>
+    <p class="hero" data-words="@rinse:5-6-1 snap">rinses itself</p>
+    <p class="hero" style="margin-left:-210px" data-words="@rinse:7-7-1 snap">clean</p>
+  </div>
+  <p class="slug" style="left:84px; top:150px"><b>02:40</b><br>deep sleep</p><i class="dots3" style="left:920px; top:166px"></i>
+</section>
+
+<!-- 6 slate: the cabinet. The sun stays where it is through the next cut, only the thing changes -->
+<section class="scene" data-from="@files">
+  <div class="g g-slate"></div><div class="lamp" data-move="50 20 0 end none"></div>
+  <i class="sun deep-tone" style="left:-120px; top:640px; width:720px" data-move="30 0 0 end none"></i>
+  <i class="o-ground" style="left:330px; top:1560px; width:640px"></i>
+  <div class="layer"><img class="o-thing" src="assets/art/cabinet.png" style="left:330px; top:560px; width:640px" data-enter="0 16 0 60 1.03 0 6" alt=""></div>
+  <div class="lock" style="left:400px; top:330px">
+    <p class="lead" style="margin-left:-130px" data-words="@files:0-1 snap">it files</p>
+    <p class="hero" data-words="@files:2-3-1 snap">the day</p>
+  </div>
+  <i class="boxed" style="left:700px; top:150px">archive</i>
+</section>
+<section class="scene" data-from="@files:4" data-out="left 0.4 1.0 7 1.5">
+  <div class="g g-slate"></div><div class="lamp" data-move="50 20 0 end none"></div>
+  <i class="sun deep-tone" style="left:-90px; top:640px; width:720px" data-move="40 0 0 end none"></i>
+  <i class="o-ground" style="left:330px; top:1530px; width:560px"></i>
+  <div class="layer" style="transform-origin:50% 62%" data-zoom="1 1.07"><img class="o-thing" src="assets/art/basket.png" style="left:270px; top:720px; width:660px" data-enter="0 15 430 0 1 5 16" alt="">
+    <img class="o-thing" src="assets/art/ball.png" style="left:-190px; top:900px; width:150px" data-toss="@files:5 15 590 -196 330 250" alt="">
+    <img class="o-thing" src="assets/art/ball.png" style="left:1110px; top:1010px; width:132px" data-toss="@files:7 15 -572 -330 260 -300" alt="">
+    <img class="o-thing" src="assets/art/ball.png" style="left:-210px; top:700px; width:170px" data-toss="@files:8+5 26 1330 900 620 420" alt=""></div>
+  <div class="lock" style="left:470px; top:330px">
+    <p class="lead" style="margin-left:-180px" data-words="@files:4-5 snap">and throws</p>
+    <p class="hero" data-words="@files:6-8-1 snap">the rest away</p>
+  </div>
+  <i class="boxed" style="left:700px; top:150px">bin</i>
+</section>
+
+<!-- 8 black: the pile, and one jump up to it -->
+<section class="scene" data-from="@skip" data-in="left 0.3 1.0 12 12" data-push="1.0>1.05 0 end 0.7 0.3">
+  <div class="g g-void"></div>
+  <img class="o-thing melt left" src="assets/art/pile.png" style="left:240px; top:120px; width:1010px" alt="">
+  <div class="lock left" style="left:84px; top:420px">
+    <p class="lead crisp" data-words="@skip:0-2 snap">skip a night,</p>
+    <p class="lead crisp" data-words="@skip:3-5 snap">and the work</p>
+    <p class="hero crisp" data-words="@skip:6-6-1 snap">doesn't</p>
+    <p class="hero crisp" data-words="@skip:7-7-1 snap">vanish</p>
+  </div>
+  <i class="ticks" style="left:84px; top:1100px"></i>
+  <div class="at" style="left:0; top:1430px; width:1080px; height:44px" data-move="0 -430 0 end none"><i class="block" style="left:0; top:41px; width:1080px; height:3px"></i><i class="boxed full" style="left:150px; top:0">night 1</i></div>
+</section>
+<section class="scene" data-from="@skip:8">
+  <div class="g g-void"></div>
+  <img class="o-thing" src="assets/art/pile.png" style="left:-330px; top:-1130px; width:1760px" data-move="0 420 0 end power1.out" alt="">
+  <div class="at" style="left:0; top:1560px; width:1080px; height:44px" data-move="0 -560 0 end power1.out"><i class="block" style="left:0; top:41px; width:1080px; height:3px"></i><i class="boxed full" style="left:84px; top:0">night 2</i></div>
+  <div class="lock" style="left:50%; top:640px">
+    <p class="lead crisp" style="margin-left:-420px" data-words="@skip:8-8 snap">it</p>
+    <p class="hero large crisp" data-words="@skip:9-10-1 snap">piles up</p>
+  </div>
+</section>
+
+<!-- 10 black: the laptop is closed in three moments of one picture, each on its word; the accent is the light of its screen -->
+<section class="scene" data-from="@screen" data-in="none 0 1.3 14 6" data-push="1.0>1.06 0 end 0.5 0.55" data-out="none 0 1.5 9 1.4">
+  <div class="g g-void"></div>
+  <div class="at" style="left:-130px; top:520px; width:1340px; height:1340px" data-swap="0,@screen:2+5,@screen:4+4">
+    <div class="at" style="inset:0"><img class="o-thing melt bottom" src="assets/art/lid1.png" style="left:0; top:0; width:1340px" alt=""><i class="block lit" style="clip-path:polygon(8.8% 25.2%, 72% 26%, 66.2% 62.6%, 6.2% 65.8%)"></i></div>
+    <div class="at" style="inset:0"><img class="o-thing melt bottom" src="assets/art/lid2.png" style="left:0; top:0; width:1340px" alt=""><i class="block lit" style="clip-path:polygon(13% 60.8%, 72% 56%, 62% 63.6%, 6.8% 67%)"></i></div>
+    <div class="at" style="inset:0"><img class="o-thing melt bottom" src="assets/art/lid3.png" style="left:0; top:0; width:1340px" alt=""><i class="block lit" style="clip-path:polygon(18% 80.6%, 92% 75.4%, 92% 78.2%, 18.6% 83.4%)"></i></div>
+  </div>
+  <div class="lock" style="left:50%; top:400px">
+    <p class="lead" style="margin-left:-240px" data-words="@screen:0-1 snap">so tonight,</p>
+    <p class="hero" data-words="@screen:2-4-1 snap">close the screen</p>
+  </div>
+  <i class="corner tl" style="left:84px; top:150px"></i><p class="slug caps" style="left:890px; top:156px">Fig. 10</p>
+</section>
+
+<!-- 11 the crew on the eyelid; the last words, and the accent in the stop -->
+<section class="scene" data-from="@crew" data-len="100" data-in="none 0 0.7 18 8" data-push="1.0>1.05 0 end 0.5 0.8">
+  <div class="g g-void"></div>
+  <img class="o-thing plate" src="assets/art/eyelid.png" style="left:-70px; top:250px; width:1220px" alt="">
+  <div class="lock" style="left:50%; top:268px">
+    <p class="lead" style="margin-left:-300px" data-words="@crew:0-0 snap">let</p>
+    <p class="hero large" data-words="@crew:1-3-1 snap">the crew in<b style="color:#4a58ff">.</b></p>
+  </div>
+</section>

@@ -1,0 +1,80 @@
+{
+ "score": {
+  "mood": "epic",
+  "key": "D minor",
+  "sections": [
+   {
+    "from": 0,
+    "energy": 0.25
+   },
+   {
+    "from": "@rings",
+    "energy": 0.45
+   },
+   {
+    "from": "@beam:7",
+    "energy": 0.7
+   },
+   {
+    "from": "@first",
+    "energy": 0.4
+   },
+   {
+    "from": "@first:7",
+    "energy": 0.85
+   },
+   {
+    "from": "@end",
+    "energy": 0.6
+   }
+  ]
+ },
+ "rooms": [
+  {
+   "sound": "fire/camp",
+   "from": 0,
+   "to": "@lost",
+   "level": -32
+  },
+  {
+   "sound": "waves/sand",
+   "from": "@lost",
+   "to": "@rings",
+   "level": -32
+  },
+  {
+   "sound": "wind/open",
+   "from": "@first",
+   "to": "@far",
+   "level": -37
+  },
+  {
+   "sound": "waves/sand",
+   "from": "@far",
+   "to": "end",
+   "level": -35
+  }
+ ],
+ "foley": [
+  {
+   "at": "@beam:1",
+   "sound": "glass/set",
+   "level": -22
+  },
+  {
+   "at": "@beam:3",
+   "sound": "glass/set",
+   "level": -24
+  },
+  {
+   "at": "@beam:5",
+   "sound": "glass/clink",
+   "level": -26
+  },
+  {
+   "at": "@first:7",
+   "sound": "whoosh_big/thump",
+   "level": -15
+  }
+ ]
+}

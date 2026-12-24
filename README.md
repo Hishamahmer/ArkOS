@@ -4,27 +4,201 @@
   <p><strong>Work in progress · Public beta</strong></p>
   <p><strong>A Windows creative studio for making reels, ads and reusable brand assets.</strong></p>
   <p>
-    <a href="https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.3"><strong>Windows Beta 3</strong></a> ·
-    <a href="#install-on-windows">Install from source</a> ·
-    <a href="#beta-screenshots">Screenshots</a> ·
-    <a href="#make-your-first-reel">Make a reel</a> ·
-    <a href="#make-a-meta-ad">Make an ad</a> ·
+    <a href="#made-with-arkos">Films</a> ·
+    <a href="#how-a-film-is-made">How a film is made</a> ·
+    <a href="#where-the-pictures-come-from">Pictures</a> ·
+    <a href="#tools-and-connections">Tools and GPUs</a> ·
+    <a href="#what-works-today">What works today</a> ·
+    <a href="#install-on-windows">Install</a> ·
     <a href="https://github.com/Hishamahmer/ArkOS/issues">Report an issue</a>
   </p>
 </div>
 
-Start with a style, a brief and your own footage or product screens. ArkOS keeps the instructions, reference material, editable files and exports together in your project. Reuse the same setup for your next video.
+Pick a style, type your topic and add any files you have. ArkOS gives the job to the AI assistant you already use (Claude Code, Codex or Antigravity) together with a guide, a kit and a set of film tools. The assistant writes the script, makes or finds the pictures and builds the film as an editable web page. ArkOS renders it, measures it, has a second reviewer look at it and sends the faults back for repair.
 
 > [!NOTE]
-> The [Windows Beta 3 installer](https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.3) is available for testing. The interface, workflows and output quality are still evolving. The `main` branch includes changes that haven't reached the installer yet.
+> This page describes the source on `main`. The [Windows Beta 3 installer](https://github.com/Hishamahmer/ArkOS/releases/tag/v1.1.0-beta.3) is older and doesn't have the film tools shown here yet. To try them, [install from source](#install-on-windows).
 >
 > Bundled drops are unlocked during testing. Connected services may require subscriptions, credits or compute time.
 
-![Cut The Rest attached to a new brief with a full reference and 51 source files](docs/screenshots/12-production.png)
+## Made with ArkOS
 
-*The card above the brief shows what travels with the prompt. Open **Resources and brand** to see the files and choose your assets.*
+Select a film to watch it with sound.
 
-## Where to start
+| [![Mango, a cat adoption film](docs/showcase/mango_preview.gif)](docs/showcase/mango.mp4) | [![Krakatoa, a history film](docs/showcase/krakatoa_preview.gif)](docs/showcase/krakatoa.mp4) | [![The night shift, a film about sleep](docs/showcase/sleep_preview.gif)](docs/showcase/sleep.mp4) | [![The lens that saved ships, a science film](docs/showcase/lighthouse_preview.gif)](docs/showcase/lighthouse.mp4) |
+| :---: | :---: | :---: | :---: |
+| **Mango**<br>Photo doodle · 23 s | **Krakatoa**<br>Mission explainer · 49 s | **The night shift**<br>Cobalt poster · 25 s | **The lighthouse lens**<br>Science story · 30 s |
+
+| [![Pottering, an app ad](docs/showcase/pottering_preview.gif)](docs/showcase/pottering.mp4) | [![Run Late, a shoe ad](docs/showcase/run-late_preview.gif)](docs/showcase/run-late.mp4) | [![A reel about checking your phone in the morning](docs/showcase/morning-reel_preview.gif)](docs/showcase/morning-reel.mp4) | ![A reel about the man who sold the Eiffel Tower](docs/showcase/eiffel-tower_preview.gif) |
+| :---: | :---: | :---: | :---: |
+| **Pottering**<br>App ad · 16 s | **Run Late**<br>Product ad · 10 s | **Your first hour**<br>Studio objects · 30 s | **The man who sold the Eiffel Tower**<br>Archive collage · 41 s (excerpt) |
+
+- **Your first hour** and **The man who sold the Eiffel Tower** were made inside the app, each from one message with no files. [See how that run went.](#arkos-checks-its-own-work)
+- The other six ship with ArkOS as examples. An AI assistant made them step by step with the same film tools. For most templates they are the level a new film is compared with.
+- The cat, the plant app and the shoe are made up.
+
+## How a film is made
+
+This is **Mango**, a 23-second film that asks people to adopt a cat.
+
+```mermaid
+flowchart LR
+  A["Your topic<br>and files"] --> B["Script<br>and voice"] --> C["Pictures,<br>made or found"] --> D["The film<br>as a web page"] --> E["Render<br>and sheets"] --> F{"Checks and<br>review"}
+  F -- "faults" --> D
+  F -- "good" --> G["MP4"]
+```
+
+### 1. Script and voice
+
+Twelve short lines, 34 words. A free voice on your own PC speaks them. ArkOS notes when each word is said, so a word can appear the moment you hear it.
+
+### 2. Pictures
+
+Twenty-two pictures, made from written descriptions. ArkOS cuts the characters out of their backgrounds and puts everything on boards like this one, so a bad cut-out or a wrong pose shows before it is used.
+
+![The board with Mango's poses, streets and cut-outs](docs/process/mango-1-pictures.jpg)
+
+### 3. Layers
+
+A scene is a stack of layers that move separately. The houses are cut out along the skyline and placed again in front of the cat. That puts the cat behind the town.
+
+![The street, the cat, the houses again and the paws, then the finished frame](docs/process/mango-2-layers.jpg)
+
+### 4. Timing
+
+The picture follows the beat, the words and the sounds. When a paw lands, its thump is on the same frame.
+
+![A timeline with Mango's scenes, spoken lines, landings and sound](docs/process/mango-3-timing.jpg)
+
+### 5. Sheets
+
+An assistant can't watch a video the way you do. So every render comes back as sheets: one picture for every half second, and the frames around every cut.
+
+![The first half of Mango, one frame for every half second](docs/process/mango-4-sheet-a.jpg)
+
+<details>
+<summary><strong>The second half, and the frames around every cut</strong></summary>
+
+![The second half of Mango, one frame for every half second](docs/process/mango-4-sheet-b.jpg)
+
+![Every cut in Mango: six frames before it, the last frame, the first frame and six frames after](docs/process/mango-5-cuts.jpg)
+
+</details>
+
+### 6. Measurements
+
+ArkOS measures the finished file. A film that breaks one of the hard limits goes back.
+
+| Measured on Mango | Result |
+| --- | --- |
+| Size | 1080 × 1920, 30 frames a second, 23.3 s |
+| Longest shot | 5.0 s |
+| Part of the picture that moves in a typical frame | 47% |
+| Longest standstill | 0.03 s |
+| Loudness and highest peak | −14.4 LUFS, −1.9 dBTP |
+| Closeness to the style's reference films | 96 of 100 |
+| Still open | 6.2% of a typical frame is plain ground. In the style's two reference films it is 3.5% and 1.4%. |
+
+The closeness score compares numbers such as movement, colour and detail. It can't tell whether a film is any good, so a reviewer looks at it too.
+
+## Where the pictures come from
+
+**One character, many poses.** The first picture fixes the character. Every other pose is made from it.
+
+![One drawing of the cat, four poses made from it, and three scenes](docs/process/pictures-character.jpg)
+
+**Real archive pictures.** ArkOS searches Wikimedia Commons, NASA and Openverse, and keeps the author and licence of each picture it takes.
+
+![An old print of Krakatoa, the scenes cut from it, and the evidence around it](docs/process/pictures-archive.jpg)
+
+**Your own product.** Your picture is used as it is and cut out if it has a background.
+
+![One picture of a red shoe and the five scenes made with it](docs/process/pictures-product.jpg)
+
+**App screens and drawings made by code.** Your real screenshots go into the phone. Maps, rays, counters and lines are drawn, so they can move.
+
+![Screens of a made-up plant app, and drawings that explain a lens, a sound wave and an orbit](docs/process/pictures-screens.jpg)
+
+**One picture, several moments.** A second picture is made from the first with one thing changed, and each appears on its word.
+
+![A statue with workers added, a laptop closing in three steps, and a clock with moving hands](docs/process/pictures-steps.jpg)
+
+## ArkOS checks its own work
+
+**Your first hour** was made in the app with Codex, from this message:
+
+> Make a 30 second reel about why checking your phone first thing in the morning wrecks your whole day. It's for my Instagram, people around 20 to 35. Strong hook, and give them one real thing to do tomorrow morning at the end. No brand.
+
+| Minute | What happened |
+| ---: | --- |
+| 0 | The brief is sent |
+| 2 to 6 | Pictures |
+| 6 to 10 | The page, and still frames of it |
+| 10 to 14 | Drafts |
+| 14 | The first complete film |
+| 16 | A new session that hadn't made the film compares it with the style's reference film |
+| 17 to 26 | Seven points from that review are repaired |
+| 31 | Finished |
+
+![Three scenes of the reel before and after the review](docs/process/review-before-after.jpg)
+
+At the end ArkOS shows the film, what was checked and what is still open. It keeps the earlier versions and hands over the best one.
+
+![A finished run in ArkOS with the film and the list of checks](docs/screenshots/22-finished-run.png)
+
+You can change assistants in the middle. Codex began the Eiffel Tower film and Claude Code finished it in the same folder.
+
+## Tools and connections
+
+What the films on this page used:
+
+| Job | Tool | Runs on |
+| --- | --- | --- |
+| Writing, building, reviewing | Claude Code, Codex or Antigravity, with your own sign-in | Their service |
+| New pictures | Codex image generation, or Antigravity's when Codex isn't available | Their service |
+| Real pictures and clips | Wikimedia Commons, NASA, Openverse | Downloaded into the project |
+| Voice | Kokoro, free | Your PC |
+| Words and their times | Parakeet, free | Your PC |
+| Cut-outs | IS-Net and ArkOS's own keying | Your PC |
+| Page to video | [HyperFrames](https://github.com/heygen-com/hyperframes) and FFmpeg | Your PC |
+| Music, sound effects and mix | ArkOS's own score and sound bank, with sounds from [earshot](https://github.com/Leonxlnx/earshot) | Your PC |
+| Measuring | OpenCV, NumPy, FFmpeg | Your PC |
+
+### GPUs
+
+| Connection | What works | What doesn't yet |
+| --- | --- | --- |
+| **ComfyUI on your own GPU** | ArkOS looks for it at `http://127.0.0.1:8188`, or at the address you enter, and shows whether it is running. | Templates don't send it jobs yet. |
+| **Google Colab GPU** | You can save the address of your session. | Templates don't send it jobs yet. |
+| **Ollama** | ArkOS shows whether it is running and lists it with the local models. | It isn't used to make films. |
+
+No film on this page used a GPU model.
+
+### Other services
+
+**Apps & Models → API keys** also has OpenAI, Google, xAI, Hugging Face, Higgsfield, fal, ElevenLabs, Runway, Fish Audio, Inworld, BytePlus, Sume, OpenCode and OpenRouter. They serve chat and **Generate media**, use your own key and may cost money. Film templates don't call them.
+
+![Apps and Models with connected assistants, services, ComfyUI and Colab GPU](docs/screenshots/23-connections.png)
+
+## What works today
+
+ArkOS has 38 templates. How far each one has been tested differs:
+
+| Tested | Templates |
+| --- | --- |
+| **Made a complete film in the app from one message** | Studio object editorial, Archive collage |
+| **Has its own look and an example film, not yet run from start to finish in the app** | Photo doodle, Mission explainer, Cobalt poster reel |
+| **Has a guide, tools and checks, not yet run from start to finish in the app** | The other 33 |
+
+- **Talking people:** ArkOS doesn't generate them. Presenter, podcast and creator templates edit the footage you add.
+- **Your assistant's limits count.** A film uses your own plan. If the limit runs out, the work stays in the project and you can resume it later or with another assistant.
+- **Watch the result before you post it.** The review finds many faults, not all of them. Check facts and names yourself.
+
+## The app
+
+![The Create page with its tasks](docs/screenshots/21-create.png)
+
+### Where to start
 
 | I want to… | Open | What I get |
 | --- | --- | --- |
@@ -36,7 +210,7 @@ Start with a style, a brief and your own footage or product screens. ArkOS keeps
 | Generate a single asset | **New chat → Generate media** | Image, video, voice, music and 3D options, depending on the connected provider. |
 | Find a file or review a cut | **Files** or **More tools → Preview the result** | Project files, video playback and timestamped notes I can send back to chat. |
 
-## Beta screenshots
+### Beta screenshots
 
 These are captures of the Windows beta interface. North is a fictional planning app used for the brand and product examples. Select a screenshot to see it at full size.
 
@@ -92,7 +266,7 @@ These are captures of the Windows beta interface. North is a fictional planning 
 </details>
 
 <details>
-<summary><strong>Watch four example reels</strong></summary>
+<summary><strong>Watch four of the bundled style references</strong></summary>
 
 | Cobalt editorial | Studio motion | Archive collage | Photo doodle |
 | :---: | :---: | :---: | :---: |
@@ -113,19 +287,25 @@ Select a loop to open the full reference video. Open **More → Style library** 
 
 ### What the template adds
 
-The card attaches the production package. Pasting the same message into a blank chat sends only the words. For example, **Cut The Rest** includes 33 shared files, 18 example files and a full video reference. Other templates may start with a production guide and need your footage or a generation service.
+![Cut The Rest attached to a new brief, with its reference and source files](docs/screenshots/12-production.png)
+
+The card attaches the production package. Pasting the same message into a blank chat sends only the words. For example, **Cut The Rest** includes 33 shared files, 18 example files and a full video reference. Every template also gets the film tools and a guide written for its kind of film.
 
 When you send, ArkOS creates a separate folder under `Productions/` in the selected project.
 
 | Inside the folder | Purpose |
 | --- | --- |
+| `STUDIO.md` | The guide for this film: the look, the order of work and the tools. ArkOS updates it before every turn. |
+| `studio.cmd` | The film tools: voice, pictures, stills, drafts and checks. The assistant asks, ArkOS does the work. |
 | `PRODUCTION.md` and `production.json` | The brief, settings, steps, quality checks and expected outputs. |
 | `inputs/` | Selected files, brand artwork and product screens. A competitor clip is labeled `reference-only`. |
 | `reference/style.mp4` | The full style example when the chosen pack includes one. |
 | `jobs/` | One numbered job per requested version. |
-| `exports/` and `review/` | Finished files and space for review material. |
+| `film/` | The film's source: script, voice, pictures, page and sound. Change it and render again. |
+| `review/` | Sheets, measurements, the reviewer's notes and earlier versions. |
+| `exports/` | The finished files. |
 
-The agent builds the requested work using the available inputs and tools. ArkOS reports which expected files are present, missing or rejected. A file check cannot judge the quality of a cut. Watch the full result before using it.
+The assistant builds the film from your inputs with these tools. ArkOS renders it, measures it and runs [up to two rounds of review and repair](#arkos-checks-its-own-work). The checks and the reviewer can miss things, so watch the full result before using it.
 
 ### Continue a chat with another model or account
 
@@ -139,7 +319,7 @@ ArkOS saves the transcript locally. The next provider receives the prior convers
 - **Reply details** above an answer shows how many earlier messages accompanied it. Long chats use selected excerpts from the original brief, recent exchanges and relevant earlier messages. The complete transcript remains local. More context can increase usage.
 - Check that you trust the selected provider with the chat and files before sending. This works within one local workspace. It does not sync different devices or share another ArkOS user's library.
 
-Every run gets a skill, production instructions, jobs, an assembly tool and a file inventory in `resources.json`. Of 38 templates, 18 include dedicated source files or a curated skill. The other 20 use recipe instructions and shared tools. The nine style choices include full reference videos. Check the inventory before assuming that a particular font, clip, script or other dependency is available.
+Every run has a file inventory in `resources.json`. The nine style choices include full reference videos. Check the inventory before assuming that a particular font, clip, script or other dependency is available.
 
 ## Make a Meta ad
 
@@ -203,9 +383,7 @@ Choose a chat in the sidebar to switch conversations. **More tools** opens the e
 
 ## Install on Windows
 
-**Windows Beta 3.** Download [ArkOS-Setup-1.1.0-beta.3.exe](https://github.com/Hishamahmer/ArkOS/releases/download/v1.1.0-beta.3/ArkOS-Setup-1.1.0-beta.3.exe) for Windows x64. Save your work, close ArkOS and run the installer. If you use Beta 1, run this installer once to get the new Template Studio files. The older updater skips that folder.
-
-**Latest beta source.** Use Git with Git LFS, Node.js 22 or later, Python 3.10 or later and the Microsoft Edge WebView2 Runtime. In PowerShell, run the following from the folder where you want ArkOS installed.
+**From source (what this page shows).** Use Git with Git LFS, Node.js 22 or later, Python 3.11 or later and the Microsoft Edge WebView2 Runtime. In PowerShell, run the following from the folder where you want ArkOS installed.
 
 ```powershell
 git lfs install
@@ -217,30 +395,38 @@ git lfs pull
 
 The setup script installs dependencies, builds a fresh checkout and creates Desktop and Start menu shortcuts. Keep this folder in place. For an existing checkout, run `git lfs pull`, `npm ci` and `npm run build` after updating the source, then reopen ArkOS.
 
+**Windows Beta 3 (older).** Download [ArkOS-Setup-1.1.0-beta.3.exe](https://github.com/Hishamahmer/ArkOS/releases/download/v1.1.0-beta.3/ArkOS-Setup-1.1.0-beta.3.exe) for Windows x64. Save your work, close ArkOS and run the installer. If you use Beta 1, run this installer once to get the new Template Studio files. The older updater skips that folder.
+
 If the activation screen appears, use **Get Free Key** and **Enter License Key**. Follow the instructions shown for your installation. Sign in to the CLI you plan to use and check **Apps & Models** before your first agent job.
 
 ### What needs an extra tool?
 
-- **Video edits and output checks** use FFmpeg and FFprobe. Make both commands available on your Windows PATH.
-- **ASMR take review** also needs Python with NumPy, Pillow and OpenCV. Set `ARKOS_AUDIT_PYTHON` to that interpreter if ArkOS cannot find it.
+- **Every film** needs FFmpeg and FFprobe on your Windows PATH. In a terminal: `winget install Gyan.FFmpeg`, then start ArkOS again.
+- **Your first film takes longer.** ArkOS gets what is missing and keeps it in its own data folder: HyperFrames, and a private Python with NumPy, Pillow, OpenCV and the free voice. The voice, speech and cut-out models and a browser for rendering are downloaded when they are first used. Together that is about 2 GB.
+- **Pictures** are generated by Codex or Antigravity, so one of them has to be signed in. Without either, films can use your own files and the open picture libraries.
+- **ASMR take review** uses Python with NumPy, Pillow and OpenCV. Set `ARKOS_AUDIT_PYTHON` to that interpreter if ArkOS cannot find it.
 - **AI generation** depends on your selected model, sign-in, provider access and available credits. A batch prepares one job per entry. The number of successful renders depends on those resources.
 
 ### Project data and privacy
 
-ArkOS stores working files in the project folder you choose. The source installation uses `.arkos-data/` for local application data and `.env` for configuration. Connected agents and services can receive prompts, files or frames when you use them. Review your selections before sending. Keep personal workspaces, credentials and local data out of shared repositories.
+ArkOS stores working files in the project folder you choose. The source installation uses `.arkos-data/` for local application data and `.env` for configuration. Connected agents and services can receive prompts, files or frames when you use them. When a film uses a picture library, the search words go to Wikimedia Commons, NASA or Openverse. Review your selections before sending. Keep personal workspaces, credentials and local data out of shared repositories.
 
 <details>
 <summary><strong>Build and release notes for maintainers</strong></summary>
 
 Run `npm ci`, `npm run typecheck` and `npm run build` from the repository root. The build checks the media inventory and production file hashes. Missing full videos usually mean Git LFS has left pointers in the checkout.
 
-After compiling the server, run `node --test scripts/test-continuity.mjs` to check conversation history, attachment references and long chats offline.
+After compiling the server, run `npm test`. It checks conversation history, attachment references, long chats, how a production is prepared and what each assistant may run, all offline.
 
 For an additional local check, provide one restricted term per line in `ARKOS_RESTRICTED_TERMS` before running `npm run audit:release`. Keep this list outside the repository. Without it the custom term search is skipped.
 
 The [release workflow](.github/workflows/release.yml) builds the Windows installer and update bundle for a version tag or a manual release run. Match the tag to the version in both package files. Beta tags publish as GitHub pre-releases. A push to `main` updates the source only. See the [optional vault setup](vault-worker/README.md) for self-hosting.
 
 </details>
+
+### Credits
+
+Pictures, authors and licences of the example films are listed beside each one in [`resources/template-studio/studio/examples`](resources/template-studio/studio/examples). Krakatoa uses [Barograph (France, 1930)](https://commons.wikimedia.org/wiki/File:Barograph_(France,_1930).jpg) by Votpuske and [Baie aux Huîtres](https://commons.wikimedia.org/wiki/File:Baie_aux_Hu%C3%AEtres4.jpg) by Гульнара Бектемировна, both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and cropped. Fonts and their licences are in [`LICENCES.md`](resources/template-studio/studio/kit/fonts/LICENCES.md).
 
 [MIT license](LICENSE) · [Issues](https://github.com/Hishamahmer/ArkOS/issues) · [Beta downloads](https://github.com/Hishamahmer/ArkOS/releases)
 

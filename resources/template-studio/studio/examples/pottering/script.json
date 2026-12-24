@@ -1,0 +1,32 @@
+{
+ "voice": "af_heart",
+ "speed": 0.82,
+ "pause": 0.42,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Your plant isn't thirsty."
+  },
+  {
+   "id": "turn",
+   "text": "You're drowning it.",
+   "pause": 0.6
+  },
+  {
+   "id": "app",
+   "text": "Pottering knows what each one needs."
+  },
+  {
+   "id": "tap",
+   "text": "Tap one, and see when to water, and when to wait."
+  },
+  {
+   "id": "note",
+   "text": "When it's time, it tells you."
+  },
+  {
+   "id": "close",
+   "text": "Water less. Grow more."
+  }
+ ]
+}

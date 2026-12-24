@@ -27,9 +27,9 @@ How the words show on screen is from the frame-by-frame breakdowns (`study/reels
 | The voice ends | 0.2 to 0.9 s before the end card | 0.3 to 0.8 s before it |
 | End card | 1.1 to 3.0 s, still | 2.0 s |
 
-**Why ours is slower than theirs.** The references' narrator speaks about 205 words a minute. On 1 Dec 2026 the user
-called a narration of 168 words a minute "over fast" (another project), and asked for a natural pace of about 130
-to 150, made to fit by having fewer words, never by speeding the voice. So we keep their word count at the low end,
+**Why ours is slower than theirs.** The references' narrator speaks about 205 words a minute. A narration of 168 words a
+minute felt too fast in a test, so ours keeps a natural pace of about 130 to 150, made to fit by having fewer words,
+never by speeding the voice. So we keep their word count at the low end,
 their reel length at the high end, and cut the picture on clauses, so that scenes stay as short as theirs. If the
 user asks for the references' pace, only `speed` and `pause` in `script.json` change.
 

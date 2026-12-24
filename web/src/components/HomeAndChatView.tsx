@@ -220,11 +220,11 @@ const MessageRow = memo(function MessageRow({
       </div>
 
       {latest&&!isUser&&<div className="turn-controls">
-        {usageMeta.state&&<span role="status">{usageMeta.state==="stopped"?"Stopped":usageMeta.state==="incomplete"?"Outputs incomplete":
+        {usageMeta.state&&<span role="status">{usageMeta.state==="stopped"?"Stopped":usageMeta.state==="incomplete"?"Not finished yet":
           usageMeta.state==="interrupted"?"Interrupted":"Could not finish"}</span>}
-        <button className="desk-retry" title="Use this chat, its files and your current model and account"
-          onClick={()=>actions.current.retryReply(m.id)}><RotateCcw size={14}/>{usageMeta.state&&(
-            usageMeta.progressLength||folder)?"Resume":"Retry"}</button>
+        <button className="desk-retry" title={folder&&!usageMeta.state?"Another review beside the reference, and another round of repairs":"Use this chat, its files and your current model and account"}
+          onClick={()=>actions.current.retryReply(m.id)}><RotateCcw size={14}/>{usageMeta.state?
+            usageMeta.progressLength||folder?"Resume":"Retry":folder?"Improve it":"Retry"}</button>
       </div>}
       {/* Hover Thread Checkpoint Actions */}
       <div className="response-actions mt-1 flex items-center gap-1 px-1 text-[12px] text-[var(--desk-muted)] opacity-0 group-hover:opacity-100 focus-within:opacity-100">
@@ -358,7 +358,7 @@ export function HomeAndChatView({
 
   const favoriteModelIds = Array.isArray(settings.favoriteModels)
     ? (settings.favoriteModels as string[])
-    : ["claude-opus-5-5", "gpt-6.2-sol", "nano-banana-2-1", "kling-4-0"];
+    : ["claude-opus-5-6", "gpt-6.2-sol", "nano-banana-2-1", "kling-4-0"];
   const followupBehavior = (settings.followupBehavior as "steer" | "queue") || "steer";
   const interfaceLayout = (settings.interfaceLayout as "creative" | "engineering") || "creative";
   const toolCallsMode = (settings.toolCallsMode as "zen" | "detailed") || "zen";

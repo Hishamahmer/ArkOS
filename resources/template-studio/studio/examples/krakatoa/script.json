@@ -1,0 +1,12 @@
+{"voice": "bm_george", "speed": 0.92, "pause": 0.36, "pronounce": {"Krakatoa": "Kracka-toe-a", "Rodrigues": "Ro-dreegs"},
+ "lines": [
+  {"id": "hook", "text": "In 1883, a volcano was heard on the other side of an ocean.", "pause": 0.45},
+  {"id": "place", "text": "Krakatoa. A small island between Java and Sumatra.", "pause": 0.45},
+  {"id": "blast", "text": "On August 27th, at two minutes past ten, it blew itself apart.", "pause": 0.7},
+  {"id": "gone", "text": "When the smoke cleared, most of the island was gone.", "pause": 0.55},
+  {"id": "far", "text": "Nearly five thousand kilometres away, on the island of Rodrigues, a police officer wrote down what he heard.", "pause": 0.4},
+  {"id": "guns", "text": "The distant roars of heavy guns.", "pause": 0.6},
+  {"id": "hours", "text": "That sound had been on its way for about four hours.", "pause": 0.5},
+  {"id": "wave", "text": "And the wave in the air kept going. Weather stations saw it pass seven times in five days.", "pause": 0.6},
+  {"id": "end", "text": "One morning. Three and a half times around the Earth."}
+ ]}

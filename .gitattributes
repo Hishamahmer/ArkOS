@@ -1,5 +1,6 @@
 # Preserve the exact reviewed bytes used by the offline resource catalogs.
 resources/template-studio/production/** -text
+resources/template-studio/studio/** -text
 web/public-arkos/** -text
 docs/** -text
 build/** -text

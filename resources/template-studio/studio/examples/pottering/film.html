@@ -1,0 +1,103 @@
+<!-- An app ad, 9:16. One plant, one mistake, the app that prevents it. The first photograph carries on into the second scene; the app is seen whole once, then so close that it can be read. -->
+<film accent="#2f8f57" accent-2="#ffb868" ground="#f4f6f1" ink="#142018" />
+<style>
+  .say { font-weight: 760; letter-spacing: -.055em; line-height: .96; }
+  .row { position: absolute; left: 26px; right: 26px; height: 176px; border-radius: 36px; background: #f3f5f0; }
+  .row > .pic { position: absolute; left: 18px; top: 18px; width: 140px; height: 140px; border-radius: 28px; overflow: hidden; }
+  .row > .pic img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+  .row b { position: absolute; left: 182px; top: 30px; font-size: 38px; font-weight: 720; letter-spacing: -.03em; white-space: nowrap; }
+  .row .o-track { left: 184px; right: 30px; top: 92px; height: 14px; color: #142018; }
+  .row span { position: absolute; left: 182px; top: 118px; font-size: 29px; font-weight: 600; color: #5d6a61; white-space: nowrap; } .row span.now { color: #1f74d1; }
+  .water { position: absolute; left: -300px; top: 0; width: 1700px; height: 2600px; }
+  .drop { position: absolute; border-radius: 50%; border: 4px solid rgba(255,255,255,.72); background: rgba(255,255,255,.16); }
+  .ring { fill: none; stroke-width: 34; stroke-linecap: round; }
+</style>
+
+<!-- 1: the plant, large, in a real room. The words are there from the first frame -->
+<section class="scene" data-from="0">
+  <div class="layer" data-depth="0.8" style="transform-origin:50% 60%" data-zoom="1.42 1.56"><img class="o-photo" src="assets/art/p/basket.jpg" alt=""></div>
+  <div class="o-shade-t" style="height:50%; background:linear-gradient(to bottom, rgba(13,42,29,.94) 0, rgba(13,42,29,.66) 46%, rgba(13,42,29,0) 100%)"></div>
+  <p class="t say white lift" style="top:262px; font-size:176px">Your plant</p>
+  <p class="t say white lift" style="top:432px; font-size:176px" data-words="@hook:2-3-2 mask">isn't thirsty.</p>
+</section>
+
+<!-- 2: the same picture goes on, and the water rises over it -->
+<section class="scene" data-from="@turn-6" data-out="up 0.16 1.0 9 1.4">
+  <div class="layer" data-depth="0.9">
+    <div style="position:absolute; inset:0; transform-origin:50% 60%" data-zoom="1.56 1.70"><img class="o-photo" src="assets/art/p/basket.jpg" alt=""></div>
+    <div class="o-shade-t" style="height:50%; background:linear-gradient(to bottom, rgba(13,42,29,.94) 0, rgba(13,42,29,.66) 46%, rgba(13,42,29,0) 100%)"></div>
+    <div class="water" style="top:1920px; mix-blend-mode:multiply" data-move="0 -1610 @turn-3 @turn:2+10 power2.inOut">
+      <svg class="at" style="left:0; top:0; width:1700px; height:2600px; overflow:visible" viewBox="0 0 1700 2600"><defs><linearGradient id="deep" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b9e6f7"/><stop offset=".2" stop-color="#6cc0ea"/><stop offset=".62" stop-color="#2b7fc4"/></linearGradient></defs>
+        <path fill="url(#deep)" d="M0 40 C140 0 260 0 400 40 S 700 80 850 40 S 1150 0 1300 40 S 1560 80 1700 40 L1700 2600 L0 2600 Z"/></svg></div>
+    <div class="water" style="top:1920px" data-move="0 -1610 @turn-3 @turn:2+10 power2.inOut">
+      <svg class="at" style="left:0; top:0; width:1700px; height:200px; overflow:visible" viewBox="0 0 1700 200" data-move="-120 0 0 end none"><path fill="none" stroke="rgba(255,255,255,.85)" stroke-width="9" d="M0 40 C140 0 260 0 400 40 S 700 80 850 40 S 1150 0 1300 40 S 1560 80 1700 40"/><path fill="none" stroke="rgba(255,255,255,.34)" stroke-width="26" d="M0 70 C140 30 260 30 400 70 S 700 110 850 70 S 1150 30 1300 70 S 1560 110 1700 70"/></svg>
+    </div>
+    <i class="drop" style="left:470px; top:1240px; width:40px; height:40px" data-show="@turn:1" data-move="26 -760 @turn:1 end none"></i>
+    <i class="drop" style="left:610px; top:1330px; width:24px; height:24px" data-show="@turn:1+4" data-move="-30 -900 @turn:1+4 end none"></i>
+    <i class="drop" style="left:540px; top:1180px; width:62px; height:62px" data-show="@turn:1+8" data-move="14 -640 @turn:1+8 end none"></i>
+    <i class="drop" style="left:380px; top:1420px; width:30px; height:30px" data-show="@turn:2" data-move="40 -820 @turn:2 end none"></i>
+  </div>
+  <p class="t say white lift" style="top:262px; font-size:176px" data-words="@turn:0-0-2 mask">You're</p>
+  <p class="t say white lift" style="top:432px; font-size:216px" data-words="@turn:1-2-2 mask">drowning it.</p>
+</section>
+
+<!-- 3: the app, whole, in space; every plant has its own need -->
+<section class="scene" data-from="@app" data-in="up 0.22 1.0 26 16" data-push="1.0>1.06 10 end 0.5 0.5" data-out="none 0 1.6 9 1.3">
+  <div class="g g-soft" style="--x:160px; --y:300px"></div>
+  <p class="t say" style="top:214px; font-size:128px" data-words="@app:0-2-3 mask">Pottering knows</p>
+  <p class="t say" style="top:338px; font-size:128px" data-words="@app:3-6-2 mask">what each one needs.</p>
+  <div class="at o-space" style="left:220px; top:640px; width:640px; height:1312px; scale:1.16; transform-origin:50% 0" data-layout-ignore><div class="o-phone" data-tilt="16 -24 5 -9 0 end"><div class="o-screen">
+    <p class="at t-small" style="left:58px; top:44px; font-weight:700">9:41</p>
+    <p class="at t-mid" style="left:36px; top:126px; font-weight:760">My plants</p>
+    <div class="row" style="top:236px" data-enter="3 14 0 90 .92"><div class="pic"><img src="assets/art/p/cacti.jpg" style="object-position:0 74%; transform:scale(1.9); transform-origin:12% 62%" alt=""></div><b>Pincushion cactus</b><div class="o-track"><i class="o-fill" style="width:82%" data-grow="@app:3 14 x"></i></div><span>Wait nine days</span></div>
+    <div class="row" style="top:432px" data-enter="7 14 0 90 .92"><div class="pic"><img src="assets/art/pitcher.png" style="background:#dfe6dc; padding:8px; object-fit:contain" alt=""></div><b>Pitcher plant</b><div class="o-track"><i class="o-fill" style="width:16%; background:#2b83e0" data-grow="@app:3+4 14 x"></i></div><span class="now">Water today</span></div>
+    <div class="row" style="top:628px" data-enter="11 14 0 90 .92"><div class="pic"><img src="assets/art/p/flowers.jpg" style="object-position:60% 40%" alt=""></div><b>Tailflower</b><div class="o-track"><i class="o-fill" style="width:58%" data-grow="@app:3+8 14 x"></i></div><span>Wait four days</span></div>
+    <div class="row" style="top:824px" data-enter="15 14 0 90 .92"><div class="pic"><img src="assets/art/p/basket.jpg" style="object-position:50% 62%; transform:scale(2.1)" alt=""></div><b>Kitchen basket</b><div class="o-track"><i class="o-fill" style="width:70%" data-grow="@app:3+12 14 x"></i></div><span>Wait six days</span></div>
+  </div></div></div>
+  <div class="layer" data-depth="2.1"><img class="o-thing o-nearer" src="assets/art/bloom.png" style="left:640px; top:1390px; width:820px" data-move="-40 -30 0 end none" alt="" data-layout-ignore></div>
+</section>
+
+<!-- 4: so close that the screen is the frame: one tap, the answer -->
+<section class="scene" data-from="@tap" data-in="none 0 0.7 18 1" data-push="1.0>1.05 0 end 0.5 0.6" data-out="left 0.3 1.0 8 1.4">
+  <div class="g g-flat" style="--tone:#ffffff"></div>
+  <div class="layer" data-depth="1.0" data-until="@tap:2+6">
+    <p class="t left say" style="left:76px; top:250px; font-size:112px">My plants</p>
+    <div class="at" style="left:0; top:430px; width:640px; height:900px; scale:1.6875; transform-origin:0 0" data-layout-ignore>
+      <div class="row" style="top:0" data-press="@tap:1"><div class="pic"><img src="assets/art/p/cacti.jpg" style="object-position:0 74%; transform:scale(1.9); transform-origin:12% 62%" alt=""></div><b>Pincushion cactus</b><div class="o-track"><i class="o-fill" style="width:82%"></i></div><span>Wait nine days</span></div>
+      <div class="row" style="top:196px"><div class="pic"><img src="assets/art/pitcher.png" style="background:#dfe6dc; padding:8px; object-fit:contain" alt=""></div><b>Pitcher plant</b><div class="o-track"><i class="o-fill" style="width:16%; background:#2b83e0"></i></div><span class="now">Water today</span></div>
+      <div class="row" style="top:392px"><div class="pic"><img src="assets/art/p/flowers.jpg" style="object-position:60% 40%" alt=""></div><b>Tailflower</b><div class="o-track"><i class="o-fill" style="width:58%"></i></div><span>Wait four days</span></div>
+      <div class="row" style="top:588px"><div class="pic"><img src="assets/art/p/basket.jpg" style="object-position:50% 62%; transform:scale(2.1)" alt=""></div><b>Kitchen basket</b><div class="o-track"><i class="o-fill" style="width:70%"></i></div><span>Wait six days</span></div>
+    </div>
+    <i class="o-tap dark" style="left:700px; top:590px" data-tap="@tap:1"></i>
+  </div>
+  <div class="layer" data-depth="1.0" data-show="@tap:2+2">
+    <div class="at" style="left:0; top:0; width:1080px; height:1920px; background:#fff" data-enter="@tap:2+2 14 1080 0 1 0 6">
+      <div class="at" style="left:0; top:0; width:1080px; height:900px; overflow:hidden"><img src="assets/art/p/cacti.jpg" style="position:absolute; left:0; top:-1660px; width:1640px" data-zoom="1.0 1.09" alt=""></div>
+      <div class="at" style="left:0; top:640px; width:1080px; height:262px; background:linear-gradient(to top,#fff 0,rgba(255,255,255,0))"></div>
+      <p class="t say" style="top:880px; font-size:104px">Pincushion cactus</p>
+      <svg class="at" style="left:260px; top:1030px; width:560px; height:560px; overflow:visible" viewBox="0 0 560 560"><circle class="ring" cx="280" cy="280" r="238" stroke="#e4eae2"/><circle class="ring" cx="280" cy="280" r="238" stroke="#2b83e0" pathLength="1" data-draw="@tap:4 10" transform="rotate(-90 280 280)" style="stroke-dasharray:1" data-until="@tap:8"/><circle class="ring" cx="280" cy="280" r="238" stroke="#2f8f57" pathLength="1" data-draw="@tap:8-2 16" transform="rotate(-90 280 280)"/></svg>
+      <p class="t say num" style="top:1176px; font-size:200px; color:#142018"><span data-count="0 9 @tap:8-2 @tap:10+2">0</span></p>
+      <p class="t t-mid" style="top:1372px; font-size:54px" data-fade="@tap:8 6">days to wait</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5: a real windowsill again, and the one thing the app does -->
+<section class="scene" data-from="@note" data-in="left 0.3 1.06 24 16" data-push="1.0>1.12 0 end 0.62 0.56" data-out="none 0 1.5 9 1.3">
+  <div class="layer" data-depth="0.8"><img class="o-photo" src="assets/art/p/sill.jpg" style="filter:saturate(1.3) contrast(1.02) brightness(1.16)" alt=""></div>
+  <div class="o-shade-t" style="height:46%; background:linear-gradient(to bottom, rgba(13,42,29,.94) 0, rgba(13,42,29,.66) 46%, rgba(13,42,29,0) 100%)"></div>
+  <p class="t say white lift" style="top:250px; font-size:150px" data-words="@note:0-2-2 mask">When it's time,</p>
+  <p class="t say white lift" style="top:398px; font-size:150px" data-words="@note:3-5-2 mask">it tells you.</p>
+  <div class="o-note" style="left:110px; top:640px; scale:1.12" data-enter="@note:3-2 18 0 340 .92"><span class="icon"><svg viewBox="0 0 92 92" width="92" height="92"><path d="M26 50h40l-5 26H31z" fill="#fff"/><path d="M46 50C44 30 30 24 20 24c0 14 10 24 26 26zM46 50c0-24 14-32 28-32 0 18-12 30-28 32z" fill="#cdeed6"/></svg></span><div><b>Water the orchid</b><p>Half a glass today.</p></div><time>now</time></div>
+</section>
+
+<!-- 6: the end card: the plant thriving, the name, one action. It stands still -->
+<section class="scene" data-from="@close" data-len="112" data-in="none 0 1.34 20 1">
+  <div class="g g-soft" style="--x:540px; --y:760px"></div>
+  <i class="o-ground" style="left:230px; top:1172px; width:620px; height:104px"></i>
+  <div class="at" style="left:220px; top:572px; width:640px" data-enter="0 24 0 60 .92 -3"><img class="o-thing" src="assets/art/pitcher.png" style="width:640px" alt=""></div>
+  <p class="t say" style="top:226px; font-size:150px" data-words="@close:0-1-2 mask">Water less.</p>
+  <p class="t say acc" style="top:372px; font-size:150px" data-words="@close:2-3-2 mask">Grow more.</p>
+  <div class="at" style="left:0; width:1080px; top:1296px; display:flex; justify-content:center; align-items:center; gap:26px" data-fade="@close:3+2 8"><svg viewBox="0 0 92 92" width="104" height="104"><rect width="92" height="92" rx="24" fill="#2f8f57"/><path d="M26 50h40l-5 26H31z" fill="#fff"/><path d="M46 50C44 30 30 24 20 24c0 14 10 24 26 26zM46 50c0-24 14-32 28-32 0 18-12 30-28 32z" fill="#cdeed6"/></svg><b class="say" style="font-size:104px">Pottering</b></div>
+  <div class="at" style="left:0; width:1080px; top:1440px; display:flex; justify-content:center" data-pop="@close:3+8 12"><span class="o-btn" style="position:relative">Get the app</span></div>
+</section>

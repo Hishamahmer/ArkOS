@@ -1,7 +1,7 @@
 """Build a film's HyperFrames project from its source, which is written in FRAMES (the references' clock) and can
 take its times from the film's VOICE (in this style the picture follows the voice).
 
-usage: py -3.13 -I tools/hf_build.py <film folder>          e.g.  tests/style-test-2   or   films/<name>
+usage: ./studio.cmd build     (ArkOS runs this file; <film folder> is film)          e.g.  tests/style-test-2   or   films/<name>
 Reads   <film>/src/film.html     the scenes (and an optional <style> block of the film's own looks)
         <film>/src/assets/       the film's own pictures (copied as they are)
         <film>/voice/lines.json  every spoken line's and word's frame (tools/voice.py), if the film has a voice
@@ -53,7 +53,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I leaves the
 import sz
 
 FPS = 30
-CLI = "0.9.88"
+CLI = "0.10.63"
 TIMED = ("words|lines|fade|pop|wipe|move|count|draw|typeclip|type|shake|push|turn|spring|grow|stick|until|cycle"   # stick, until, cycle: this project's (kit/sz.js)
          "|show|slam|toss|zoom|follow")                                                                         # version 4 of "marvel-vs-dc"
 
@@ -66,6 +66,11 @@ hf = os.path.join(film, "hf")
 os.makedirs(os.path.join(hf, "assets", "kit"), exist_ok=True)
 
 # ---- the voice's times
+def line_ids(lines):
+    """The pattern for a line's name after "@". A known name wins, so that "@turn-6" is six frames before the line "turn", and not a line "turn-6"."""
+    return "(" + "|".join([re.escape(k) + r"(?!\w|-[A-Za-z_])" for k in sorted(lines, key=len, reverse=True)] + [r"[\w-]+"]) + ")"
+
+
 LINES, VOICE_END = {}, None
 lp = os.path.join(film, "voice", "lines.json")
 if os.path.exists(lp):
@@ -117,6 +122,7 @@ def attr(tag, name):
 
 
 # ---- pass 1: when every scene starts
+ID = line_ids(LINES)
 SCENE = re.compile(r'(<section\b[^>]*\bsz-scene\b[^>]*>)(.*?)(</section>)', re.S)
 found = list(SCENE.finditer(body))
 if not found:
@@ -133,7 +139,7 @@ for m in found:
         continue
     if frm is None:
         raise SystemExit("a scene has neither data-f nor data-from: " + tag[:90])
-    t = re.fullmatch(r"\s*(?:@([\w-]+)(?::(\d+))?|(end)|(\d+))\s*([+-]\s*\d+)?\s*", frm)
+    t = re.fullmatch(r"\s*(?:@" + ID + r"(?::(\d+))?|(end)|(\d+))\s*([+-]\s*\d+)?\s*", frm)
     if not t:
         raise SystemExit(f'data-from="{frm}" is not understood')
     off = int(t.group(5).replace(" ", "")) if t.group(5) else 0
@@ -175,7 +181,7 @@ last = scenes[-1][1]
 cues = [{"f": 0, "kind": "start", "id": "start"}]
 
 
-TOKEN = re.compile(r"@([\w-]+)(?::(\d+))?([+-]\d+)?|\bend\b([+-]\d+)?")
+TOKEN = re.compile("@" + ID + r"(?::(\d+))?([+-]\d+)?|\bend\b([+-]\d+)?")
 
 
 def resolve(value, a, b, what):
@@ -189,7 +195,7 @@ def resolve(value, a, b, what):
 
 
 def words_attr(value, a):
-    m = re.fullmatch(r"\s*@([\w-]+)(?::(\d+)-(\d+))?\s*([+-]\d+)?\s*(\w+)?\s*", value)
+    m = re.fullmatch(r"\s*@" + ID + r"(?::(\d+)-(\d+))?\s*([+-]\d+)?\s*(\w+)?\s*", value)
     if not m:
         return None
     line = m.group(1)

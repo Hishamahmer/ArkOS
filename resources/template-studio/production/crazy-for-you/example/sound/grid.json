@@ -1,5 +1,5 @@
 {
- "about": "The stretch of the song the user asked for (3 Dec 2026, 00:22: '2:42 to 3:29 seems perfect bro actually use those'; before that he had said 0:26 to 1:16, and at first 'maybe 30, 40 seconds, like the main parts of the song'). Times are seconds of the FILM (song time minus 162.0). Beats from librosa's beat tracker on the whole song (99.4 a minute). Sections from the level, bass and treble of each beat: the bridge is voice and keys; the bass and drums come in at 173.17 s of the song.",
+ "about": "The stretch of the song used here: 2:42 to 3:29. Times are seconds of the FILM (song time minus 162.0). Beats from librosa's beat tracker on the whole song (99.4 a minute). Sections from the level, bass and treble of each beat: the bridge is voice and keys; the bass and drums come in at 173.17 s of the song.",
  "song_from": 162.0,
  "song_to": 209.0,
  "bpm": 99.4,

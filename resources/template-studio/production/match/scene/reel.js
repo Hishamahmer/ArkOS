@@ -1,6 +1,6 @@
 /* Steal Like an Artist — V5 True 60fps After Effects Cinema Engine.
  * Zero frozen action stills. Zero clipping. 100% authentic SVG UI & official brand logos.
- * Full @earn.edits craft: 60fps CFD Aero Wind-Tunnel, Pitch-Black Neon Matrix -> IG Match-Cut,
+ * Full reference craft: 60fps CFD Aero Wind-Tunnel, Pitch-Black Neon Matrix -> IG Match-Cut,
  * Sunlit Oak Desk 3-Move Phone, Pure-White Google Autocomplete, Glowing Blue Timeline,
  * Sparkles + 1-Frame 1.88x Punch-In, Books + Live LED Clock 3D Occlusion, Symmetrical Diamond Word Wall,
  * Apple Notes SF-Symbols, Independent 3D Hanging Props + Foreground Swinging Phone + Invert Flash,
@@ -327,7 +327,7 @@
   // ---------- scene renderers ----------
   const R = {};
 
-  // S1: Real NB3 photographic collage wall + tactile orange poster + EXACT @earn.edits 3D snap + defocused yellow/black chevron tapes!
+  // S1: Real NB3 photographic collage wall + tactile orange poster + reference 3D snap + defocused yellow/black chevron tapes!
   R.s1 = (f, sc) => {
     const cut = wf(1) - 2;
     // Frame 0 instant presence — NOTHING lands right on beat 0!
@@ -354,7 +354,7 @@
     }
   };
 
-  // S2: EXACT @earn.edits 2-Stage 3D Spotify Dive (tight album art -> smooth 3D swoop down to clean white tracklist!)
+  // S2: reference 2-Stage 3D Spotify Dive (tight album art -> smooth 3D swoop down to clean white tracklist!)
   R.s2 = (f) => {
     $('s2-title').textContent = typed([['Every', 3], ['idea', 4]], f);
     const rows = [
@@ -497,12 +497,12 @@
     ctx.stroke();
   };
 
-  // S4 + S5: EXACT @earn.edits ELEMENT-BY-ELEMENT PITCH-BLACK NEON MATRIX -> SEAMLESS INSTAGRAM POST MATCH-CUT!!
+  // S4 + S5: reference ELEMENT-BY-ELEMENT PITCH-BLACK NEON MATRIX -> SEAMLESS INSTAGRAM POST MATCH-CUT!!
   R.s45 = (f, sc) => {
     const fMatch = wf(32) - 2; // "then passes him at the finish." -> Instagram Post Match-Cut!
     const fCap2 = wf(35) - 2;  // "at the finish." -> Exact vertical blur-snap to Line 2!
 
-    // 1. Element-by-element @earn.edits choreography inside the live neon board (w20..w31)
+    // 1. Element-by-element reference choreography inside the live neon board (w20..w31)
     const popEl = (id, f0, dy = 110, s0 = 0.72, dur = 16) => {
       const el = $(id);
       if (f < f0) { el.style.opacity = '0'; return 0; }
@@ -556,13 +556,13 @@
     $('ig-head').style.opacity = String(inv(fMatch + 2, fMatch + 14, f));
     $('ig-foot').style.opacity = String(inv(fMatch + 2, fMatch + 14, f));
 
-    // Live Instagram caption typing (exact @earn.edits f0168-f0218!)
+    // Live Instagram caption typing (reference f0168-f0218!)
     $('ig-t1').textContent = typed([['PASSES', 33], ['HIM', 34]], f);
     const c2On = f >= fCap2;
     $('ig-cap2').style.opacity = c2On ? '1' : '0';
     $('ig-t2').textContent = typed([['AT', 35], ['THE', 36], ['FINISH!', 37]], f);
 
-    // Exact @earn.edits f0188 4-frame vertical optical motion-blur snap right between Line 1 and Line 2!
+    // reference f0188 4-frame vertical optical motion-blur snap right between Line 1 and Line 2!
     let vblur = 0;
     if (f >= fCap2 - 3 && f <= fCap2 + 2) {
       vblur = 28 * (1 - Math.abs(f - fCap2) / 3.5);
@@ -647,7 +647,7 @@
     wordSpans($('s7-line'), [['And', 41], ['business', 42], ['works', 43], ['the', 44], ['same', 45], ['way.', 46]], f, ['#b6bcbf', '#0e1012'], 6);
   };
 
-  // S8: Warm Sunlit Oak Desk + Pixel-Locked Titanium iPhone + Floating Sun Bokeh + EXACT @earn.edits 3-Move Camera!
+  // S8: Warm Sunlit Oak Desk + Pixel-Locked Titanium iPhone + Floating Sun Bokeh + reference 3-Move Camera!
   const s8Dust = (() => {
     const r = rng(88), a = [];
     for (let i = 0; i < 16; i++) a.push({ x: r() * 1080, y: r() * 1920, rad: 18 + r() * 56, vx: 0.25 + r() * 0.45, vy: -0.18 + r() * 0.36, al: 0.08 + r() * 0.16 });
@@ -730,7 +730,7 @@
     });
   };
 
-  // S12: @earn.edits Glowing Blue Social Timeline (ZERO CLIPPING + ALL 4 NODES COMPLETE + SLIDE-UP EXIT!)
+  // S12: reference Glowing Blue Social Timeline (ZERO CLIPPING + ALL 4 NODES COMPLETE + SLIDE-UP EXIT!)
   R.s12 = (f, sc) => {
     wordSpans($('s12-title'), [['Facebook', 72], ["wasn't", 73], ['the', 74], ['first', 75], ['social', 76], ['network.', 77]], f, ['#b8c0c8', '#0e1114'], 5);
     // Calibrated so ALL 4 nodes complete cleanly BEFORE f1 - 24 (full readable hold of Facebook #4 blue!)
@@ -740,12 +740,12 @@
     let prog = 0;
     hits.forEach((h, k) => { prog = Math.max(prog, (k / 3) * eOutCub(inv(h, h + 14, f))); });
     $('s12-line').style.height = `${(prog * 100).toFixed(1)}%`;
-    // Exact @earn.edits f0586-f0591 clean upward slide-off exit!
+    // reference f0586-f0591 clean upward slide-off exit!
     const exT = eInCub(inv(sc.f1 - 12, sc.f1, f));
     $('s12-wrap').style.transform = `translateY(${(-exT * 1450).toFixed(1)}px)`;
   };
 
-  // S13: EXACT @earn.edits 2-Beat Sparkles + 1-FRAME 1.88x PUNCH-IN + Wavy Green Squiggle!
+  // S13: reference 2-Beat Sparkles + 1-FRAME 1.88x PUNCH-IN + Wavy Green Squiggle!
   R.s13 = (f) => {
     const sw = wf(84) - 2; // "The copier" -> instant hard beat-cut to glowing green sparkles!
     const punch = wf(86) - 2; // "rides it." -> instant 1-frame 1.88x punch-in!
@@ -781,7 +781,7 @@
     }
   };
 
-  // S14: STUDIO BOOKS + LIVE 7-SEGMENT LED CLOCK + 3D BOOK-OCCLUDED TYPE (EXACT @earn.edits dense_0360!)
+  // S14: STUDIO BOOKS + LIVE 7-SEGMENT LED CLOCK + 3D BOOK-OCCLUDED TYPE (reference dense_0360!)
   const s14Dust = (() => {
     const r = rng(144), a = [];
     for (let i = 0; i < 18; i++) a.push({ x: r() * 1080, y: r() * 1050, rad: 20 + r() * 68, vx: -0.2 + r() * 0.4, vy: -0.35 - r() * 0.35, al: 0.06 + r() * 0.14 });
@@ -840,7 +840,7 @@
     }
   };
 
-  // S15: EXACT @earn.edits SYMMETRICAL FOREST-GREEN DIAMOND WORD WALL (DEAD-CENTER AT x=540px, ZERO BLANK GAPS!)
+  // S15: reference SYMMETRICAL FOREST-GREEN DIAMOND WORD WALL (DEAD-CENTER AT x=540px, ZERO BLANK GAPS!)
   R.s15 = (f, sc) => {
     const cam = $('s15-cam');
     if (!cam._b) {
@@ -883,7 +883,7 @@
   // S16: Pure-White Apple Notes with Authentic SF-Symbols + Stagger-Pop UI Entrance + Safe Centered Zoom!
   R.s16 = (f, sc) => {
     const lf = f - sc.f0;
-    // Exact @earn.edits stagger-pop entrance of Notes chrome (f0396-f0402)
+    // reference stagger-pop entrance of Notes chrome (f0396-f0402)
     stamp($('s16-stat'), f, sc.f0 + 1, { s0: 0.96, y0: -12, d: 10, blur: 0 });
     stamp($('s16-nav'), f, sc.f0 + 3, { s0: 0.95, y0: -10, d: 10, blur: 0 });
     stamp($('s16-title'), f, sc.f0 + 5, { s0: 0.96, y0: 14, d: 12, blur: 3 });
@@ -935,7 +935,7 @@
     // Radial zoom-blur implosion in last 8 frames before X-Star Flare!
     const rem = sc.f1 - f;
     const rblur = rem <= 8 ? (9 - rem) * 2.2 : 0;
-    // Exact @earn.edits 2-frame (4 frames @ 60fps = 67ms) warm cream inverted color-flash on MAKE IT!
+    // reference 2-frame (4 frames @ 60fps = 67ms) warm cream inverted color-flash on MAKE IT!
     const invert = f >= sw && f < sw + 4;
     return { invert, rblur };
   };
@@ -954,7 +954,7 @@
     const fLift = wf(114) + 8;  // "artists" -> Clapperboard zooms out & slides up to top half of viewfinder!
     const fSteal = wf(115) - 2; // "steal." -> Massive bold white finale slams in!
 
-    // 1. Exact @earn.edits X-Star Anamorphic Flare transition at start of S18 (first 12 frames = 0.20s!)
+    // 1. reference X-Star Anamorphic Flare transition at start of S18 (first 12 frames = 0.20s!)
     const xf = $('xflare');
     if (lf < 12) {
       xf.style.opacity = '1';
@@ -1026,7 +1026,7 @@
   function build() {
     const S = (id, w0, enter, cam, exit, vig = 1, pose = null) => ({ id, el: $(id), w0, enter, cam, exit, vig, pose });
     SCENES = [
-      // S1: Editorial collage drift -> HARD 1-frame 3D perspective snap on "is" (exact @earn.edits f0023!)
+      // S1: Editorial collage drift -> HARD 1-frame 3D perspective snap on "is" (reference f0023!)
       S('s1', 0, null, null, null, 0.9, (f, sc) => {
         const cut = wf(1) - 2;
         if (f < cut) {
@@ -1090,7 +1090,7 @@
       // S7: Crisp white breath -> SAFE horizontal glide (zero clipping!) -> whip right into desk!
       S('s7', 41, null, { s: [1.0, 1.05], x: [14, -14] }, 'L', 0),
 
-      // S8: Warm Sunlit Oak Desk — EXACT @earn.edits 3-Move Camera (1.76x notif punch -> pull-back + left arrow -> pan cleanly right onto blue bubble!)
+      // S8: Warm Sunlit Oak Desk — reference 3-Move Camera (1.76x notif punch -> pull-back + left arrow -> pan cleanly right onto blue bubble!)
       S('s8', 47, 'whipL', null, null, 0.30, (f, sc) => {
         const m1 = eOutExpo(inv(wf(48) - 4, wf(48) + 16, f));
         const m2 = eInOutQuint(inv(wf(50) - 6, wf(50) + 14, f));
@@ -1133,7 +1133,7 @@
         return { x: 0, y: lerp(24, -20, u), s: lerp(1.00, 1.05, u), r: 0 };
       }),
 
-      // S13: Kinetic contrast -> HARD 1-FRAME 1.88x PUNCH-IN on "rides it." (exact @earn.edits f0638!)
+      // S13: Kinetic contrast -> HARD 1-FRAME 1.88x PUNCH-IN on "rides it." (reference f0638!)
       S('s13', 78, null, null, null, 0, (f, sc) => {
         const sw = wf(84) - 2;
         const punch = wf(86) - 2;

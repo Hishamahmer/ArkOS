@@ -1,0 +1,11 @@
+{"pictures": [
+  {"name": "fire", "src": "film/photos/fire.jpg", "key": "photo"},
+  {"name": "tower", "src": "film/photos/tower.jpg", "key": "photo", "focus": [0.5, 0.45], "zoom": 1.03},
+  {"name": "ship", "src": "film/photos/storm.jpg", "key": "photo", "focus": [0.44, 0.365], "zoom": 1.34},
+  {"name": "man", "src": "film/photos/storm.jpg", "key": "photo", "focus": [0.6, 0.578], "zoom": 1.38},
+  {"name": "fresnel", "src": "film/photos/fresnel.jpg", "key": "photo", "focus": [0.5, 0.36]},
+  {"name": "lens", "src": "film/photos/lens.jpg", "key": "photo", "focus": [0.47, 0.5]},
+  {"name": "cordouan", "src": "film/photos/cordouan.jpg", "key": "none"},
+  {"name": "horizon", "src": "film/photos/horizon.jpg", "key": "photo", "focus": [0.42, 0.5]},
+  {"name": "boston", "src": "film/photos/boston.jpg", "key": "photo", "focus": [0.5, 0.5]}
+]}

@@ -16,9 +16,8 @@ Times are in frames at 30 a second. "MEASURED" numbers come from a tool; anythin
 2. The PAGE is neutral: one off-white ground `#f2f2f2`, one near-black ink `#272727`, lettering and furniture never
    coloured. The THINGS on it are real and keep their own colours: photographs of people and objects, screenshots
    of real pages, footage inside phones, a gold coin, a pink brain. Eight of the nine reels have colour in what the
-   eye lands on; only R7 is black and white. (Corrected 2 Dec 2026: the first version of this guide called the style
-   grey, and the user had to say "if you think this style is only black and white then sorry you have not learnt
-   the style properly". See part 7, *Colour, reel by reel*.)
+   eye lands on; only R7 is black and white. The style is not black and white: see part 7,
+   *Colour, reel by reel*.
 3. Most of the frame is empty. The subject sits in the middle with wide margins.
 4. Type is two voices: a very tight grotesque in two weights, and Times for the quiet words. The stressed words are
    larger and heavier, on their own line.
@@ -61,12 +60,10 @@ short and even all round; lettering that fills the frame's width.
 
 ### What a first version missed (film 2, 2 Dec 2026)
 
-Film 2's first version had the colours, the framings and the timing, and the user still wrote: "you are getting there
-but it feel s a bit off", "the assect quality of blur the overlay textpures paper textures all those you have missied
-and in some places cuts are not that grewat", "the attention to detail must be given, the blurr stuufs across assects
-also see bro", "coz im not getting the premium feel like the refrence videos i gave you". Each point was then looked
+Film 2's first version had the colours, the framings and the timing, and still lacked the premium feel: paper and
+overlay textures, blur across things, and some cuts. Each point was then looked
 
-| What he saw | In the references | In version 1 | What the kit does now |
+| What was missing | In the references | In version 1 | What the kit does now |
 |---|---|---|---|
 | **Paper textures** | The ground is never dead flat: columns of the ground differ by 0.25 to 0.49 grey levels (R9, at 720), with a soft mottle, faint vertical lines and huge pale loops (`#e5e5e5`); R8 has grey ribbon loops. | A flat `#f2f2f2`: a column-to-column difference of 0.00. | A paper picture 1.5 times the frame in every scene, the loops baked in (`tools/textures.py`, `tools/paper_loops.py`: `kit/textures/paper_l1` to `l6.jpg`, `paper_dark.jpg`), in a layer of depth 0.6, drifting. |
 | **Overlay textures** | R1 and R4: a fine dot screen and a fall-off of the light towards the corners over the whole frame, fixed to the frame. | None. | `<film over="light dots" />`: two pictures over the whole film (`kit/textures/light.png`, `dots.png`); `tools/finish.py --grain 4 --soften 0.45` (a browser render is razor sharp and noiseless; the references are neither). |
@@ -81,7 +78,7 @@ at 720) misses what a viewer sees at full size. Before a film is shown, put one 
 reference's frame at full size and name what differs in the ground, the edges, the shadows and the size of the type.
 
 **What the second version still missed** (found on sheets of every join of the finished file and by measuring its
-ground; mended in version 3, the same night, before he said anything more):
+ground; mended in version 3):
 
 | What | In the references | In version 2 | Version 3 |
 |---|---|---|---|
@@ -192,8 +189,8 @@ new things then come in. Never cut from rest, and never change direction across 
   into the picture is inside the picture's box and is never cut.
 - A wipe (`clip-path`) cuts off the element's own shadow: let a holder cast the shadow (`.t-pillbox` round
   `.t-pillbg`).
-- Per-letter typing (`data-type`) loses its letters under the filter when the scene moves: uncover a typed line
-  with `data-typeclip` instead.
+- Plain inline letters vanish under the filter while the scene moves. The kit's `data-type` therefore sets every
+  letter as an inline block; do the same for letters you animate yourself. `data-typeclip` uncovers a line as one element.
 
 ## 6. Type
 
@@ -252,8 +249,8 @@ new things then come in. Never cut from rest, and never change direction across 
   inside phones, photoreal 3D props (grey or coloured). Often a large out-of-focus copy of the same thing sits in a
   corner (R1, R2, R5). Flat interface cards (a search bar, a player, a comment) are the ground's own colour, but
   carry the real app's coloured mark where there is one (R9's notification cards).
-- **Colour, reel by reel** (looked at again on every reel's `sheets/overview_1.jpg`, 2 Dec 2026, after the user's
-  correction; these are what the eye lands on, not shares of area):
+- **Colour, reel by reel** (looked at again on every reel's `sheets/overview_1.jpg`, 2 Dec 2026;
+  these are what the eye lands on, not shares of area):
 
   | Reel | What is in colour | What stays neutral |
   |---|---|---|
@@ -336,7 +333,7 @@ Everything is in this project: `kit/` (looks `sz.css`, motion `sz.js`, fonts), `
 1. **Script** (`SCRIPT_GUIDE.md`): hook, turn, two to four beats, the line to keep, a close. Every beat names a
    thing. Written to `<film>/script.json`.
 2. **Voice** (`tools/voice.py`): each line spoken and every word timed. It reports the pace.
-3. **Things** (`tools/art.py`): 3D objects in their own colours as cut-outs (Codex pictures, free on the user's
+3. **Things** (`tools/art.py`): 3D objects in their own colours as cut-outs (Codex pictures, on your
    ChatGPT login); then `tools/art_finish.py <film>`: each with its long shadow baked in (`art/s/`), a copy whose
    focus falls off to one end (`art/s/<name>_t.png`; `art/finish.json` says which end), a copy out of focus for the
    corners (`art/b/`), and the sizes (`art/s/art.css`, which the build adds).
@@ -345,7 +342,7 @@ Everything is in this project: `kit/` (looks `sz.css`, motion `sz.js`, fonts), `
    things with a move of their own, one or two things out of focus in a layer of depth 2 (part 5).
 5. **Build and check** (`tools/hf_build.py`, `tools/hf_check.py`, a snapshot of every scene, looked at).
 6. **Sound** (`tools/mix.py`): voice, bed, a hit on every cut, the small sounds; mastered and measured.
-7. **Render and finish** (HyperFrames 0.9.88 with motion blur; a one-second test first, `render --start A --end B`,
+7. **Render and finish** (HyperFrames 0.10.63 with motion blur; a one-second test first, `render --start A --end B`,
    with `streak.py` on it; `tools/finish.py --fringe 0.10 --grain 2.5 --soften 0.45 --ground 242 --crf 17`: a fine
    grain, the hard digital edge off, the colour fringe, the ground lifted to the references' level, a file of about
    55 MB a minute, the sound).

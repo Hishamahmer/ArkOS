@@ -1,0 +1,194 @@
+{
+ "styles": {
+  "drawn": "Drawn by hand as a doodle: confident black brush-pen outlines of uneven thickness, saturated candy colours filled in a little carelessly, soft airbrushed shading with visible speckled spray grain, a few loose hatching strokes, big simple shapes, funny and lovable. A flat drawing, not 3D, not clay, not glossy vector art.",
+  "plate": "A real photograph from a good phone camera: natural colours, crisp and detailed, everything in focus, believable wear and dirt. A quiet neighbourhood of a sunny southern town with pastel plaster houses and flat roofs. No people, no animals, no readable signs, no words, no logos."
+ },
+ "pictures": [
+  {
+   "name": "sit",
+   "kind": "drawn",
+   "shape": "2:3",
+   "prompt": "Mango, a chubby giant ginger tabby tomcat with a very large round head, big round pale-yellow eyes with huge black pupils, a small notch in his left ear, a white chest and white paws, a small pink nose, three dark-orange stripes on his forehead, and a hot-pink bandana with white dots round his neck. He sits upright facing us, seen from the front and slightly from below, front paws together, tail curled round to one side, looking straight at us with a hopeful, slightly worried little smile. The whole cat from the ears to the paws."
+  },
+  {
+   "name": "roofs",
+   "kind": "plate",
+   "key": "photo",
+   "front": true,
+   "prompt": "Seen from the pavement across the street, looking slightly up: a row of three-storey pastel houses with flat roofs, a few roof railings, water tanks and one small palm. The houses fill only the lowest third of the tall picture; everything above them is a clear, cloudless morning sky, bright blue and completely empty."
+  },
+  {
+   "name": "avenue",
+   "kind": "plate",
+   "key": "photo",
+   "prompt": "The camera lies almost on the asphalt in the middle of an empty street lined with pastel houses, small trees and a few parked scooters, looking straight down the street to its vanishing point in the middle of the picture. The road fills the lower half; the upper third is clear blue sky. Bright late-morning sun, soft tree shadows on the road."
+  },
+  {
+   "name": "stop",
+   "kind": "plate",
+   "key": "photo",
+   "prompt": "A small ordinary bus shelter with a flat roof, glass back and a bench stands alone on the pavement across an empty street, seen straight from the front. The shelter is in the middle of the picture, about half as wide as the picture, its roof a little below the middle of the picture's height. Behind it a low pastel wall and the tops of a few trees, no higher than the shelter's roof. The road fills the lowest quarter. Everything above is clear, empty blue noon sky. The shelter has no advertising."
+  },
+  {
+   "name": "roof",
+   "kind": "plate",
+   "key": "photo",
+   "front": true,
+   "prompt": "One long two-storey pastel-yellow house with a perfectly flat roof and a plain straight parapet that runs across the whole width of the picture, seen straight from the front from across the street, with shuttered windows, balconies with washing, a street lamp. The roof's straight edge lies a little below the middle of the tall picture. Above it only clear sky in warm late-afternoon light, pale gold near the roof and soft blue above, no clouds."
+  },
+  {
+   "name": "park",
+   "kind": "plate",
+   "key": "photo",
+   "prompt": "A wide empty lawn in a small city park just after sunset, seen from standing height. The mown grass fills the lower half of the tall picture; far away at the lawn's end a low row of trees and a few pastel houses; above them a clear, smooth sunset sky, pink and orange low down and violet at the top, no clouds. One old park lamp at the far left, already lit."
+  },
+  {
+   "name": "room",
+   "kind": "plate",
+   "key": "photo",
+   "prompt": "Inside a small, cosy living room at blue hour, seen straight from the front from the middle of the room: a big soft mustard-yellow sofa with two cushions stands under one large square window with a plain white frame and a single undivided pane; outside the window only plain, empty, deep-blue evening sky. The window is in the middle of the upper half of the tall picture and almost as wide as the picture. A standing lamp glows warmly beside the sofa, a wooden floor with a rug in front, a few plants and books. Warm lamplight inside, bright and inviting."
+  },
+  {
+   "name": "peek",
+   "kind": "drawn",
+   "shape": "1:1",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "Exactly the same cat as in the reference picture: the same head, eyes, notch in the ear, stripes, white chest, white paws and hot-pink bandana with white dots, drawn by the same hand in the same colours. He looks over a wall: only his head, his neck with the bandana and the top of his shoulders and chest, seen straight from the front, large in the picture; the picture's lower edge cuts him off across the chest. Eyes wide open, curious and delighted, looking straight at us.",
+   "cut_by_edge": true
+  },
+  {
+   "name": "paw",
+   "kind": "drawn",
+   "shape": "1:1",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "One front paw of the cat in the reference picture, drawn by the same hand: it hangs over the edge of a wall towards us, seen straight from the front. Only the big round white paw with four toes and a short piece of the ginger striped foreleg above it, which ends in a straight cut. Nothing else of the cat, no wall."
+  },
+  {
+   "name": "mitt",
+   "kind": "drawn",
+   "shape": "1:1",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "One front paw of the cat in the reference picture, drawn by the same hand, seen straight from the front as it rests over the edge of a wall towards us: only the big, soft, rounded white paw like a plump mitten, with four toes at the bottom separated by three short black lines, and above the toes a low rounded hump of white fur that turns ginger with one dark-orange stripe at its very top. The black outline runs closed all the way round the whole shape, over the rounded top as well: nothing is cut off, no leg, no wrist, no straight edge. Wider than it is high. Nothing else of the cat, no wall."
+  },
+  {
+   "name": "stroll",
+   "kind": "drawn",
+   "shape": "3:2",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "Exactly the same cat as in the reference picture: the same head, eyes, notch in the ear, stripes, white chest, white paws and hot-pink bandana with white dots, drawn by the same hand in the same colours. He walks from left to right, seen exactly from the side, the whole cat from nose to tail: head stretched forward and up, searching, tail high in the air with a bent tip, one front paw lifted."
+  },
+  {
+   "name": "stomp",
+   "kind": "drawn",
+   "shape": "2:3",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "One huge front leg of the cat in the reference picture, drawn by the same hand, coming straight down from above, seen from low down near the ground: at the bottom the very big, wide white paw with four toes, spread and pressed flat, above it the thick ginger striped leg, which runs out of the picture at the top edge. Nothing else of the cat, no ground.",
+   "cut_by_edge": true
+  },
+  {
+   "name": "squat",
+   "kind": "drawn",
+   "shape": "2:3",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "Exactly the same cat as in the reference picture: the same head, eyes, notch in the ear, stripes, white chest, white paws and hot-pink bandana with white dots, drawn by the same hand in the same colours. He sits squeezed on something far too small for him, which is not drawn: hunched up, shoulders high, all four paws close together at the bottom on one level line, tail wrapped tightly round them, ears flat, looking sideways, embarrassed. Seen from the front, the whole cat."
+  },
+  {
+   "name": "lie",
+   "kind": "drawn",
+   "shape": "3:2",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "Exactly the same cat as in the reference picture: the same head, eyes, notch in the ear, stripes, white chest, white paws and hot-pink bandana with white dots, drawn by the same hand in the same colours. He lies stretched out on his belly along the top of a wall, which is not drawn, seen from the front side: his head at the left with both front paws pressed over his ears, eyes squeezed shut, grumpy wavy mouth, his long round body and tail stretched out to the right. His belly makes one straight, level lower line. The whole cat."
+  },
+  {
+   "name": "lean",
+   "kind": "drawn",
+   "shape": "1:1",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "Exactly the same cat as in the reference picture: the same head, eyes, notch in the ear, stripes, white chest, white paws and hot-pink bandana with white dots, drawn by the same hand in the same colours. He leans into the picture from the right: only his head, one shoulder and one raised front paw, in three-quarter view, looking down to the left, disappointed and polite, as if somebody else had taken his place; the picture's right edge cuts him off.",
+   "cut_by_edge": true
+  },
+  {
+   "name": "curl",
+   "kind": "drawn",
+   "shape": "3:2",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "Exactly the same cat as in the reference picture: the same head, eyes, notch in the ear, stripes, white chest, white paws and hot-pink bandana with white dots, drawn by the same hand in the same colours. He sleeps curled up like a croissant, seen from the front and slightly from above, his cheek on his front paws, eyes closed in two happy arcs, a blissful smile, his striped tail round him. The whole cat."
+  },
+  {
+   "name": "dog",
+   "kind": "drawn",
+   "shape": "3:2",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "A gigantic fluffy lavender-purple dog, drawn by the same hand as the cat in the reference picture, sleeps lying on its belly on the ground, seen from the front side: its big head at the left on its front paws, long floppy ears, eyes closed, a pink tongue tip hanging out, its round back rising behind, a yellow collar with a golden tag. Its lower line is level. The whole dog. No cat."
+  },
+  {
+   "name": "black",
+   "kind": "drawn",
+   "shape": "1:1",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "Drawn by the same hand as the cat in the reference picture, in the same framing: another cat looks over a wall: only its head, neck with a bandana and the top of its shoulders, seen straight from the front, large in the picture; the picture's lower edge cuts it off across the chest. This is a different cat: a sleek black cat with big round turquoise eyes, shy and friendly, a sky-blue bandana with white stars. Give the black fur violet highlights so that its outline and shapes stay readable.",
+   "cut_by_edge": true
+  },
+  {
+   "name": "calico",
+   "kind": "drawn",
+   "shape": "1:1",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "Drawn by the same hand as the cat in the reference picture, in the same framing: another cat looks over a wall: only its head, neck with a bandana and the top of its shoulders, seen straight from the front, large in the picture; the picture's lower edge cuts it off across the chest. This is a different cat: a round white cat with one orange and one dark-brown patch over its ears, one eye winking, cheeky grin with one fang, a sunny-yellow bandana.",
+   "cut_by_edge": true
+  },
+  {
+   "name": "grey",
+   "kind": "drawn",
+   "shape": "1:1",
+   "refs": [
+    "film/art/sit_c1.png"
+   ],
+   "prompt": "Drawn by the same hand as the cat in the reference picture, in the same framing: another cat looks over a wall: only its head, neck with a bandana and the top of its shoulders, seen straight from the front, large in the picture; the picture's lower edge cuts it off across the chest. This is a different cat: a very small, fluffy long-haired grey kitten with enormous ears and enormous amber eyes, mouth open in a tiny meow, a purple bandana with white dots.",
+   "cut_by_edge": true
+  },
+  {
+   "name": "dusk",
+   "kind": "plate",
+   "key": "photo",
+   "front": true,
+   "refs": [
+    "film/art/roofs_c1.png"
+   ],
+   "prompt": "Exactly the same row of houses as in the reference picture, from exactly the same place and in the same framing, half an hour after sunset: a clear, smooth, empty deep-violet to rose sky, warm yellow lamplight in most of the windows, the street lamps just lit, the walls still clearly readable. The houses fill only the lowest third of the tall picture."
+  },
+  {
+   "name": "sofa",
+   "kind": "plate",
+   "key": "photo",
+   "refs": [
+    "film/art/room_c1.png"
+   ],
+   "prompt": "The same living room, the same mustard-yellow sofa, cushions, lamp and plants as in the reference picture, in the same evening light but brighter and warmer; the camera is closer and straight in front: the sofa stands in the middle of the tall picture and fills it from side to side, its seat a little below the middle; above it the wall with the lower part of the white window and blue evening sky, below it the wooden floor and the rug."
+  }
+ ]
+}

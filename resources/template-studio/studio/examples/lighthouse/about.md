@@ -1,0 +1,5 @@
+A 30-second documentary in full-frame photographs: a question, a person, a mechanism, a date, a number.
+Brief: "The Fresnel lens, for people who never heard of it. 30 seconds." No files were supplied.
+Every picture is free to use and was found with `studio photo`; nothing was generated. Each has its own framing: a macro, a tower seen from below, a storm, a face, a circle, a drawing, a small print on a dark wall, a horizon, a landmark.
+What carries it: each scene shows the noun of its sentence. The fire of scene 1 is the fire on the tower in scene 2, and the zoom goes through the cut. The third scene cuts from the ship to the man while the words stay. The mechanism is drawn by code (SVG with data-draw), because no photograph shows it. After four dark scenes a light portrait changes the brightness. The beam of 1823 turns in space and leaves its picture. The one number is counted while the light grows.
+Facts and their pages: film/sources.md. Names the voice misread were written as they sound ("pronounce" in script.json).

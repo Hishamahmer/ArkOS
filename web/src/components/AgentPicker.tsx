@@ -57,8 +57,9 @@ export function useAgentModels(models: ModelItem[], runtimes: CliRuntimeInfo[], 
     return [...cli, ...automatic];
   }, [models, runtimes]);
   const change = pick?.scope === scope ? pick : undefined;
-  const configured = String(settings.defaultModel || "claude-opus-5-5");
-  const hasSaved = prefs.base === configured && prefs.preferApi === String(!!settings.preferApiOverCli);
+  const configured = String(settings.defaultModel || "claude-opus-5-6");
+  // The built-in default moved from Sonnet 4.6 to the current Opus. A model the person picked themselves stays picked.
+  const hasSaved = (prefs.base === configured || prefs.base === "claude-sonnet-4-6") && prefs.preferApi === String(!!settings.preferApiOverCli);
   const model = change?.model || thread?.model || (hasSaved && prefs.model) || configured;
   const matching = options.filter(m => m.id === model);
   // Older chats stored "auto" even when a CLI was used. Recover that route

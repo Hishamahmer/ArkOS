@@ -1,0 +1,105 @@
+{
+ "score": {
+  "mood": "investigative",
+  "sections": [
+   {
+    "from": 0,
+    "energy": 0.35
+   },
+   {
+    "from": "@blast:3",
+    "energy": 0.12
+   },
+   {
+    "from": "@blast:9",
+    "energy": 0.85
+   },
+   {
+    "from": "@gone",
+    "energy": 0.35
+   },
+   {
+    "from": "@far",
+    "energy": 0.6
+   },
+   {
+    "from": "@guns",
+    "energy": 0.25
+   },
+   {
+    "from": "@hours",
+    "energy": 0.55
+   },
+   {
+    "from": "@wave",
+    "energy": 0.75
+   },
+   {
+    "from": "@end",
+    "energy": 0.85
+   }
+  ]
+ },
+ "rooms": [
+  {
+   "sound": "fire/camp",
+   "from": 0,
+   "to": "@place",
+   "level": -33
+  },
+  {
+   "sound": "wind/open",
+   "from": "@far",
+   "to": "@far:10",
+   "level": -33
+  },
+  {
+   "sound": "waves/sand",
+   "from": "@far:10",
+   "to": "@guns",
+   "level": -29
+  }
+ ],
+ "foley": [
+  {
+   "at": "@blast:3+12",
+   "sound": "stopwatch/tick",
+   "level": -16
+  },
+  {
+   "at": "@blast:3+24",
+   "sound": "stopwatch/tick",
+   "level": -16
+  },
+  {
+   "at": "@blast:7",
+   "sound": "stopwatch/tick",
+   "level": -14
+  },
+  {
+   "at": "@blast:9",
+   "sound": "impact/deep",
+   "level": -8
+  },
+  {
+   "at": "@blast:9+3",
+   "sound": "rocket/launch",
+   "level": -15
+  },
+  {
+   "at": "@blast:9+8",
+   "sound": "thunder/clap",
+   "level": -15
+  },
+  {
+   "at": "@far:13",
+   "sound": "pencil/write",
+   "level": -17
+  },
+  {
+   "at": "@guns+2",
+   "sound": "page/turn",
+   "level": -15
+  }
+ ]
+}

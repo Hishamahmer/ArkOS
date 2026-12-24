@@ -1,0 +1,64 @@
+{
+ "fps": 30,
+ "frames": 300,
+ "voice_end_frame": null,
+ "scenes": [
+  {
+   "from": 0,
+   "to": 46,
+   "id": "s1"
+  },
+  {
+   "from": 46,
+   "to": 88,
+   "id": "s2"
+  },
+  {
+   "from": 88,
+   "to": 140,
+   "id": "s3"
+  },
+  {
+   "from": 140,
+   "to": 206,
+   "id": "s4"
+  },
+  {
+   "from": 206,
+   "to": 300,
+   "id": "s5"
+  }
+ ],
+ "events": [
+  {
+   "f": 0,
+   "kind": "start",
+   "id": "start"
+  },
+  {
+   "f": 46,
+   "kind": "cut",
+   "id": "s2"
+  },
+  {
+   "f": 88,
+   "kind": "cut",
+   "id": "s3"
+  },
+  {
+   "f": 100,
+   "kind": "slam",
+   "id": "s3-jolt"
+  },
+  {
+   "f": 140,
+   "kind": "cut",
+   "id": "s4"
+  },
+  {
+   "f": 206,
+   "kind": "cut",
+   "id": "s5"
+  }
+ ]
+}

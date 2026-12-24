@@ -1,0 +1,39 @@
+{
+ "voice": "am_michael",
+ "speed": 0.84,
+ "pause": 0.4,
+ "pronounce": {
+  "Fresnel": "Fray-nell",
+  "Cordouan": "Cor-doo-on"
+ },
+ "lines": [
+  {
+   "id": "fire",
+   "text": "For most of history, a lighthouse was a wood fire on a tower."
+  },
+  {
+   "id": "lost",
+   "text": "And most of its light never reached a ship."
+  },
+  {
+   "id": "rings",
+   "text": "Then a French engineer, Augustin Fresnel, cut a lens into rings."
+  },
+  {
+   "id": "beam",
+   "text": "Each ring bends the stray light back, into one beam."
+  },
+  {
+   "id": "first",
+   "text": "In eighteen twenty-three, the first one was lit here, at Cordouan."
+  },
+  {
+   "id": "far",
+   "text": "Ships could see it from thirty-two kilometres away."
+  },
+  {
+   "id": "end",
+   "text": "Cut the lens. Keep the light."
+  }
+ ]
+}

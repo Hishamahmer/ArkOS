@@ -185,7 +185,7 @@ export function App() {
   const [settings, setSettings] = useState<Record<string, unknown>>({
     themeId: "default-white",
     appearance: "light",
-    defaultModel: "claude-opus-5-5",
+    defaultModel: "claude-opus-5-6",
   });
   const [customThemes, setCustomThemes] = useState<Array<{ id: string; label: string; appearance: string; colors_json: string }>>([]);
 

@@ -42,6 +42,9 @@ for (const dir of [DATA_DIR, STORAGE_DIR, WORKSPACES_DIR, UPLOADS_DIR, GENERATED
   fs.mkdirSync(dir, { recursive: true });
 }
 
+// The model a new chat starts with until a person picks another.
+export const DEFAULT_MODEL = "claude-opus-5-6";
+
 export const ENV_PROVIDER_KEYS = [
   "ANTHROPIC_API_KEY",
   "OPENAI_API_KEY",

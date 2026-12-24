@@ -5,15 +5,15 @@ Copies  <film>/src/index.html            -> <film>/hf/index.html
         <film>/src/assets/** (plates, fig, art) -> <film>/hf/assets/**      (only files that are new or changed)
         kit/vendor, kit/fonts            -> <film>/hf/assets/kit/**
 and writes hf/package.json, hf/hyperframes.json and hf/meta.json when they are missing. Nothing is deleted.
-The project pins the HyperFrames CLI 0.9.88 (already in the npx cache): in <film>/hf run
-    npx --no-install hyperframes@0.9.88 check | snapshot --at "1.2,4.8" | render --output <file>
+The project pins the HyperFrames CLI 0.10.63 (already in the npx cache): in <film>/hf run
+    npx --no-install hyperframes@0.10.63 check | snapshot --at "1.2,4.8" | render --output <file>
 """
 import json
 import os
 import shutil
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get("ARKOS_PRODUCTION") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 film = sys.argv[1] if os.path.isabs(sys.argv[1]) else os.path.join(ROOT, sys.argv[1])
 hf = os.path.join(film, "hf")
 os.makedirs(os.path.join(hf, "assets"), exist_ok=True)
@@ -39,9 +39,9 @@ shutil.copy2(os.path.join(film, "src", "index.html"), os.path.join(hf, "index.ht
 name = os.path.basename(os.path.normpath(film))
 files = {
     "package.json": {"name": name, "private": True, "type": "module",
-                     "scripts": {"dev": "npx --no-install hyperframes@0.9.88 preview",
-                                 "check": "npx --no-install hyperframes@0.9.88 check",
-                                 "render": "npx --no-install hyperframes@0.9.88 render"}},
+                     "scripts": {"dev": "npx --no-install hyperframes@0.10.63 preview",
+                                 "check": "npx --no-install hyperframes@0.10.63 check",
+                                 "render": "npx --no-install hyperframes@0.10.63 render"}},
     "hyperframes.json": {"$schema": "https://hyperframes.heygen.com/schema/hyperframes.json",
                          "registry": "https://raw.githubusercontent.com/heygen-com/hyperframes/main/registry",
                          "paths": {"blocks": "compositions", "components": "compositions/components", "assets": "assets"},

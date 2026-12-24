@@ -21,7 +21,7 @@ import {
   syncLocalCliMcpConfigs,
   upsertMcpServer,
 } from "../providers/mcpManager.js";
-import { DB_PATH, ENV_PATH, PORT, readEnvStatus, updateIsolatedEnvKey } from "../config.js";
+import { DB_PATH, DEFAULT_MODEL, ENV_PATH, PORT, readEnvStatus, updateIsolatedEnvKey } from "../config.js";
 import { generateMedia } from "../providers/mediaRouter.js";
 import { broadcast } from "../wsHub.js";
 
@@ -95,7 +95,7 @@ platformRouter.post("/routines", (req, res) => {
     String(b.prompt || ""),
     String(b.cron_expr || "0 9 * * *"),
     String(b.schedule_label || "Every day at 9:00 AM"),
-    String(b.model || "claude-sonnet-4-6"),
+    String(b.model || DEFAULT_MODEL),
     b.enabled === false ? 0 : 1,
     now,
     now

@@ -3,6 +3,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import fs from "node:fs";
 import { WebSocketServer, WebSocket } from "ws";
 import { WORKSPACES_DIR } from "./config.js";
+import { ownHost, ownOrigin } from "./origin.js";
 
 interface TermSession {
   id: string;
@@ -80,7 +81,11 @@ function getOrCreateTerminal(termId: string, cwdInput: string, ws: WebSocket): T
 }
 
 export function attachWebSocketServer(httpServer: HttpServer): WebSocketServer {
-  const wss = new WebSocketServer({ server: httpServer, path: "/ws" });
+  // This socket can open a terminal, so only ArkOS's own pages may connect. Browsers don't stop other sites by themselves.
+  const wss = new WebSocketServer({
+    server: httpServer, path: "/ws",
+    verifyClient: ({ origin, req }: { origin?: string; req: import("node:http").IncomingMessage }) => ownHost(req.headers.host) && ownOrigin(origin, req.headers.host),
+  });
 
   wss.on("connection", (ws) => {
     clients.add(ws);

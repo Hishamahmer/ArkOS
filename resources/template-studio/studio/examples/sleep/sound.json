@@ -1,0 +1,82 @@
+{
+ "score": {
+  "mood": "noir",
+  "sections": [
+   {
+    "from": 0,
+    "energy": 0.35
+   },
+   {
+    "from": "@rest:4",
+    "energy": 0.6
+   },
+   {
+    "from": "@skip",
+    "energy": 0.4
+   },
+   {
+    "from": "@skip:8",
+    "energy": 0.75
+   },
+   {
+    "from": "@screen",
+    "energy": 0.35
+   },
+   {
+    "from": "@crew",
+    "energy": 0.6
+   }
+  ]
+ },
+ "rooms": [
+  {
+   "sound": "clock/mechanical",
+   "from": 0,
+   "to": "@awake:4",
+   "level": -31
+  },
+  {
+   "sound": "underwater/deep",
+   "from": "@rinse",
+   "to": "@files",
+   "level": -32
+  }
+ ],
+ "foley": [
+  {
+   "at": "@awake:4+2",
+   "sound": "glass/set",
+   "level": -16
+  },
+  {
+   "at": "@rinse+4",
+   "sound": "drink/pour",
+   "level": -17
+  },
+  {
+   "at": "@files+2",
+   "sound": "drawer/slide",
+   "level": -14
+  },
+  {
+   "at": "@files:5+14",
+   "sound": "paper/ball",
+   "level": -13
+  },
+  {
+   "at": "@files:7+14",
+   "sound": "paper/ball",
+   "level": -15
+  },
+  {
+   "at": "@skip:8+2",
+   "sound": "page/turn",
+   "level": -16
+  },
+  {
+   "at": "@screen:4+4",
+   "sound": "book/shut",
+   "level": -15
+  }
+ ]
+}

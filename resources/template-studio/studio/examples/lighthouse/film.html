@@ -1,0 +1,166 @@
+<!-- A short documentary, 9:16. Real pictures fill the frame, one mechanism is drawn, one number is counted. Every scene has its own size and its own way in. -->
+<film accent="#ffc04a" ground="#07080c" ink="#f6eee0" dust="0.35" />
+<style>
+  .say { font-family: "O Serif", serif; letter-spacing: -.035em; line-height: .98; }
+  .ray, .stray { fill: none; stroke: #ffc04a; stroke-linecap: round; } .ray { stroke-width: 5; } .stray { stroke-width: 3; opacity: .34; }
+  .glass { fill: rgba(190,224,255,.20); stroke: rgba(226,241,255,.86); stroke-width: 3; }
+  .label { position: absolute; font-family: "O Type", monospace; font-weight: 700; font-size: 31px; line-height: 1.24; letter-spacing: -.02em; color: #f6eee0; }
+  .ember { position: absolute; border-radius: 50%; background: #ffb347; box-shadow: 0 0 18px 6px rgba(255,120,20,.55); }
+  .ring { fill: none; stroke: #ffc04a; stroke-width: 6; }
+</style>
+
+<!-- 1: the thing itself, very close, already burning; the first words stand from the first frame -->
+<section class="scene" data-from="0" data-push="1.02>1.16 0 end 0.42 0.34" data-out="none 0 1.7 9 1.3">
+  <div class="layer" data-depth="0.8"><img class="o-photo" src="assets/art/p/fire.jpg" data-boil="3 0.25 3" alt=""></div>
+  <div class="o-shade-b" style="height:66%"></div>
+  <div class="layer" data-depth="1.9">
+    <i class="ember" style="left:240px; top:1180px; width:12px; height:12px" data-move="70 -900 0 78 none"></i>
+    <i class="ember" style="left:560px; top:1330px; width:8px; height:8px" data-move="-90 -1100 6 84 none"></i>
+    <i class="ember" style="left:760px; top:1080px; width:15px; height:15px" data-move="110 -760 0 70 none"></i>
+    <i class="ember" style="left:420px; top:1420px; width:9px; height:9px" data-move="40 -1200 18 90 none"></i>
+  </div>
+  <p class="t say left" style="top:1092px; font-size:84px">For most of history,</p>
+  <p class="t say left" style="top:1176px; font-size:206px; letter-spacing:-.05em" data-words="@fire:4-5-2 mask">a lighthouse</p>
+</section>
+
+<!-- 2: the same fire, small, on its tower: the camera leaves it and finds out how little it lights -->
+<section class="scene" data-from="@fire:6-4" data-out="up 0.10 1.0 8 1.4">
+  <div class="layer" data-depth="0.8" style="transform-origin:58% 17%" data-zoom="3.1 1.03 0 50 power3.out"><img class="o-photo" src="assets/art/p/tower.jpg" alt="">
+    <div style="position:absolute; inset:-8%; background:radial-gradient(circle at 57% 19.5%, rgba(120,60,10,.10) 0, rgba(9,12,26,.62) 17%, rgba(6,8,18,.90) 46%, rgba(4,6,14,.95) 100%)"></div>
+    <i class="o-pool" style="left:230px; top:-60px; width:800px; height:800px; --light:rgba(255,150,40,.80)" data-boil="4 0 3"></i>
+    <img src="assets/art/p/fire.jpg" style="position:absolute; left:541px; top:178px; width:190px; mix-blend-mode:screen; -webkit-mask-image:radial-gradient(closest-side at 44% 40%, #000 46%, transparent)" data-boil="3 2 2" alt="">
+  </div>
+  <p class="t say" style="top:1120px; font-size:132px" data-words="@fire:6-9-2 mask">was a wood fire</p>
+  <p class="t say" style="top:1250px; font-size:132px" data-words="@fire:10-12-2 mask">on a tower.</p>
+</section>
+
+<!-- 3: what that cost: the ship first, then, on "reached", the man. The words stay while the picture under them cuts -->
+<section class="scene" data-from="@lost" data-in="up 0.24 1.0 22 14" data-out="left 0.2 1.0 7 1.5">
+  <div class="layer" data-depth="0.8" style="transform-origin:46% 30%" data-zoom="1.0 1.07" data-until="@lost:6-1"><img class="o-photo" src="assets/art/p/ship.jpg" alt=""></div>
+  <div class="layer" data-depth="0.8" style="transform-origin:62% 46%" data-zoom="1.12 1.0 @lost:6-1 end power2.out" data-show="@lost:6-1"><img class="o-photo" src="assets/art/p/man.jpg" alt=""></div>
+  <div class="g" style="background:#0a1226; opacity:.42"></div>
+  <div class="o-shade-b" style="height:62%; background:linear-gradient(to top, rgba(6,8,18,.95) 0, rgba(6,8,18,.86) 50%, rgba(6,8,18,0) 100%)"></div>
+  <p class="t say lift" style="top:1150px; font-size:112px" data-words="@lost:0-4-2 mask">And most of its light</p>
+  <p class="t say lift acc" style="top:1268px; font-size:112px" data-words="@lost:5-8-2 mask">never reached a ship.</p>
+</section>
+
+<!-- 4: the person, in daylight after three nights -->
+<section class="scene" data-from="@rings" data-in="left 0.3 1.08 26 18" data-push="1.0>1.05 0 end 0.5 0.32" data-out="none 0 1.5 8 1.3">
+  <div class="layer" data-depth="0.8"><img class="o-photo" src="assets/art/p/fresnel.jpg" style="filter:sepia(.34) contrast(1.04)" alt=""></div>
+  <div class="o-shade-b" style="height:64%; background:linear-gradient(to top, rgba(8,7,6,.94) 0, rgba(8,7,6,.78) 46%, rgba(8,7,6,0) 100%)"></div>
+  <p class="t say" style="top:1150px; font-size:96px" data-words="@rings:0-3-2 mask">Then a French engineer,</p>
+  <p class="t say acc" style="top:1248px; font-size:150px; letter-spacing:-.05em" data-words="@rings:4-5-2 mask">Augustin Fresnel</p>
+  <p class="label" style="left:0; width:1080px; text-align:center; top:1428px; font-size:42px" data-fade="@rings:4+2 8">1788 - 1827</p>
+</section>
+
+<!-- 5: his idea in one real object: the rings are drawn on the rings -->
+<section class="scene" data-from="@rings:6-4" data-in="none 0 1.35 16 1" data-push="1.0>1.10 0 end 0.53 0.54" data-out="none 0 1.9 9 1.3">
+  <div class="layer" data-depth="0.8"><img class="o-photo" src="assets/art/p/lens.jpg" style="filter:brightness(.80) contrast(1.08)" alt="">
+    <svg class="at" style="left:-65px; top:-115px; width:1210px; height:2150px; overflow:visible" viewBox="0 0 1188 2112">
+      <ellipse class="ring" cx="628" cy="1140" rx="196" ry="196" pathLength="1" data-draw="@rings:9-6 14" />
+      <ellipse class="ring" cx="628" cy="1140" rx="330" ry="330" pathLength="1" data-draw="@rings:9-2 14" />
+      <ellipse class="ring" cx="628" cy="1140" rx="470" ry="470" pathLength="1" data-draw="@rings:9+2 14" />
+      <ellipse class="ring" cx="628" cy="1140" rx="620" ry="620" pathLength="1" data-draw="@rings:9+6 14" />
+    </svg></div>
+  <div class="o-shade-t" style="height:44%"></div>
+  <p class="t say" style="top:262px; font-size:150px" data-words="@rings:6-8-2 mask">cut a lens</p>
+  <p class="t say acc" style="top:408px; font-size:206px; letter-spacing:-.05em" data-words="@rings:9-10-2 mask">into rings.</p>
+</section>
+
+<!-- 6: how it works, drawn: stray light, then ring by ring, then one beam -->
+<section class="scene" data-from="@beam" data-in="none 0 0.72 18 1" data-push="1.0>1.05 0 end 0.4 0.48" data-out="left 0.34 1.0 9 1.3">
+  <div class="g" style="background:radial-gradient(900px 900px at calc(var(--ox) + 210px) calc(var(--oy) + 970px), #3a2408 0, #120d0a 52%, #07080c 100%)"></div>
+  <div class="at" style="left:560px; top:420px; width:760px; height:1100px; background:radial-gradient(760px 420px at 0 50%, rgba(255,214,130,.95), rgba(255,192,74,.42) 62%, rgba(255,192,74,0)); filter:blur(14px)" data-wipe="@beam:9-7 14"></div>
+  <div class="at" style="left:640px; top:566px; width:700px; height:808px; background:linear-gradient(90deg, rgba(255,232,180,.90), rgba(255,206,110,.50)); filter:blur(4px)" data-wipe="@beam:9-7 14"></div>
+  <svg class="at" style="left:0; top:0; width:1080px; height:1920px; overflow:visible" viewBox="0 0 1080 1920">
+    <path class="stray" d="M239 915L726 -1" pathLength="1" data-draw="0 12" />
+    <path class="stray" d="M223 909L439 -106" pathLength="1" data-draw="1 12" />
+    <path class="stray" d="M205 908L114 -126" pathLength="1" data-draw="2 12" />
+    <path class="stray" d="M187 913L-202 -50" pathLength="1" data-draw="3 12" />
+    <path class="stray" d="M170 923L-497 127" pathLength="1" data-draw="4 12" />
+    <path class="stray" d="M156 939L-743 420" pathLength="1" data-draw="0 12" />
+    <path class="stray" d="M149 961L-879 817" pathLength="1" data-draw="1 12" />
+    <path class="stray" d="M149 981L-873 1161" pathLength="1" data-draw="2 12" />
+    <path class="stray" d="M157 1003L-723 1553" pathLength="1" data-draw="3 12" />
+    <path class="stray" d="M172 1019L-467 1837" pathLength="1" data-draw="4 12" />
+    <path class="stray" d="M189 1028L-166 2004" pathLength="1" data-draw="0 12" />
+    <path class="stray" d="M206 1032L133 2067" pathLength="1" data-draw="1 12" />
+    <path class="stray" d="M223 1031L439 2046" pathLength="1" data-draw="2 12" />
+    <path class="stray" d="M239 1025L726 1941" pathLength="1" data-draw="3 12" />
+    <path class="ray" d="M270 970L560 970" pathLength="1" data-draw="2 12" />
+    <path class="ray" d="M622 970L1130 970" pathLength="1" data-draw="21 10" />
+    <path class="ray" d="M270 960L560 914" pathLength="1" data-draw="2 12" />
+    <path class="ray" d="M622 914L1130 914" pathLength="1" data-draw="23 10" />
+    <path class="ray" d="M270 980L560 1026" pathLength="1" data-draw="2 12" />
+    <path class="ray" d="M622 1026L1130 1026" pathLength="1" data-draw="23 10" />
+    <path class="ray" d="M270 944L560 819" pathLength="1" data-draw="3 12" />
+    <path class="ray" d="M622 819L1130 819" pathLength="1" data-draw="29 10" />
+    <path class="ray" d="M270 996L560 1121" pathLength="1" data-draw="3 12" />
+    <path class="ray" d="M622 1121L1130 1121" pathLength="1" data-draw="29 10" />
+    <path class="ray" d="M270 930L560 738" pathLength="1" data-draw="4 12" />
+    <path class="ray" d="M622 738L1130 738" pathLength="1" data-draw="37 10" />
+    <path class="ray" d="M270 1010L560 1202" pathLength="1" data-draw="4 12" />
+    <path class="ray" d="M622 1202L1130 1202" pathLength="1" data-draw="37 10" />
+    <path class="ray" d="M270 917L560 659" pathLength="1" data-draw="5 12" />
+    <path class="ray" d="M622 659L1130 659" pathLength="1" data-draw="45 10" />
+    <path class="ray" d="M270 1023L560 1281" pathLength="1" data-draw="5 12" />
+    <path class="ray" d="M622 1281L1130 1281" pathLength="1" data-draw="45 10" />
+    <path class="ray" d="M270 903L560 581" pathLength="1" data-draw="6 12" />
+    <path class="ray" d="M622 581L1130 581" pathLength="1" data-draw="53 10" />
+    <path class="ray" d="M270 1037L560 1359" pathLength="1" data-draw="6 12" />
+    <path class="ray" d="M622 1359L1130 1359" pathLength="1" data-draw="53 10" />
+    <path class="glass" d="M560 878L560 1062Q776 970 560 878Z" data-pop="14 9" />
+    <path class="glass" d="M560 869L560 786Q604 786 612 814L688 869Z" data-pop="26 9" />
+    <path class="glass" d="M560 1071L560 1154Q604 1154 612 1126L688 1071Z" data-pop="26 9" />
+    <path class="glass" d="M560 777L560 702Q604 702 612 727L688 777Z" data-pop="34 9" />
+    <path class="glass" d="M560 1163L560 1238Q604 1238 612 1213L688 1163Z" data-pop="34 9" />
+    <path class="glass" d="M560 693L560 623Q604 623 612 646L688 693Z" data-pop="42 9" />
+    <path class="glass" d="M560 1247L560 1317Q604 1317 612 1294L688 1247Z" data-pop="42 9" />
+    <path class="glass" d="M560 614L560 549Q604 549 612 571L688 614Z" data-pop="50 9" />
+    <path class="glass" d="M560 1326L560 1391Q604 1391 612 1369L688 1326Z" data-pop="50 9" />
+  </svg>
+  <div class="o-shade-t" style="height:30%; background:linear-gradient(to bottom, #08080b 0, rgba(8,8,11,.88) 62%, rgba(8,8,11,0) 100%)"></div>
+  <i class="o-pool" style="left:-240px; top:520px; width:900px; height:900px; --light:rgba(255,190,80,.95)" data-boil="2 0 3"></i>
+  <i class="at" style="left:158px; top:918px; width:104px; height:104px; border-radius:50%; background:#fff6df; box-shadow:0 0 60px 26px rgba(255,206,110,.9)"></i>
+  <p class="t say" style="top:236px; font-size:112px" data-words="@beam:0-4-2 mask">Each ring bends the stray</p>
+  <p class="t say" style="top:348px; font-size:112px" data-words="@beam:5-6-2 mask">light back,</p>
+  <p class="t say acc" style="top:1430px; font-size:150px; letter-spacing:-.05em" data-words="@beam:7-9-2 mask">into one beam.</p>
+</section>
+
+<!-- 7: the day it was lit: a coloured print, night falls over it, and its lamp throws the beam out of the picture -->
+<section class="scene" data-from="@first" data-in="left 0.5 1.0 26 20" data-push="1.0>1.06 0 end 0.5 0.32" data-jolt="@first:7 9 10" data-out="none 0 1.6 9 1.3">
+  <div class="g" style="background:radial-gradient(1100px 1100px at calc(var(--ox) + 540px) calc(var(--oy) + 640px), #1b2236 0, #0a0d18 62%, #06070c 100%)"></div>
+  <p class="t say num" style="top:196px; font-size:236px; letter-spacing:-.05em" data-words="@first:1-2-4 mask">1823</p>
+  <div class="layer" data-depth="1.0">
+    <div class="o-frame sharp" style="left:204px; top:462px; width:672px; height:898px">
+      <img src="assets/art/cordouan.png" alt=""><i class="fill" style="background:#46557f; mix-blend-mode:multiply; opacity:.92" data-fade="@first:3 16"></i>
+    </div>
+    <div class="o-space" style="position:absolute; left:0; top:0; width:1080px; height:1920px" data-show="@first:7">
+      <div class="at" style="left:-560px; top:330px; width:2200px; height:560px; filter:blur(5px)" data-tilt="0 -78 0 34 @first:7 end power2.out"><i class="fill" style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(255,220,150,0) 4%, rgba(255,226,166,.30) 30%, rgba(255,240,205,.96) 50%, rgba(255,226,166,.30) 70%, rgba(255,220,150,0) 96%); clip-path:polygon(0 12%, 50% 48.5%, 100% 12%, 100% 88%, 50% 51.5%, 0 88%)"></i></div>
+    </div>
+    <i class="o-pool" style="left:240px; top:310px; width:600px; height:600px; --light:rgba(255,240,205,.98)" data-pop="@first:7 5"></i>
+  </div>
+  <p class="t say lift" style="top:1384px; font-size:100px" data-words="@first:3-8-2 mask">the first one was lit here,</p>
+  <p class="label" style="left:0; width:1080px; text-align:center; top:1500px; font-size:42px" data-fade="@first:9 6">Cordouan, France</p>
+</section>
+
+<!-- 8: from the ship: one real light on a real horizon, and the distance counted on the word -->
+<section class="scene" data-from="@far" data-in="none 0 1.4 16 1" data-push="1.0>1.12 0 end 0.48 0.66" data-out="none 0 1.4 9 1.3">
+  <div class="layer" data-depth="0.8"><img class="o-photo" src="assets/art/p/horizon.jpg" alt="">
+    <i class="o-pool" style="left:233px; top:1041px; width:560px; height:560px; --light:rgba(255,222,160,.98)" data-pop="@far:3 6"></i>
+    <i class="at" style="left:-202px; top:1318px; width:1430px; height:6px; background:linear-gradient(90deg, rgba(255,230,180,0), rgba(255,240,210,.95) 50%, rgba(255,230,180,0)); mix-blend-mode:screen" data-grow="@far:3 9 x"></i>
+    <i class="o-pool" style="left:-437px; top:371px; width:1900px; height:1900px; --light:rgba(255,226,170,.95)" data-pop="@far:7 5"></i></div>
+  <p class="t say" style="top:262px; font-size:104px" data-words="@far:0-4-2 mask">Ships could see it from</p>
+  <p class="t say num acc" style="top:376px; font-size:340px; line-height:.92; letter-spacing:-.06em" data-fade="@far:4 4"><span data-count="0 32 @far:4 @far:6+4 power2.out" data-suffix=" km">0</span></p>
+  <p class="t say" style="top:716px; font-size:104px" data-words="@far:7-7-2 mask">away.</p>
+</section>
+
+<!-- 9: the same idea, still working: a real lighthouse, and the thought to keep -->
+<section class="scene" data-from="@end" data-len="112" data-in="none 0 1.3 20 1" data-push="1.0>1.07 0 end 0.5 0.5" data-cut="none">
+  <div class="layer" data-depth="0.8"><img class="o-photo" src="assets/art/p/boston.jpg" style="filter:brightness(1.12) contrast(1.06)" alt="">
+    <i class="o-pool" style="left:-60px; top:360px; width:1200px; height:1200px; --light:rgba(255,246,222,.80)" data-pop="@end:5 8"></i></div>
+  <div class="o-shade-t" style="height:40%; opacity:.6"></div>
+  <p class="t say" style="top:250px; font-size:172px" data-words="@end:0-2-2 mask">Cut the lens.</p>
+  <p class="t say acc" style="top:420px; font-size:172px" data-words="@end:3-5-2 mask">Keep the light.</p>
+  <p class="label" style="left:0; width:1080px; text-align:center; top:628px; font-size:38px" data-fade="@end:4+2 9">Boston Light. Its Fresnel lens<br>is still in use.</p>
+</section>

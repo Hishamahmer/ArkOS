@@ -1,0 +1,114 @@
+{
+ "fps": 30,
+ "frames": 699,
+ "voice_end_frame": 643,
+ "scenes": [
+  {
+   "from": 0,
+   "to": 54,
+   "id": "hello"
+  },
+  {
+   "from": 54,
+   "to": 90,
+   "id": "paw"
+  },
+  {
+   "from": 90,
+   "to": 144,
+   "id": "walk"
+  },
+  {
+   "from": 144,
+   "to": 243,
+   "id": "small"
+  },
+  {
+   "from": 243,
+   "to": 334,
+   "id": "loud"
+  },
+  {
+   "from": 334,
+   "to": 424,
+   "id": "taken"
+  },
+  {
+   "from": 424,
+   "to": 478,
+   "id": "window"
+  },
+  {
+   "from": 478,
+   "to": 549,
+   "id": "right"
+  },
+  {
+   "from": 549,
+   "to": 699,
+   "id": "every"
+  }
+ ],
+ "events": [
+  {
+   "f": 0,
+   "kind": "start",
+   "id": "start"
+  },
+  {
+   "f": 54,
+   "kind": "cut",
+   "id": "paw"
+  },
+  {
+   "f": 63,
+   "kind": "slam",
+   "id": "paw-jolt"
+  },
+  {
+   "f": 90,
+   "kind": "cut",
+   "id": "walk"
+  },
+  {
+   "f": 144,
+   "kind": "cut",
+   "id": "small"
+  },
+  {
+   "f": 162,
+   "kind": "slam",
+   "id": "small-jolt"
+  },
+  {
+   "f": 198,
+   "kind": "slam",
+   "id": "small-jolt"
+  },
+  {
+   "f": 243,
+   "kind": "cut",
+   "id": "loud"
+  },
+  {
+   "f": 334,
+   "kind": "cut",
+   "id": "taken"
+  },
+  {
+   "f": 424,
+   "kind": "cut",
+   "id": "window"
+  },
+  {
+   "f": 478,
+   "kind": "cut",
+   "id": "right"
+  },
+  {
+   "f": 549,
+   "kind": "endcard",
+   "id": "every"
+  }
+ ]
+}

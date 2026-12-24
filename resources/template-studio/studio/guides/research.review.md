@@ -1,0 +1,1 @@
+Check the report as somebody who has to spend money on it: is each claim backed by a link that was opened, are seen, claimed and concluded kept apart, are dates given, are the proposed tests original and possible with what the creator has?

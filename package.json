@@ -25,6 +25,7 @@
     "start": "node server/dist/index.js",
     "desktop": "npm run build && electron .",
     "dist:win": "npm run build && electron-builder --win nsis dir",
+    "test": "node --test scripts/test-continuity.mjs scripts/test-saas.mjs scripts/test-production.mjs",
     "typecheck": "tsc -p server/tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit"
   },
   "build": {
@@ -48,10 +49,12 @@
       "web/dist/**/*",
       "resources/template-studio/clip_audit.py",
       "resources/template-studio/production/**/*",
+      "resources/template-studio/studio/**/*",
       "!**/.arkos-*/**/*",
       "!**/workspaces/**/*",
       "!**/uploads/**/*",
       "!**/*.db*",
+      "!**/__pycache__/**/*",
       "package.json",
       "node_modules/**/*",
       "!node_modules/electron/**/*",

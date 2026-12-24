@@ -9,6 +9,7 @@ import { APP_ROOT, DATA_DIR, PORT } from "../config.js";
 import { db, type SqlRow } from "../db.js";
 import { broadcast } from "../wsHub.js";
 import { exportRuntimeMcpConfigFile } from "./mcpManager.js";
+import { stopTree } from "../studio/processes.js";
 
 export interface CliRuntimeInfo {
   id: "claude" | "codex" | "gemini" | "antigravity" | "cursor" | "opencode" | "ollama";
@@ -36,6 +37,12 @@ export interface CliTurnRequest {
   systemPrompt: string;
   userPrompt: string;
   history: Array<{ role: string; content: string }>;
+  /** Continue this native session: only the new words are sent, not the transcript. */
+  resume?: string | null;
+  /** Pictures to look at, as paths from the working folder. */
+  images?: string[];
+  /** A production's own turns. "make" may also run ArkOS's studio tools and ffmpeg without asking; "look" may only read. */
+  access?: "make" | "look";
   onDelta: (chunk: string) => void;
   onToolCall?: (tool: { id: string; name: string; status: string; summary: string }) => void;
 }
@@ -53,11 +60,18 @@ export interface CliTurnResponse {
 
 const activeRuns = new Map<string, ChildProcess>();
 
+// What a production may run without asking, and nothing beyond it. Codex needs no list: it works inside its own sandbox.
+const CLAUDE_MAY = ["Bash(./studio.cmd:*)", "Bash(studio.cmd:*)", "PowerShell(./studio.cmd:*)", "PowerShell(.\\studio.cmd:*)", "PowerShell(studio.cmd:*)",
+  "Bash(ffmpeg:*)", "Bash(ffprobe:*)", "PowerShell(ffmpeg:*)", "PowerShell(ffprobe:*)", "WebSearch", "WebFetch"];
+// On Windows Antigravity matches a whole command line, so each rule is a pattern.
+const AGY_MAY = JSON.stringify({ permissions: { allow: ["command(regex:(\\.[\\\\/])?studio\\.cmd( .*)?)", "command(regex:ffmpeg( .*)?)", "command(regex:ffprobe( .*)?)"] } });
+
 export function stopActiveCliRun(threadId: string): boolean {
   const proc = activeRuns.get(threadId);
   if (!proc || proc.killed) return false;
   try {
-    proc.kill();
+    // The CLI's own children (a shell, a render) must stop with it.
+    if (!stopTree(proc)) proc.kill();
     activeRuns.delete(threadId);
     return true;
   } catch {
@@ -181,7 +195,11 @@ function effortArgs(effort: string, flag: "--effort" | "-c"): string[] {
 }
 
 function transcript(req:CliTurnRequest) {
-  return conversationPrompt(req.history,req.userPrompt);
+  return req.resume ? req.userPrompt : conversationPrompt(req.history,req.userPrompt);
+}
+/** The home folder of the account chosen for a CLI, when it isn't the usual one. */
+export function cliHome(id: string): string {
+  return getActiveCliProfile(id)?.homeDir || "";
 }
 
 type Profile=ReturnType<typeof getActiveCliProfile>;
@@ -234,7 +252,12 @@ function getActiveCliProfile(providerId: string): {
   }
 }
 
-export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResponse> {
+// A person's own plugins, skills, connectors and CLAUDE.md files can add 200,000 tokens to every start, and can give a film's maker other work to do.
+// A production gets the tools it needs and ArkOS's own connections. Measured on one PC: 211,639 tokens before, 15,690 after.
+const CLAUDE_LEAN = ["--setting-sources", "local", "--disable-slash-commands", "--strict-mcp-config"];
+const CLAUDE_TOOLS = "Bash,PowerShell,Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,TodoWrite";
+
+export async function runClaudeCliTurn(req: CliTurnRequest, lean = Boolean(req.access)): Promise<CliTurnResponse> {
   const runtimes = await detectCliRuntimes(false);
   const claude = runtimes.find((r) => r.id === "claude");
   const profile = getActiveCliProfile("claude");
@@ -251,12 +274,16 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
     "stream-json",
     "--verbose",
     "--include-partial-messages",
+    ...(lean ? CLAUDE_LEAN : []),
+    ...(lean && req.access === "make" ? ["--tools", CLAUDE_TOOLS] : []),
     ...launchOptions("claude",profile),
     "--model",
     alias,
     ...level,
     "--permission-mode",
-    req.runtimeMode === "plan" ? "plan" : req.runtimeMode === "approval-required" ? "default" : "acceptEdits",
+    req.access === "look" ? "default" : req.runtimeMode === "plan" ? "plan" : req.runtimeMode === "approval-required" ? "default" : "acceptEdits",
+    ...(req.access === "look" ? ["--tools", "Read"] : req.access === "make" && req.runtimeMode === "full-access" ? ["--allowedTools", ...CLAUDE_MAY] : []),
+    ...(req.resume ? ["--resume", req.resume] : []),
   ];
 
   if (req.systemPrompt) {
@@ -264,7 +291,7 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
   }
 
   // Wire ArkOS Orchestrator MCP + ArkOS-managed MCP servers directly into the Claude CLI session
-  const mcpConfigPath = exportRuntimeMcpConfigFile({ threadId: req.threadId, projectId: req.projectId });
+  const mcpConfigPath = req.access === "look" ? null : exportRuntimeMcpConfigFile({ threadId: req.threadId, projectId: req.projectId });
   if (mcpConfigPath) {
     args.push("--mcp-config", mcpConfigPath);
   }
@@ -274,6 +301,8 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
 
   const childEnv = profileEnv("claude",profile);
   delete childEnv.CLAUDECODE;
+  // A final render takes minutes. Its command must not be cut off at the usual two.
+  if (req.access) Object.assign(childEnv, { BASH_DEFAULT_TIMEOUT_MS: "1800000", BASH_MAX_TIMEOUT_MS: "3600000" });
 
   return await new Promise<CliTurnResponse>((resolve, reject) => {
     const proc = spawn(binPath, args, {
@@ -338,9 +367,10 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
           if (typeof obj.result === "string" && obj.result) {
             finalResultText = obj.result;
           }
-          const usage = obj.usage as { input_tokens?: number; output_tokens?: number } | undefined;
+          const usage = obj.usage as { input_tokens?: number; cache_creation_input_tokens?: number; cache_read_input_tokens?: number; output_tokens?: number } | undefined;
           if (usage) {
-            inputTokens = usage.input_tokens || 0;
+            // What it read, cached or not. The first number alone leaves out nearly everything.
+            inputTokens = (usage.input_tokens || 0) + (usage.cache_creation_input_tokens || 0) + (usage.cache_read_input_tokens || 0);
             outputTokens = usage.output_tokens || 0;
           }
         }
@@ -373,6 +403,11 @@ export async function runClaudeCliTurn(req: CliTurnRequest): Promise<CliTurnResp
       if (buffer.trim()) handleJsonLine(buffer);
       const content = (streamedText || finalResultText).trim();
       if (!req.signal) logToCliTerminal(`\r\n[claude exited: ${code ?? 0}]\r\n`);
+      // Some people sign in through their own settings file (a key helper, a gateway). Leaving that file out must not lock them out.
+      if (code !== 0 && lean && !toolCalls.length && /log ?in|api key|authenticat|credential|\b40[13]\b/i.test(stderrText + content)) {
+        runClaudeCliTurn(req, false).then(resolve, reject);
+        return;
+      }
       if (code !== 0) {
         reject(new Error(`Claude Code CLI exited (${code}): ${stderrText.slice(0, 400) || content.slice(0, 400) || "No output"}`));
         return;
@@ -410,17 +445,18 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
   const args = [
     "exec",
     "--json",
-    "--skip-git-repo-check",
     "-C",
     cwd,
     "-s",
-    req.runtimeMode === "plan" ? "read-only" : "workspace-write",
+    req.runtimeMode === "plan" || req.access === "look" ? "read-only" : "workspace-write",
+    // A film may only state facts whose source was opened. Codex otherwise searches a stored copy of the web.
+    ...(req.access === "make" ? ["-c", 'web_search="live"'] : []),
     ...launchOptions("codex",profile),
   ];
 
   // Attach ArkOS Orchestrator MCP to Codex CLI via -c overrides so Codex can delegate to Claude/Ollama too
   const orchestratorJs = path.join(APP_ROOT, "server", "dist", "providers", "orchestratorMcp.js");
-  if (fs.existsSync(orchestratorJs)) {
+  if (fs.existsSync(orchestratorJs) && req.access !== "look") {
     const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
     args.push(
       "-c",
@@ -436,7 +472,10 @@ export async function runCodexCliTurn(req: CliTurnRequest): Promise<CliTurnRespo
 
   const modelArgs = /^(?:gpt-|o[1-9]|codex-)[a-z0-9._-]*$/i.test(req.model) && req.model !== "codex-default" ? ["-m", req.model] : [];
   const level = effortArgs(req.effort, "-c");
-  args.push(...modelArgs, ...level, "-");
+  args.push(...modelArgs, ...level, ...(req.resume ? ["resume"] : []));
+  // -i takes every plain value after it, so a flag must stand between the pictures and what follows.
+  for (const image of req.images || []) args.push("-i", path.join(cwd, image));
+  args.push("--skip-git-repo-check", ...(req.resume ? [req.resume] : []), "-");
 
   const commandPreview = `codex exec --json ${[...modelArgs, ...level].join(" ")} -C "${cwd}"`;
   if (!req.signal) logToCliTerminal(`\r\n$ ${commandPreview}\r\n`);
@@ -586,7 +625,9 @@ export async function runAntigravityCliTurn(req: CliTurnRequest): Promise<CliTur
     "--input-format", "stream-json", "--output-format", "stream-json",
     "--disable-slash-commands", "--model", variant,
     ...(level ? ["--effort", level] : []),
-    "--mode", req.runtimeMode === "full-access" ? "accept-edits" : "plan",
+    "--mode", req.runtimeMode === "full-access" && req.access !== "look" ? "accept-edits" : "plan",
+    ...(req.access === "make" && req.runtimeMode === "full-access" ? ["--settings", AGY_MAY] : []),
+    ...(req.resume ? ["--conversation", req.resume] : []),
   ];
   const commandPreview = "agy --model " + variant + (level ? " --effort " + level : "");
   if (!req.signal) logToCliTerminal("\r\n$ " + commandPreview + "\r\n");

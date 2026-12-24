@@ -1,7 +1,7 @@
 # The "giant in a real street" style
 
-What the user's nine references have in common, what was measured in them, and how each point is built here.
-The references are in `reference/` (`reference/README.md` lists them). Nothing of them goes into a film of ours:
+What nine references have in common, what was measured in them, and how each point is built here.
+Nothing of the references goes into a film of ours:
 
 ## 1. The style in six lines
 
@@ -54,7 +54,7 @@ The references are in `reference/` (`reference/README.md` lists them). Nothing o
 | Sound | a hip-hop beat with a heavy bass and chopped voices, about 113 beats a minute, -6.3 LUFS and clipping | a trap beat, about 127 beats a minute, -13.2 LUFS |
 | A sound within a tenth of a second of a fast move | 96% and 88% | 76% |
 
-(Sound by earshot's `timeline` and `measure`; nobody has listened but the user.)
+(Sound by earshot's `timeline` and `measure`.)
 
 ## 4. How each point is built here (the film "sunday" is the example)
 
@@ -75,7 +75,7 @@ The references are in `reference/` (`reference/README.md` lists them). Nothing o
 | The poster | A masthead in a condensed heavy face (Anton, stretched a fifth taller) between sky and giant; a place line with a pin; a badge; a number with a black edge. | the page |
 | Sound that the picture plays | Her footsteps are the kick drum; each letter of the title lands on a note of a rising scale; each leaf of the vine is a note. | `films/sunday/sound/score.py` |
 
-## 5. Checks before the user sees a film
+## 5. Checks before anyone sees a film
 
 - One frame of ours beside a reference at full size: outline weight, grain, how full the air is of doodles, whether
   the giant touches a real thing, whether a shadow holds her to the ground.
@@ -99,34 +99,27 @@ The references are in `reference/` (`reference/README.md` lists them). Nothing o
 | The model drew two moments of the walker with a different braid; swapped each step, the braid jumps. | Accept it as a swing, or ask for the two moments with "everything identical except ..." and list the parts that may differ. |
 | The leg carried on upward out of the frame showed streaks. | Smooth the row that is carried on, then add grain (`tools/prep.py`, `extend_up`). |
 
-What the user has said about this style so far: only the brief, and one question while the film was being made
-("It's probably code, right? Not a video generation, right?"). His view of the film itself is still to come: when
-it does, it goes here, in his words.
-
 ## 7. A second way to make a film in this style: the drawings ANIMATED (3 Dec 2026, "crazy for you")
 
-For a story on a song the user asked for more than "Sunday" gives. His words (3 Dec 2026, 00:21): **"Yeah, I want a
-proper animation, proper. It should feel that feeling when someone looks at. They should feel the song, that amazing
-... I want this to stand out literally amazingly, like nothing should compare without this. That is my quality bar
-expectation from this video."** The film's own page has the whole brief: `films/crazy-for-you/README.md`.
+For a story on a song that needs more than "Sunday" gives: the characters are truly animated, and the viewer
+should feel the song.
 
 | | "Sunday" (part 4) | "crazy for you" |
 |---|---|---|
 | A character | two drawn moments a shot, cut out, moved and swapped in code | drawn INTO a start picture of the whole shot, then animated by the PC's video model |
 | The photograph | a made photograph, split into sky and buildings so that the drawing can stand between them | part of the same start picture: the picture model puts the giant behind the roofs itself |
 | Movement | a breath, swinging legs, a walk of two moments; 15 steps a second | full movement (a sip, a sigh, hair in the wind, a stride, a wave); 24 frames a second |
-| Sound | a score written on the picture's own beat grid | the user's song; the shots change on its bar lines |
+| Sound | a score written on the picture's own beat grid | a given song; the shots change on its bar lines |
 | What code does | everything | the cut on the bars, the camera's creep, the doodles that pop on the bar lines, the title, the finish |
 
 **The method, step by step** (the tools say more at their tops):
 1. **Find the song's grid** before anything is drawn: its beats, where the bass and drums come in, the bar lines of
-   the stretch the user names (`films/<film>/sound/grid.json`). He names the stretch; offer one only until he does.
+   the stretch that is asked for (`films/<film>/sound/grid.json`).
 2. **Write the story as shots on that grid**: quiet shots of about four seconds on the quiet part, a shot every two
    bars on the chorus, the turn of the story ON the place where the band comes in.
-3. **Cast and light it for the song, and show him at once.** A model sheet of each character (one figure four times
-   on white); then send it. He changed the heroine ("i wan cute girl not this girl love song d0oes not give vibe with
-   her") and the light ("avoid yelloiwsh vibe ... lean towards whitish if possible bright") within ten minutes of
-   seeing them, before any filming was spent.
+3. **Cast and light it for the song, and show it at once.** A model sheet of each character (one figure four times
+   on white). A cute lead suits a love song; keep the light bright and white, never yellowish. Settle both before
+   any filming is spent.
 4. **One start picture a shot**, the whole frame at once: the photograph AND the drawn characters, with the model
    sheets as references ("exactly as on the model sheet in image 1") and the character's look written out in the
    same words in every prompt (`{girl}`, `{boy}` in `art/art.json`). The picture after a shot it must match (the last
@@ -142,15 +135,14 @@ expectation from this video."** The film's own page has the whole brief: `films/
   nothing realistic replaces a drawing; no letters appear; hands have their fingers; a giant in a dress seen from
   below stays decent in every frame.
 - The cuts fall on the song's bar lines (the page's own list against `sound/grid.json`).
-- Bright and white: no yellow or golden cast in the photographs, no mustard or orange in clothes and doodles (his
-  word for this film).
-- A commercial song: say that the app's own copy of the song is the safe choice when he posts it.
+- Bright and white: no yellow or golden cast in the photographs, no mustard or orange in clothes and doodles.
+- A commercial song: say that the app's own copy of the song is the safe choice when it is posted.
 - Every hand at FULL SIZE, in the start picture and in the take: the thumb on the right side for that arm, four
   fingers; every shoe and shirt for a mark that reads as a brand's; every cup and prop counted from the first frame
-  to the last (added 3 Dec 02:05, after he found a twisted hand on a still).
+  to the last.
 - Every word on screen against `sound/lyrics.json`: it pops at the frame it is sung, and it covers no face.
 
-**What the film taught (3 Dec 2026, 01:00 to 02:30; each seen on a take or said by him):**
+**What the film taught (each seen on a take):**
 - **A view of a body part alone does not hold.** A start picture of her legs only: by the take's frame 16 they were a
   real woman's legs. Keep the face or the whole figure in the picture.
 - **A camera that follows must be told where it stops.** "The camera pans to the right with her" passed the end of
@@ -162,17 +154,15 @@ expectation from this video."** The film's own page has the whole brief: `films/
 - **One action a take.** "Clink their drinks, each takes a sip, she leans her head, they swing their legs" in seven
   seconds gave a second cup that came and went, and sneakers that turned and grew a brand-like tick. (It also gave a
   kiss on his cheek that nobody had asked for: the best moment of the film.)
-- **Hands are read at full size, in the START PICTURE.** His words on a still: "hand feels twisted here bro wrong
-  this is": a left arm with a right hand on it, from a prompt that said "her open right hand" for an arm that came
-  from the other side. Mended by a pose that reads the same from either side (both hands cupped together), and, as
+- **Hands are read at full size, in the START PICTURE.** One still had a left arm with a right hand on it,
+  from a prompt that said "her open right hand" for an arm that came from the other side. Mended by a pose that reads the same from either side (both hands cupped together), and, as
   a second way, by redrawing the picture with the first as a reference and the thumb's side said in words.
 - **No brand marks.** Every shoe and shirt of every take is looked at for a mark that reads as a brand's. One that
   must go is painted over by hue (`tools/unmark.py`: a drawn skin tone is hue 9, the red tick 174), which leaves a
   smear at full size: a retake with the shoes held still is the clean way. The tick sat in the film's FIRST shot
-  from 00:44 to 02:21, through two looks sent to him, and was found only on a full-size crop of the finished file:
+  through two looks, and was found only on a full-size crop of the finished file:
   white sneakers that turn sideways are where this model draws it.
-- **The song's words on screen: a few, at the frame they are sung** (his idea: "you can also add captions/lyrics
-  text here and there ... you decide what's best"). In the title's brush script, white with a dark outline, the
+- **The song's words on screen: a few, at the frame they are sung.** In the title's brush script, white with a dark outline, the
   hook's last word in pink beside the person it means; the bridge and the quiet story shots stay without words.
   How the times are found: `films/crazy-for-you/sound/lyrics.json`.
 - **The title is the hook, timed to the voice.** On the beat grid alone its first word came up where the hook's

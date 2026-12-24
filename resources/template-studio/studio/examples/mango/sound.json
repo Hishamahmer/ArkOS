@@ -1,0 +1,13 @@
+{"score": {"mood": "street", "key": "F major", "bpm": 100,
+           "sections": [{"from": 0, "energy": 0.5}, {"from": "@stop", "energy": 0.5}, {"from": "@roof", "energy": 0.62}, {"from": "@park", "energy": 0.32}, {"from": "@right", "energy": 0.5}, {"from": "@every", "energy": 0.8}],
+           "runs": [{"at": "f9", "notes": 3, "every": 4.5, "with": "vibraphone", "level": -14}, {"at": "f612", "notes": 9, "every": 2.25, "with": "vibraphone", "level": -17}]},
+ "rooms": [{"sound": "city/distant", "from": 0, "to": "@roof-3", "level": -38},
+           {"sound": "forest/morning", "from": "@roof-3", "to": "@park-3", "level": -27},
+           {"sound": "night/crickets", "from": "@park-3", "to": "@sofa-3", "level": -38},
+           {"sound": "clock/mechanical", "from": "@sofa-3", "to": "@every-3", "level": -40},
+           {"sound": "night/crickets", "from": "@every-3", "to": "end", "level": -37}],
+ "foley": [{"at": "f18", "sound": "tom/floor", "level": -17}, {"at": "f27", "sound": "tom/floor", "level": -15},
+           {"at": "f63", "sound": "bass_drum/orchestral", "level": -9}, {"at": "f65", "sound": "chain/rattle", "level": -27},
+           {"at": "f108", "sound": "tom/floor", "level": -13}, {"at": "f126", "sound": "tom/floor", "level": -13},
+           {"at": "f162", "sound": "metal/drop", "level": -19}, {"at": "f170", "sound": "door/creak", "level": -21},
+           {"at": "f360", "sound": "swish/soft", "level": -27}, {"at": "f486", "sound": "cloth/flag", "level": -17}]}

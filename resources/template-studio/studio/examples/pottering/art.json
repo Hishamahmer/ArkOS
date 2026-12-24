@@ -1,0 +1,9 @@
+{"pictures": [
+  {"name": "basket", "src": "film/photos/basket.jpg", "key": "photo", "focus": [0.505, 0.5]},
+  {"name": "cacti", "src": "film/photos/cacti.jpg", "key": "photo", "focus": [0.5, 0.55]},
+  {"name": "sill", "src": "film/photos/sill.jpg", "key": "photo", "focus": [0.55, 0.5]},
+  {"name": "flowers", "src": "film/photos/flowers.jpg", "key": "photo"},
+  {"name": "pitcher", "src": "film/photos/pitcher.jpg", "key": "object"},
+  {"name": "bloom", "src": "film/photos/flowers.jpg", "key": "object"},
+  {"name": "pot", "src": "film/photos/basket.jpg", "key": "object", "box": [0.38, 0.41, 0.62, 0.8]}
+]}

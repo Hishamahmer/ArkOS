@@ -6,7 +6,7 @@ import { Router } from "express";
 import multer from "multer";
 import { v4 as uuid } from "uuid";
 import { db, type SqlRow } from "../db.js";
-import { safeResolveInside, UPLOADS_DIR, WORKSPACES_DIR } from "../config.js";
+import { DEFAULT_MODEL, safeResolveInside, UPLOADS_DIR, WORKSPACES_DIR } from "../config.js";
 import { broadcast } from "../wsHub.js";
 
 const execFileAsync = promisify(execFile);
@@ -35,7 +35,7 @@ workspaceRouter.post("/projects", (req, res) => {
   db.prepare(
     `INSERT INTO projects (id, title, slug, workspace_root, icon, color, default_model, brief, brand_kit_id, scripts_json, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?)`
-  ).run(id, cleanTitle, slug, root, icon || "folder", color || "#7c3aed", default_model || "claude-sonnet-4-6", brief || "", brand_kit_id || null, now, now);
+  ).run(id, cleanTitle, slug, root, icon || "folder", color || "#7c3aed", default_model || DEFAULT_MODEL, brief || "", brand_kit_id || null, now, now);
   const project = getProjectRow(id);
   broadcast("project.created", project);
   res.json({ project });

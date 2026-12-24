@@ -1,0 +1,9 @@
+{"voice": "am_michael", "speed": 0.88, "pause": 0.34, "lines": [
+ {"id": "awake", "text": "After seventeen hours awake, you drive like you've been drinking.", "pause": 0.5},
+ {"id": "rest", "text": "Because sleep isn't rest. It's the night shift.", "pause": 0.5},
+ {"id": "rinse", "text": "While you're out, your brain rinses itself clean."},
+ {"id": "files", "text": "It files the day, and throws the rest away.", "pause": 0.5},
+ {"id": "skip", "text": "Skip a night, and the work doesn't vanish. It piles up.", "pause": 0.55},
+ {"id": "screen", "text": "So tonight, close the screen."},
+ {"id": "crew", "text": "Let the crew in."}
+]}

@@ -32,7 +32,7 @@ function check(relative){
    throw Error("Unreviewed media or binary in "+relative);
  }
 }
-for(const dir of ["server/src","server/dist","web/src","web/public-arkos","web/dist","desktop/arkos_desktop.py","electron","resources/template-studio","build","docs","README.md","package.json","Install-ArkOS.ps1","scripts/media-inventory.json",".github/workflows/release.yml","web/index.html","web/vite.config.ts","web/tsconfig.json","server/tsconfig.json","package-lock.json","scripts/release-audit.mjs","vault-worker/src","vault-worker/sample-private-repo","vault-worker/package.json","vault-worker/README.md","vault-worker/wrangler.toml",".env.example","LICENSE",".gitattributes",".gitignore"])check(dir);
+for(const dir of ["server/src","server/dist","web/src","web/public-arkos","web/dist","desktop/arkos_desktop.py","electron","resources/template-studio","build","docs","README.md","package.json","Install-ArkOS.ps1","scripts/media-inventory.json",".github/workflows/release.yml","web/index.html","web/vite.config.ts","web/tsconfig.json","server/tsconfig.json","package-lock.json","scripts/release-audit.mjs","scripts/test-continuity.mjs","scripts/test-saas.mjs","scripts/test-production.mjs","vault-worker/src","vault-worker/sample-private-repo","vault-worker/package.json","vault-worker/README.md","vault-worker/wrangler.toml",".env.example","LICENSE",".gitattributes",".gitignore"])check(dir);
 for(const key of Object.keys(hashes))if(!fs.existsSync(path.join(root,key)))throw Error("Missing approved media "+key);
 const production=path.join(root,"resources/template-studio/production");
 const catalog=JSON.parse(fs.readFileSync(path.join(production,"catalog.json"),"utf8"));

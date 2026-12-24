@@ -1,5 +1,38 @@
 [
   {
+    "id": "claude-opus-5-6",
+    "name": "Claude Opus 5.6",
+    "vendor": "anthropic",
+    "types": [
+      "chat"
+    ],
+    "modality": "chat",
+    "description": "The current Opus. Complex work: films, scripts, plans, edits",
+    "summary": "The current Opus. Complex work: films, scripts, plans, edits",
+    "releaseDate": "",
+    "tier": "recommended",
+    "rank": 1,
+    "popularity": 999,
+    "featured": false,
+    "isNew": true,
+    "badges": [],
+    "providers": [
+      "claude"
+    ],
+    "providerMap": {
+      "claude": "claude-opus-5-6"
+    },
+    "local": null,
+    "hfRepo": null,
+    "capabilities": [],
+    "traits": [
+      "Reads images and PDFs",
+      "Long documents",
+      "Thinks before it answers"
+    ],
+    "promptGuide": "Start at medium effort, the default; raise it only where results improve Lower effort to cut thinking time; it works better than asking for less Say who the result is for and how long it should be"
+  },
+  {
     "id": "claude-opus-5-5",
     "name": "Claude Opus 5.5",
     "vendor": "anthropic",
@@ -380,6 +413,39 @@
       "Makes its own sound"
     ],
     "promptGuide": "Specify subject, action, framing, camera movement, and atmosphere. Quote dialogue and describe ambient sound explicitly. Fit the action into four, six, or eight seconds."
+  },
+  {
+    "id": "claude-sonnet-5-6",
+    "name": "Claude Sonnet 5.6",
+    "vendor": "anthropic",
+    "types": [
+      "chat"
+    ],
+    "modality": "chat",
+    "description": "The current Sonnet. Fast and capable for simpler tasks",
+    "summary": "The current Sonnet. Fast and capable for simpler tasks",
+    "releaseDate": "",
+    "tier": "recommended",
+    "rank": 11,
+    "popularity": 999,
+    "featured": false,
+    "isNew": true,
+    "badges": [],
+    "providers": [
+      "claude"
+    ],
+    "providerMap": {
+      "claude": "claude-sonnet-5-6"
+    },
+    "local": null,
+    "hfRepo": null,
+    "capabilities": [],
+    "traits": [
+      "Reads images and PDFs",
+      "Long documents",
+      "Thinks before it answers"
+    ],
+    "promptGuide": "Start at medium effort, the default; raise it for harder jobs Ask for ideas or a plan first when you want to choose before it starts building"
   },
   {
     "id": "claude-sonnet-5-5",

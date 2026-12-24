@@ -1,0 +1,3 @@
+A 16-second app ad with a voice: one plant, one mistake, the app that prevents it.
+Brief (made up for this example): "Pottering tells you when to water each plant. Get people to install it." No files were supplied, so the app's screens were built in the page; with real screenshots, those are used instead.
+What carries it: the first words are on the first frame. Scene 2 keeps the same photograph and lets the water rise over the plant, so the sentence happens instead of being read. The app is seen whole once, then so close that the screen is the frame and every label can be read. One finger, one tap, one answer. The end card stands still: the line, the thing, the name, one button.
