@@ -23,14 +23,12 @@ Pick a style, type your topic and add any files you have. ArkOS gives the job to
 
 ## Made with ArkOS
 
-Select a film to watch it with sound.
+GitHub can't play videos on this page, so select a film to download it with sound. In a copy of this project, `docs/index.html` plays them all.
 
 | [![Mango, a cat adoption film](docs/showcase/mango_preview.gif)](docs/showcase/mango.mp4) | [![Krakatoa, a history film](docs/showcase/krakatoa_preview.gif)](docs/showcase/krakatoa.mp4) | [![The night shift, a film about sleep](docs/showcase/sleep_preview.gif)](docs/showcase/sleep.mp4) | [![The lens that saved ships, a science film](docs/showcase/lighthouse_preview.gif)](docs/showcase/lighthouse.mp4) |
 | :---: | :---: | :---: | :---: |
 | **Mango**<br>Photo doodle · 23 s | **Krakatoa**<br>Mission explainer · 49 s | **The night shift**<br>Cobalt poster · 25 s | **The lighthouse lens**<br>Science story · 30 s |
-
 | [![Pottering, an app ad](docs/showcase/pottering_preview.gif)](docs/showcase/pottering.mp4) | [![Run Late, a shoe ad](docs/showcase/run-late_preview.gif)](docs/showcase/run-late.mp4) | [![A reel about checking your phone in the morning](docs/showcase/morning-reel_preview.gif)](docs/showcase/morning-reel.mp4) | ![A reel about the man who sold the Eiffel Tower](docs/showcase/eiffel-tower_preview.gif) |
-| :---: | :---: | :---: | :---: |
 | **Pottering**<br>App ad · 16 s | **Run Late**<br>Product ad · 10 s | **Your first hour**<br>Studio objects · 30 s | **The man who sold the Eiffel Tower**<br>Archive collage · 41 s (excerpt) |
 
 - **Your first hour** and **The man who sold the Eiffel Tower** were made inside the app, each from one message with no files. [See how that run went.](#arkos-checks-its-own-work)
