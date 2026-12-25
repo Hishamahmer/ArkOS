@@ -3,7 +3,7 @@ import path from "node:path";
 import { selectConversation } from "../providers/conversation.js";
 import {jobFor, recordOutputs, includeAttachments} from "../providers/production.js";
 import {comesToDesk, frontDesk, startWish} from "../studio/desk.js";
-import {makerFor, reviewerFor} from "../studio/makers.js";
+import {makerFor, namedCodex, reviewerFor} from "../studio/makers.js";
 import {produce, progressOf, stopProduction} from "../studio/loop.js";
 import { isPinned } from "../providers/cliModels.js";
 import { DEFAULT_MODEL } from "../config.js";
@@ -254,6 +254,7 @@ threadsRouter.post("/threads/:id/messages", async (req, res) => {
   }
   const runtimeMode = String(req.body?.runtimeMode || thread.runtime_mode || "full-access");
   let effort = String(req.body?.effort || thread.effort || "medium");
+  if (provider === "codex-cli" && model === "codex-default") ({ model, effort } = await namedCodex(effort));
 
   if (active.has(req.params.id) && !req.body?.steer) return res.status(409).json({error:"This chat is still working. Wait for the reply or stop the current turn."});
   const proposedId=String(req.body?.messageId??"");

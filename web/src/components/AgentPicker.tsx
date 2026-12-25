@@ -29,7 +29,8 @@ const key = (item: Choice) => item.provider + "/" + item.id;
 /** The small, quick models: good pictures, but weak lettering and movement in a film. The server has the same list (studio/makers.ts). */
 const isLight = (id: string) => /luna|haiku|\b(?:mini|nano|lite)\b/i.test(id);
 /** Strong enough for whole films without using a plan up in one evening. The first one that is there becomes the default. */
-const STARTERS = ["claude-opus-5-6", "claude-sonnet-5-6", "gpt-6.2-sol"];
+const STARTERS = [/^claude-opus-5-6$/, /^claude-sonnet-5-6$/, /^gpt-.*-sol$/];
+const starter = (options: Choice[]) => STARTERS.map(name => options.filter(o => name.test(o.id)).sort((a, b) => b.id.localeCompare(a.id, "en", { numeric: true }))[0]).find(Boolean);
 function loadPreferences(): Record<string,string> {
   try {
     const saved = JSON.parse(localStorage.getItem("arkos.agent.choices") || "{}");
@@ -67,12 +68,12 @@ export function useAgentModels(models: ModelItem[], runtimes: CliRuntimeInfo[], 
   const hasSaved = (prefs.base === configured || prefs.base === "claude-sonnet-4-6") && prefs.preferApi === String(!!settings.preferApiOverCli);
   // "Codex default" stands in the list only until Codex has said which models it has. After its first answer the same choice has a real name.
   const real = (id?: string | false) => id !== "codex-default" || options.some(o => o.id === id) ? id
-    : [...STARTERS, ...options.map(o => o.id)].find(name => options.some(o => o.id === name && o.provider === "codex-cli")) || id;
+    : (starter(options.filter(o => o.provider === "codex-cli")) || options.find(o => o.provider === "codex-cli"))?.id || id;
   const picked = real(change?.model || thread?.model || (hasSaved && prefs.model));
   // Nobody has picked one yet: take an assistant that is signed in on this PC, so that the first message works.
   const ready = runtimes.filter(r => r.installed && r.authenticated).map(r => r.id + "-cli");
   const signedIn = options.filter(o => ready.includes(o.provider));
-  const first = !picked && !settings.preferApiOverCli && !signedIn.some(o => o.id === configured) ? STARTERS.map(id => signedIn.find(o => o.id === id)).find(Boolean) || signedIn[0] : undefined;
+  const first = !picked && !settings.preferApiOverCli && !signedIn.some(o => o.id === configured) ? starter(signedIn) || signedIn[0] : undefined;
   const model = picked || first?.id || configured;
   const matching = options.filter(m => m.id === model).sort((a, b) => Number(ready.includes(b.provider)) - Number(ready.includes(a.provider)));
   // Older chats stored "auto" even when a CLI was used. Recover that route

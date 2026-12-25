@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import sys
+from html import unescape
 from html.parser import HTMLParser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -240,6 +241,21 @@ def shared_out(words, most, room):
             ways.append((count + 1, cost + wide * wide / room + 0.45 * room * weak + 0.3 * room * alone, cuts + [(i, j)]))
         best.append(min(ways, key=lambda w: w[:2]))
     return [words[i:j] for i, j in best[n][2]]
+
+
+def plain_words(text):
+    return [w for w in (re.sub(r"[^\w]+", "", x).lower() for x in text.split()) if w]
+
+
+def lettered(words, shown):
+    """The share of a caption's words that the scene letters itself, counted in runs: one word they happen to share is not the same line."""
+    n, hit = len(words), [False] * len(words)
+    for i in range(n):
+        for j in range(n, i if n == 1 else i + 1, -1):
+            if any(shown[k:k + j - i] == words[i:j] for k in range(len(shown) - (j - i) + 1)):
+                hit[i:j] = [True] * (j - i)
+                break
+    return sum(hit) / max(1, n)
 
 
 class Placed(HTMLParser):
@@ -904,6 +920,9 @@ class Film:
             phrases[-1].append(w)
         groups = [g for p in phrases for g in shared_out(p, most, room)]
         hide = [self.scenes[i] for i, m in enumerate(self.found) if re.search(r"\sdata-nocaps?\b", m.group(1))]
+        inline = r"</?(?:b|i|em|strong|span|mark|s|u|small|big|sup|sub)\b[^>]*>"             # letters of one word may stand in tags of their own
+        shown = [[plain_words(unescape(re.sub(r"<[^>]+>", " ", re.sub(inline, gap, re.sub(r"<(style|script)\b.*?</\1>", " ", m.group(2), flags=re.S))))) for gap in ("", " ")] for m in self.found]
+        twice = set()
         rows = []
         for g, group in enumerate(groups):
             a = max(0, group[0]["f"] - 1)
@@ -912,6 +931,17 @@ class Film:
             if b - a < 2 or any(x <= a < y for x, y in hide):
                 continue
             b = min([b, *[x for x, y in hide if a < x < b]])
+            home = next((k for k, (x, y) in enumerate(self.scenes) if x <= group[0]["f"] < y), 0)
+            said = plain_words(" ".join(w["w"] for w in group))
+            for k, (x, y) in enumerate(self.scenes):                                      # the voice runs ahead into a scene that letters these words itself: the caption ends at that cut
+                if a < x < b and k != home and max(lettered(said, one) for one in shown[k]) >= 0.6:
+                    b = x
+                    twice.add(k + 1)
+            if b - a < 8:
+                continue
+            if max(lettered(said, one) for one in shown[home]) >= 0.6:
+                twice.add(home + 1)                                               # the scene says it in its own lettering: never the same words twice
+                continue
             spans = []
             for k, w in enumerate(group):
                 e = group[k + 1]["f"] if k + 1 < len(group) else b
@@ -921,7 +951,9 @@ class Film:
                 spans.append(f'<span data-w="{w["f"]}" data-e="{e}">{text}</span>')
             pale = self.pale[next((k for k, (x, y) in enumerate(self.scenes) if x <= a < y), 0)]
             rows.append(f'<p data-a="{a}" data-b="{b}"{" class=on-pale" if pale else ""}>{"".join(spans)}</p>')
-        return f'<div id="o-caps" class="c-{style}{" c-pop" if style in ("bold", "heavy") else ""}" data-layout-ignore>' + "\n".join(rows) + "</div>"
+        if twice:
+            self.notes.append(f"No captions over the words that scene{'s' if len(twice) > 1 else ''} {', '.join(map(str, sorted(twice)))} letter{'' if len(twice) > 1 else 's'} already: the same words never stand on the screen twice.")
+        return f'<div id="o-caps" class="c-{style}{" c-pop" if style in ("bold", "heavy") else ""}">' + "\n".join(rows) + "</div>"
 
     def build(self):
         styles = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", self.src, flags=re.S))

@@ -13,8 +13,10 @@ process.env.ARKOS_ENV_PATH = path.join(root, "none.env");
 const { ASSISTANTS, connectScript, connect, connectProblem } = await import("../server/dist/studio/connect.js");
 const { programBehind } = await import("../server/dist/findExecutable.js");
 const { own, addToPath, fetchPart } = await import("../server/dist/studio/portable.js");
-const { codexFlags, CODEX_FRESH } = await import("../server/dist/providers/cliRuntime.js");
-(await import("../server/dist/db.js")).initDatabase();
+const { codexFlags, CODEX_FRESH, detectCliRuntimes, discoverCodex, profilesChanged } = await import("../server/dist/providers/cliRuntime.js");
+const { everydayOne, namedCodex } = await import("../server/dist/studio/makers.js");
+const { db, initDatabase } = await import("../server/dist/db.js");
+initDatabase();
 test.after(() => { setTimeout(() => process.exit(), 50).unref(); });
 const windows = process.platform === "win32";
 
@@ -109,6 +111,34 @@ test("a fresh Codex gets a sandbox that works on Windows; one the person chose s
     assert.equal(says(codexFlags(profile())), false, own);
     assert.equal(says(codexFlags(profile(["--ignore-user-config"]))), true, own);
   }
+});
+
+test("a Codex that has never run says which models it has, and a film gets the everyday one by name", { skip: !windows }, async () => {
+  // Node itself plays Codex: this file is loaded first, answers the three questions ArkOS asks, and ends.
+  const home = path.join(root, "codex-new"), stand = path.join(root, "stand-in.cjs"), asked = path.join(root, "asked.txt");
+  fs.mkdirSync(home, { recursive: true });
+  const model = (slug, visibility = "list") => ({ slug, display_name: slug.toUpperCase(), visibility, default_reasoning_level: "low", supported_reasoning_levels: ["low", "medium", "high"].map(effort => ({ effort })) });
+  const list = { models: [model("gpt-6.3-astra"), model("gpt-6.1-sol"), model("gpt-6.2-sol"), model("gpt-hidden-sol", "hide"), model("gpt-6-luna")] };
+  fs.writeFileSync(stand, `const a = process.argv.slice(1).map(x => require("node:path").basename(x)).join(" ");
+    require("node:fs").appendFileSync(${JSON.stringify(asked)}, a + "\\n");
+    if (a === "login status") console.log("Logged in using ChatGPT");
+    if (a === "debug models") console.log("WARNING: something first\\n" + ${JSON.stringify(JSON.stringify(list))});
+    process.exit(0);`);
+  const row = db.prepare("INSERT INTO cli_profiles (id, provider_id, label, binary_path, home_dir, launch_args, env_json, is_default, enabled, created_at) VALUES ('t', 'codex', 'Stand-in', ?, ?, '', ?, 1, 1, '2026-01-01')");
+  row.run(process.execPath, home, JSON.stringify({ NODE_OPTIONS: `--require=${stand.replaceAll("\\", "/")}` }));
+  profilesChanged();
+  try {
+    const before = (await detectCliRuntimes(true)).find(r => r.id === "codex");
+    assert.equal(before.authenticated, true);
+    assert.deepEqual(before.models, ["codex-default"]);
+    assert.deepEqual(await namedCodex("medium"), { model: "gpt-6.2-sol", effort: "medium" });
+    assert.deepEqual((await discoverCodex()).models, ["gpt-6.3-astra", "gpt-6.1-sol", "gpt-6.2-sol", "gpt-6-luna"]);
+    // The next look at the PC keeps the names, and Codex isn't asked a second time.
+    assert.ok((await detectCliRuntimes(true)).find(r => r.id === "codex").models.includes("gpt-6.2-sol"));
+    assert.equal(fs.readFileSync(asked, "utf8").split("\n").filter(x => x === "debug models").length, 1);
+  } finally { db.prepare("DELETE FROM cli_profiles WHERE id = 't'").run(); profilesChanged(); }
+  assert.equal(everydayOne([{ id: "gpt-6.2-sol" }, { id: "gpt-6.10-sol" }, { id: "gpt-7-astra" }]).id, "gpt-6.10-sol");
+  assert.equal(everydayOne([{ id: "claude-opus-5-6" }]), undefined);
 });
 
 test("Codex's notes on other work stay out of a production", () => {

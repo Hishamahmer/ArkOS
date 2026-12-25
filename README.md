@@ -66,10 +66,12 @@ This is **Mango**, a 23-second film that asks people to adopt a cat.
 
 ```mermaid
 flowchart LR
-  A["Your topic<br>and files"] --> B["Script<br>and voice"] --> C["Pictures,<br>made or found"] --> D["The film<br>as a web page"] --> E["Render<br>and sheets"] --> F{"Checks and<br>review"}
+  A["Your topic<br>and files"] --> I["The idea"] --> B["Script<br>and voice"] --> C["Pictures,<br>made or found"] --> D["The film<br>as a web page"] --> E["Render<br>and sheets"] --> F{"Checks and<br>review"}
   F -- "faults" --> D
   F -- "good" --> G["MP4"]
 ```
+
+**First comes the idea** (new). Before anything is built, one short turn looks for an idea that fits only this subject. It gets your message, your brand and your files, and hears nothing about the tools. You see the idea in the chat, and the film is built and reviewed by it. Mango and the other films on this page are older than this step.
 
 ### 1. Script and voice
 
@@ -146,6 +148,10 @@ The closeness score compares numbers such as movement, colour and detail. It can
 
 ![A statue with workers added, a laptop closing in three steps, and a clock with moving hands](docs/process/pictures-steps.jpg)
 
+**A film set in real 3D** (new). For an idea that lives in one place, the assistant can build the things themselves: turned, bent, cut out or lettered, with light, soft shadows and focus as from a camera. Your own graphics card draws it. This small sample comes with the set:
+
+![Four frames of the sample: an alarm clock that a red thread pulls back, until it breaks](docs/process/set-3d.jpg)
+
 ## ArkOS checks its own work
 
 **Your first hour** was made in the app with Codex, from this message:
@@ -194,6 +200,7 @@ What the films on this page used:
 | **ComfyUI on your own GPU** | ArkOS looks for it at `http://127.0.0.1:8188`, or at the address you enter, and shows whether it is running. | Templates don't send it jobs yet. |
 | **Google Colab GPU** | You can save the address of your session. | Templates don't send it jobs yet. |
 | **Ollama** | ArkOS shows whether it is running and lists it with the local models. | It isn't used to make films. |
+| **Your graphics card** | Draws the 3D set. The 9-second sample took about 40 seconds as a draft on an RTX A6000, with sound and checks. | Not tried on a weak card yet. |
 
 No film on this page used a GPU model.
 
@@ -213,6 +220,7 @@ ArkOS has 39 templates. How far each one has been tested differs:
 | **Has its own look and an example film, not yet run from start to finish in the app** | Mission explainer, Cobalt poster reel, Match-cut typography |
 | **Has a guide, tools and checks, not yet run from start to finish in the app** | The other 29 |
 
+- **The idea step and the 3D set are new.** They pass the automatic tests, but no complete film has been made with them from one message yet.
 - **The model matters.** Claude Opus 5.6 (the default), Claude Sonnet 5.6, GPT-6.3 Astra and GPT-6.2 Sol have made the films above. The light GPT-6 Luna finished one too, but it looked clearly weaker. ArkOS now has a stronger model review what a light one makes.
 - **It takes a while.** The films above took 26 to 90 minutes, the two pictures 12. You can leave ArkOS open and come back.
 - **Pictures depend on the assistant.** Codex and Antigravity can make new ones. With Claude alone, films use free photos, your own files and drawings made by code.
@@ -451,7 +459,7 @@ ArkOS stores working files in the project folder you choose. The source installa
 
 Run `npm ci`, `npm run typecheck` and `npm run build` from the repository root. The build checks the media inventory and production file hashes. Missing full videos usually mean Git LFS has left pointers in the checkout.
 
-After compiling the server, run `npm test`. It checks conversation history, attachment references, long chats, how a rough idea is understood, how a production is prepared, how a new PC is set up and what each assistant may run, all offline.
+After compiling the server, run `npm test`. It checks conversation history, attachment references, long chats, how a rough idea is understood, how a film's idea is found, how a production is prepared, how a new PC is set up and what each assistant may run, all offline.
 
 For an additional local check, provide one restricted term per line in `ARKOS_RESTRICTED_TERMS` before running `npm run audit:release`. Keep this list outside the repository. Without it the custom term search is skipped.
 
@@ -460,6 +468,8 @@ The [release workflow](.github/workflows/release.yml) builds the Windows install
 </details>
 
 ### Credits
+
+The 3D set uses [three.js](https://github.com/mrdoob/three.js) 0.188.0 under the [MIT license](resources/template-studio/studio/kit/stage/three-LICENSE.txt).
 
 Pictures, authors and licences of the example films are listed beside each one in [`resources/template-studio/studio/examples`](resources/template-studio/studio/examples). Krakatoa uses [Barograph (France, 1930)](https://commons.wikimedia.org/wiki/File:Barograph_(France,_1930).jpg) by Votpuske and [Baie aux Huîtres](https://commons.wikimedia.org/wiki/File:Baie_aux_Hu%C3%AEtres4.jpg) by Гульнара Бектемировна, both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and cropped. Photos in the coffee shop film: Homedust and Osman Bas, CC BY 2.0. Fonts and their licences are in [`LICENCES.md`](resources/template-studio/studio/kit/fonts/LICENCES.md).
 

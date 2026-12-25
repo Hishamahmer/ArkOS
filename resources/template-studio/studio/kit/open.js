@@ -195,6 +195,19 @@
       s.left = -reach[3] + "px"; s.top = -reach[0] + "px"; s.width = bw + reach[1] + reach[3] + "px"; s.height = bh + reach[0] + reach[2] + "px";
     });
 
+    // centred lettering that was given a width but no place stands in the middle, not against the left edge
+    Array.prototype.forEach.call(document.querySelectorAll(".sz-scene .t:not(.left)"), function (el) {
+      if (!el.style.width || el.style.left || el.style.right || el.style.marginLeft || getComputedStyle(el).textAlign !== "center" || getComputedStyle(el).left !== "0px") return;
+      el.style.right = "0px"; el.style.marginLeft = el.style.marginRight = "auto";
+    });
+
+    // how close the scene's camera comes while its words stand (a punch-in, a slow push). A camera that goes far into the picture means to leave the words behind
+    function closest(el) {
+      var sc = el.closest(".sz-scene"), most = function (v, pick) { return Math.max.apply(null, [1].concat((v || "").split(";").map(pick).filter(function (n) { return n > 1 && n <= 1.3; }))); };
+      if (!sc) return 1;
+      return most(sc.getAttribute("data-push"), function (one) { return Math.max.apply(null, (nums(one)[0] || "1").split("~").map(parseFloat)); }) * most(sc.getAttribute("data-punch"), function (one) { return parseFloat(nums(one)[1]); });
+    }
+
     // lettering never runs out of the picture: a line wider than the frame less its margins is set smaller, whatever
     // the language or the length of the word. data-fit="700" gives it another width; data-bleed lets it run out on purpose
     Array.prototype.forEach.call(document.querySelectorAll(".t:not(.wrap), .lock > p, [data-fit]"), function (el) {
@@ -205,6 +218,7 @@
       var edge = wide0 > W * 0.9 ? 54 : 26, x0 = parseFloat(getComputedStyle(host).left) || 0, aside = lock ? parseFloat(getComputedStyle(el).marginLeft) || 0 : 0;
       var room = parseFloat(el.getAttribute("data-fit")) || (lock ? (lock.classList.contains("left") ? wide0 - x0 - aside - edge : 2 * (Math.min(x0, wide0 - x0) - edge) - Math.abs(aside)) : el.hasAttribute("data-mid") ? 2 * Math.min(x0, wide0 - x0) - edge : el.classList.contains("left") ? wide0 - x0 - edge : wide0 - 2 * edge);
       if (room < 60) room = wide0 - 2 * edge;
+      if (wide0 > W * 0.9 && !el.hasAttribute("data-fit")) room = Math.min(room, (wide0 - 24) / closest(el));       // nor when the camera comes closer
       var c = el.matches("[data-count]") ? el : el.querySelector("[data-count]"), kept = c && c.textContent;
       if (c) { var q = nums(c.getAttribute("data-count")), top = Math.max(Math.abs(q[0]), Math.abs(q[1])); c.textContent = (c.getAttribute("data-prefix") || "") + (c.hasAttribute("data-format") ? clock(top, c.getAttribute("data-format")) : top.toLocaleString("en-US", { minimumFractionDigits: parseInt(c.getAttribute("data-decimals") || "0", 10) })) + (c.getAttribute("data-suffix") || ""); }
       var r = document.createRange();
@@ -214,6 +228,18 @@
       wide = hi - lo;
       if (wide > room + 1) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / wide) + "px";
       if (c) c.textContent = kept;
+    });
+
+    // wrapped lettering: its lines keep their breaks and get smaller together, when the camera would push them over the edge
+    Array.prototype.forEach.call(document.querySelectorAll(".sz-scene .t.wrap:not(.left):not([data-bleed]):not([data-fit])"), function (el) {
+      var host = el.offsetParent, near = closest(el), r = document.createRange(), lo = 1e9, hi = -1e9;
+      if (!host || host.clientWidth < W * 0.9 || near <= 1) return;
+      r.selectNodeContents(el);
+      Array.prototype.forEach.call(r.getClientRects(), function (b) { if (b.width > 0.5) { lo = Math.min(lo, b.left); hi = Math.max(hi, b.right); } });
+      var less = (W - 24) / ((hi - lo) * near);
+      if (!(less < 1) || hi <= lo) return;
+      el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * less + "px";
+      if (el.style.width) el.style.width = el.offsetWidth * less + "px";
     });
 
     // a thing that moves but has no size can't be seen: said aloud, so that the page check stops on it

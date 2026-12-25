@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<body>
+<script type="module">
+// "Five more minutes": one place, one thing that keeps happening, and it ends otherwise. A red thread pulls the clock back, until it breaks.
+import {Stage, THREE, mat, turned, box, ball, rod, rope, card, printed, ramp, keys, spring, wander, chance} from "/kit/stage/stage.js";
+
+const s = await Stage({frames: 270, background: "#f3b9a2", room: "window"});            // 9 seconds, 30 frames each
+s.ground({colour: "#f3b9a2", wall: 4, bend: 2});
+s.sun({from: [-5, 4.5, 4], size: .16, power: 3});                                        // one window on the left; soft edges
+
+// ---- the clock: a turned case that looks at us, a printed face, feet, two bells
+const clock = new THREE.Group(); s.add(clock); clock.position.y = 1.42;
+const lay = m => { m.rotation.x = Math.PI / 2; return m; };                              // turned things stand up; this lays their axis towards the lens
+const shell = mat.gloss("#1f6f6a"), brass = mat.gold();
+clock.add(lay(turned([[0, -.38], [.9, -.38], [1.16, -.28], [1.22, 0], [1.2, .3], [1.12, .36], [1.06, .33], [1.04, .2], [0, .2]], shell)));
+const face = card(printed(1200, 1200, (g, w) => {
+  g.fillStyle = "#fbf4e6"; g.beginPath(); g.arc(600, 600, 598, 0, 7); g.fill(); g.fillStyle = "#1b1a18"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '400 190px "O Heavy"';
+  for (let i = 1; i <= 12; i++) g.fillText(i, 600 + Math.sin(i / 6 * Math.PI) * 445, 606 - Math.cos(i / 6 * Math.PI) * 445);
+  for (let i = 0; i < 60; i++) { g.save(); g.translate(600, 600); g.rotate(i / 30 * Math.PI); g.fillRect(-3, -588, 6, i % 5 ? 18 : 34); g.restore(); }
+}), {height: 2.08}); face.position.z = .215; clock.add(face);
+for (const x of [-1, 1]) {
+  const foot = rod(.07, .5, brass, .11); foot.position.set(x * .72, -1.18, 0); foot.rotation.z = x * .5; clock.add(foot);
+  const bell = turned([[.42, 0], [.4, .16], [.26, .32], [0, .38]], brass); bell.position.set(x * .62, 1.12, 0); bell.rotation.z = -x * .5; clock.add(bell);
+}
+const hammer = new THREE.Group(); clock.add(hammer); hammer.position.y = 1.1; const arm = rod(.03, .45, brass); arm.position.y = .22; const knob = ball(.1, brass); knob.position.y = .46; hammer.add(arm, knob);
+
+// ---- the hands turn about their foot: each hangs in a group of its own. Angles come from the time alone.
+const hand = (long, wide, colour, z) => { const g = new THREE.Group(), b = box(wide, long, .035, mat.satin(colour), .015); b.position.y = long / 2 - .08; g.add(b); g.position.z = z; clock.add(g); return g; };
+const hour = hand(.62, .1, "#1b1a18", .27), minute = hand(.96, .07, "#1b1a18", .32);
+const pin = rod(.07, .1, brass); lay(pin).position.z = .34; clock.add(pin);
+// the minutes after seven: five go by, the thread takes them back; twice; the third time it breaks and the time runs
+const time = f => keys(f, [[0, 0], [34, 5, "inOut"], [48, 0, "out"], [84, 5, "inOut"], [96, 0, "out"], [134, 5, "inOut"], [142, 4.2, "out"], [150, 4.2], [196, 107, "inOut"]]);
+const snap = 150, rings = f => f < 10 || f > 200;
+
+const threadColour = mat.felt("#d8231f"); let thread;
+s.draw(f => {
+  const m = time(f); minute.rotation.z = -m / 60 * 2 * Math.PI; hour.rotation.z = -(7 + m / 60) / 12 * 2 * Math.PI;
+  const shake = rings(f) ? 1 : 0; clock.rotation.z = shake * wander(f, 1, 7) * .05; clock.position.x = shake * wander(f, 2, 6) * .03; hammer.rotation.z = shake * wander(f, 3, 5) * .8;
+  // the thread is new in every picture: from the tip of the hand to somebody outside the frame
+  if (thread) { s.scene.remove(thread); thread.geometry.dispose(); }
+  const a = m / 60 * 2 * Math.PI, tip = new THREE.Vector3(Math.sin(a) * .8, 1.42 + Math.cos(a) * .8, .36), gone = ramp(f, snap, snap + 16, "in");
+  const tight = Math.max(ramp(f, 34, 40) - ramp(f, 48, 60), ramp(f, 84, 89) - ramp(f, 96, 108), ramp(f, 134, 138));
+  const end = [-3.4 - gone * 3, 2.75 - gone * 1.4, .9]; const start = f < snap ? tip.toArray() : [tip.x - gone * 4, tip.y - gone * 2, .5];
+  thread = rope([start, [start[0] * .6 + end[0] * .4, start[1] * .6 + end[1] * .4 - .5 * (1 - tight), .6], end], .022, threadColour, {steps: 40}); s.add(thread);
+});
+
+// ---- the camera: it looks from the front, goes near when the thread is about to break, and is far again for the end
+s.view(f => f < 112 ? {at: [mix(-.5, .3, f / 112), 1.75, 8.6 - f * .006], look: [0, 1.95, 0], lens: 46, blur: .05, focus: [0, 1.4, .3]}
+  : f < 162 ? {at: [-.75, 2.35, 3.7 - (f - 112) * .008], look: [-.1, 2.0, .3], lens: 50, blur: .045, focus: [0, 2.2, .36]}
+  : {at: [.35 + wander(f, 2) * .02, 1.6, 7.4 + ramp(f, 162, 230, "out") * .8], look: [0, 2.0, 0], lens: 46, blur: .05, focus: [0, 1.4, .3]});
+function mix(a, b, t) { return a + (b - a) * t; }
+
+// ---- words in front of the picture: few, large, each there as long as it takes to read it
+s.say("7:00", {from: 0, to: 36, at: [540, 420], size: 230, colour: "#1b1a18"});
+s.say("Five more\nminutes.", {from: 40, to: 88, at: [540, 300], size: 150, font: "serif", colour: "#1b1a18"});
+s.say("Five more.", {from: 91, to: 112, at: [540, 420], size: 150, font: "serif", colour: "#1b1a18", how: "cut", every: 0});
+s.say("8:47", {from: 200, at: [540, 420], size: 230, colour: "#d8231f", how: "pop"});
+await s.ready();
+</script>

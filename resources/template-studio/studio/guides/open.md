@@ -16,7 +16,8 @@ This template has no fixed style. You choose a look from what the film is about 
 
 - A brand kit decides `accent`, `ground` and `ink`. Without one, take the accent from the main picture.
 - The era and the place belong to the subject: 1920s things for a 1920s story, today's rooms for today's.
-- Whatever the look, four or five different kinds of picture follow each other: a photograph, a mechanism, a thing on a ground, a screen, a number. Five of the same kind in a row are a slide show.
+- **How the pictures follow each other comes from the idea.** A short promo or a joke is often strongest in one world, where one thing changes from shot to shot. An explainer needs four or five kinds: a photograph, a mechanism, a thing on a ground, a screen, a number. A row of photographs with a line on each is a slide show, however good they are.
+- **An idea that lives in one place with real things in it** (a cup, a letter, a rope, a clock, a street of houses) can be built in real 3D, with light, shadow and focus as from a camera: `./studio.cmd world` explains the set and puts a small working film into `film/`. It takes the place of sections 2 and 3. Living creatures and faces are drawn, photographed or generated, not modelled.
 
 ## 1. The script → `film/script.json`, then `voice`
 
@@ -37,7 +38,7 @@ This template has no fixed style. You choose a look from what the film is about 
 - Two people: give a line its own `"voice"`. Each keeps theirs through the whole film, and they sound clearly different.
 - A line that has to fill a fixed place (a version, a remake): `"at": 3.83, "until": 6.87` in seconds. `voice` fits the pace to it and says if the words are too many.
 - The creator's own recording: `"recording": "inputs/…"`, with the lines exactly as spoken in it.
-- **No voice** (loud product ads, music): leave script.json out, and give scenes exact frames (`data-f="0-46"`), 1.3 to 2.2 seconds each. To cut on a song: `./studio.cmd beats inputs/song.mp3`, then `data-from="#12"` is its beat 12 (the first is 0; the bars it prints say which beats are strong: cut on those).
+- **No voice** (loud product ads, music, and often a promo under 25 seconds whose pictures tell it alone): leave script.json out, and give scenes exact frames (`data-f="0-46"`), 1.3 to 2.2 seconds each. To cut on a song: `./studio.cmd beats inputs/song.mp3`, then `data-from="#12"` is its beat 12 (the first is 0; the bars it prints say which beats are strong: cut on those).
 
 ## 2. The pictures → `film/art/art.json`, then `art`
 
@@ -62,7 +63,7 @@ A made picture without a `"key"` is a thing cut out of its ground; `"key": "phot
 
 In the page: `assets/art/p/<name>.jpg` a photograph for the whole frame · `assets/art/<name>.png` a cut-out · `assets/art/s/<name>.png` with `class="o-<name>"`, the same with a soft shadow baked in.
 
-Open `film/art/board.jpg` after every `art`. Cut the same photograph in two ways when you need a second shot of it. A thing that changes (a lid that closes, a glass that empties): make its first moment, then the next ones with `"refs": ["film/art/lid_c1.png"]` and a prompt that begins "The same laptop, the same hand, the same camera, size, place and light as in the reference picture. Only one thing has changed: …", and show them in turn with `data-swap`. A picture smaller than the frame goes into an `o-frame`, never blown up. Plan one picture for every two seconds or so.
+Open `film/art/board.jpg` after every `art`. Cut the same photograph in two ways when you need a second shot of it. A thing that changes (a lid that closes, a glass that empties): make its first moment, then the next ones with `"refs": ["film/art/lid_c1.png"]` and a prompt that begins "The same laptop, the same hand, the same camera, size, place and light as in the reference picture. Only one thing has changed: …", and show them in turn with `data-swap`. A picture smaller than the frame goes into an `o-frame`, never blown up. Something new happens every two seconds or so: another picture, or a change in this one.
 
 ## 3. The page → `film/src/film.html`, then `build`
 

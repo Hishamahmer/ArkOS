@@ -1,0 +1,3 @@
+The style is fixed: real photographs of ordinary streets and rooms, and in them one giant drawn character with black brush outlines and candy colours, small doodles in the air, huge letters in the sky. 20 to 30 seconds, eight to ten scenes, 25 to 50 spoken words.
+
+The idea is the character and its one wish: the topic as an animal, a thing or a figure that wants something, tries it where it can't work (each time a joke one gets without words), and gets it in the end where the creator wants the viewer to go. Say how it looks, how it moves and what it does to each place. If the creator has a mascot or a product, that comes first.

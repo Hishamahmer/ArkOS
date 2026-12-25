@@ -19,7 +19,7 @@ const PICTURES = ["numpy==2.5.5", "pillow==13.0.0", "opencv-python-headless==5.1
 export const STUDIO_DIR = path.join(APP_ROOT, "resources", "template-studio", "studio");
 export const STUDIO_ENTRY = path.join(STUDIO_DIR, "tools", "studio.py");
 
-export type StudioProfile = { builder?: string; base?: unknown; fps?: number; size?: [number, number]; fixed_size?: boolean; seconds?: [number, number]; guides?: string[]; level?: string };
+export type StudioProfile = { builder?: string; base?: unknown; fps?: number; size?: [number, number]; fixed_size?: boolean; seconds?: [number, number]; guides?: string[]; level?: string; idea?: boolean };
 export function studioConfig(): { hyperframes: string; recipes: Record<string, StudioProfile> } {
   return JSON.parse(fs.readFileSync(path.join(STUDIO_DIR, "studio.json"), "utf8"));
 }

@@ -145,7 +145,7 @@ def check(job, path, stage="final"):
         if f["severity"] == "error":
             fail(must, f["code"], f"x{f['count']}", "none", f["message"])
         elif f["code"] in rc.get("watch", ["clipped_text", "text_box_overflow", "container_overflow", "canvas_overflow", "content_overlap", "text_occluded", "text_over_face", "text_over_line",
-                                         "text_not_painted", "text_below_floor", "hard_to_read", "image_missing_from_frame", "dead_stretch", "blank_span", "line_unread"]):
+                                         "text_not_painted", "text_below_floor", "hard_to_read", "only_words", "words_over_edge", "image_missing_from_frame", "dead_stretch", "blank_span", "line_unread"]):
             fail(should, f["code"], f"x{f['count']}" + (f" at {f['at'][0]} s" if f["at"] else ""), "none", f["message"])
     out = {"job": int(job), "stage": stage, "file": nice(path), "sha256": m["sha256"], "ok": not must, "must": must, "should": should,
            "style_match": round(100 * float(np.mean(score))) if score else None,

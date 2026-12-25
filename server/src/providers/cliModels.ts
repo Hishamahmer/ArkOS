@@ -34,22 +34,31 @@ export function parseAgyModels(output: string): CliModelOption[] {
   return [...result.values()];
 }
 
+/** Codex's own list, from its cache file or as "codex debug models" prints it. Empty when there is none. */
+export function parseCodexModels(text: string): CliModelOption[] {
+  try {
+    const json = JSON.parse(text.slice(Math.max(0, text.indexOf("{")))) as {models: Array<{
+      slug: string; display_name: string; visibility: string; default_reasoning_level?: string;
+      supported_reasoning_levels?: {effort: string}[];
+    }>};
+    return json.models.filter(m => m.visibility === "list" && validId.test(m.slug)).map(m => ({
+      id: m.slug, name: m.display_name || m.slug, defaultLevel: m.default_reasoning_level,
+      levels: sorted((m.supported_reasoning_levels || []).map(r => r.effort)),
+    }));
+  } catch { return []; }
+}
+
 export function codexModels(home?: string): CliModelOption[] {
   // Use the CLI profile's cache, not Codex desktop's separate model list.
   try {
     const file = path.join(home || process.env.CODEX_HOME || path.join(os.homedir(), ".codex"), "models_cache.json");
-    const json = JSON.parse(fs.readFileSync(file, "utf8")) as {models: Array<{
-      slug: string; display_name: string; visibility: string; default_reasoning_level?: string;
-      supported_reasoning_levels?: {effort: string}[];
-    }>};
-    const models = json.models.filter(m => m.visibility === "list" && validId.test(m.slug)).map(m => ({
-      id: m.slug, name: m.display_name || m.slug, defaultLevel: m.default_reasoning_level,
-      levels: sorted((m.supported_reasoning_levels || []).map(r => r.effort)),
-    }));
+    const models = parseCodexModels(fs.readFileSync(file, "utf8"));
     if (models.length) return models;
   } catch { /* Fresh CLI profiles may not have a cache yet. */ }
   return [{id: "codex-default", name: "Codex default", levels: []}];
 }
+/** Codex has not said yet which models it has. */
+export const unnamed = (options?: CliModelOption[]) => !options?.some(o => o.id !== "codex-default");
 
 export function claudeModels(): CliModelOption[] {
   const catalog = JSON.parse(fs.readFileSync(new URL("../extractedModels.json", import.meta.url), "utf8")) as {id: string; name: string}[];

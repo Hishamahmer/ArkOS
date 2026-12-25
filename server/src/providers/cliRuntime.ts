@@ -1,5 +1,5 @@
 import {conversationPrompt} from "./conversation.js";
-import { initialAgyModels, parseAgyModels, checkedLevel, claudeModels, codexModels, type CliModelOption } from "./cliModels.js";
+import { initialAgyModels, parseAgyModels, parseCodexModels, checkedLevel, claudeModels, codexModels, unnamed, type CliModelOption } from "./cliModels.js";
 import fs from "node:fs";
 import os from "node:os";
 import { Worker } from "node:worker_threads";
@@ -136,6 +136,24 @@ export async function discoverAgy(force = false): Promise<CliRuntimeInfo | undef
   return runtime;
 }
 
+let codexCache: CliModelOption[] = [];
+let codexAsked: { at: number; answer: Promise<CliModelOption[]> } | undefined;
+/** Right after signing in, Codex has no list of its models yet. Without a name it takes its largest one, and a single film can use up most of a
+ *  five-hour limit. It can print the list without a run, which costs nothing. Asked again after a minute when there was no answer. */
+export async function discoverCodex(): Promise<CliRuntimeInfo | undefined> {
+  const runtime = (await detectCliRuntimes()).find(r => r.id === "codex");
+  if (!runtime?.path || !runtime.authenticated || !unnamed(runtime.modelOptions)) return runtime;
+  const generation = catalogGeneration, bin = runtime.path, env = profileEnv("codex", getActiveCliProfile("codex"));
+  if (!codexAsked || Date.now() - codexAsked.at > 60_000) codexAsked = { at: Date.now(), answer: new Promise(resolve => {
+    execFile(bin, ["debug", "models"], { env, encoding: "utf8", timeout: 20_000, windowsHide: true, maxBuffer: 32 << 20 }, (err, out) => resolve(err ? [] : parseCodexModels(out)));
+  }) };
+  const items = await codexAsked.answer;
+  if (generation !== catalogGeneration || !items.length) return runtime;
+  codexCache = items;
+  for (const r of new Set([runtime, cachedRuntimes?.list.find(r => r.id === "codex")])) if (r) { r.modelOptions = items; r.models = items.map(m => m.id); }
+  return runtime;
+}
+
 let pending: Promise<CliRuntimeInfo[]> | undefined;
 let catalogGeneration = 0;
 export function profilesChanged(){
@@ -143,6 +161,8 @@ export function profilesChanged(){
   cachedRuntimes = null;
   agyCache = undefined;
   agyPending = undefined;
+  codexCache = [];
+  codexAsked = undefined;
   pending = undefined;
 }
 
@@ -185,6 +205,7 @@ async function scanRuntimes(): Promise<CliRuntimeInfo[]> {
     if (runtime.id === "codex") {
       const profile = getActiveCliProfile("codex");
       runtime.modelOptions = codexModels(profile?.homeDir || profile?.env.CODEX_HOME);
+      if (unnamed(runtime.modelOptions) && codexCache.length) runtime.modelOptions = codexCache;
     }
     if (runtime.id === "claude") runtime.modelOptions = claudeModels();
     if (runtime.modelOptions) runtime.models = runtime.modelOptions.map(m => m.id);

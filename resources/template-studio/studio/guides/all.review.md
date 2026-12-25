@@ -1,5 +1,7 @@
 How to look. Go through the whole film once as its viewer: is there a reason to keep watching at every second? Then go cell by cell, with the voice's words beside you. Report what you can point to.
 
+Say to yourself in one sentence what the film's idea is. If there is none, or if it would fit any other shop or topic, that is the first defect, and its fix is a change that gives this film one with what is already there.
+
 Look for these first, because they are what clients send back:
 
 - Words: misspelled, cut off at an edge, running over each other or over the subject, too small to read on a phone, on screen for less than half a second, or not what the voice says at that moment.

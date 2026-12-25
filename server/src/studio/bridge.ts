@@ -10,10 +10,10 @@ import { stopTree } from "./processes.js";
 import { STUDIO_DIR, STUDIO_ENTRY, setup, setUpTools, toolchain, toolEnv, toolsReady } from "./toolchain.js";
 import { versionTool } from "./versions.js";
 
-export const VERBS = ["help", "status", "start", "format", "vary", "inputs", "photo", "voices", "voice", "words", "cuts", "apart", "edit", "beats", "art", "image", "build", "look", "example", "sounds", "sound",
+export const VERBS = ["help", "status", "start", "format", "vary", "inputs", "photo", "voices", "voice", "words", "cuts", "apart", "edit", "beats", "art", "image", "build", "look", "example", "world", "sounds", "sound",
   "draft", "final", "check", "sheet", "frames", "compare", "version"] as const;
 // These change or render the film, so one waits for the other. The rest may run side by side.
-const ONE_AT_A_TIME = new Set(["start", "vary", "edit", "build", "look", "sound", "draft", "final", "compare", "version"]);
+const ONE_AT_A_TIME = new Set(["start", "world", "vary", "edit", "build", "look", "sound", "draft", "final", "compare", "version"]);
 
 export interface ToolRun { verb: string; args: string[]; text: string; code: number | null; startedAt: number; done: Promise<number> }
 type Live = ToolRun & { key: string; proc?: ChildProcess; watchers: Set<(text: string) => void>; stopped?: boolean };

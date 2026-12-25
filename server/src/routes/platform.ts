@@ -12,7 +12,7 @@ import {
 } from "../catalogData.js";
 import { configureAppOverride, getFullAppsCatalog, launchNativeApp } from "../appDetector.js";
 import { getFullModelCatalog, getFullProvidersCatalog, saveProviderOrder, testProviderConnection } from "../providers/realProviders.js";
-import { detectCliRuntimes, discoverAgy, testLiveCliRuntime } from "../providers/cliRuntime.js";
+import { detectCliRuntimes, discoverAgy, discoverCodex, testLiveCliRuntime } from "../providers/cliRuntime.js";
 import { connect, connectProblem } from "../studio/connect.js";
 import {
   MCP_QUICK_PRESETS,
@@ -226,7 +226,10 @@ platformRouter.get("/cli/antigravity/models", async (req, res) => {
 });
 
 platformRouter.get("/cli/runtimes", async (req, res) => {
-  res.json({ runtimes: await detectCliRuntimes(req.query.refresh === "1") });
+  const runtimes = await detectCliRuntimes(req.query.refresh === "1");
+  // Somebody has just signed in to Codex: with a little patience the list has real names from the start.
+  await Promise.race([discoverCodex(), new Promise(r => setTimeout(r, 4000))]).catch(() => {});
+  res.json({ runtimes });
 });
 
 // Installs an assistant and signs in, in a window of its own. Takes a name and nothing else.

@@ -30,7 +30,7 @@ def kind(film):
         if "data-composition-id" in text:
             return "hyperframes"
         near = text + "".join(p.read_text(encoding="utf-8", errors="replace") for p in film.glob("*.js"))
-        if "renderAt" in near:
+        if "renderAt" in near or "/kit/stage/stage.js" in near:
             return "page"
         raise Stop(f"{nice(page)} is neither a HyperFrames composition (data-composition-id on its root) nor a page with window.renderAt(x).")
     return ""
@@ -57,12 +57,39 @@ def build(job=1, quiet=False):
             say(text)
     if k == "page":
         w, h = size()
-        r = page_render(film, [film / "review-stills"], ["--at", "0"], w, h)
-        shutil.rmtree(film / "review-stills", ignore_errors=True)
+        folder = film / "review-stills"
+        one = production().get("outputs", [".mp4"])[0].endswith(".png")
+        seen = page_render(film, [folder], ["--at", "0" if one else "every:9"], w, h, timeout=900)
+        shutil.rmtree(folder, ignore_errors=True)
+        rows = [] if one and quiet else free_words(film, seen.get("words", []))
         if not quiet:
-            say("The page opens and draws." if not r else r)
-        return []
+            say("The page opens and draws." if one else f"The page opens and draws, looked at in {seen.get('pictures')} places of its {seen.get('frames', 0) / recipe().get('fps', 30):.1f} seconds." + slow(seen))
+            for r in rows:
+                say(f"  {'MUST' if r['severity'] == 'error' else 'SHOULD'} {r['code']} at {', '.join(f'{t:g}' for t in r['at'][:4])} s: {r['message']}")
+        return rows
     return check_page(project(film, k), quiet)
+
+
+def free_words(film, seen):
+    """The words of a page that draws itself, as the browser found them, in the same rows as the other checks."""
+    code = {"cut": ("clipped_text", "warning", "\"{text}\" runs out of the frame. Smaller, or on two lines."),
+            "small": ("text_below_floor", "warning", "\"{text}\" is {px} px high in the frame. On a phone nobody reads less than {least}."),
+            "over": ("content_overlap", "warning", "\"{text}\" and \"{other}\" lie on each other. Move one, or let the first leave before the second comes.")}
+    rows = {}
+    for x in seen:
+        if x.get("what") in code:
+            name, severity, message = code[x["what"]]
+            row = rows.setdefault((name, x.get("text"), x.get("other")), {"code": name, "severity": severity, "count": 0, "at": [], "message": message.format(**{"px": "", "least": "", "other": "", **x})})
+            row["count"] += 1
+            row["at"].append(x["at"])
+    rows = list(rows.values())
+    write_json(PROD / "review" / f"page-check{'' if film.name == 'film' else '-' + film.name}.json", rows)
+    return rows
+
+
+def slow(seen):
+    each, frames_ = seen.get("each") or 0, seen.get("frames") or 0
+    return f" One picture takes up to {each:.1f} s to draw, so all {frames_} take about {max(1, round(each * frames_ / 150))} minutes. Make it lighter: fewer samples, fewer or simpler things." if each > 2.5 else ""
 
 
 def prints(hf, scenes, page):
@@ -72,12 +99,13 @@ def prints(hf, scenes, page):
         m = re.search(rf'\bid="{re.escape(str(s.get("id")))}"', page)
         if m:
             at[s["id"]] = page.rfind("<", 0, m.start())
-    order, out = sorted(at, key=at.get), {}
-    head = page[:at[order[0]]] if order else ""
+    order, out, end = sorted(at, key=at.get), {}, max(0, page.rfind("</section>"))
+    timeless = lambda text: re.sub(r'\sdata-(?:start|duration|t0|dur)="[^"]*"', "", text)
+    head = timeless(page[:at[order[0]]] + re.sub(r'<div id="o-caps".*?</div>', "", page[end:], flags=re.S)) if order else ""      # the styles, and the kit's own script
     for k, after in zip(order, [*order[1:], None]):
-        part = page[at[k]:at[after] if after else len(page)]
+        part = page[at[k]:at[after] if after else end]
         files = "".join(f"{n}{f.stat().st_size}.{f.stat().st_mtime_ns}" for n in sorted(set(re.findall(r"assets/[\w./@-]+", part))) for f in [hf / n] if f.is_file())
-        out[k] = hashlib.sha1((head + re.sub(r'\sdata-(?:start|duration|t0|dur)="[^"]*"', "", part) + files).encode()).hexdigest()[:20]
+        out[k] = hashlib.sha1((head + timeless(part) + files).encode()).hexdigest()[:20]
     return out
 
 
@@ -86,7 +114,7 @@ def visible(hf, times):
     with tempfile.TemporaryDirectory(prefix="arkos-seen-") as d:
         hyperframes(["snapshot", hf, "--at", ",".join(f"{t:g}" for t in times), "--no-end", "--elements", os.path.join(d, "seen.json"), "--output", os.path.join(d, "stills"), "--json"], hf, 300, False)
         rows = read_json(Path(d) / "seen.json", {}).get("frames") or []
-    return {round(float(r.get("time", -1)), 2): [w for e in r.get("elements") or [] if e.get("kind") == "text" for w in [re.sub(r"\W+", "", str(e.get("label") or "")).lower()[:18]] if w] for r in rows}
+    return {round(float(r.get("time", -1)), 2): [w for e in r.get("elements") or [] if e.get("kind") == "text" and "#o-caps" not in str(e.get("selector")) for w in [re.sub(r"\W+", "", str(e.get("label") or "")).lower()[:18]] if w] for r in rows}
 
 
 def legible(hf, scenes, fps, page, pool, kept):
@@ -102,7 +130,7 @@ def legible(hf, scenes, fps, page, pool, kept):
         jobs = [pool.submit(hyperframes, ["check", hf, "--json", "--no-craft", "--budget", "4m", "--at", ",".join(f"{t:g}" for t in times[i:i + 5])], hf, 420, False) for i in range(0, len(times), 5)]
         for j in jobs:
             r = json_in(j.result().stdout.decode(errors="replace")) or {}
-            out += [f for f in (r.get("contrast") or {}).get("findings", []) if f.get("ratio") and "layout-ignore" not in json.dumps(f.get("dataAttributes") or {})]
+            out += [f for f in (r.get("contrast") or {}).get("findings", []) if f.get("ratio") and "layout-ignore" not in json.dumps(f.get("dataAttributes") or {}) and "#o-caps" not in str(f.get("selector"))]
         return out
     times = [round((s["from"] + (s["to"] - s["from"]) * x) / fps, 3) for s in rows for x in ((0.25, 0.55, 0.88) if s["to"] - s["from"] > 9 * fps else (0.4, 0.85) if s["to"] - s["from"] > 4 * fps else (0.72,))]
     first = measured(times)
@@ -136,21 +164,84 @@ def legible(hf, scenes, fps, page, pool, kept):
     return [{**{k: v for k, v in f.items() if k != "after"}, "time": s["from"] / fps + f["after"]} for s in scenes for f in (known[now[s["id"]]] if now.get(s.get("id")) else fresh.get(s.get("id"), []))]
 
 
+def filled(still, elements):
+    """What share of a still is anything but words, and what share is words. The picture is laid out in small squares; the ones under words are left out,
+    and one counts when there is something in it, or when it has another colour than the ground."""
+    import cv2
+    import numpy as np
+    im = cv2.imread(str(still))
+    k = (216 * 384 / (im.shape[0] * im.shape[1])) ** 0.5
+    w, h, c = round(im.shape[1] * k), round(im.shape[0] * k), 12
+    im = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
+    words = np.zeros((h, w), np.float32)
+    for e in elements:
+        if e.get("kind") == "text":
+            x0, y0, x1, y1 = e["box"]
+            words[max(0, int(y0 * h) - 3):int(y1 * h) + 4, max(0, int(x0 * w) - 3):int(x1 * w) + 4] = 1
+    rows, cols = h // c, w // c
+    free = words[:rows * c, :cols * c].reshape(rows, c, cols, c).mean(axis=(1, 3)) <= 0.34
+    squares = im[:rows * c, :cols * c].reshape(rows, c, cols, c, 3)
+    colour = squares.mean(axis=(1, 3))
+    ground = np.median(colour[free], axis=0) if free.any() else np.zeros(3)
+    there = free & ((squares.std(axis=(1, 3)).max(-1) > 6) | (np.abs(colour - ground).max(-1) > 26))
+    return round(float(there.mean()), 3), round(float(words.mean()), 3)
+
+
+def standing(hf, scenes, fps, page, pool, kept):
+    """Two faults nobody needs taste for: a scene that has nothing but words in it, and words that run over the frame's edge while they stand.
+    Measured on the scenes that changed: in every film of the studio's own at least a seventh of the picture is something else than words."""
+    now, old = prints(hf, scenes, page), read_json(kept, {}).get("scenes", {})
+    long = lambda s: s["to"] - s["from"] >= 2.6 * fps
+    fresh = [s for s in scenes if s["to"] - s["from"] >= 1.2 * fps and (now.get(s["id"]) is None or now[s["id"]] not in old)]
+    at = {round((s["from"] + (s["to"] - s["from"]) * x) / fps, 3): s for s in fresh for x in ((0.35, 0.6, 0.85) if long(s) else (0.7,))}
+    new = {s["id"]: {"other": [], "words": [], "edge": []} for s in fresh}
+
+    def moments(times):
+        with tempfile.TemporaryDirectory(prefix="arkos-seen-") as d:
+            hyperframes(["snapshot", hf, "--at", ",".join(f"{t:g}" for t in times), "--no-end", "--elements", os.path.join(d, "seen.json"), "--output", os.path.join(d, "stills"), "--json"], hf, 420, False)
+            for f in read_json(Path(d) / "seen.json", {}).get("frames") or []:
+                s = at[min(times, key=lambda t: abs(t - float(f.get("time", 0))))]
+                it, els = new[s["id"]], [e for e in f.get("elements") or [] if e.get("kind") == "text" and e.get("box")]
+                it["edge"] += [str(e.get("label") or "")[:30] for e in els if (e["box"][0] <= 0.0005 or e["box"][2] >= 0.9995) and "#o-caps" not in str(e.get("selector"))]
+                if long(s) and Path(str(f.get("path"))).is_file():
+                    other, words = filled(f["path"], els)
+                    it["other"].append(other), it["words"].append(words)
+    times = sorted(at)
+    for job in [pool.submit(moments, times[i:i + 30]) for i in range(0, len(times), 30)]:
+        job.result()
+    known = {s["id"]: new.get(s["id"]) or old.get(now.get(s["id"]), {}) for s in scenes}
+    write_json(kept, {"scenes": {now[k]: v for k, v in known.items() if now.get(k) and v}})
+    out, order = [], {s["id"]: n for n, s in enumerate(scenes, 1)}
+    named = lambda rows: ", ".join(f"scene {order[s['id']]} ({(s['to'] - s['from']) / fps:.1f} s)" for s in rows)
+    bare = [s for s in scenes if long(s) and len(known[s["id"]].get("other", [])) > 1 and max(known[s["id"]]["other"]) < 0.08 and sorted(known[s["id"]]["words"])[-2] < 0.5
+            and not (s is scenes[-1] and s["to"] - s["from"] < 3.4 * fps)]                   # an end card may be a name and a line
+    if bare and not recipe().get("words_alone"):
+        out.append({"code": "only_words", "severity": "warning", "time": (bare[0]["from"] + bare[0]["to"]) / 2 / fps,
+                    "message": f"Nothing but words on a plain ground: {named(bare)}. Put what the words speak of into the picture, large: a photograph, an object, a drawing, a map. Or join it to a scene that has one."})
+    for s in scenes:
+        cut = [w for w in dict.fromkeys(known[s["id"]].get("edge", [])) if w.strip()]
+        if cut and not re.search(rf'id="{re.escape(s["id"])}"(?:(?!<section).)*?data-bleed', page, re.S):
+            out.append({"code": "words_over_edge", "severity": "warning", "time": (s["from"] + (s["to"] - s["from"]) * 0.6) / fps, "selector": f"#{s['id']}", "text": " / ".join(cut[:3]),
+                        "message": "Words touch or cross the edge of the frame while they stand. Set them smaller, or further in: at least 84 px from the sides, also when the camera is closest."})
+    return out
+
+
 def check_page(hf, quiet=False):
     cues, name = read_json(hf / "cues.json", {}), "" if hf.parent.name == "film" else "-" + hf.parent.name
     scenes = [s for s in cues.get("scenes", []) if s.get("id") and s["to"] - s["from"] > 3]
     page = (hf / "index.html").read_text(encoding="utf8", errors="replace")
-    with futures.ThreadPoolExecutor(3 if (os.cpu_count() or 4) >= 8 else 2) as pool, futures.ThreadPoolExecutor(1) as aside:
+    with futures.ThreadPoolExecutor(4 if (os.cpu_count() or 4) >= 8 else 2) as pool, futures.ThreadPoolExecutor(2) as aside:
         main = pool.submit(hyperframes, ["check", hf, "--json", "--budget", "4m", *(["--no-contrast"] if scenes else [])], hf, 420, False)
         if "<video" in page:
             main.result()                                                         # it may first make copies of clips the browser can't play
         words = aside.submit(legible, hf, scenes, recipe().get("fps", 30), page, pool, PROD / "review" / f"legible{name}.json") if scenes else None
+        stands = aside.submit(standing, hf, scenes, recipe().get("fps", 30), page, pool, PROD / "review" / f"standing{name}.json") if scenes else None
         r = main.result()
         data = json_in(r.stdout.decode(errors="replace"))
         if data is None:
             raise Stop("HyperFrames could not check the page:\n" + (r.stdout + r.stderr).decode(errors="replace")[-1200:])
         if words:
-            data["words"] = words.result()
+            data["words"], data["standing"] = words.result(), stands.result()
     ignore = {"composition_file_too_large", "timeline_track_too_dense", "nested_structure_needs_subcomposition", "nested_media_start_basis_ambiguous", "film_silent",
               *recipe().get("accept", [])}
     found = {}
@@ -190,6 +281,15 @@ def check_page(hf, quiet=False):
         """A sliver of a word under something for one frame, while the word is still landing: nobody sees it."""
         return node["code"] == "text_occluded" and float(node.get("coveredFraction") or 1) < 0.12 and float(node.get("heldMs") or 0) < 120
 
+    def caption(node):
+        """The spoken words over the film. They are looked at for two things: do they lie on other words, and are they cut off?"""
+        if "#o-caps" not in f"{node.get('selector')} {node.get('containerSelector')}":
+            return False
+        if node["code"] in ("content_overlap", "text_occluded"):
+            node.update(code="caption_over_words", message="A caption lies on top of these words, and neither can be read. Move the scene's own words out of the captions' line, or give the scene data-nocaps.")
+            return False
+        return node["code"] not in ("canvas_overflow", "clipped_text", "text_over_face")
+
     def marker(node):
         """The kit's own marker line under words: its box is a stacking context of its own, so nothing hides it."""
         return node["code"] == "negative_z_index" and str(node.get("selector") or "").strip() == ".hi > s"
@@ -203,7 +303,7 @@ def check_page(hf, quiet=False):
 
     def walk(node):
         if isinstance(node, dict):
-            if "code" in node and "severity" in node and node["code"] not in ignore and not covered(node) and not print_only(node) and not one_word(node) and not glancing(node) and not marker(node):
+            if "code" in node and "severity" in node and node["code"] not in ignore and not covered(node) and not print_only(node) and not one_word(node) and not glancing(node) and not marker(node) and not caption(node):
                 e = found.setdefault((node["severity"], node["code"]), {"count": 0, "message": re.sub(r"; see references/[\w-]+\.md", "", str(node.get("message", "")))[:260], "on": set(), "at": set()})
                 e["count"] += 1
                 if node.get("selector"):
@@ -234,7 +334,12 @@ def page_render(folder, out, extra, w, h, timeout=5400):
     said = r.stderr.decode(errors="replace").strip()
     if r.returncode:
         raise Stop("The page could not be drawn:\n" + said[-1200:])
-    return said
+    if said:
+        say(said[-600:])
+    try:
+        return json.loads(r.stdout.decode(errors="replace").strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {}
 
 
 def cut_frames(film):
@@ -257,16 +362,20 @@ def look(job=1, at=None, scene=None, every=None):
         rows = cues.get("scenes", [])
         if rows:
             at = [round((s["from"] + (s["to"] - s["from"]) * 0.72) / fps, 3) for s in rows][:24]
-        else:
+        elif k != "page":
             raise Stop('Say which moments: studio look 0.5 3.2 7')
-    at = sorted({round(float(t), 3) for t in at})
+    at = sorted({round(float(t), 3) for t in at or []})
     rest, at = at[48:], at[:48]
     folder = PROD / "review" / "stills"
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     if k == "page":
         w, h = size()
-        page_render(film, [folder], ["--at", ",".join(f"{t:g}" for t in at)], w, h, timeout=600)
+        seen = page_render(film, [folder], ["--at", ",".join(f"{t:g}" for t in at) or "every:12"], w, h, timeout=900)
+        for r in free_words(film, seen.get("words", [])):
+            say(f"  SHOULD {r['code']} at {', '.join(f'{t:g}' for t in r['at'][:4])} s: {r['message']}")
+        if slow(seen):
+            say(slow(seen).strip())
     elif k:
         hyperframes(["snapshot", project(film, k), "--at", ",".join(f"{t:g}" for t in at), "--no-end", "--keep", "--output", folder], cwd=project(film, k), timeout=900)
     else:
@@ -556,6 +665,17 @@ def start(job=1):
             b.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(a, b)
     say(f"The style's own working files are in {nice(film)}/: rebuild them for this film.")
+
+
+def world(job=1):
+    """The 3D set: its manual, and a small working film to begin from where there is none yet."""
+    film, page = film_dir(job), film_dir(job) / "index.html"
+    say((STUDIO / "guides" / "world.md").read_text(encoding="utf-8").strip() + "\n")
+    if kind(film):
+        return say(f"{nice(film)}/ has a film already, so nothing was put there. The small film this page speaks of: " + str(STUDIO / "kit" / "stage" / "start.html"))
+    page.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(STUDIO / "kit" / "stage" / "start.html", page)
+    say(f"{nice(page)} is there now: the small film from this page, ready to look at. Rebuild it for yours.")
 
 
 def vary(job, base=1):

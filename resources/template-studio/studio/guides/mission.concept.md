@@ -1,0 +1,3 @@
+The style is fixed: evidence. A true story told only with what proves it: photographs, footage, the place from above, a document in its own words, a measurement. On it stand one huge narrow figure or name, small labels and one red mark. 35 to 50 seconds, 95 to 115 spoken words.
+
+The idea is the question that the evidence answers, and the order in which it comes out: one claim that nobody believes at first, one piece that changes everything, one number at the end that only now makes sense. Use only what is widely known and certain, and mark with [check] every name, date and number that the maker has to look up. Invent nothing.

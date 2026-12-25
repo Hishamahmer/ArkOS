@@ -9,8 +9,9 @@ import type { Reviewer } from "./makers.js";
 import { cliHome } from "../providers/cliRuntime.js";
 import { ASSISTANTS, whenText } from "../providers/limits.js";
 import { openBridge, runTool, stopTools, watchTools } from "./bridge.js";
+import { conceptPrompt, conceptText, DIRECTOR, readConcepts } from "./concept.js";
 import { reviewRules, writeGuide } from "./guide.js";
-import { setUpTools, toolchain } from "./toolchain.js";
+import { setUpTools, toolchain, toolEnv } from "./toolchain.js";
 import { filmFolder, keepVersion, note, restoreVersion, sha, shuffled, standing, unchanged, versionFile, versionsOf, winner, type Defect, type Finding, type Review, type Version } from "./versions.js";
 
 type Message = { role: string; content: string };
@@ -47,7 +48,7 @@ const DOING: Record<string, string> = {
   start: "Setting up the style's working files", voice: "Recording the voice", art: "Making the pictures", image: "Making a picture", build: "Building and checking the page",
   look: "Looking at stills", sound: "Mixing voice, music and sound", draft: "Rendering a draft", final: "Rendering the final film", check: "Measuring the film",
   compare: "Putting it beside the reference", words: "Timing every word", cuts: "Finding every cut", inputs: "Looking at your files", photo: "Finding photographs", edit: "Cutting your footage",
-  beats: "Finding the beats", apart: "Taking the reference apart", example: "Studying a finished film",
+  beats: "Finding the beats", apart: "Taking the reference apart", example: "Studying a finished film", world: "Setting up the 3D set",
 };
 const SHEET: Record<string, string> = {
   inputs: "Your files", photo: "Photographs found", apart: "The reference, taken apart", edit: "Your footage as cut", image: "The newest pictures", art: "The pictures for this film",
@@ -130,6 +131,12 @@ const quoted = (text: string) => `"""\n${text.trim()}\n"""`;
 const AFTER = "When you stop, ArkOS renders the final version, measures it, and has someone who didn't make it compare it with the reference. What they find comes back to you to repair.";
 /** Whoever ordered a film reads what its maker writes, and has never seen the folder it was made in. */
 const PLAIN = "Your last message goes to the creator, who sees the film and nothing else of your work. Write it in plain words, in their language, in at most six sentences: what the film says and shows, what you decided for them, and what they could send to make it better. No file names, folders, links, tools, commands or measurements, and nothing about STUDIO.md, checks or repairs.";
+/** The idea that was found for this production before its maker began (concept.ts). */
+const ideaOf = (job: Job): string => { try { return fs.readFileSync(path.join(job.dir, "film", "idea.md"), "utf8").trim(); } catch { return ""; } };
+const buildIdea = (job: Job): string => {
+  const idea = ideaOf(job);
+  return idea && "The idea is there already, and it stays in film/idea.md. Somebody found it who had only the creator's message in front of them and none of the tools in mind. Build this idea, whole. It decides over habits, and over the finished films you look at: take their craft, not their way of telling. Its times, lengths and exact words are a sketch: count, check the facts, make them right. Where a part can't be made well with what you have, find another way to show the same thing, never a row of pictures with a line on each. If it lives in one place with real things in it, ./studio.cmd world gives you a film set in real 3D.\n\n" + quoted(idea);
+};
 function firstPrompt(job: Job, request: string): string {
   return [
     `Make this production: "${job.title}". ${job.count > 1 ? `It has ${job.count} outputs, one for each file in jobs/. Finish the first one completely before you start the next. If STUDIO.md says they are versions of one ${job.format === "mp4" ? "film" : "design"}, each further one starts as a copy (./studio.cmd vary) and changes only what its brief changes. Otherwise each one has its own idea, its own pictures and its own build, not the same page with other words.` : "It has one output."}`,
@@ -139,7 +146,8 @@ function firstPrompt(job: Job, request: string): string {
     PLAIN,
     "What the creator asked for, in their own words:",
     quoted(request),
-  ].join("\n\n");
+    buildIdea(job),
+  ].filter(Boolean).join("\n\n");
 }
 const lookAgain = (job: Job) => job.format === "png" ? "run ./studio.cmd final and open the finished picture at full size" : "run ./studio.cmd draft and look at every sheet";
 function nextPrompt(job: Job, request: string, resumed: boolean, back = ""): string {
@@ -157,7 +165,7 @@ function carryOn(job: Job, left: Open, brief: string, said: string, same: boolea
     left.asked ? `Go on with this production: "${job.title}". It waited for the creator.` : `Go on with this production: "${job.title}". It was interrupted before its first draft was finished.`,
     catchUp,
     `Keep what is done and good, and don't make it a second time. Go on from there in STUDIO.md's order, through to ${job.format === "mp4" ? "a finished draft" : "a finished result"} that you have looked at yourself and would defend beside the reference. Don't stop to ask for approval. ${AFTER}`,
-    "What the creator asked for at the start, in their own words:", quoted(brief),
+    "What the creator asked for at the start, in their own words:", quoted(brief), buildIdea(job),
   ] : [
     `Go on with this production: "${job.title}". It was interrupted in the middle of the work below, so some of it may be done already: look first, then finish the rest.`,
     catchUp, left.ask ?? "",
@@ -218,11 +226,12 @@ function reviewPrompt(job: Job, o: Output, request: string, sheets: string[], ch
     `Review this ${job.format === "png" ? "design" : "film"}: "${job.title}".`,
     "The pictures, in this order (open every one):\n" + sheets.map((f, i) => `${i + 1}. ${f}: ${name(path.basename(f))}`).join("\n"),
     "What the creator asked for:\n" + quoted(request.slice(0, 4000)),
+    ideaOf(job) && !change ? `The idea it was built on:\n${quoted(ideaOf(job).slice(0, 2400))}\nSomeone who sees only the film has to get this idea from it. Say so first if they don't, or if the film fell back into pictures with a line on each.` : "",
     change ? `The creator had this ${job.format === "png" ? "design" : "film"} already and then wrote:\n${quoted(change.slice(0, 2000))}\nCheck first whether exactly that was done, and done well. If it wasn't, that is a "must". Then whether it broke something around it. The rest was accepted: name it only where it is plainly broken.` : "",
     lines?.length ? "What the voice says, with its times in seconds:\n" + lines.map(l => `${l.start.toFixed(1)}-${l.end.toFixed(1)}  ${l.text}`).join("\n") : "",
     o.check ? "Measured by ArkOS (already known, don't repeat it): " + JSON.stringify({ ...o.check.numbers, sound: o.check.sound, style_match: o.check.style_match, must: o.check.must.map(m => m.check), should: o.check.should.map(m => m.check) }) : "",
     ...rules,
-    `Reply with only this JSON:\n{"verdict":"ship or fix","scores":{"idea":1-5,"look":1-5,"movement":1-5,"type":1-5,"level":1-5},"defects":[{"at":12.5,"severity":"must or should","what":"what is visible and why a viewer notices","fix":"the exact change"}],"best":"one sentence: what already works and must stay"}\n"must" is for what a client would send back: wrong or cut-off words, things covering each other, empty or broken moments, a picture that doesn't fit what is said, the reference's own content or brand. "should" is for what separates it from the reference. At most 10 defects, the most visible first. "level" is how close it comes to the reference as a finished piece; 5 means you could not tell which one the professional made. "ship" means you would put it beside the reference today.`,
+    `Reply with only this JSON:\n{"verdict":"ship or fix","scores":{"idea":1-5,"look":1-5,"movement":1-5,"type":1-5,"level":1-5},"defects":[{"at":12.5,"severity":"must or should","what":"what is visible and why a viewer notices","fix":"the exact change"}],"best":"one sentence: what already works and must stay"}\n"must" is for what a client would send back: wrong or cut-off words, things covering each other, empty or broken moments, a picture that doesn't fit what is said, the reference's own content or brand. "should" is for what separates it from the reference. At most 10 defects, the most visible first. "idea": 5 means that one thing only this subject could have carries it from the first moment and pays off at the end; 3 means good pictures that belong together, each with its line; 1 means none. "level" is how close it comes to the reference as a finished piece; 5 means you could not tell which one the professional made. "ship" means you would put it beside the reference today.`,
   ].filter(Boolean).join("\n\n");
 }
 function readReview(text: string): Review | null {
@@ -246,7 +255,7 @@ function choicePrompt(job: Job, request: string, pictures: Array<{ file: string;
     `There are ${letters.length} finished ${it}s of the same ${film ? "film" : "design"}, "${job.title}". One of them goes to the client. Decide which.`,
     `The pictures, in this order (open every one).${remake ? " Each shows pairs of the same moments: the UPPER row is that cut, the LOWER row the original it follows." : film ? " Each is a still about every half second, left to right and top to bottom, with its time." : ""}\n` + pictures.map((p, i) => `${i + 1}. ${p.file}: ${it} ${p.letter}`).join("\n"),
     "What the creator asked for:\n" + quoted(request.slice(0, 4000)),
-    `Judge like the creator who looks at them one after the other and keeps one. What counts, in this order: nothing in it is broken, wrong or cut off in a way a viewer trips over; ${remake ? "size, place, cuts, lettering and energy are those of the original; " : ""}${film ? "the first second makes one stay; the pictures are rich, believable and different from each other; things happen, and one moment leads into the next; " : "one thing is seen at once and one sentence understood at once; it looks real, rich and finished; "}what was asked for is said clearly. Don't add up small remarks: one plain mistake weighs more than ten of them, and a ${film ? "film that is alive" : "picture with an idea"} weighs more than a tidy dull one. The letters mean nothing: they say neither which ${it} came later nor which one was repaired.`,
+    `Judge like the creator who looks at them one after the other and keeps one. What counts, in this order: nothing in it is broken, wrong or cut off in a way a viewer trips over; ${remake ? "size, place, cuts, lettering and energy are those of the original; " : ""}${film ? "the first second makes one stay; one idea that only this subject could have carries it and pays off at the end, in pictures that are rich and believable; things happen, and one moment leads into the next; " : "one thing is seen at once and one sentence understood at once; it looks real, rich and finished; "}what was asked for is said clearly. Don't add up small remarks: one plain mistake weighs more than ten of them, and a ${film ? "film that is alive" : "picture with an idea"} weighs more than a tidy dull one. The letters mean nothing: they say neither which ${it} came later nor which one was repaired.`,
     `Reply with only this JSON:\n{"order":["all the letters, best first"],"why":"one or two sentences for the creator: what the best ${it} has that the others don't, without naming a letter"}`,
   ].join("\n\n");
 }
@@ -364,7 +373,7 @@ export async function produce(p: {
 
     // ---- the assistant's own turn
     const jobs = Array.from({ length: job.count }, (_, i) => i + 1);
-    const before = fingerprint(job.dir);
+    let before = fingerprint(job.dir);
     const sessionFile = path.join(job.dir, "review", "session.json");
     const saved: Saved = p.first ? {} : readJson<Saved>(sessionFile) ?? {};
     const keep = (x: Partial<Saved>) => { Object.assign(saved, x); try { fs.writeFileSync(sessionFile, JSON.stringify(saved)); } catch { /* the chat still has it */ } };
@@ -409,6 +418,28 @@ export async function produce(p: {
     let session = same;
     const remember = () => { if (session) keep({ id: session, provider: p.provider, home: cliHome(cli) }); };
     holdOn = id => { session = id; remember(); };
+    // The idea comes first, from somebody who has read nothing about the tools. Where none can be had, the maker finds it, as STUDIO.md says.
+    const findIdea = async () => {
+      if (!film || straight || !(p.first || left?.at === "make") || ideaOf(job) || jobs.some(n => madeSomething(job, n)) || !conceptPrompt(job.dir, brief, job.count)) return;
+      stage("make", "Finding the idea");
+      let files = "", images: string[] = [];
+      if ((readJson<{ inputs?: string[] }>(path.join(job.dir, "production.json"))?.inputs ?? []).some(f => !f.startsWith("reference-only."))) {
+        const run = runTool(job.id, ["inputs"]);
+        if (!await run.done) { files = run.text; images = fs.readdirSync(path.join(job.dir, "review")).filter(f => /^inputs.*\.jpg$/.test(f)).sort().slice(0, 6).map(f => "review/" + f); }
+        stopIfAsked();
+      }
+      const env = await toolEnv(job.dir, { voice: settings.paidVoice === true, images: typeof settings.imageEngine === "string" ? settings.imageEngine : undefined });
+      const t: Turn = { prompt: conceptPrompt(job.dir, brief, job.count, { files, pictures: images.length, paints: Boolean(env.ARKOS_CODEX || env.ARKOS_AGY) })!, images, access: "look", quiet: true, system: DIRECTOR };
+      let r = await turn(eyes ? { ...t, as: eyes } : t);
+      if (eyes && broken(r)) r = await turn(t);
+      const all = broken(r) ? null : readConcepts(r.content, job.count);
+      if (!all) return;
+      fs.mkdirSync(path.join(job.dir, "film"), { recursive: true });
+      fs.writeFileSync(path.join(job.dir, "film", "idea.md"), conceptText(all, job.count) + "\n");
+      p.say(all.map(c => `**The idea${job.count > 1 ? " " + c.output : ""}:** ${c.idea}`).join("\n\n") + "\n\n");
+      before = fingerprint(job.dir);
+    };
+    await findIdea();
     if (!straight) {
       keep({ brief, said: p.request, turn: left?.at === "repair" && saved.turn ? saved.turn : now() });
       mark(left && left.at !== "render" ? left : { at: p.first ? "make" : "change", ask: p.first ? undefined : nextPrompt(job, p.request, true) });

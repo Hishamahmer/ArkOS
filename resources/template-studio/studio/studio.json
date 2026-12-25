@@ -302,7 +302,9 @@
    "mood": "street"
   },
   "overlay": {
+   "idea": false,
    "music": false,
+   "words_alone": true,
    "guides": [
     "all",
     "open",
@@ -342,6 +344,7 @@
    "mood": "tech"
   },
   "walkthrough": {
+   "idea": false,
    "music": false,
    "guides": [
     "all",
@@ -367,6 +370,7 @@
    "mood": "tech"
   },
   "game-continuation": {
+   "idea": false,
    "guides": [
     "all",
     "open",
@@ -387,6 +391,7 @@
    "mood": "tension"
   },
   "asmr": {
+   "idea": false,
    "music": false,
    "guides": [
     "all",
@@ -417,6 +422,7 @@
    "mood": "street"
   },
   "reference": {
+   "idea": false,
    "music": false,
    "guides": [
     "all",
@@ -431,6 +437,7 @@
    "mood": "editorial"
   },
   "saas": {
+   "idea": false,
    "guides": [
     "all",
     "open",

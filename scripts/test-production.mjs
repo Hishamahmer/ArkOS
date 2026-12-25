@@ -61,15 +61,17 @@ const session = job => JSON.parse(fs.readFileSync(path.join(job.dir, "review", "
 const review = (score, ...defects) => JSON.stringify({ verdict: defects.length ? "fix" : "ship", scores: { idea: score, look: score }, defects: defects.map(([severity, what]) => ({ at: 3, severity, what, fix: "do it" })), best: "the opening" });
 /** Answers in order. A string is a reply, a function does something first. Every request is kept. */
 function assistant(...replies) {
-  const asked = [];
-  const turn = async t => {
+  const asked = [], who = { asked, left: replies, ideas: [], idea: "" };
+  who.turn = async t => {
+    // Whoever looks for the idea is asked apart from the rest. Without an answer the maker finds one itself.
+    if (/^You find ideas/.test(t.system ?? "")) { who.ideas.push(t); return { content: who.idea, reasoning: "", toolCalls: [], widgets: [], providerUsed: "codex-cli", inputTokens: 1, outputTokens: 1 }; }
     asked.push(t);
     const next = replies.shift();
     assert.ok(next !== undefined, "asked once too often: " + t.prompt.slice(0, 200));
     const r = typeof next === "function" ? await next(t) : next;
     return { content: "", reasoning: "", toolCalls: [], widgets: [], providerUsed: "codex-cli", inputTokens: 1, outputTokens: 1, cliSessionId: "session-1", ...(typeof r === "string" ? { content: r } : r) };
   };
-  return { asked, turn, left: replies };
+  return who;
 }
 /** What lies under each letter: the first line of the film those stills are from. */
 const cuts = (job, t) => t.images.map(f => { assert.match(f, /^review\/versions\/cut-[A-E]-1\.jpg$/); return { letter: f.at(-7), shows: fs.readFileSync(path.join(job.dir, f), "utf8").split(/\r?\n/)[0] }; });
@@ -79,6 +81,37 @@ const likesTheFirst = job => t => JSON.stringify({ order: cuts(job, t).map(c => 
 const run = (job, who, more = {}) => produce({ job, threadId: "t-" + job.id, request: "A film about bees", extra: "", first: true, retry: false, history: [], provider: "codex-cli", turn: who.turn, alive: () => true, say() {}, ...more });
 const broke = text => ({ content: failureText(text, "codex-cli", "gpt"), providerUsed: "error" });
 const NOCREDIT = "Codex CLI exited (1): Your workspace is out of credits. Ask your workspace owner to refill in order to continue.";
+
+const IDEA = JSON.stringify({ films: [{ output: 1, ideas: ["a", "b"], idea: "A bee pays for every flower with a coin of pollen.", why: "Only bees trade like this.", world: "A meadow as a market.", scenes: [{ from: 0, to: 2, see: "A coin lands on a petal.", words: "One, please." }], voice: "", sound: "A till.", seconds: 14 }] });
+test("the idea is found first, by somebody who hears nothing of the tools, and the maker and the reviewer both get it", async () => {
+  const job = production(), who = assistant(() => { film(job, "one"); return "made"; }, review(5)), heard = [];
+  who.idea = "Here it is: " + IDEA;
+  await run(job, who, { say: x => heard.push(x) });
+  assert.equal(who.ideas.length, 1);
+  assert.equal(who.ideas[0].access, "look");
+  assert.match(who.ideas[0].prompt, /A film about bees/);
+  assert.doesNotMatch(who.ideas[0].prompt, /studio\.cmd|STUDIO\.md|film\.html/);
+  assert.match(fs.readFileSync(path.join(job.dir, "film", "idea.md"), "utf8"), /coin of pollen[^]*0 to 2 s: A coin lands on a petal\. Words: "One, please\."/);
+  assert.match(who.asked[0].prompt, /Build this idea, whole[^]*coin of pollen/);
+  assert.match(who.asked[1].prompt, /The idea it was built on:[^]*coin of pollen/);
+  assert.match(heard.join(""), /\*\*The idea:\*\* A bee pays for every flower/);
+});
+test("no idea can be had: the maker goes on by itself, and a film that is there is never asked about again", async () => {
+  const job = production(), who = assistant(() => { film(job, "one"); return "made"; }, review(5), "It lasts fourteen seconds.");
+  who.idea = "I would rather not.";
+  await run(job, who);
+  assert.equal(who.ideas.length, 1);
+  assert.doesNotMatch(who.asked[0].prompt, /The idea is there already/);
+  assert.equal(exported(job), "one");
+  await run(job, who, { first: false, request: "How long is it?" });
+  assert.equal(who.ideas.length, 1);
+});
+test("a light maker's idea comes from the stronger model, and from its own when that one can't be had", async () => {
+  const job = production(), who = assistant(() => { film(job, "one"); return "made"; }, review(5)), reviewer = { model: "strong", effort: "medium", name: "Strong" };
+  who.idea = IDEA;
+  await run(job, who, { reviewer });
+  assert.equal(who.ideas[0].as.model, "strong");
+});
 
 test("a first run is made, rendered, reviewed, repaired in the same session, and looked at once more", async () => {
   const job = production();

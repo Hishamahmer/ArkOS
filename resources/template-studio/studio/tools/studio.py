@@ -28,6 +28,7 @@ HELP = """The studio's tools (run from the production folder). Add  --job 2  for
   studio build                        make the page from film/src and check it
   studio look [seconds ...] [--scene 3]                         stills on one sheet, in seconds instead of minutes
   studio example [film] [scene]       the style's finished films, scene by scene: how a thing looks and the source that makes it
+  studio world                        a film set in real 3D (light, lens, materials, solid letters): how to use it, and a small film to start from
   studio sounds [word|moods]          the sound bank           studio sound                 mix voice, score, foley and rooms
   studio draft                        a quick render with sound, its sheets, and every check
   studio final                        the full render, finished and mixed, into exports/, and every check
@@ -158,6 +159,9 @@ def main(argv):
     if verb == "example":
         import examples
         return examples.example(args[0] if args else "", int(args[1]) if len(args) > 1 and args[1].isdigit() else None)
+    if verb == "world":
+        import film
+        return film.world(job)
     if verb == "compare":
         import film
         return film.compare(job)

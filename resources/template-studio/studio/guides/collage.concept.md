@@ -1,0 +1,3 @@
+The style is fixed: a true story, told by a voice, with archive photographs and cut-outs that are slammed, thrown and pushed onto paper; printed, grainy, 15 pictures a second. 25 to 60 seconds.
+
+The idea is the thread through the story: one object, one slight, one number, one rivalry that starts small, comes back changed and explains the end. Find the moment to begin with (hardly ever the birth or the founding), and a last line that says the first one again and now means more. Use only what is widely known and certain, and mark with [check] every name, date and number that the maker has to look up.

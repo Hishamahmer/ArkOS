@@ -31,15 +31,34 @@ export function reviewRules(dir: string): string[] {
   return p ? guidesOf(p).reverse().map(name => guideText(name + ".review")).filter(Boolean) : [];
 }
 
+/** What whoever finds the idea has to know: how one is found, what the style allows, what this template is for. Null where there is none to find:
+ *  a text, a still picture, a remake or an overlay (`"idea": false` in studio.json), and a film cut from the creator's own recording. */
+export function conceptBrief(dir: string): { rules: string[]; facts: string[] } | null {
+  const p = readOrder(dir), own = studioConfig().recipes[p?.recipe || ""] ?? {}, kind = path.extname(p?.outputs?.[0] || ".mp4");
+  if (!p || own.idea === false || [".png", ".md"].includes(kind) || (p.inputs ?? []).some(f => MOVIE.test(f) && !f.startsWith("reference-only."))) return null;
+  const names = guidesOf(p), style = [...names].reverse().map(name => guideText(name + ".concept")).find(Boolean), notes = guideText(names.at(-1)!), limits = own.seconds ?? studioConfig().recipes["*"]?.seconds;
+  if (!style) return null;
+  return {
+    rules: [guideText("concept"), "# The style\n\n" + style, notes ? "# What this kind of film is for\n\nNotes for its maker. What they say about the viewer, the truth and the brand holds for you too. The order in them is a proven one, not a law.\n\n" + notes.replace(/^# .*\n+/, "") : ""].filter(Boolean),
+    facts: [
+      `- The frame: ${frameOf(p).join(" × ")}${limits ? `. It lasts between ${limits[0]} and ${limits[1]} seconds` : ""}.`,
+      (p.inputs ?? []).some(f => f.startsWith("reference-only.")) ? "- The creator sent a film as the model for form and pace. The maker will study it. Its subject, words and pictures are not to be used." : "",
+      p.settings?.kit ? "- The brand kit (empty fields are unknown: they stay out of the film): " + JSON.stringify(p.settings.kit).slice(0, 2500) : "- No brand kit. Don't make up a brand, a slogan or a web address.",
+    ].filter(Boolean),
+  };
+}
+function frameOf(p: Production): number[] {
+  const recipes = studioConfig().recipes, own = recipes[p.recipe || ""] ?? {}, base = own.size ?? recipes["*"]?.size ?? [1080, 1920], ratio = p.settings?.ratio ?? "";
+  return (own.fixed_size ? undefined : SHAPES[p.settings?.shape ?? ""]) ?? (own.fixed_size || ["", "9:16"].includes(ratio) ? base : SHAPES[ratio] ?? base);   // as size() in tools/common.py
+}
+
 export function writeGuide(dir: string): void {
   const p = readOrder(dir);
   if (!p) return;
   const recipes = studioConfig().recipes, own = recipes[p.recipe || ""] ?? {};
   const outputs = p.outputs ?? [], kind = path.extname(outputs[0] || ".mp4").slice(1);
   const names = guidesOf(p), notes = guideText(names.at(-1)!);
-  const base = own.size ?? recipes["*"]?.size ?? [1080, 1920], ratio = p.settings?.ratio ?? "";
-  const picked = own.fixed_size ? undefined : SHAPES[p.settings?.shape ?? ""];
-  const size = picked ?? (own.fixed_size || ["", "9:16"].includes(ratio) ? base : SHAPES[ratio] ?? base);                 // as size() in tools/common.py
+  const ratio = p.settings?.ratio ?? "", picked = own.fixed_size ? undefined : SHAPES[p.settings?.shape ?? ""], size = frameOf(p);
   const kit = p.settings?.kit, clip = (p.inputs ?? []).find(f => f.startsWith("reference-only.")), level = own.level ?? recipes["*"]?.level;
   const files = (p.inputs ?? []).filter(f => f !== clip);
   const shape = clip && p.recipe === "reference" && !picked && ["", "9:16"].includes(ratio) ? "in the original's own shape (./studio.cmd format says which one)" : size.join(" × ");
